@@ -73,8 +73,9 @@ corrections:
     accept_if: 验证题独立做对；作为一条有效证据照常计入掌握概率
     on_reject: 做错或提示后做对则驳回，作答照常计入，原档位不因更正改变
   lower:      # 学生说“我其实没懂”
-    on_open: 直接采纳，不需要验证题；state 改为 gap、清除待确认
-    p_mastery_cap: 0.5                # 初值：掌握概率降到不高于此值，防止下一次作答又算回原档
+    on_open: 直接采纳，不需要验证题；掌握概率压到不高于 p_mastery_cap，再按 states 照常判档，evidence 记 correction_id
+    # 证据不足 3 次的仍是待确认（任务书“一律”）；还没有作答证据的只记录更正，不改档
+    p_mastery_cap: 0.5                # 初值，须低于 gap_below。只保证采纳当时落到有缺口，之后按新作答照常更新
 
 # ---------- 讲法效果（任务书 4.2 讲法记忆；工具 update_strategy） ----------
 strategies:

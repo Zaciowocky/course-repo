@@ -130,7 +130,7 @@ def test_struggle_values_are_rule_signals():
 def test_correction_rules_present():
     c = RULES["corrections"]
     assert set(c) == set(TOOLS["apply_correction"]["input"]["properties"]["direction"]["enum"])
-    assert c["lower"]["p_mastery_cap"] < RULES["states"]["gap_below"], "降档后下一次作答不该直接算回原档"
+    assert c["lower"]["p_mastery_cap"] < RULES["states"]["gap_below"], "采纳“我没懂”时应落到有缺口"
 
 
 # ---------- 输入格式 ----------

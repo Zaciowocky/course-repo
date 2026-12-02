@@ -19,7 +19,7 @@ REPORT = json.loads((ROOT / "contracts" / "report.schema.json").read_text(encodi
 KNOWLEDGE = json.loads((ROOT / "contracts" / "knowledge.schema.json").read_text(encoding="utf8"))
 GATE = yaml.safe_load((ROOT / "contracts" / "state-gate.yaml").read_text(encoding="utf8"))
 
-NOW = "2026-11-27T20:15:00+08:00"
+NOW = "2026-11-27T12:15:00.000Z"
 STATES = {"unseen", "gap", "partial", "transfer"}
 MEMORY_TABLES = ("mistakes", "qa_memory", "strategies", "sessions")
 
@@ -110,6 +110,29 @@ def test_events_append_only(db):
     assert db.execute("SELECT result FROM events").fetchone()[0] == "correct"
 
 
+def test_events_not_overwritten_by_replace(db):
+    """INSERT OR REPLACE 会先删旧行，默认不触发删除触发器。"""
+    event_id = add_event(db)
+    with pytest.raises(sqlite3.DatabaseError, match="只追加"):
+        db.execute("INSERT OR REPLACE INTO events (event_id, ts, course_id, version, kp_id, op, result) "
+                   "VALUES (?, ?, 'RAG', 'v0.1.0', 'KP-RAG-001', 'answer', 'incorrect')", (event_id, NOW))
+    # 借 rowid 冲突覆盖：靠约定 2 的 recursive_triggers 拦
+    db.execute("PRAGMA recursive_triggers = ON")
+    with pytest.raises(sqlite3.DatabaseError, match="只追加"):
+        db.execute("INSERT OR REPLACE INTO events (rowid, event_id, ts, course_id, version, kp_id, op) "
+                   "VALUES (1, 'another', ?, 'RAG', 'v0.1.0', 'KP-RAG-001', 'answer')", (NOW,))
+    assert db.execute("SELECT event_id, result FROM events").fetchall() == [(event_id, "correct")]
+
+
+@pytest.mark.parametrize("ts", ["2026-11-27T20:15:00+08:00", "2026-11-27T12:15:00Z", "2026-11-27T07:15:00.000-05:00"])
+def test_times_must_be_utc_fixed_width(db, ts):
+    """时区混用或毫秒位数不一时，按文本排序会排错先后。"""
+    with pytest.raises(sqlite3.IntegrityError):
+        add_event(db, ts=ts)
+    with pytest.raises(sqlite3.IntegrityError):
+        add_mistake(db, next_review_at=ts)
+
+
 @pytest.mark.parametrize("field,value", [("hint_level", 5), ("duration_s", 3601), ("done", 2), ("is_transfer", -1)])
 def test_events_reject_out_of_range(db, field, value):
     with pytest.raises(sqlite3.IntegrityError):
@@ -189,6 +212,15 @@ def test_evidence_needs_source_events(db):
     with pytest.raises(sqlite3.IntegrityError):
         db.execute(sql, ("[]", NOW))
     db.execute(sql, (json.dumps([add_event(db)]), NOW))
+
+
+def test_lower_correction_recordable_without_event(db):
+    """学生说“我没懂”直接采纳，没有作答事件也要能留下证据。"""
+    add_kp(db, kp_rev="0123456789abcdef")
+    cid = db.execute("INSERT INTO corrections (kp_id, direction, status, created_at) "
+                     "VALUES ('KP-RAG-001', 'lower', 'accepted', ?)", (NOW,)).lastrowid
+    db.execute("INSERT INTO evidence (kp_id, correction_id, kind, state_before, state_after, pending_after, created_at) "
+               "VALUES ('KP-RAG-001', ?, 'correction', 'partial', 'gap', 0, ?)", (cid, NOW))
 
 
 # ---------- 记忆库 ----------

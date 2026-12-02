@@ -5,8 +5,10 @@
 --
 -- 约定
 -- 1. learner.db 只在学生电脑上，由本地 MCP server 独占读写；学伴和工作台不直接打开这个文件。
--- 2. 每次连接后先执行 PRAGMA foreign_keys = ON（SQLite 默认不检查外键）。
--- 3. 时间一律是带时区的 ISO 8601 文本，如 2026-11-27T20:15:00+08:00。
+-- 2. 每次连接后先执行 PRAGMA foreign_keys = ON（默认不检查外键）和 PRAGMA recursive_triggers = ON
+--    （默认 INSERT OR REPLACE 覆盖旧行时不触发删除触发器）。
+-- 3. 时间入库前一律换算成 UTC、毫秒三位，如 2026-11-27T12:15:00.000Z：长度固定，文本比大小才等于时间先后。
+--    events.schema.json 允许任意时区，由本地 MCP server 换算；“今天”按学生本机时区算。
 -- 4. 列表和小对象存 JSON 文本，用 json_valid / json_type 检查形状。
 -- 5. CHECK 只管三类：数值范围与布尔、JSON 形状、本契约自己定义的状态值（四档、复习盒子、更正状态等）。
 --    引用其他契约的枚举（op、item_kind、result、上报档位……）和类型类取值（讲法类型、判定方式……）不写 CHECK：
@@ -15,6 +17,7 @@
 -- 6. 标 [仅本地] 的列含学生原文或题目原文，永远不上报；report.schema.json 的 additionalProperties:false 从结构上挡住。
 -- 7. 记忆四库（mistakes / qa_memory / strategies / sessions）学生可在“我的记录”里查看、导出、逐条删除。
 --    事件表只追加，不能逐条改删；“清空我的全部数据”= 删除整个 learner.db 文件。
+--    触发器防的是程序误改，防不住直接改数据库文件的人。
 
 CREATE TABLE meta (
   key   TEXT PRIMARY KEY,
@@ -30,7 +33,8 @@ INSERT INTO meta (key, value) VALUES ('schema_version', '0.1.0');
 -- ======================================================================
 CREATE TABLE events (
   event_id      TEXT PRIMARY KEY,             -- UUID；schema 里可选，写入时由本地 MCP server 补齐
-  ts            TEXT NOT NULL,                -- 发生时间；schema 里可选，写入时补齐。同一时刻按写入顺序（rowid）排
+  ts            TEXT NOT NULL CHECK (ts GLOB '????-??-??T??:??:??.???Z'),
+                                              -- 发生时间；schema 里可选，写入时补齐。同一时刻按写入顺序（rowid）排
   course_id     TEXT NOT NULL,
   version       TEXT NOT NULL,                -- 课程版本 tag
   session_id    TEXT,                         -- 课节 ID，如 S01
@@ -54,6 +58,10 @@ CREATE TRIGGER events_no_update BEFORE UPDATE ON events
 BEGIN SELECT RAISE(ABORT, 'events 只追加，不能修改'); END;
 CREATE TRIGGER events_no_delete BEFORE DELETE ON events
 BEGIN SELECT RAISE(ABORT, 'events 只追加，不能删除'); END;
+-- INSERT OR REPLACE 会先删旧行再插入，绕过上面两个触发器，所以重复的 event_id 在插入前就拦下
+CREATE TRIGGER events_no_replace BEFORE INSERT ON events
+WHEN EXISTS (SELECT 1 FROM events WHERE event_id = NEW.event_id)
+BEGIN SELECT RAISE(ABORT, 'events 只追加，event_id 已存在'); END;
 
 
 -- ======================================================================
@@ -82,6 +90,7 @@ CREATE TABLE student_profile (
 CREATE TABLE kp_state (
   kp_id               TEXT PRIMARY KEY,
   course_version      TEXT NOT NULL,   -- 计算时依据的课程版本；跨版本再绑定时对照迁移清单
+  kp_rev              TEXT,            -- 知识点修订号；knowledge_points.yaml 暂无此字段，先存条目的内容指纹（算法见 overlay-rules.yaml）
   state               TEXT NOT NULL DEFAULT 'unseen'
                       CHECK (state IN ('unseen', 'gap', 'partial', 'transfer')),
                                        -- 四档状态，与 state-gate.yaml、report.schema.json 一致
@@ -105,9 +114,9 @@ CREATE TABLE kp_state (
                       CHECK (json_valid(prereq_gaps) AND json_type(prereq_gaps) = 'array'),
                                        -- 先修缺口：状态为 gap 的先修知识点 ID 列表
   half_life_days      REAL CHECK (half_life_days > 0),          -- 遗忘模型：记忆半衰期（天）
-  last_success_at     TEXT,                                     -- 最近一次独立做对
+  last_success_at     TEXT CHECK (last_success_at GLOB '????-??-??T??:??:??.???Z'),   -- 最近一次独立做对
   retention           REAL CHECK (retention BETWEEN 0 AND 1),   -- 写入时刻的保持率
-  next_review_at      TEXT,                                     -- 知识点层面的下次复习时间
+  next_review_at      TEXT CHECK (next_review_at GLOB '????-??-??T??:??:??.???Z'),    -- 知识点层面的下次复习时间
   updated_at          TEXT NOT NULL,
   updated_by          TEXT NOT NULL,   -- 更新来源：event / bkt / forgetting / correction / migration
   CHECK (correct_alone + correct_with_hint + wrong <= attempts),
@@ -155,17 +164,18 @@ CREATE TABLE lesson_state (
 CREATE TABLE evidence (
   id              INTEGER PRIMARY KEY,
   kp_id           TEXT NOT NULL REFERENCES kp_state (kp_id),
-  event_ids       TEXT NOT NULL CHECK (json_valid(event_ids) AND json_type(event_ids) = 'array'
-                                       AND json_array_length(event_ids) >= 1),
+  event_ids       TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(event_ids) AND json_type(event_ids) = 'array'),
                                    -- 来源事件 ID 列表：上一次状态变化之后计入的有效证据
-  kind            TEXT NOT NULL,   -- 证据类型（触发这次变化的事件的 item_kind）：check / homework / diagnostic / followup / review
-  result          TEXT NOT NULL,   -- 触发事件的结果：correct / incorrect / partial
+  correction_id   INTEGER REFERENCES corrections (id),   -- 由学生更正引起的变化；“我没懂”直接采纳，没有作答事件
+  kind            TEXT NOT NULL,   -- 证据类型（触发事件的 item_kind）：check / homework / diagnostic / followup / review；学生更正为 correction
+  result          TEXT,            -- 触发事件的结果：correct / incorrect / partial；没有作答事件时为 NULL
   weight          REAL NOT NULL DEFAULT 1 CHECK (weight >= 0),
   state_before    TEXT CHECK (state_before IN ('unseen', 'gap', 'partial', 'transfer')),
   state_after     TEXT NOT NULL CHECK (state_after IN ('unseen', 'gap', 'partial', 'transfer')),
   pending_after   INTEGER NOT NULL CHECK (pending_after IN (0, 1)),
   p_mastery_after REAL CHECK (p_mastery_after BETWEEN 0 AND 1),
-  created_at      TEXT NOT NULL
+  created_at      TEXT NOT NULL,
+  CHECK (correction_id IS NOT NULL OR (json_array_length(event_ids) >= 1 AND result IS NOT NULL))
 ) STRICT;
 CREATE INDEX evidence_kp ON evidence (kp_id, created_at);
 
@@ -205,7 +215,7 @@ CREATE TABLE mistakes (
   wrong_count       INTEGER NOT NULL DEFAULT 1 CHECK (wrong_count >= 1),
   box               INTEGER NOT NULL DEFAULT 1 CHECK (box BETWEEN 1 AND 5),   -- 复习盒子 1—5
   box5_streak       INTEGER NOT NULL DEFAULT 0 CHECK (box5_streak >= 0),      -- 第 5 盒连续答对次数
-  next_review_at    TEXT,
+  next_review_at    TEXT CHECK (next_review_at GLOB '????-??-??T??:??:??.???Z'),
   status            TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'mastered')),
   resolved_strategy TEXT,          -- 最终讲通的讲法（取值同 strategies.kind）
   source_event_id   TEXT,          -- 首次出错的作答事件
