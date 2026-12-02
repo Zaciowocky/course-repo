@@ -16,15 +16,26 @@
 | `ids.yaml` | 七类 ID 的编码规则 | 谢文博 | v0.1 冻结 |
 | `knowledge.schema.json` | `knowledge_points.yaml` 的字段 | 邢家鑫 | v0.1 冻结 |
 | `manifest.schema.json` | 页面清单与挂点 | 邢家鑫 | v0.1 冻结 |
+| `overlay.schema.json` | 个性化补充的外壳（受限 HTML + 预置组件） | 陈奕霖 | v0.1 待会签 |
+| `overlay-rules.yaml` | 补充的 HTML 白名单、写入前检查、指纹、再绑定、页面约定 | 陈奕霖 | v0.1 待会签 |
 | `events.schema.json` | 学习事件 | 陈奕霖 | v0.2 冻结 |
 | `context.schema.json` | 上下文包（工作台 → 学伴） | 陈奕霖 | v0.1 冻结 |
 | `mcp-tools.yaml` | MCP 工具与鉴权 | 谢文博 | v0.1 冻结（教师侧 2 个待定） |
 | `report.schema.json` | 进度上报 report.v0.2 | 邢家鑫 | v0.2 冻结 |
 | `state-gate.yaml` | 四档状态到教学动作与补充种类的门控（本地 MCP 工具任何状态都可调用） | 陈奕霖 | v0.1 冻结 |
 
-后续补：`overlay.schema.json`（补充格式）、`migrations.schema.json`（迁移清单）。
+后续补：`migrations.schema.json`（迁移清单）。
 
 ## 变更记录
+
+### overlay v0.1
+
+学伴生成的个性化补充的格式（契约⑩⑫），只存学生本机，挂在课件的 `data-node-id` 节点后面。
+
+- `kp_id` 是补充**讲的**知识点：补先修时是先修知识点，其余等于页面的知识点。
+- 知识库没有修订号字段，`kp_rev` 用条目内容的指纹；以后知识库加了正式修订号再换。
+- 任务书“必修知识点的教学目标 100% 覆盖”落成：必修知识点的补充，`targets` 必须被各块的 `covers` 全部覆盖，否则不写入、降级为提示。
+- 遇到不认识的组件类型（`blocks[].type`）忽略并计数，见上方冻结规则。
 
 ### events v0.2（只增不改，v0.1 事件照样合法）
 
