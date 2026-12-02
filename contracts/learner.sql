@@ -4,7 +4,8 @@
 -- 对应任务书 4.2 学伴记忆库、4.3 画像字段。判定阈值、证据口径与复习规则见 profile-rules.yaml。
 --
 -- 约定
--- 1. learner.db 只在学生电脑上，由本地 MCP server 独占读写；学伴和工作台不直接打开这个文件。
+-- 1. learner.db 只在学生电脑上，只经同一个数据访问模块读写：学伴经本地 MCP server，工作台后端直接调这个模块。
+--    两个进程可能同时写，写操作一律用 BEGIN IMMEDIATE 事务排队；其他程序不打开这个文件。
 -- 2. 每次连接后先执行 PRAGMA foreign_keys = ON（默认不检查外键）和 PRAGMA recursive_triggers = ON
 --    （默认 INSERT OR REPLACE 覆盖旧行时不触发删除触发器）。
 -- 3. 时间入库前一律换算成 UTC、毫秒三位，如 2026-11-27T12:15:00.000Z：长度固定，文本比大小才等于时间先后。
@@ -99,7 +100,7 @@ CREATE TABLE kp_state (
   pending_reason      TEXT,            -- few_evidence（有效证据不足）/ correction（学生更正待验证）/ kp_changed（知识点改版待复核）
   p_mastery           REAL CHECK (p_mastery BETWEEN 0 AND 1),   -- 掌握概率（BKT）；NULL = 还没有有效证据
   evidence_count      INTEGER NOT NULL DEFAULT 0 CHECK (evidence_count >= 0),     -- 有效证据次数，口径见 profile-rules.yaml
-  attempts            INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+  attempts            INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),           -- 有判定结果的作答，含没标题型、不算有效证据的
   correct_alone       INTEGER NOT NULL DEFAULT 0 CHECK (correct_alone >= 0),      -- 独立做对：没用提示（hint_level = 0）
   correct_with_hint   INTEGER NOT NULL DEFAULT 0 CHECK (correct_with_hint >= 0),  -- 提示后做对
   wrong               INTEGER NOT NULL DEFAULT 0 CHECK (wrong >= 0),              -- 做错，含 partial

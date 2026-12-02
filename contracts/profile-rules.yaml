@@ -22,6 +22,9 @@ mastery:
   #   独立做对（result=correct 且 hint_level=0）记对；
   #   提示后做对记错，但计入 kp_state.correct_with_hint；partial 记错。
   correct_max_hint_level: 0
+  hint_level_missing: 0   # 作答没填 hint_level 视为没用提示（工作台与学伴给过提示的必须填）
+  p_max: 0.999            # 初值：封顶。不封的话连续做对二十多次后浮点数饱和成 1.0，之后再错也降不下来
+  order: [ts, rowid]      # 按发生时间重算整条作答序列：离线补发的旧事件算在它发生的位置
   forgets: 0          # BKT 内不建模遗忘，遗忘由下面 forgetting 单独算
   # 参数来源：学生本机只有一个人的数据，拟合不出参数，本机用课程级参数逐题更新
   #   p' = P(会|本题结果)，再 p_next = p' + (1 - p') * learn

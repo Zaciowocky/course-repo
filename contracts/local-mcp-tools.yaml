@@ -11,7 +11,7 @@ description: >-
 server:
   name: learner
   transport: stdio      # 由 Hermes 以子进程启动，不开网络端口
-  db: learner.db        # 只有这个进程打开。启动时比对 meta.schema_version，不兼容就拒绝写入（LOCAL-412-01）
+  db: learner.db        # 只经数据访问模块打开（本进程与工作台后端），写操作用 BEGIN IMMEDIATE 排队。启动时比对 meta.schema_version，不兼容就拒绝写入（LOCAL-412-01）
   result: >-
     成功时返回一个 JSON 对象（字段见各工具 output）；失败时 MCP 结果标 isError，内容为 {"code", "message"}
 
