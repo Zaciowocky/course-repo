@@ -18,6 +18,11 @@ jobs:
         run: pip install pyyaml
       - name: 校验课程结构
         run: python tools/check_course.py
+      - name: 页面检查（静态 + 浏览器）
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python tools/check_pages.py --browser
 
   tests:
     name: 契约与单元测试
