@@ -24,6 +24,7 @@ pages:
   slots:
   - NODE-S01-007
   - NODE-S01-008
+  - NODE-S01-013
   - NODE-S01-009
 - id: PG-S01-004
   file: materials/S01/pg-004.html

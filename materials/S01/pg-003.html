@@ -66,8 +66,22 @@ details{background:#f1f5f9;border-radius:6px;padding:8px 12px;margin-top:10px}
   <div class="feedback" id="simFb"></div>
 </section>
 
+<section data-node-id="NODE-S01-013">
+  <h2>三、交互：相似度高 ≠ 是同一个意思</h2>
+  <p class="meta">判断什么：相似度数值能不能直接当作"语义相同"；能改什么：选择不同的句子对；观察什么：bigram 余弦相似度与真实语义的关系；独立验证：找到"相似度 1.0 但语义相反"的句子对。</p>
+  <p>下面的计算器用两字一组（bigram）的词频向量计算余弦相似度——这是很多简易检索的真实做法。
+  试试这两对句子：</p>
+  <p>
+    <button onclick="calc('猫追狗','狗追猫')">「猫追狗」vs「狗追猫」</button>
+    <button onclick="calc('猫追狗','猫捉鼠')">「猫追狗」vs「猫捉鼠」</button>
+    <button class="ghost" onclick="calc('','')">重置</button>
+  </p>
+  <div class="feedback" id="semFb"></div>
+  <p class="meta">想一想：哪一对的相似度是 1.0？它们的意思一样吗？这就是为什么检索只能保证"相关"，不能保证"正确"（对应误区 MIS-RAG-003-01）。</p>
+</section>
+
 <section data-node-id="NODE-S01-009">
-  <h2>三、即学即测（ACT-S01-003）</h2>
+  <h2>四、即学即测（ACT-S01-003）</h2>
   <p><strong>题目</strong>：q = (1, 0)，d₁ = (0, 1)，d₂ = (−1, 0)。余弦相似度 cos(q, d₁) 与 cos(q, d₂) 分别是多少？</p>
   <div id="quiz"></div>
   <div class="feedback" id="quizFb"></div>
@@ -101,6 +115,20 @@ function update(){
 document.getElementById('qx').oninput=update;
 document.getElementById('qy').oninput=update;
 update();
+function bigramsOf(s){s=s.replace(/[^一-鿿a-z0-9]/gi,'').toLowerCase();
+  const m={};for(let i=0;i<s.length-1;i++){const g=s.slice(i,i+2);m[g]=(m[g]||0)+1;}
+  if(s.length===1)m[s]=1;return m;}
+function cosSim(a,b){let dot=0,na=0,nb=0;
+  for(const k in a){na+=a[k]*a[k];if(k in b)dot+=a[k]*b[k];}
+  for(const k in b)nb+=b[k]*b[k];
+  return na&&nb?dot/Math.sqrt(na*nb):0;}
+function calc(s1,s2){const fb=document.getElementById('semFb');
+  if(!s1){fb.textContent='';fb.className='feedback';return;}
+  const sim=cosSim(bigramsOf(s1),bigramsOf(s2));
+  const note=sim>0.99?'相似度 1.0——但两句的意思完全相反！bigram 只看"用了哪些字"，不看顺序。'
+    :'相似度 '+sim.toFixed(2)+'——字重合了一半，意思也相关（都是猫做事）。';
+  fb.className='feedback '+(sim>0.99?'bad':'ok');
+  fb.textContent='「'+s1+'」vs「'+s2+'」：cos = '+sim.toFixed(2)+'。'+note;}
 const quiz={opts:[
  'A. 0 和 0',
  'B. 0 和 −1',
