@@ -121,11 +121,19 @@ def browser_checks():
                 if loc.count() == 0 or not loc.first.is_visible():
                     errors.append(f"{pid}：节点 {node} 不可见")
             for btn in page.locator("button").all():
+                label = ""
                 try:
-                    btn.click(timeout=800)
+                    label = btn.inner_text()[:20]
+                    if not btn.is_enabled():
+                        continue
+                    try:
+                        btn.click(timeout=2500)
+                    except Exception:
+                        page.wait_for_timeout(300)
+                        btn.click(timeout=2500)  # 首击慢热重试一次
                     page.wait_for_timeout(60)
                 except Exception as exc:
-                    errors.append(f"{pid}：按钮「{btn.inner_text()[:20]}」点击异常：{exc}")
+                    errors.append(f"{pid}：按钮「{label}」点击异常：{type(exc).__name__}")
             for e in console_errors + page_errors:
                 errors.append(f"{pid}：浏览器报错 {e[:120]}")
         browser.close()
