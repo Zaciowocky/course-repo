@@ -43,6 +43,7 @@ class Store(Protocol):
     def add_issue(self, issue: dict) -> None: ...
     def list_issues(self, status: str) -> list[dict]: ...
     def list_announcements(self, course_id: str) -> list[dict]: ...
+    def ping(self) -> bool: ...
 
 
 class SqliteStore:
@@ -251,6 +252,17 @@ class SqliteStore:
             (course_id,),
         )
         return [dict(r) for r in rows]
+
+    def reset_all(self) -> None:
+        """测试用：清空所有业务表。"""
+        for table in ("misconceptions", "content_gaps", "kp_stats", "reports",
+                      "issues", "announcements", "tokens", "accounts"):
+            self.conn.execute(f"DELETE FROM {table}")
+        self.conn.commit()
+
+    def ping(self) -> bool:
+        self.conn.execute("SELECT 1").fetchone()
+        return True
 
     def count_accounts(self) -> int:
         return self.conn.execute("SELECT COUNT(*) FROM accounts").fetchone()[0]

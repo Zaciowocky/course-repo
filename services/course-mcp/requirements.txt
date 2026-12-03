@@ -4,3 +4,5 @@ uvicorn>=0.27
 pydantic>=2.5
 jsonschema>=4.20
 httpx>=0.27
+# PostgreSQL 后端（纯 Python 驱动，免编译）
+pg8000>=1.30

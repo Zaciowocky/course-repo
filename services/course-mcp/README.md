@@ -132,19 +132,36 @@ curl -X POST http://127.0.0.1:8000/auth/password \
 
 ## 换成 PostgreSQL
 
-表结构在 `store/schema.sql`，SQLite 与 PostgreSQL 通用，只有两处要注意：
+**两个后端都已验证**：同一套仓储断言在 SQLite 与 PostgreSQL 上各跑一遍
+（`tests/test_store_contract.py`，CI 里有独立 job 带 postgres 服务容器）。
 
-1. `idx_accounts_student_id` 用了 partial index（`WHERE student_id IS NOT NULL`），PostgreSQL 语法相同
-2. 时间列存 ISO 8601 文本，比较用字符串序；如果换 `timestamptz`，`store/pg.py` 里要相应改
+切换只靠一个环境变量，不需要改代码：
 
-仓储接口在 `store/sqlite_store.py` 的 `Store` 协议里，新增 `store/pg.py` 实现同样方法即可，
-`app.py` 只改一行：
+```bash
+# 起一个本地 PostgreSQL
+docker run -d --name course-pg \
+  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=course \
+  -p 55432:5432 postgres:16-alpine
 
-```python
-store = PgStore(os.environ["COURSE_MCP_DSN"])
+# 用 PostgreSQL 启动服务
+export COURSE_MCP_DSN="postgresql://postgres:postgres@127.0.0.1:55432/course"
+uvicorn app:app --port 8000
 ```
 
-测试用 SQLite（临时文件），CI 不起数据库。
+不设 `COURSE_MCP_DSN` 就用 SQLite（本地开发与单元测试的默认）。
+
+```bash
+# 两个后端一起验证
+COURSE_MCP_PG_DSN="postgresql://postgres:postgres@127.0.0.1:55432/course" \
+  python -m pytest tests/test_store_contract.py -v
+```
+
+实现细节：
+
+- 驱动用纯 Python 的 `pg8000`，不碰编译型依赖（Windows + Python 3.14 友好）
+- 去重靠 `ON CONFLICT (report_id) DO NOTHING`，不靠捕获异常
+- 「每生每知识点最新一条」两边都用窗口函数，行为一致
+- 表结构 `store/schema.sql` 两库通用；时间存 ISO 8601 文本，字符串序即时间序
 
 ## 测试
 
