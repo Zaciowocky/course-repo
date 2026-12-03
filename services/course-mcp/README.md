@@ -1,6 +1,10 @@
-# 课程 MCP 服务（mock 版）
+# 课程 MCP 服务
 
-阶段①—③给教师端和学生端联调用的假服务：**接口与校验按契约执行**，数据存在内存里，重启即清空。
+教师端与学伴调用的课程服务：发课程版本、收学习上报、出班级视图。
+
+- 账号由教师导入花名册建立，学生用「学号 + 初始密码」登录，首次登录必须改密
+- 上报报文直接按 `contracts/report.schema.json` 校验，服务端不重复定义字段
+- 数据落 SQLite（单文件），换 PostgreSQL 只需要换仓储实现，见文末
 
 ## 跑起来
 
@@ -11,68 +15,142 @@ uvicorn app:app --reload --port 8000
 # http://127.0.0.1:8000/docs
 ```
 
-## 校验以契约为准
+首次启动若库里没有任何账号，会用环境变量创建一个开发用教师账号并打印出来：
 
-`report_progress` 的报文直接按 `contracts/report.schema.json` 校验，服务端不重复定义字段：
-
-- 少必填字段 → 422 `DATA-422-01`，并指出字段路径（如 `period`、`kp_stats.0.state`）
-- 多一个字段（比如 `question_text`）→ 同样 422，隐私红线由结构挡住
-- `schema_version` 不是 `report.v0.2` → 422
-- `course_version` 不是当前 tag → 200，但 `accepted: 0`、`DATA-422-03`
-
-客户端可以从 `get_course_version` 的 `report_schema_version` 拿到应使用的上报格式。
-
-## 鉴权
-
-学生端先注册换 token，之后每次请求带 `Authorization: Bearer <token>`：
-
-```bash
-curl -X POST http://127.0.0.1:8000/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"student_id":"2026101","invite_code":"INV-ALPHA"}'
+```
+[dev] 已创建教师账号 teacher / Teacher@12345，首次登录需改密
 ```
 
-- 邀请码一次性使用，用后即失效
-- token 默认 7 天过期（`AUTH-401-02`），可主动吊销（`POST /auth/revoke`，再访问返回 `AUTH-401-03`）
-- 角色不符 → 403 `AUTH-403-01`
+> 这是开发便利。真实部署必须改掉，并且保留「首次登录改密」的强制。
+
+## 账号流程
+
+```
+教师导入花名册  →  系统按学号建账号，生成初始密码（只返回一次）
+        ↓
+学生用 学号 + 初始密码 登录  →  拿到 token，但 must_change_password = true
+        ↓
+调用业务接口一律 403（AUTH-403-05），只能先改密
+        ↓
+改密成功后正常使用
+```
+
+**教师登录**
+
+```bash
+curl -X POST http://127.0.0.1:8000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"teacher","password":"Teacher@12345"}'
+```
+
+**导入花名册（CSV）**
+
+```bash
+curl -X POST "http://127.0.0.1:8000/admin/roster/csv" \
+  -H "Authorization: Bearer <教师token>" \
+  -H "Content-Type: text/csv" \
+  --data-binary @roster.sample.csv
+```
+
+表头支持 `学号,姓名,班级` 或 `student_id,name,class_name`，UTF-8 带 BOM 也能读（Excel 导出的默认格式）。
+
+返回：
+
+```json
+{
+  "created": [
+    {"student_id": "2026101", "username": "2026101", "name": "张三", "initial_password": "k7m2xq9r"}
+  ],
+  "reset": [],
+  "skipped": [],
+  "note": "初始密码只在此处返回一次，请导出后发给学生；学生首次登录必须改密。"
+}
+```
+
+重复导入默认跳过已有学号；加 `?reset_existing=true` 会重置密码（同样只返回一次）。
+
+**学生改密**
+
+```bash
+curl -X POST http://127.0.0.1:8000/auth/password \
+  -H "Authorization: Bearer <学生token>" \
+  -H "Content-Type: application/json" \
+  -d '{"old_password":"k7m2xq9r","new_password":"MyPass2026"}'
+```
 
 ## 接口
 
 | 接口 | 谁可调用 | 说明 |
 |---|---|---|
-| `POST /auth/register` | 所有人 | 学号 + 一次性邀请码换 token |
+| `POST /auth/login` | 所有人 | 用户名 + 密码换 token |
+| `POST /auth/password` | 已登录 | 改密，首次登录必须调用一次 |
 | `POST /auth/revoke` | 已登录 | 吊销自己的 token |
-| `GET /tools/get_course_version` | 学生、教师 | 返回 tag、变更说明与上报格式版本 |
-| `POST /tools/report_progress` | 仅学生 | 按 report.v0.2 校验、report_id 去重、版本闸 |
+| `POST /admin/roster` | 教师 | 导入花名册（JSON） |
+| `POST /admin/roster/csv` | 教师 | 导入花名册（CSV 原文） |
+| `GET /admin/roster` | 教师 | 花名册与登录状态 |
+| `GET /tools/get_course_version` | 学生、教师 | tag、变更说明、上报格式版本 |
+| `POST /tools/report_progress` | 学生 | 按 report.v0.2 校验、去重、版本闸 |
 | `GET /tools/get_announcements` | 学生、教师 | 公告 |
-| `POST /tools/report_issue` | 仅学生 | 学生主动求助，教师可在 list_issues 看到 |
-| `GET /tools/get_class_view` | 仅教师 | 班级视图，含四类标记与小样本抑制 |
-| `GET /tools/list_issues` | 仅教师 | 待处理的学生问题 |
-| `GET /healthz` | 公开 | 探活 |
+| `POST /tools/report_issue` | 学生 | 学生求助，教师可在 list_issues 看到 |
+| `GET /tools/get_class_view` | 教师 | 班级视图，含四类标记与小样本抑制 |
+| `GET /tools/list_issues` | 教师 | 待处理的学生问题 |
+| `GET /healthz` `GET /readyz` | 公开 | 探活 / 就绪（含数据库与契约检查） |
+
+## 安全设计
+
+| 项 | 做法 |
+|---|---|
+| 密码 | PBKDF2-HMAC-SHA256，12 万轮，每人独立盐 |
+| 初始密码 | 8 位随机，去掉易混字符，只在导入响应里出现一次 |
+| 令牌 | 库里只存 SHA-256 哈希，明文只在登录响应里出现 |
+| 首次登录 | 强制改密，未改密时业务接口一律 403 |
+| 隐私 | 上报报文里没有自由文本字段，多一个字段直接被 schema 拒 |
+
+## 环境变量
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `COURSE_MCP_DB` | `services/course-mcp/course-mcp.db` | SQLite 文件路径 |
+| `COURSE_MCP_TOKEN_TTL_HOURS` | `168` | 令牌有效期（小时） |
+| `COURSE_MCP_ADMIN_USER` | `teacher` | 种子教师账号 |
+| `COURSE_MCP_ADMIN_PASSWORD` | `Teacher@12345` | 种子教师密码，部署时必改 |
 
 ## 班级视图的口径
 
-- 每名学生、每个知识点只取 **`period.to` 最大、同日期取后到的一条**
+- 每名学生、每个知识点只取 **`period.to` 最大、同日期后到的一条**（SQL 窗口函数，不靠插入顺序）
 - 上报人数 < 5 的知识点返回 `suppressed: true`，不给任何数字
-- 四类标记（阈值见 `app.py` 顶部常量，可改）：
+- 四类标记：
 
 | 标记 | 条件 |
 |---|---|
 | `unmastered_high` | 未掌握（unseen + gap）比例 ≥ 0.6 |
 | `hint_dependent` | 提示后正确率 − 独立正确率 ≥ 0.25 |
 | `misconception_common` | 同一误区编码出现在 ≥ 30% 的学生身上 |
-| —— | 同一页面被 ≥ 3 名学生报内容缺口时，列在 `content_gaps` |
+| —— | 同一页面被 ≥ 3 名学生报内容缺口时列在 `content_gaps` |
 
-## 假数据
-
-- 课程 `RAG`，最新 tag `v0.1.0`
-- 学生邀请码 `INV-ALPHA` / `INV-BETA`，教师邀请码 `INV-TEACHER`
-- 数据只在内存，重启清空
+阈值在 `app.py` 顶部常量里改。
 
 ## 换成 PostgreSQL
 
-表结构与迁移步骤见 `docs/`（待补）。现有代码把 `TOKENS`、`REPORTS`、`ISSUES` 三个字典换成仓储层即可，
-接口与校验逻辑不用动。注意两点：
+表结构在 `store/schema.sql`，SQLite 与 PostgreSQL 通用，只有两处要注意：
 
-- 保留 `report_id` 主键，靠唯一约束去重，不要先查后插
-- 「每名学生最新一条」用窗口函数或 `DISTINCT ON`，不要用循环
+1. `idx_accounts_student_id` 用了 partial index（`WHERE student_id IS NOT NULL`），PostgreSQL 语法相同
+2. 时间列存 ISO 8601 文本，比较用字符串序；如果换 `timestamptz`，`store/pg.py` 里要相应改
+
+仓储接口在 `store/sqlite_store.py` 的 `Store` 协议里，新增 `store/pg.py` 实现同样方法即可，
+`app.py` 只改一行：
+
+```python
+store = PgStore(os.environ["COURSE_MCP_DSN"])
+```
+
+测试用 SQLite（临时文件），CI 不起数据库。
+
+## 测试
+
+```bash
+cd services/course-mcp
+python -m pytest -q
+```
+
+34 条，覆盖：花名册导入（JSON/CSV/BOM/表头错误）、登录与改密、首次登录拦截、越权矩阵、报文校验、去重、班级视图聚合与抑制。
