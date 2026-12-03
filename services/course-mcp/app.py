@@ -53,7 +53,15 @@ CONTENT_GAP_STUDENTS = 3
 STATE_ORDER = ["unseen", "gap", "partial", "transfer"]
 
 app = FastAPI(title="课程 MCP 服务", version="0.3.0")
-store = SqliteStore(DB_PATH)
+
+# 有 COURSE_MCP_DSN 就用 PostgreSQL，否则用 SQLite（测试与本地开发默认）
+DSN = os.environ.get("COURSE_MCP_DSN")
+if DSN:
+    from store.pg_store import PgStore
+
+    store = PgStore(DSN)
+else:
+    store = SqliteStore(DB_PATH)
 bearer_scheme = HTTPBearer(auto_error=False, description="登录接口返回的 token")
 
 
@@ -396,7 +404,7 @@ def healthz() -> dict:
 def readyz() -> dict:
     checks = {}
     try:
-        store.conn.execute("SELECT 1").fetchone()
+        store.ping()
         checks["database"] = "ok"
     except Exception as exc:  # pragma: no cover - 只有库坏了才会走到
         checks["database"] = f"error: {exc}"

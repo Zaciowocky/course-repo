@@ -28,6 +28,34 @@ jobs:
         with:
           python-version: "3.11"
       - name: 安装依赖
-        run: pip install pyyaml jsonschema pytest fastapi httpx
+        run: pip install pyyaml jsonschema pytest fastapi httpx pg8000
       - name: 运行测试
         run: pytest -q
+
+  postgres:
+    name: PostgreSQL 仓储契约
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: course
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 安装依赖
+        run: pip install jsonschema pytest fastapi httpx pg8000
+      - name: 在两个后端上跑同一套仓储断言
+        env:
+          COURSE_MCP_PG_DSN: postgresql://postgres:postgres@127.0.0.1:5432/course
+        run: pytest services/course-mcp/tests/test_store_contract.py -v
