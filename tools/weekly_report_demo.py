@@ -275,7 +275,11 @@ def main() -> int:
     kp_meta, page_file, page_kp = load_course_meta()
     md = render(view, kp_meta, page_file, page_kp)
     args.out.write_text(md, encoding="utf-8")
-    print(f"已生成：{args.out.relative_to(REPO_ROOT)}")
+    try:
+        shown = args.out.relative_to(REPO_ROOT)
+    except ValueError:
+        shown = args.out
+    print(f"已生成：{shown}")
     return 0
 
 
