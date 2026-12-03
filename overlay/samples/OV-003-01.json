@@ -1,0 +1,15 @@
+{
+  "overlay_id": "OV-003-01",
+  "course_version": "v0.1.0",
+  "kp_id": "KP-RAG-003",
+  "kp_rev": 1,
+  "page_id": "PG-S01-004",
+  "node_id": "NODE-S01-010",
+  "kind": "prerequisite_patch",
+  "evidence": {
+    "type": "wrong_answer",
+    "note": "学生在 top-k 交互中无法解释相似度含义，先修 KP-RAG-003 判为缺口"
+  },
+  "generated_at": "2026-12-03T10:30:00+08:00",
+  "body_html": "<h4>先修速补：余弦相似度一句话版</h4><p>把每篇文档想成空间里的一个<strong>方向</strong>。查询也是一个方向。余弦相似度就是两个方向夹角的余弦：同向为 1，垂直为 0，反向为 -1。</p><ul><li>相似度高 = 语义<strong>相近</strong>，不是相同</li><li>检索器只按这个分数排序，它不懂内容对错</li></ul><p>补完后回到本页上方的 top-k 实验继续。</p>"
+}

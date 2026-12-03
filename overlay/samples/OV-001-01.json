@@ -1,0 +1,15 @@
+{
+  "overlay_id": "OV-001-01",
+  "course_version": "v0.1.0",
+  "kp_id": "KP-RAG-001",
+  "kp_rev": 1,
+  "page_id": "PG-S01-001",
+  "node_id": "NODE-S01-002",
+  "kind": "variant_practice",
+  "evidence": {
+    "type": "review_due",
+    "note": "错题本中 KP-RAG-001 第 2 盒到期，按画像规则出变式题"
+  },
+  "generated_at": "2026-12-03T10:35:00+08:00",
+  "body_html": "<h4>变式练习：换新情境认一认五步链路</h4><p>把 RAG 换成「查资料写作业」：<strong>问题</strong>=作业题目，<strong>编码</strong>=把题目拆成关键词，<strong>检索</strong>=翻参考书找到相关页，<strong>组装</strong>=把相关页摊在桌上对照题目，<strong>生成</strong>=动笔写答案。</p><p>请回答：如果参考书翻错了页，错误发生在哪一步？</p><details><summary>对照</summary><p>检索那一步——资料找错了，后面写得再认真也错。对应误区 MIS-RAG-004-02 的反向情形。</p></details>"
+}

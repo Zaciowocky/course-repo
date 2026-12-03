@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "0.1.0",
+  "title": "overlay 个性化补充外壳（契约⑩⑫ v0.1）",
+  "type": "object",
+  "required": ["overlay_id", "course_version", "kp_id", "kp_rev", "page_id", "node_id", "kind", "evidence", "generated_at", "body_html"],
+  "additionalProperties": false,
+  "properties": {
+    "overlay_id": {"type": "string", "pattern": "^OV-[0-9]{3}-[0-9]{2}$"},
+    "course_version": {"type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "kp_id": {"type": "string", "pattern": "^KP-[A-Z]{3,4}-[0-9]{3}$"},
+    "kp_rev": {"type": "integer", "minimum": 1},
+    "page_id": {"type": "string", "pattern": "^PG-S[0-9]{2}-[0-9]{3}$"},
+    "node_id": {"type": "string", "pattern": "^NODE-S[0-9]{2}-[0-9]{3}$"},
+    "kind": {"type": "string", "enum": ["prerequisite_patch", "worked_example", "variant_practice", "transfer_task", "extend_reading"]},
+    "evidence": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"type": "string", "enum": ["wrong_answer", "question", "review_due", "warmup", "teacher_note"]},
+        "event_ids": {"type": "array", "items": {"type": "string"}},
+        "note": {"type": "string", "maxLength": 200}
+      }
+    },
+    "generated_at": {"type": "string", "format": "date-time"},
+    "body_html": {"type": "string", "minLength": 1, "maxLength": 20000}
+  }
+}
