@@ -1,0 +1,259 @@
+"""仓储层：接口约定 + SQLite 实现。
+
+上层（app.py）只依赖这个接口，换 PostgreSQL 时新增一个实现即可。
+表结构见 store/schema.sql。
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import sqlite3
+from datetime import datetime, timezone
+from typing import Any, Protocol
+
+
+def utcnow() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+class Store(Protocol):
+    # 账号
+    def get_account(self, username: str) -> dict | None: ...
+    def create_account(self, *, username: str, role: str, student_id: str | None,
+                       name: str | None, class_name: str | None,
+                       password_hash: str, salt: str, must_change: int,
+                       source: str) -> None: ...
+    def list_accounts(self, role: str | None = None) -> list[dict]: ...
+    def set_password(self, username: str, password_hash: str, salt: str,
+                     must_change: int) -> None: ...
+    def touch_login(self, username: str, when: str) -> None: ...
+
+    # 令牌
+    def add_token(self, token_hash: str, username: str, role: str,
+                  issued_at: str, expires_at: str) -> None: ...
+    def get_token(self, token_hash: str) -> dict | None: ...
+    def revoke_token(self, token_hash: str) -> None: ...
+
+    # 上报
+    def add_report(self, report: dict, student_id: str, received_at: str) -> bool: ...
+    def latest_per_student(self) -> list[dict]: ...
+    def content_gap_students(self) -> list[dict]: ...
+
+    # 其它
+    def add_issue(self, issue: dict) -> None: ...
+    def list_issues(self, status: str) -> list[dict]: ...
+    def list_announcements(self, course_id: str) -> list[dict]: ...
+
+
+class SqliteStore:
+    """单文件 SQLite；测试用临时文件，生产可换 PostgreSQL 实现。"""
+
+    def __init__(self, path: str | pathlib.Path):
+        self.path = str(path)
+        self.conn = sqlite3.connect(self.path, check_same_thread=False)
+        self.conn.row_factory = sqlite3.Row
+        self.conn.execute("PRAGMA foreign_keys = ON")
+        schema = (pathlib.Path(__file__).parent / "schema.sql").read_text(encoding="utf8")
+        self.conn.executescript(schema)
+        self.conn.commit()
+
+    # ---------- 账号 ----------
+    def get_account(self, username: str) -> dict | None:
+        row = self.conn.execute("SELECT * FROM accounts WHERE username = ?", (username,)).fetchone()
+        return dict(row) if row else None
+
+    def create_account(self, *, username: str, role: str, student_id: str | None,
+                       name: str | None, class_name: str | None,
+                       password_hash: str, salt: str, must_change: int,
+                       source: str) -> None:
+        self.conn.execute(
+            "INSERT INTO accounts (username, role, student_id, name, class_name, password_hash,"
+            " salt, must_change, source, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (username, role, student_id, name, class_name, password_hash, salt,
+             must_change, source, utcnow()),
+        )
+        self.conn.commit()
+
+    def list_accounts(self, role: str | None = None) -> list[dict]:
+        sql = "SELECT * FROM accounts"
+        args: tuple = ()
+        if role:
+            sql += " WHERE role = ?"
+            args = (role,)
+        return [dict(r) for r in self.conn.execute(sql + " ORDER BY username", args)]
+
+    def set_password(self, username: str, password_hash: str, salt: str, must_change: int) -> None:
+        self.conn.execute(
+            "UPDATE accounts SET password_hash = ?, salt = ?, must_change = ? WHERE username = ?",
+            (password_hash, salt, must_change, username),
+        )
+        self.conn.commit()
+
+    def touch_login(self, username: str, when: str) -> None:
+        self.conn.execute("UPDATE accounts SET last_login_at = ? WHERE username = ?", (when, username))
+        self.conn.commit()
+
+    # ---------- 令牌 ----------
+    def add_token(self, token_hash: str, username: str, role: str,
+                  issued_at: str, expires_at: str) -> None:
+        self.conn.execute(
+            "INSERT INTO tokens (token_hash, username, role, issued_at, expires_at)"
+            " VALUES (?,?,?,?,?)",
+            (token_hash, username, role, issued_at, expires_at),
+        )
+        self.conn.commit()
+
+    def get_token(self, token_hash: str) -> dict | None:
+        row = self.conn.execute(
+            "SELECT t.*, a.student_id, a.name, a.must_change FROM tokens t"
+            " LEFT JOIN accounts a ON a.username = t.username WHERE t.token_hash = ?",
+            (token_hash,),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def revoke_token(self, token_hash: str) -> None:
+        self.conn.execute("UPDATE tokens SET revoked = 1 WHERE token_hash = ?", (token_hash,))
+        self.conn.commit()
+
+    # ---------- 上报 ----------
+    def add_report(self, report: dict, student_id: str, received_at: str) -> bool:
+        """写入上报与其明细；report_id 重复时返回 False（靠主键去重）。"""
+        try:
+            self.conn.execute(
+                "INSERT INTO reports (report_id, student_id, course_id, course_version,"
+                " session_id, tier, period_from, period_to, schema_version, received_at, payload)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    report["report_id"], student_id, report["course_id"],
+                    report["course_version"], report["session_id"], report["tier"],
+                    report["period"]["from"], report["period"]["to"],
+                    report["schema_version"], received_at,
+                    json.dumps(report, ensure_ascii=False),
+                ),
+            )
+        except sqlite3.IntegrityError:
+            self.conn.rollback()
+            return False
+
+        for stat in report.get("kp_stats", []):
+            self.conn.execute(
+                "INSERT INTO kp_stats (report_id, kp_id, state, mastery_band, attempts,"
+                " correct_alone, correct_with_hint, wrong, hint_level_max, transfer_attempts,"
+                " transfer_correct, questions, questions_open, reviews_due, reviews_done, duration_s)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    report["report_id"], stat["kp_id"], stat["state"],
+                    stat.get("mastery_band"), stat.get("attempts", 0),
+                    stat.get("correct_alone", 0), stat.get("correct_with_hint", 0),
+                    stat.get("wrong", 0), stat.get("hint_level_max"),
+                    stat.get("transfer_attempts", 0), stat.get("transfer_correct", 0),
+                    stat.get("questions", 0), stat.get("questions_open", 0),
+                    stat.get("reviews_due", 0), stat.get("reviews_done", 0),
+                    stat.get("duration_s"),
+                ),
+            )
+            for mis in stat.get("misconceptions", []):
+                self.conn.execute(
+                    "INSERT INTO misconceptions (report_id, kp_id, code, count) VALUES (?,?,?,?)",
+                    (report["report_id"], stat["kp_id"], mis["code"], mis["count"]),
+                )
+        for gap in report.get("content_gaps", []):
+            self.conn.execute(
+                "INSERT INTO content_gaps (report_id, page_id, kp_id, count) VALUES (?,?,?,?)",
+                (report["report_id"], gap["page_id"], gap["kp_id"], gap["count"]),
+            )
+        self.conn.commit()
+        return True
+
+    def latest_per_student(self) -> list[dict]:
+        """每名学生、每个知识点只取 period_to 最新、同日期后到的一条。"""
+        sql = """
+            SELECT * FROM (
+                SELECT ks.report_id, ks.kp_id, ks.state, ks.mastery_band, ks.attempts,
+                       ks.correct_alone, ks.correct_with_hint, ks.wrong, ks.hint_level_max,
+                       ks.transfer_attempts, ks.transfer_correct, ks.questions,
+                       ks.questions_open, ks.reviews_due, ks.reviews_done, ks.duration_s,
+                       r.student_id, r.tier, r.period_to, r.received_at,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY r.student_id, ks.kp_id
+                           ORDER BY r.period_to DESC, r.received_at DESC
+                       ) AS rn
+                FROM kp_stats ks
+                JOIN reports r ON r.report_id = ks.report_id
+            )
+            WHERE rn = 1
+        """
+        rows = [dict(r) for r in self.conn.execute(sql)]
+        if not rows:
+            return rows
+        report_ids = tuple({r["report_id"] for r in rows})
+        placeholders = ",".join("?" * len(report_ids))
+        misc: dict[tuple[str, str], list[dict]] = {}
+        for m in self.conn.execute(
+            f"SELECT report_id, kp_id, code, count FROM misconceptions WHERE report_id IN ({placeholders})",
+            report_ids,
+        ):
+            misc.setdefault((m["report_id"], m["kp_id"]), []).append(
+                {"code": m["code"], "count": m["count"]}
+            )
+        for row in rows:
+            row["misconceptions"] = misc.get((row["report_id"], row["kp_id"]), [])
+        return rows
+
+    def content_gap_students(self) -> list[dict]:
+        sql = """
+            SELECT cg.page_id,
+                   COUNT(DISTINCT r.student_id) AS students,
+                   SUM(cg.count) AS mentions
+            FROM content_gaps cg
+            JOIN reports r ON r.report_id = cg.report_id
+            GROUP BY cg.page_id
+            ORDER BY cg.page_id
+        """
+        return [dict(r) for r in self.conn.execute(sql)]
+
+    # ---------- 其它 ----------
+    def add_issue(self, issue: dict) -> None:
+        self.conn.execute(
+            "INSERT INTO issues (issue_id, student_id, course_id, kp_id, question, context,"
+            " status, created_at) VALUES (?,?,?,?,?,?,?,?)",
+            (
+                issue["issue_id"], issue["student_id"], issue["course_id"], issue["kp_id"],
+                issue["question"], json.dumps(issue.get("context", {}), ensure_ascii=False),
+                issue["status"], issue["created_at"],
+            ),
+        )
+        self.conn.commit()
+
+    def list_issues(self, status: str) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT * FROM issues WHERE status = ? ORDER BY created_at", (status,)
+        )
+        out = []
+        for r in rows:
+            item = dict(r)
+            item["context"] = json.loads(item.get("context") or "{}")
+            out.append(item)
+        return out
+
+    def add_announcement(self, item: dict) -> None:
+        self.conn.execute(
+            "INSERT INTO announcements (id, course_id, title, body, tag, published_at)"
+            " VALUES (?,?,?,?,?,?)",
+            (item["id"], item["course_id"], item["title"], item["body"],
+             item.get("tag"), item["published_at"]),
+        )
+        self.conn.commit()
+
+    def list_announcements(self, course_id: str) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT * FROM announcements WHERE course_id = ? ORDER BY published_at DESC",
+            (course_id,),
+        )
+        return [dict(r) for r in rows]
+
+    def count_accounts(self) -> int:
+        return self.conn.execute("SELECT COUNT(*) FROM accounts").fetchone()[0]
+
+    def close(self) -> None:
+        self.conn.close()

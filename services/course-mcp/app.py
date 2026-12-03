@@ -1,26 +1,40 @@
-"""课程 MCP 服务的 mock 实现。
+"""课程 MCP 服务（mock 阶段）。
 
-报文校验以 contracts/report.schema.json 为准，服务端不重复定义字段；
-数据结构在内存里，重启即清空（真实实现见 README 的「换成 PostgreSQL」）。
+账号模型由老师导入花名册建立，学生用「学号 + 初始密码」登录；
+上报报文按 contracts/report.schema.json 校验；数据落 SQLite（换 PostgreSQL 只需换仓储实现）。
+
+启动时若库里没有任何账号，会用环境变量创建一个开发用教师账号并打印警告。
 """
 from __future__ import annotations
 
 import json
+import os
 import pathlib
-import secrets
-import time
 from collections import defaultdict
-from typing import Literal
 
 import jsonschema
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
+
+from security import (
+    hash_password,
+    hash_token,
+    new_initial_password,
+    new_token,
+    verify_password,
+)
+from store import SqliteStore, utcnow
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 REPORT_SCHEMA = json.loads((ROOT / "contracts" / "report.schema.json").read_text("utf8"))
 VALIDATOR = jsonschema.Draft7Validator(REPORT_SCHEMA)
 
-app = FastAPI(title="课程 MCP 服务（mock）", version="0.2.0")
+DB_PATH = os.environ.get("COURSE_MCP_DB", str(pathlib.Path(__file__).parent / "course-mcp.db"))
+TOKEN_TTL_HOURS = int(os.environ.get("COURSE_MCP_TOKEN_TTL_HOURS", "168"))
+ADMIN_USER = os.environ.get("COURSE_MCP_ADMIN_USER", "teacher")
+ADMIN_PASSWORD = os.environ.get("COURSE_MCP_ADMIN_PASSWORD", "Teacher@12345")
+MIN_PASSWORD_LENGTH = 8
 
 COURSE = {
     "course_id": "RAG",
@@ -29,11 +43,6 @@ COURSE = {
     "migration_required": False,
     "report_schema_version": "report.v0.2",
 }
-ANNOUNCEMENTS = [
-    {"id": "ANN-001", "title": "第一节已发布", "body": "请按 warm-up 提示开始。", "tag": "v0.1.0"}
-]
-
-TOKEN_TTL_SECONDS = 7 * 24 * 3600
 
 # 班级视图阈值（任务书 4.4，老师可改）
 MIN_SAMPLE = 5
@@ -41,21 +50,49 @@ UNMASTERED_RATIO = 0.6
 HINT_GAP = 0.25
 MISCONCEPTION_SHARE = 0.30
 CONTENT_GAP_STUDENTS = 3
-
-INVITES: dict[str, tuple[str, str]] = {
-    "INV-ALPHA": ("2026101", "student"),
-    "INV-BETA": ("2026102", "student"),
-    "INV-TEACHER": ("T-001", "teacher"),
-}
-TOKENS: dict[str, dict] = {}
-REPORTS: dict[str, dict] = {}
-ISSUES: list[dict] = []
 STATE_ORDER = ["unseen", "gap", "partial", "transfer"]
 
+app = FastAPI(title="课程 MCP 服务", version="0.3.0")
+store = SqliteStore(DB_PATH)
+bearer_scheme = HTTPBearer(auto_error=False, description="登录接口返回的 token")
 
-class RegisterIn(BaseModel):
+
+# ---------- 启动：种子数据 ----------
+def bootstrap() -> None:
+    if store.count_accounts():
+        return
+    password_hash, salt = hash_password(ADMIN_PASSWORD)
+    store.create_account(
+        username=ADMIN_USER, role="teacher", student_id=None, name="教师",
+        class_name=None, password_hash=password_hash, salt=salt,
+        must_change=0, source="bootstrap",
+    )
+    print(f"[dev] 已创建教师账号 {ADMIN_USER} / {ADMIN_PASSWORD}，首次登录需改密", flush=True)
+
+
+bootstrap()
+
+
+# ---------- 入参 ----------
+class LoginIn(BaseModel):
+    username: str = Field(min_length=1)
+    password: str = Field(min_length=1)
+
+
+class PasswordIn(BaseModel):
+    old_password: str
+    new_password: str = Field(min_length=MIN_PASSWORD_LENGTH)
+
+
+class RosterRow(BaseModel):
     student_id: str = Field(min_length=2)
-    invite_code: str
+    name: str = Field(min_length=1)
+    class_name: str | None = None
+
+
+class RosterIn(BaseModel):
+    students: list[RosterRow] = Field(min_length=1)
+    reset_existing: bool = False
 
 
 class IssueIn(BaseModel):
@@ -66,19 +103,25 @@ class IssueIn(BaseModel):
 
 
 # ---------- 鉴权 ----------
-
-def current_user(authorization: str | None = Header(default=None)) -> dict:
-    if not authorization or not authorization.startswith("Bearer "):
+def current_user_raw(cred: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)) -> dict:
+    """只校验令牌本身；首次登录未改密的拦截在 current_user 里。"""
+    if cred is None or not cred.credentials:
         raise HTTPException(status_code=401, detail="AUTH-401-01 缺少 token")
-    token = authorization.removeprefix("Bearer ").strip()
-    record = TOKENS.get(token)
+    token_hash = hash_token(cred.credentials.strip())
+    record = store.get_token(token_hash)
     if not record:
         raise HTTPException(status_code=401, detail="AUTH-401-01 token 无效")
     if record["revoked"]:
         raise HTTPException(status_code=401, detail="AUTH-401-03 token 已吊销")
-    if record["expires_at"] < time.time():
+    if record["expires_at"] <= utcnow():
         raise HTTPException(status_code=401, detail="AUTH-401-02 token 已过期")
-    return record
+    return {**record, "_token_hash": token_hash}
+
+
+def current_user(user: dict = Depends(current_user_raw)) -> dict:
+    if user.get("must_change"):
+        raise HTTPException(status_code=403, detail="AUTH-403-05 请先修改初始密码")
+    return user
 
 
 def require_role(role: str):
@@ -89,42 +132,146 @@ def require_role(role: str):
     return _dep
 
 
-def _issue_token(student_id: str, role: str) -> str:
-    token = secrets.token_urlsafe(24)
-    TOKENS[token] = {
-        "student_id": student_id,
-        "role": role,
-        "issued_at": time.time(),
-        "expires_at": time.time() + TOKEN_TTL_SECONDS,
-        "revoked": False,
+# ---------- 账号 ----------
+@app.post("/auth/login")
+def login(body: LoginIn) -> dict:
+    account = store.get_account(body.username)
+    if not account or not verify_password(body.password, account["password_hash"], account["salt"]):
+        raise HTTPException(status_code=401, detail="AUTH-401-04 用户名或密码错误")
+    token = new_token()
+    issued = utcnow()
+    expires = _plus_hours(issued, TOKEN_TTL_HOURS)
+    store.add_token(hash_token(token), account["username"], account["role"], issued, expires)
+    store.touch_login(account["username"], issued)
+    return {
+        "token": token,
+        "role": account["role"],
+        "username": account["username"],
+        "student_id": account["student_id"],
+        "name": account["name"],
+        "must_change_password": bool(account["must_change"]),
+        "expires_at": expires,
     }
-    return token
 
 
-def _json_path(err: jsonschema.ValidationError) -> str:
-    parts = [str(p) for p in err.absolute_path]
-    return ".".join(parts) or "<root>"
-
-
-# ---------- 接口 ----------
-
-@app.post("/auth/register")
-def register(body: RegisterIn) -> dict:
-    entry = INVITES.pop(body.invite_code, None)
-    if not entry:
-        raise HTTPException(status_code=403, detail="AUTH-403-02 邀请码无效或已使用")
-    if entry[0] != body.student_id:
-        raise HTTPException(status_code=403, detail="AUTH-403-03 学号与邀请码不匹配")
-    return {"token": _issue_token(*entry), "role": entry[1], "student_id": entry[0]}
+@app.post("/auth/password")
+def change_password(body: PasswordIn, user: dict = Depends(current_user_raw)) -> dict:
+    account = store.get_account(user["username"])
+    if not verify_password(body.old_password, account["password_hash"], account["salt"]):
+        raise HTTPException(status_code=401, detail="AUTH-401-04 原密码错误")
+    if body.old_password == body.new_password:
+        raise HTTPException(status_code=422, detail="DATA-422-05 新密码不能与原密码相同")
+    password_hash, salt = hash_password(body.new_password)
+    store.set_password(user["username"], password_hash, salt, must_change=0)
+    return {"ok": True, "username": user["username"]}
 
 
 @app.post("/auth/revoke")
-def revoke(user: dict = Depends(current_user), authorization: str | None = Header(default=None)) -> dict:
-    token = authorization.removeprefix("Bearer ").strip()
-    TOKENS[token]["revoked"] = True
-    return {"revoked": True, "student_id": user["student_id"]}
+def revoke(user: dict = Depends(current_user_raw)) -> dict:
+    store.revoke_token(user["_token_hash"])
+    return {"revoked": True, "username": user["username"]}
 
 
+# ---------- 花名册（教师） ----------
+@app.post("/admin/roster")
+def import_roster(body: RosterIn, user: dict = Depends(require_role("teacher"))) -> dict:
+    """导入花名册（JSON）：按学号建账号，返回一次性初始密码。"""
+    return _import_rows([row.model_dump() for row in body.students], body.reset_existing)
+
+
+@app.post("/admin/roster/csv")
+async def import_roster_csv(request: Request, reset_existing: bool = False,
+                            user: dict = Depends(require_role("teacher"))) -> dict:
+    """导入花名册（CSV 原文）。
+
+    表头支持中英文两种写法，例如：学号,姓名,班级 或 student_id,name,class_name
+    直接 `curl --data-binary @花名册.csv` 即可，不需要 multipart。
+    """
+    raw = (await request.body()).decode("utf-8-sig")
+    return _import_rows(_parse_roster_csv(raw), reset_existing)
+
+
+def _parse_roster_csv(raw: str) -> list[dict]:
+    import csv
+    import io
+
+    aliases = {
+        "student_id": {"student_id", "学号", "id"},
+        "name": {"name", "姓名", "名字"},
+        "class_name": {"class_name", "班级", "班"},
+    }
+    reader = csv.DictReader(io.StringIO(raw))
+    if not reader.fieldnames:
+        raise HTTPException(status_code=422, detail="DATA-422-06 CSV 为空或缺少表头")
+    mapping = {}
+    for field in reader.fieldnames:
+        key = (field or "").strip().lower()
+        for target, names in aliases.items():
+            if key in names:
+                mapping[field] = target
+    if "student_id" not in mapping.values() or "name" not in mapping.values():
+        raise HTTPException(status_code=422,
+                            detail="DATA-422-06 CSV 表头需包含「学号」与「姓名」")
+    rows = []
+    for line in reader:
+        item = {mapping[k]: (v or "").strip() for k, v in line.items() if k in mapping}
+        if not item.get("student_id"):
+            continue
+        rows.append({"student_id": item["student_id"],
+                     "name": item.get("name") or item["student_id"],
+                     "class_name": item.get("class_name")})
+    if not rows:
+        raise HTTPException(status_code=422, detail="DATA-422-06 CSV 里没有有效数据行")
+    return rows
+
+
+def _import_rows(rows: list[dict], reset_existing: bool) -> dict:
+    created, reset, skipped = [], [], []
+    for row in rows:
+        existing = store.get_account(row["student_id"])
+        if existing:
+            if not reset_existing:
+                skipped.append({"student_id": row["student_id"], "reason": "已存在"})
+                continue
+            password = new_initial_password()
+            password_hash, salt = hash_password(password)
+            store.set_password(row["student_id"], password_hash, salt, must_change=1)
+            reset.append({"student_id": row["student_id"], "username": row["student_id"],
+                          "initial_password": password})
+            continue
+        password = new_initial_password()
+        password_hash, salt = hash_password(password)
+        store.create_account(
+            username=row["student_id"], role="student", student_id=row["student_id"],
+            name=row.get("name"), class_name=row.get("class_name"), password_hash=password_hash,
+            salt=salt, must_change=1, source="roster",
+        )
+        created.append({"student_id": row["student_id"], "username": row["student_id"],
+                        "name": row.get("name"), "initial_password": password})
+    return {
+        "created": created,
+        "reset": reset,
+        "skipped": skipped,
+        "note": "初始密码只在此处返回一次，请导出后发给学生；学生首次登录必须改密。",
+    }
+
+
+@app.get("/admin/roster")
+def list_roster(user: dict = Depends(require_role("teacher"))) -> dict:
+    rows = []
+    for acc in store.list_accounts("student"):
+        rows.append({
+            "student_id": acc["student_id"],
+            "username": acc["username"],
+            "name": acc["name"],
+            "class_name": acc["class_name"],
+            "must_change_password": bool(acc["must_change"]),
+            "last_login_at": acc["last_login_at"],
+        })
+    return {"students": rows, "total": len(rows)}
+
+
+# ---------- 工具 ----------
 @app.get("/tools/get_course_version")
 def get_course_version(course_id: str = "RAG", user: dict = Depends(current_user)) -> dict:
     if course_id != COURSE["course_id"]:
@@ -134,142 +281,148 @@ def get_course_version(course_id: str = "RAG", user: dict = Depends(current_user
 
 @app.get("/tools/get_announcements")
 def get_announcements(course_id: str = "RAG", user: dict = Depends(current_user)) -> dict:
-    return {"course_id": course_id, "announcements": ANNOUNCEMENTS}
+    return {"course_id": course_id, "announcements": store.list_announcements(course_id)}
 
 
 @app.post("/tools/report_progress")
 def report_progress(body: dict, user: dict = Depends(require_role("student"))) -> dict:
-    """报文以契约校验：多一个字段、少一个必填字段都会被拒。"""
     try:
         VALIDATOR.validate(body)
     except jsonschema.ValidationError as err:
-        raise HTTPException(
-            status_code=422,
-            detail=f"DATA-422-01 {_json_path(err)}: {err.message}",
-        )
+        path = ".".join(str(p) for p in err.absolute_path) or "<root>"
+        raise HTTPException(status_code=422, detail=f"DATA-422-01 {path}: {err.message}")
 
-    report_id = body["report_id"]
-    if report_id in REPORTS:
-        return {"accepted": 0, "rejected": 1, "errors": ["DATA-409-01 report_id 重复"]}
-    if body["course_version"] != COURSE["latest_tag"]:
-        return {"accepted": 0, "rejected": 1, "errors": ["DATA-422-03 课程版本不匹配"]}
     if body["course_id"] != COURSE["course_id"]:
         return {"accepted": 0, "rejected": 1, "errors": ["DATA-422-04 课程不存在"]}
-
-    REPORTS[report_id] = {
-        "student_id": user["student_id"],
-        "seq": len(REPORTS),
-        "report": body,
-    }
+    if body["course_version"] != COURSE["latest_tag"]:
+        return {"accepted": 0, "rejected": 1, "errors": ["DATA-422-03 课程版本不匹配"]}
+    if not store.add_report(body, user["student_id"], utcnow()):
+        return {"accepted": 0, "rejected": 1, "errors": ["DATA-409-01 report_id 重复"]}
     return {"accepted": 1, "rejected": 0, "errors": []}
 
 
 @app.post("/tools/report_issue")
 def report_issue(body: IssueIn, user: dict = Depends(require_role("student"))) -> dict:
-    issue = {
-        "issue_id": f"ISS-{len(ISSUES) + 1:03d}",
+    issue_id = f"ISS-{int(_now_epoch()):06d}"
+    store.add_issue({
+        "issue_id": issue_id,
         "student_id": user["student_id"],
-        **body.model_dump(),
+        "course_id": body.course_id,
+        "kp_id": body.kp_id,
+        "question": body.question,
+        "context": body.context,
         "status": "pending",
-    }
-    ISSUES.append(issue)
-    return {"issue_id": issue["issue_id"], "eta": "一个工作日内"}
-
-
-def _latest_per_student() -> dict[str, dict[str, tuple]]:
-    """每个知识点下，每名学生取 (period_to, seq) 最大的一条。"""
-    latest: dict[str, dict[str, tuple]] = defaultdict(dict)
-    for item in REPORTS.values():
-        report = item["report"]
-        rank_date = f"{report['period']['to']}|{item['seq']:06d}"
-        for stat in report["kp_stats"]:
-            current = latest[stat["kp_id"]].get(item["student_id"])
-            if current is None or rank_date > current[0]:
-                latest[stat["kp_id"]][item["student_id"]] = (rank_date, stat, report["tier"])
-    return latest
+        "created_at": utcnow(),
+    })
+    return {"issue_id": issue_id, "eta": "一个工作日内"}
 
 
 @app.get("/tools/get_class_view")
 def get_class_view(course_id: str = "RAG", user: dict = Depends(require_role("teacher"))) -> dict:
-    latest = _latest_per_student()
-    rows = []
-    for kp_id, per_student in sorted(latest.items()):
-        n = len(per_student)
+    rows = store.latest_per_student()
+    per_kp: dict[str, list[dict]] = defaultdict(list)
+    for row in rows:
+        per_kp[row["kp_id"]].append(row)
+
+    kp_stats = []
+    for kp_id in sorted(per_kp):
+        group = per_kp[kp_id]
+        n = len(group)
         if n < MIN_SAMPLE:
-            rows.append({"kp_id": kp_id, "students": n, "suppressed": True})
+            kp_stats.append({"kp_id": kp_id, "students": n, "suppressed": True})
             continue
 
         dist = {s: 0 for s in STATE_ORDER}
-        for _rank, stat, _tier in per_student.values():
-            dist[stat["state"]] += 1
+        for row in group:
+            dist[row["state"]] = dist.get(row["state"], 0) + 1
 
-        standard = [s for _r, s, tier in per_student.values() if tier == "standard"]
+        standard = [r for r in group if r["tier"] == "standard"]
         alone_rate = _rate(standard, "correct_alone")
         hint_rate = _rate(standard, "correct_with_hint")
-        unmastered_ratio = round((dist["gap"] + dist["unseen"]) / n, 3)
+        unmastered = round((dist["gap"] + dist["unseen"]) / n, 3)
 
-        mis_share = defaultdict(int)
-        for _r, stat, _t in per_student.values():
-            for code in {m["code"] for m in stat.get("misconceptions", [])}:
-                mis_share[code] += 1
+        by_code: dict[str, int] = defaultdict(int)
+        for row in group:
+            for code in {m["code"] for m in row["misconceptions"]}:
+                by_code[code] += 1
         misconceptions = [
             {"code": code, "students": cnt, "share": round(cnt / n, 3)}
-            for code, cnt in sorted(mis_share.items(), key=lambda kv: -kv[1])
+            for code, cnt in sorted(by_code.items(), key=lambda kv: -kv[1])
         ]
 
         markers = []
-        if unmastered_ratio >= UNMASTERED_RATIO:
+        if unmastered >= UNMASTERED_RATIO:
             markers.append("unmastered_high")
         if alone_rate is not None and hint_rate is not None and hint_rate - alone_rate >= HINT_GAP:
             markers.append("hint_dependent")
         if any(m["share"] >= MISCONCEPTION_SHARE for m in misconceptions):
             markers.append("misconception_common")
 
-        rows.append({
+        kp_stats.append({
             "kp_id": kp_id,
             "students": n,
             "suppressed": False,
             "distribution": dist,
-            "unmastered_ratio": unmastered_ratio,
+            "unmastered_ratio": unmastered,
             "correct_alone_rate": alone_rate,
             "correct_with_hint_rate": hint_rate,
             "misconceptions": misconceptions,
             "markers": markers,
         })
 
+    gaps = [
+        g for g in store.content_gap_students() if g["students"] >= CONTENT_GAP_STUDENTS
+    ]
     return {
         "course_id": course_id,
         "min_sample": MIN_SAMPLE,
-        "kp_stats": rows,
-        "content_gaps": _content_gaps(),
+        "kp_stats": kp_stats,
+        "content_gaps": gaps,
     }
-
-
-def _rate(stats: list[dict], field: str) -> float | None:
-    total = sum(s.get(field, 0) + s.get("wrong", 0) for s in stats)
-    if total == 0:
-        return None
-    return round(sum(s.get(field, 0) for s in stats) / total, 3)
-
-
-def _content_gaps() -> list[dict]:
-    """同一页面被 3 名以上学生报「找不到答案」时列出。"""
-    pages: dict[str, set] = defaultdict(set)
-    for item in REPORTS.values():
-        for gap in item["report"].get("content_gaps", []):
-            pages[gap["page_id"]].add(item["student_id"])
-    return [
-        {"page_id": page, "students": len(ids)}
-        for page, ids in sorted(pages.items())
-        if len(ids) >= CONTENT_GAP_STUDENTS
-    ]
 
 
 @app.get("/tools/list_issues")
 def list_issues(status: str = "pending", user: dict = Depends(require_role("teacher"))) -> dict:
-    return {"issues": [i for i in ISSUES if i["status"] == status]}
+    return {"issues": store.list_issues(status)}
 
 
+# ---------- 运维 ----------
 @app.get("/healthz")
 def healthz() -> dict:
-    return {"ok": True, "reports": len(REPORTS), "tokens": len(TOKENS)}
+    return {"ok": True}
+
+
+@app.get("/readyz")
+def readyz() -> dict:
+    checks = {}
+    try:
+        store.conn.execute("SELECT 1").fetchone()
+        checks["database"] = "ok"
+    except Exception as exc:  # pragma: no cover - 只有库坏了才会走到
+        checks["database"] = f"error: {exc}"
+    checks["contracts"] = "ok" if REPORT_SCHEMA.get("properties") else "error"
+    ok = all(v == "ok" for v in checks.values())
+    if not ok:
+        raise HTTPException(status_code=503, detail={"status": "not ready", "checks": checks})
+    return {"status": "ready", "checks": checks}
+
+
+# ---------- 工具函数 ----------
+def _rate(rows: list[dict], field: str) -> float | None:
+    total = sum((r.get(field) or 0) + (r.get("wrong") or 0) for r in rows)
+    if total == 0:
+        return None
+    return round(sum((r.get(field) or 0) for r in rows) / total, 3)
+
+
+def _plus_hours(iso: str, hours: int) -> str:
+    from datetime import datetime, timedelta
+
+    base = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    return (base + timedelta(hours=hours)).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def _now_epoch() -> float:
+    import time
+
+    return time.time()
