@@ -267,5 +267,46 @@ class SqliteStore:
     def count_accounts(self) -> int:
         return self.conn.execute("SELECT COUNT(*) FROM accounts").fetchone()[0]
 
+    # ---------- 数据主体权利（导出 / 删除） ----------
+    def export_student(self, student_id: str) -> dict | None:
+        account = self.conn.execute(
+            "SELECT student_id, username, name, class_name, source, created_at, last_login_at"
+            " FROM accounts WHERE student_id = ?", (student_id,)
+        ).fetchone()
+        if not account:
+            return None
+        reports = [
+            json.loads(r["payload"]) for r in self.conn.execute(
+                "SELECT payload FROM reports WHERE student_id = ? ORDER BY received_at",
+                (student_id,))
+        ]
+        issues = [dict(r) for r in self.conn.execute(
+            "SELECT issue_id, course_id, kp_id, question, status, created_at"
+            " FROM issues WHERE student_id = ? ORDER BY created_at", (student_id,))]
+        return {"student": dict(account), "reports": reports, "issues": issues}
+
+    def delete_student_data(self, student_id: str) -> dict:
+        counts = {}
+        report_ids = [r["report_id"] for r in self.conn.execute(
+            "SELECT report_id FROM reports WHERE student_id = ?", (student_id,))]
+        for table in ("misconceptions", "content_gaps", "kp_stats"):
+            n = 0
+            for rid in report_ids:
+                cur = self.conn.execute(f"DELETE FROM {table} WHERE report_id = ?", (rid,))
+                n += cur.rowcount
+            counts[table] = n
+        counts["reports"] = self.conn.execute(
+            "DELETE FROM reports WHERE student_id = ?", (student_id,)).rowcount
+        counts["issues"] = self.conn.execute(
+            "DELETE FROM issues WHERE student_id = ?", (student_id,)).rowcount
+        self.conn.commit()
+        return counts
+
+    def delete_account(self, username: str) -> bool:
+        self.conn.execute("DELETE FROM tokens WHERE username = ?", (username,))
+        cur = self.conn.execute("DELETE FROM accounts WHERE username = ?", (username,))
+        self.conn.commit()
+        return cur.rowcount > 0
+
     def close(self) -> None:
         self.conn.close()

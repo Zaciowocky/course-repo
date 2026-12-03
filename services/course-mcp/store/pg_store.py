@@ -288,6 +288,49 @@ class PgStore:
             cur.execute(f"DELETE FROM {table}")
         cur.close()
 
+    # ---------- 数据主体权利（导出 / 删除） ----------
+    def export_student(self, student_id: str) -> dict | None:
+        cur = self.conn.cursor()
+        cur.execute(
+            "SELECT student_id, username, name, class_name, source, created_at, last_login_at"
+            " FROM accounts WHERE student_id = %s", (student_id,))
+        accounts = _rows(cur)
+        if not accounts:
+            cur.close()
+            return None
+        cur.execute("SELECT payload FROM reports WHERE student_id = %s ORDER BY received_at",
+                    (student_id,))
+        reports = [json.loads(r["payload"]) for r in _rows(cur)]
+        cur.execute(
+            "SELECT issue_id, course_id, kp_id, question, status, created_at"
+            " FROM issues WHERE student_id = %s ORDER BY created_at", (student_id,))
+        issues = _rows(cur)
+        cur.close()
+        return {"student": accounts[0], "reports": reports, "issues": issues}
+
+    def delete_student_data(self, student_id: str) -> dict:
+        cur = self.conn.cursor()
+        counts = {}
+        for table in ("misconceptions", "content_gaps", "kp_stats"):
+            cur.execute(
+                f"DELETE FROM {table} WHERE report_id IN"
+                " (SELECT report_id FROM reports WHERE student_id = %s)", (student_id,))
+            counts[table] = cur.rowcount
+        cur.execute("DELETE FROM reports WHERE student_id = %s", (student_id,))
+        counts["reports"] = cur.rowcount
+        cur.execute("DELETE FROM issues WHERE student_id = %s", (student_id,))
+        counts["issues"] = cur.rowcount
+        cur.close()
+        return counts
+
+    def delete_account(self, username: str) -> bool:
+        cur = self.conn.cursor()
+        cur.execute("DELETE FROM tokens WHERE username = %s", (username,))
+        cur.execute("DELETE FROM accounts WHERE username = %s", (username,))
+        deleted = cur.rowcount > 0
+        cur.close()
+        return deleted
+
     def close(self) -> None:
         self.conn.close()
 

@@ -30,6 +30,12 @@ admin_tools:
     request:  {}
     response: {students: array, total: integer}
 
+data_rights:
+  export: 学生可导出自己的账号信息、全部上报原文与求助记录；教师可代导出
+  delete_data: 学生可清空自己的学习数据，账号保留
+  delete_account: 学生可连账号一起删，令牌立即失效；教师可代删
+  note: 删除为物理删除，班级视图随之少一人
+
 student_tools:
   - name: get_course_version
     request:  {course_id: string}
@@ -77,5 +83,7 @@ errors:
     meaning: 课程版本不匹配
   - code: DATA-422-06
     meaning: 花名册 CSV 格式不正确
+  - code: DATA-404-02
+    meaning: 学生不存在
   - code: DATA-409-01
     meaning: report_id 重复

@@ -623,6 +623,48 @@ def mcp_endpoint(body: dict, user: dict = Depends(current_user)):
     return _jsonrpc_error(request_id, -32601, f"Method not found: {method}")
 
 
+# ---------- 数据主体权利（导出 / 删除） ----------
+@app.get("/me/export")
+def export_my_data(user: dict = Depends(require_role("student"))) -> dict:
+    """学生导出自己的全部数据：账号信息、所有上报原文、求助记录。"""
+    data = store.export_student(user["student_id"])
+    if data is None:
+        raise HTTPException(status_code=404, detail="DATA-404-02 学生不存在")
+    return data
+
+
+@app.post("/me/delete-data")
+def delete_my_learning_data(user: dict = Depends(require_role("student"))) -> dict:
+    """只删学习数据（上报与求助），保留账号，用于「清空我的学习记录」。"""
+    counts = store.delete_student_data(user["student_id"])
+    return {"deleted": counts, "note": "账号保留，学习数据已删除且不可恢复。"}
+
+
+@app.delete("/me")
+def delete_my_account(user: dict = Depends(require_role("student"))) -> dict:
+    """连账号一起删：先清学习数据，再删账号与令牌。"""
+    counts = store.delete_student_data(user["student_id"])
+    removed = store.delete_account(user["username"])
+    return {"deleted": counts, "account_removed": removed}
+
+
+@app.get("/admin/students/{student_id}/export")
+def admin_export_student(student_id: str, user: dict = Depends(require_role("teacher"))) -> dict:
+    data = store.export_student(student_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="DATA-404-02 学生不存在")
+    return data
+
+
+@app.delete("/admin/students/{student_id}")
+def admin_delete_student(student_id: str, user: dict = Depends(require_role("teacher"))) -> dict:
+    counts = store.delete_student_data(student_id)
+    removed = store.delete_account(student_id)
+    if not removed:
+        raise HTTPException(status_code=404, detail="DATA-404-02 学生不存在")
+    return {"deleted": counts, "account_removed": True}
+
+
 # ---------- 运维 ----------
 @app.get("/healthz")
 def healthz() -> dict:
