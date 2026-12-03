@@ -14,6 +14,7 @@ from collections import defaultdict
 
 import jsonschema
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
@@ -280,53 +281,59 @@ def list_roster(user: dict = Depends(require_role("teacher"))) -> dict:
 
 
 # ---------- 工具 ----------
-@app.get("/tools/get_course_version")
-def get_course_version(course_id: str = "RAG", user: dict = Depends(current_user)) -> dict:
+# ---------- 工具逻辑（REST 与 MCP 共用） ----------
+def _require(user: dict, role: str) -> None:
+    if user["role"] != role:
+        raise HTTPException(status_code=403, detail="AUTH-403-01 越权访问")
+
+
+def tool_get_course_version(course_id: str, user: dict) -> dict:
     if course_id != COURSE["course_id"]:
         raise HTTPException(status_code=404, detail="DATA-404-01 课程不存在")
     return dict(COURSE)
 
 
-@app.get("/tools/get_announcements")
-def get_announcements(course_id: str = "RAG", user: dict = Depends(current_user)) -> dict:
+def tool_get_announcements(course_id: str, user: dict) -> dict:
     return {"course_id": course_id, "announcements": store.list_announcements(course_id)}
 
 
-@app.post("/tools/report_progress")
-def report_progress(body: dict, user: dict = Depends(require_role("student"))) -> dict:
+def tool_report_progress(report: dict, user: dict) -> dict:
+    _require(user, "student")
     try:
-        VALIDATOR.validate(body)
+        VALIDATOR.validate(report)
     except jsonschema.ValidationError as err:
         path = ".".join(str(p) for p in err.absolute_path) or "<root>"
         raise HTTPException(status_code=422, detail=f"DATA-422-01 {path}: {err.message}")
-
-    if body["course_id"] != COURSE["course_id"]:
+    if report["course_id"] != COURSE["course_id"]:
         return {"accepted": 0, "rejected": 1, "errors": ["DATA-422-04 课程不存在"]}
-    if body["course_version"] != COURSE["latest_tag"]:
+    if report["course_version"] != COURSE["latest_tag"]:
         return {"accepted": 0, "rejected": 1, "errors": ["DATA-422-03 课程版本不匹配"]}
-    if not store.add_report(body, user["student_id"], utcnow()):
+    if not store.add_report(report, user["student_id"], utcnow()):
         return {"accepted": 0, "rejected": 1, "errors": ["DATA-409-01 report_id 重复"]}
     return {"accepted": 1, "rejected": 0, "errors": []}
 
 
-@app.post("/tools/report_issue")
-def report_issue(body: IssueIn, user: dict = Depends(require_role("student"))) -> dict:
+def tool_report_issue(body: dict, user: dict) -> dict:
+    _require(user, "student")
+    question = (body.get("question") or "").strip()
+    if not question:
+        raise HTTPException(status_code=422, detail="DATA-422-07 question 不能为空")
     issue_id = f"ISS-{int(_now_epoch()):06d}"
     store.add_issue({
         "issue_id": issue_id,
         "student_id": user["student_id"],
-        "course_id": body.course_id,
-        "kp_id": body.kp_id,
-        "question": body.question,
-        "context": body.context,
+        "course_id": body.get("course_id", COURSE["course_id"]),
+        "kp_id": body.get("kp_id", ""),
+        "question": question,
+        "context": body.get("context") or {},
         "status": "pending",
         "created_at": utcnow(),
     })
     return {"issue_id": issue_id, "eta": "一个工作日内"}
 
 
-@app.get("/tools/get_class_view")
-def get_class_view(course_id: str = "RAG", user: dict = Depends(require_role("teacher"))) -> dict:
+def tool_get_class_view(course_id: str, user: dict) -> dict:
+    _require(user, "teacher")
     rows = store.latest_per_student()
     per_kp: dict[str, list[dict]] = defaultdict(list)
     for row in rows:
@@ -378,9 +385,7 @@ def get_class_view(course_id: str = "RAG", user: dict = Depends(require_role("te
             "markers": markers,
         })
 
-    gaps = [
-        g for g in store.content_gap_students() if g["students"] >= CONTENT_GAP_STUDENTS
-    ]
+    gaps = [g for g in store.content_gap_students() if g["students"] >= CONTENT_GAP_STUDENTS]
     return {
         "course_id": course_id,
         "min_sample": MIN_SAMPLE,
@@ -389,9 +394,233 @@ def get_class_view(course_id: str = "RAG", user: dict = Depends(require_role("te
     }
 
 
+def tool_list_issues(status: str, user: dict) -> dict:
+    _require(user, "teacher")
+    return {"issues": store.list_issues(status)}
+
+
+def tool_import_roster(students: list[dict], reset_existing: bool, user: dict) -> dict:
+    _require(user, "teacher")
+    return _import_rows(students, reset_existing)
+
+
+def tool_list_roster(user: dict) -> dict:
+    _require(user, "teacher")
+    rows = []
+    for acc in store.list_accounts("student"):
+        rows.append({
+            "student_id": acc["student_id"],
+            "username": acc["username"],
+            "name": acc["name"],
+            "class_name": acc["class_name"],
+            "must_change_password": bool(acc["must_change"]),
+            "last_login_at": acc["last_login_at"],
+        })
+    return {"students": rows, "total": len(rows)}
+
+
+# ---------- REST ----------
+@app.get("/tools/get_course_version")
+def get_course_version(course_id: str = "RAG", user: dict = Depends(current_user)) -> dict:
+    return tool_get_course_version(course_id, user)
+
+
+@app.get("/tools/get_announcements")
+def get_announcements(course_id: str = "RAG", user: dict = Depends(current_user)) -> dict:
+    return tool_get_announcements(course_id, user)
+
+
+@app.post("/tools/report_progress")
+def report_progress(body: dict, user: dict = Depends(require_role("student"))) -> dict:
+    return tool_report_progress(body, user)
+
+
+@app.post("/tools/report_issue")
+def report_issue(body: IssueIn, user: dict = Depends(require_role("student"))) -> dict:
+    return tool_report_issue(body.model_dump(), user)
+
+
+@app.get("/tools/get_class_view")
+def get_class_view(course_id: str = "RAG", user: dict = Depends(require_role("teacher"))) -> dict:
+    return tool_get_class_view(course_id, user)
+
+
 @app.get("/tools/list_issues")
 def list_issues(status: str = "pending", user: dict = Depends(require_role("teacher"))) -> dict:
-    return {"issues": store.list_issues(status)}
+    return tool_list_issues(status, user)
+
+
+# ---------- MCP（JSON-RPC 2.0 over HTTP） ----------
+TOOL_SPECS: dict[str, dict] = {
+    "get_course_version": {
+        "description": "取课程当前版本、变更说明与应使用的上报格式版本",
+        "roles": ("student", "teacher"),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"course_id": {"type": "string", "default": "RAG"}},
+            "additionalProperties": False,
+        },
+        "handler": lambda args, user: tool_get_course_version(args.get("course_id", "RAG"), user),
+    },
+    "get_announcements": {
+        "description": "取课程公告",
+        "roles": ("student", "teacher"),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"course_id": {"type": "string", "default": "RAG"}},
+            "additionalProperties": False,
+        },
+        "handler": lambda args, user: tool_get_announcements(args.get("course_id", "RAG"), user),
+    },
+    "report_progress": {
+        "description": "上报一节课的学习统计，报文按 report.schema.json 校验",
+        "roles": ("student",),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"report": {"type": "object", "description": "report.v0.2 报文"}},
+            "required": ["report"],
+            "additionalProperties": False,
+        },
+        "handler": lambda args, user: tool_report_progress(args["report"], user),
+    },
+    "report_issue": {
+        "description": "学生主动求助，教师可在 list_issues 看到",
+        "roles": ("student",),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "course_id": {"type": "string", "default": "RAG"},
+                "kp_id": {"type": "string"},
+                "question": {"type": "string"},
+                "context": {"type": "object"},
+            },
+            "required": ["kp_id", "question"],
+            "additionalProperties": False,
+        },
+        "handler": lambda args, user: tool_report_issue(args, user),
+    },
+    "get_class_view": {
+        "description": "班级视图：分档分布、未掌握比例、共性误区与内容缺口（少于 5 人抑制）",
+        "roles": ("teacher",),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"course_id": {"type": "string", "default": "RAG"}},
+            "additionalProperties": False,
+        },
+        "handler": lambda args, user: tool_get_class_view(args.get("course_id", "RAG"), user),
+    },
+    "list_issues": {
+        "description": "列出学生求助",
+        "roles": ("teacher",),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"status": {"type": "string", "enum": ["pending", "resolved"]}},
+            "additionalProperties": False,
+        },
+        "handler": lambda args, user: tool_list_issues(args.get("status", "pending"), user),
+    },
+    "import_roster": {
+        "description": "导入花名册，按学号建账号并返回一次性初始密码",
+        "roles": ("teacher",),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "student_id": {"type": "string"},
+                            "name": {"type": "string"},
+                            "class_name": {"type": "string"},
+                        },
+                        "required": ["student_id", "name"],
+                    },
+                },
+                "reset_existing": {"type": "boolean", "default": False},
+            },
+            "required": ["students"],
+            "additionalProperties": False,
+        },
+        "handler": lambda args, user: tool_import_roster(
+            args["students"], bool(args.get("reset_existing", False)), user),
+    },
+    "list_roster": {
+        "description": "列出花名册与登录状态",
+        "roles": ("teacher",),
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "handler": lambda args, user: tool_list_roster(user),
+    },
+}
+
+PROTOCOL_VERSION = "2025-06-18"
+
+
+def _jsonrpc_error(request_id, code: int, message: str) -> dict:
+    return {"jsonrpc": "2.0", "id": request_id, "error": {"code": code, "message": message}}
+
+
+def _tools_for(user: dict) -> list[dict]:
+    return [
+        {"name": name, "description": spec["description"], "inputSchema": spec["inputSchema"]}
+        for name, spec in TOOL_SPECS.items()
+        if user["role"] in spec["roles"]
+    ]
+
+
+@app.post("/mcp")
+def mcp_endpoint(body: dict, user: dict = Depends(current_user)):
+    """最小可用的 MCP 传输层：initialize / tools/list / tools/call / ping。
+
+    只做 JSON-RPC 2.0 over HTTP（POST 单次调用，不维持 SSE 会话）；
+    工具逻辑与 REST 完全共用，不存在两套实现。
+    """
+    if body.get("jsonrpc") != "2.0":
+        return _jsonrpc_error(body.get("id"), -32600, "Invalid Request: 需要 jsonrpc=2.0")
+
+    method = body.get("method")
+    request_id = body.get("id")
+    params = body.get("params") or {}
+
+    if method == "initialize":
+        return {"jsonrpc": "2.0", "id": request_id, "result": {
+            "protocolVersion": PROTOCOL_VERSION,
+            "capabilities": {"tools": {"listChanged": False}},
+            "serverInfo": {"name": "course-mcp", "version": app.version},
+        }}
+
+    if method == "ping":
+        return {"jsonrpc": "2.0", "id": request_id, "result": {}}
+
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": request_id, "result": {"tools": _tools_for(user)}}
+
+    if method == "tools/call":
+        name = params.get("name")
+        spec = TOOL_SPECS.get(name)
+        if spec is None:
+            return _jsonrpc_error(request_id, -32602, f"Unknown tool: {name}")
+        if user["role"] not in spec["roles"]:
+            return _jsonrpc_error(request_id, -32001, "AUTH-403-01 越权访问")
+        arguments = params.get("arguments") or {}
+        try:
+            result = spec["handler"](arguments, user)
+        except HTTPException as err:
+            # 工具级错误按 MCP 约定放进 content，isError=true，便于模型自行纠正
+            return {"jsonrpc": "2.0", "id": request_id, "result": {
+                "content": [{"type": "text", "text": json.dumps({"error": err.detail},
+                                                                 ensure_ascii=False)}],
+                "isError": True,
+            }}
+        return {"jsonrpc": "2.0", "id": request_id, "result": {
+            "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}],
+            "isError": False,
+        }}
+
+    if isinstance(method, str) and method.startswith("notifications/"):
+        return JSONResponse(status_code=202, content={"jsonrpc": "2.0", "result": None})
+
+    return _jsonrpc_error(request_id, -32601, f"Method not found: {method}")
 
 
 # ---------- 运维 ----------

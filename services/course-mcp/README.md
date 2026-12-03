@@ -96,6 +96,48 @@ curl -X POST http://127.0.0.1:8000/auth/password \
 | `GET /tools/list_issues` | 教师 | 待处理的学生问题 |
 | `GET /healthz` `GET /readyz` | 公开 | 探活 / 就绪（含数据库与契约检查） |
 
+## MCP 接入
+
+服务同时提供一个 MCP 传输端点：`POST /mcp`，JSON-RPC 2.0，鉴权与 REST 相同（同一个 Bearer token）。
+工具逻辑与 REST 完全共用，不存在两套实现。
+
+```bash
+# 1. 初始化
+curl -X POST http://127.0.0.1:8000/mcp \
+  -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize"}'
+
+# 2. 列出可用工具（按角色过滤）
+curl -X POST http://127.0.0.1:8000/mcp \
+  -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+
+# 3. 调用工具
+curl -X POST http://127.0.0.1:8000/mcp \
+  -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_course_version","arguments":{}}}'
+```
+
+已支持的方法：`initialize`、`tools/list`、`tools/call`、`ping`，以及 `notifications/*`（返回 202）。
+
+**工具按角色过滤**：
+
+| 角色 | 可见工具 |
+|---|---|
+| 学生 | `get_course_version`、`get_announcements`、`report_progress`、`report_issue` |
+| 教师 | `get_course_version`、`get_announcements`、`get_class_view`、`list_issues`、`import_roster`、`list_roster` |
+
+**错误分两层**：
+
+- 协议级错误走 JSON-RPC 的 `error`（`-32601` 方法不存在、`-32602` 工具不存在、`-32001` 越权）
+- 工具执行错误放进 `result.content` 并置 `isError: true`，方便模型读到原因后自行纠正，例如多带字段被 schema 拒：
+
+```json
+{"result": {"content": [{"type": "text", "text": "{\"error\": \"DATA-422-01 <root>: Additional properties are not allowed ('question_text' was unexpected)\"}"}], "isError": true}}
+```
+
+> 这是最小可用的传输层：单次 POST 调用，不维持 SSE 会话。要用标准 MCP 客户端（如 MCP Inspector）连，需要补会话管理，属于后续工作。
+
 ## 安全设计
 
 | 项 | 做法 |

@@ -6,6 +6,11 @@ changelog: |
   v0.2 变更：账号由教师导入花名册建立，学生用「学号 + 初始密码」登录，首次登录须改密；
   一次性邀请码注册方式取消。
 
+transport:
+  rest: 逐工具 REST 端点（/tools/*、/admin/*、/auth/*）
+  mcp: POST /mcp，JSON-RPC 2.0；方法 initialize / tools/list / tools/call / ping
+  note: 两种传输共用同一套工具实现与鉴权；MCP 的工具列表按角色过滤
+
 auth:
   account: 教师导入花名册时按学号建账号，初始密码一次性返回给教师，学生首次登录必须修改
   token: 登录接口以「用户名 + 密码」换取 Bearer token，可吊销，默认 7 天过期
