@@ -317,6 +317,20 @@ def revise(body: ReviseBody):
     return {"task": tid}
 
 
+class PublishBody(BaseModel):
+    root: str
+
+
+@app.post("/api/publish")
+def publish_course(body: PublishBody):
+    """教师明确确认后发布；工具在隔离 worktree 中校验、提交、push。"""
+    root = course_root_of(body.root)
+    tid = run_bg(f"审核发布（{body.root}）", [
+        str(REPO_ROOT / "tools" / "publish_course.py"),
+        "--root", str(root), "--yes"])
+    return {"task": tid}
+
+
 @app.get("/api/tasks")
 def list_tasks():
     """最近的任务（新的在前），供页面刷新后恢复进度。"""

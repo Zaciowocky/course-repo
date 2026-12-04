@@ -82,6 +82,12 @@
 <section class="tab active" id="tab0">
   <h2>课程总览</h2>
   <div id="courseList" class="muted">加载中……</div>
+  <div id="publishBox" style="display:none" class="card">
+    <h2>审核与发布 <span class="muted" id="publishTitle"></span></h2>
+    <div class="muted">只发布这门课程；自动校验后推送独立分支，不会直接改 main，也不会夹带其他本地改动。</div>
+    <div id="publishLog"></div>
+    <div id="publishResult" style="margin-top:10px"></div>
+  </div>
   <div id="previewBox" style="display:none">
     <h2 style="margin-top:18px">页面预览 <span class="muted" id="previewTitle"></span></h2>
     <div class="row" style="margin:8px 0">
@@ -218,7 +224,42 @@ async function loadCourses() {
         ${(c.assignments || []).map(a => `<span class="tag" style="cursor:pointer;background:#fef3c7;color:#92400e"
            onclick="preview('${c.slug === 'main' ? '' : 'courses/' + c.slug + '/'}${a.file}', '${a.id}')">${a.id}</span>`).join('')}
       </div>
+      <div style="margin-top:12px"><button class="btn" onclick="publishCourse('${c.slug}')">✅ 审核通过并发布</button></div>
     </div>`).join('');
+}
+let PUBLISHING = false;
+async function publishCourse(slug) {
+  if (PUBLISHING) { alert('已有一门课程正在发布，请等当前任务结束。'); return; }
+  const course = COURSES.find(c => c.slug === slug);
+  if (!confirm(`请确认已逐页审阅《${course.name}》的当前课件、作业和考卷。\n\n确认后系统会自动校验、提交并推送独立发布分支；不会直接修改 main。`)) return;
+  PUBLISHING = true;
+  document.getElementById('publishBox').style.display = 'block';
+  document.getElementById('publishTitle').textContent = course.name;
+  document.getElementById('publishResult').innerHTML = '';
+  logBox('publishLog', '正在隔离校验并发布课程');
+  let task;
+  try {
+    ({ task } = await api('/api/publish', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ root: slug }) }));
+  } catch (error) {
+    PUBLISHING = false;
+    throw error;
+  }
+  watchTask(task);
+  pollTask(task, 'publishLog', async st => {
+    PUBLISHING = false;
+    if (st !== 'done') {
+      document.getElementById('publishResult').innerHTML =
+        '<span class="pill err">发布失败</span> <span class="muted">校验或推送未完成，main 未被修改，详情见日志。</span>';
+      return;
+    }
+    const t = await api('/api/tasks/' + task);
+    const match = t.log.match(/^PR_URL=(.+)$/m);
+    document.getElementById('publishResult').innerHTML = match
+      ? `<span class="pill ok">已推送</span> <a href="${match[1].trim()}" target="_blank" rel="noopener">打开预填 PR 页面 →</a>`
+      : '<span class="pill ok">已完成</span> <span class="muted">远程已经是最新版本，无需新 PR。</span>';
+  });
 }
 let CURRENT = null;
 function preview(file, title) {
