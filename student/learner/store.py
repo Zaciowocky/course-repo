@@ -9,7 +9,7 @@ import re
 import sqlite3
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import jsonschema
 import yaml
@@ -66,8 +66,9 @@ def connect(path):
 
 
 class Learner:
-    def __init__(self, path, knowledge, now=utc_now):
-        self.con, self.kps, self.now = connect(path), knowledge, now
+    def __init__(self, path, knowledge, now=utc_now, tz=None):
+        """tz：学生本机时区，算“今天”用；None = 跟随系统。"""
+        self.con, self.kps, self.now, self.tz = connect(path), knowledge, now, tz
         self._lock = threading.RLock()      # 工作台后端会从多个线程调用
 
     def close(self):
@@ -294,3 +295,80 @@ class Learner:
                                                                        probe["result"], status, self.now(), c["id"]))
         self.recompute(c["kp_id"], "correction", event=probe, correction_id=c["id"])
         return c["id"]
+
+    # ---------- 错题本（profile-rules.yaml 的 review） ----------
+    def _event(self, event_id):
+        row = self.con.execute("SELECT * FROM events WHERE event_id = ?", (event_id,)).fetchone()
+        if row is None:
+            raise LocalError("LOCAL-404-01", f"作答事件 {event_id} 不存在")
+        return dict(row)
+
+    def _due_after(self, ts, box):
+        return profile.format_ts(profile.parse_ts(ts) + timedelta(days=RULES["review"]["box_intervals_days"][box - 1]))
+
+    def _today(self):
+        """学生本机时区的今天，换成库里的 UTC 时间串：[今天零点, 明天零点)。"""
+        start = profile.parse_ts(self.now()).astimezone(self.tz).replace(hour=0, minute=0, second=0, microsecond=0)
+        return profile.format_ts(start), profile.format_ts(start + timedelta(days=1))
+
+    def add_mistake(self, **args):
+        """新错题进第 1 盒；同一道题再错只累加次数、回第 1 盒。排期从出错那次作答的时间算起。"""
+        a = self._input("add_mistake", args)
+        item, now = a["item"], self.now()
+        with self.writing() as con:
+            source = self._event(a["source_event_id"])
+            if source["kp_id"] != a["kp_id"]:
+                raise LocalError("LOCAL-422-01", "source_event_id 不是这个知识点上的作答")
+            due = self._due_after(source["ts"], 1)
+            old = con.execute("SELECT id FROM mistakes WHERE kp_id = ? AND activity_id IS ? AND item_hash IS ?",
+                              (a["kp_id"], item.get("activity_id"), item.get("item_hash"))).fetchone()
+            if old:
+                con.execute("UPDATE mistakes SET wrong_count = wrong_count + 1, box = 1, box5_streak = 0, status = 'active', next_review_at = ?, "
+                            "student_answer = coalesce(?, student_answer), misconception = coalesce(?, misconception), "
+                            "hint_level = coalesce(?, hint_level), updated_at = ? WHERE id = ?",
+                            (due, a.get("student_answer"), a.get("misconception"), a.get("hint_level"), now, old["id"]))
+                mid = old["id"]
+            else:
+                mid = con.execute(
+                    "INSERT INTO mistakes (kp_id, activity_id, item_hash, stem_snapshot, student_answer, answer_ref, judged_by, misconception, "
+                    "hint_level, first_wrong_at, next_review_at, source_event_id, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (a["kp_id"], item.get("activity_id"), item.get("item_hash"), a["stem_snapshot"], a.get("student_answer"), a.get("answer_ref"),
+                     a["judged_by"], a.get("misconception"), a.get("hint_level"), source["ts"], due, source["event_id"], now)).lastrowid
+            m = con.execute("SELECT wrong_count, box, next_review_at FROM mistakes WHERE id = ?", (mid,)).fetchone()
+            return {"mistake_id": mid, "created": old is None, **dict(m)}
+
+    def list_due_reviews(self, **args):
+        """今天到期的错题。排序：拖过期的 → 知识点掌握概率低的 → 误区犯得多的。今天做过的复习计入每日上限。"""
+        a = self._input("list_due_reviews", args)
+        start, end = self._today()
+        done = self._rows("SELECT count(*) AS n FROM events WHERE op = 'answer' AND item_kind = 'review' AND ts >= ? AND ts < ?", start, end)[0]["n"]
+        remaining = max(0, RULES["review"]["daily_max"] - done)
+        rows = [r for r in self._rows(
+            "SELECT m.id, m.kp_id, m.activity_id, m.item_hash, m.stem_snapshot, m.answer_ref, m.misconception, m.box, m.next_review_at, "
+            "s.p_mastery, coalesce(c.count, 0) AS recur FROM mistakes m LEFT JOIN kp_state s ON s.kp_id = m.kp_id "
+            "LEFT JOIN kp_misconceptions c ON c.kp_id = m.kp_id AND c.code = m.misconception "
+            "WHERE m.status = 'active' AND m.next_review_at < ?", end) if r["kp_id"].split("-")[1] == a.get("course_id", r["kp_id"].split("-")[1])]
+        rows.sort(key=lambda r: (r["next_review_at"] >= start, r["p_mastery"] or 0, -r["recur"], r["next_review_at"], r["id"]))
+        items = [{k: v for k, v in r.items() if k != "recur"} for r in rows[:min(a["limit"], remaining)]]
+        return {"items": items, "done_today": done, "remaining_today": remaining}
+
+    def record_review(self, **args):
+        """复习变式题做完后换盒：独立做对升一盒，否则回第 1 盒；第 5 盒连续做对满数标记已掌握。"""
+        a = self._input("record_review", args)
+        with self.writing() as con:
+            m = con.execute("SELECT * FROM mistakes WHERE id = ?", (a["mistake_id"],)).fetchone()
+            if m is None:
+                raise LocalError("LOCAL-404-01", f"错题 {a['mistake_id']} 不存在")
+            e = self._event(a["event_id"])
+            if m["status"] != "active":
+                raise LocalError("LOCAL-409-01", f"错题 {m['id']} 已经掌握")
+            if e["kp_id"] != m["kp_id"] or e["item_kind"] != "review" or not profile.is_evidence(e, RULES):
+                raise LocalError("LOCAL-422-01", "复习作答须是同一知识点上 item_kind = review 的有效作答")
+            if profile.is_independent(e, RULES):
+                box, streak = min(m["box"] + 1, 5), m["box5_streak"] + 1 if m["box"] == 5 else 0
+            else:
+                box, streak = 1, 0
+            mastered = streak >= RULES["review"]["mastered_after_box5_correct"]
+            con.execute("UPDATE mistakes SET box = ?, box5_streak = ?, status = ?, next_review_at = ?, updated_at = ? WHERE id = ?",
+                        (box, streak, "mastered" if mastered else "active", None if mastered else self._due_after(e["ts"], box), self.now(), m["id"]))
+            return {"mistake": dict(con.execute("SELECT id, box, box5_streak, status, next_review_at FROM mistakes WHERE id = ?", (m["id"],)).fetchone())}
