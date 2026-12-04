@@ -27,3 +27,6 @@ Thumbs.db
 # 教师端本地文件
 teacher-ui/.env
 teacher-ui/uploads/
+
+# 测试缓存
+.pytest_cache/
