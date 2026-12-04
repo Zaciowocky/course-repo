@@ -96,6 +96,62 @@ def flatten(node: dict, depth: int = 0, max_depth: int = 4) -> list[str]:
     return lines
 
 
+def parse_pdf(path: Path, max_chars: int = 30_000) -> str:
+    """PDF 书签优先；无书签时逐页采样，明确提示教师审阅兜底。"""
+    try:
+        from pypdf import PdfReader
+    except ImportError as exc:
+        raise ValueError("读取 PDF 需要 pypdf，请先运行：python -m pip install pypdf") from exc
+
+    reader = PdfReader(str(path))
+    if reader.is_encrypted and not reader.decrypt(""):
+        raise ValueError("PDF 已加密且空密码无法读取，请先解除密码保护")
+    page_count = len(reader.pages)
+    if not page_count:
+        raise ValueError("PDF 没有页面")
+
+    # 有书签：保留层级与 PDF 物理页码，这正是知识点提取最需要的全书结构。
+    lines: list[str] = []
+
+    def walk(items, depth=0):
+        for item in items:
+            if isinstance(item, list):
+                walk(item, depth + 1)
+                continue
+            title = str(getattr(item, "title", "") or item.get("/Title", "")).strip()
+            if not title:
+                continue
+            try:
+                page = reader.get_destination_page_number(item) + 1
+            except Exception:  # 外部链接等无页码书签不属于教材结构
+                continue
+            lines.append(f"{'  ' * min(depth, 4)}{title} [P{page:03d}]")
+
+    walk(reader.outline)
+    if lines:
+        print(f"PDF 共 {page_count} 页，使用 {len(lines)} 条书签生成提纲")
+        return "\n".join(lines)
+
+    # 无书签：不把整本书灌进模型；每页采样并控制总长度，完整性由人工审阅兜底。
+    print(f"⚠️ PDF 共 {page_count} 页但没有书签：改用逐页采样提纲。"
+          "可能漏掉未采到的内容，请教师重点核对候选知识点覆盖范围。")
+    texts = [(page.extract_text() or "") for page in reader.pages]
+    for sample_size in (200, 100):
+        lines = []
+        for number, text in enumerate(texts, 1):
+            sample = re.sub(r"\s+", " ", text).strip()[:sample_size]
+            if sample:
+                lines.append(f"[P{number:03d}] {sample}")
+        outline = "\n".join(lines)
+        if len(outline) <= max_chars or sample_size == 100:
+            if not outline.strip():
+                raise ValueError("PDF 没有书签，也提取不到正文文本；扫描件请先 OCR 或改用思维导图")
+            if len(outline) > max_chars:
+                outline = outline[:max_chars] + "\n……（采样提纲已截断，请教师核对全书覆盖范围）"
+            return outline
+    raise AssertionError("unreachable")
+
+
 def validate_candidates(doc: dict, prefix: str) -> list[str]:
     """结构化自检：格式、先修引用、成环、缺字段。"""
     problems = []
@@ -194,7 +250,9 @@ def extract_yaml(text: str) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="从教材提纲提取候选知识点（只写候选，不入库）")
-    parser.add_argument("--mindmap", type=Path, required=True, help="带页码的思维导图 HTML")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--mindmap", type=Path, help="带页码的思维导图 HTML")
+    source.add_argument("--pdf", type=Path, help="PDF 教材（优先使用书签目录）")
     parser.add_argument("--course-name", required=True)
     parser.add_argument("--kp-prefix", required=True, help="知识点 ID 前缀，如 SUC")
     parser.add_argument("--kp-min", type=int, default=6)
@@ -204,8 +262,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--caller", default=None, help=argparse.SUPPRESS)  # 测试注入
     args = parser.parse_args(argv)
 
-    raw = parse_mindmap(args.mindmap)
-    outline = "\n".join(flatten(raw))
+    if args.pdf:
+        outline = parse_pdf(args.pdf)
+    else:
+        raw = parse_mindmap(args.mindmap)
+        outline = "\n".join(flatten(raw))
     prompt = PROMPT_TEMPLATE.format(
         course_name=args.course_name, prefix=args.kp_prefix,
         kp_min=args.kp_min, kp_max=args.kp_max, outline=outline,
