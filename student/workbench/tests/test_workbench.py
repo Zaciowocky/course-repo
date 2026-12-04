@@ -43,7 +43,7 @@ def write_raw(client, ov, name=None):
     (folder / f"{name or ov['id']}.json").write_text(ov if isinstance(ov, str) else json.dumps(ov), encoding="utf8")
 
 
-def test_every_page_opens_with_one_script_and_nothing_else_changed(client):
+def test_every_page_opens_with_our_scripts_and_nothing_else_changed(client):
     for page in client.store.course().pages.values():
         body = client.get("/" + page["file"]).content
         script = wb.INJECT.format(page=page["id"]).encode()
