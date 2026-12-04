@@ -104,12 +104,29 @@ NODE_USE_ENV_PROXY=1
 - 如果中转站在你的网络下**不需要代理就能访问**，删掉所有 PROXY 行。
 - 前三个 `COURSE_GEN_*` 变量是给仓库里 `tools/generate_page.py`、`tools/extract_knowledge.py` 这些脚本读的，缺了脚本会直接报错。
 
-## 4. 容器内安装 Python 依赖
+## 4. Python 依赖：用一体化镜像（推荐）或手动安装
 
-智能体在容器里跑脚本，需要三个包（容器重建后会丢，需要重装，约 3 分钟）：
+智能体在容器里跑脚本，需要 `python3-yaml`、`python3-jsonschema`、`python3-pytest` 三个包。
+
+**方式 A（推荐）：构建一体化镜像，一次构建永久生效。**
+本仓库 `deploy/Dockerfile.openclaw-course` 在官方镜像基础上预装了这三个包：
 
 ```bash
-docker exec openclaw-openclaw-gateway-1 bash -c \
+# 把 Dockerfile 拷到部署机，在空目录里构建（约 2 分钟）
+docker build -f Dockerfile.openclaw-course -t openclaw-course:local .
+
+# 在 openclaw 部署目录的 .env 里加一行，然后重建容器
+OPENCLAW_IMAGE=openclaw-course:local
+docker compose up -d
+```
+
+构建时已内置自检（三个包必须能 import，否则构建失败）。配置与课程仓库副本都在数据卷里，重建容器不会丢。
+
+**方式 B（临时应急）：容器内手动安装。**
+容器重建后包会丢，需要重装（约 3 分钟）：
+
+```bash
+docker exec -u root openclaw-openclaw-gateway-1 bash -c \
   "apt-get update && apt-get install -y python3-yaml python3-jsonschema python3-pytest"
 ```
 
@@ -140,7 +157,7 @@ docker compose restart   # 在 compose 目录下执行
 | 脚本报 `COURSE_GEN_API_KEY 未设置` | 第 3 步的 `.env` 没生效，确认追加后重启了容器 |
 | 调用超时 / 连接被拒 | 代理端口不对，或代理客户端没开"允许局域网连接"；或你的网络本可直连，删掉 PROXY 行 |
 | 503 Service Unavailable | 中转站偶发抖动，等 20 秒重试 |
-| 容器重建后脚本报缺包 | 第 4 步的 apt 包丢了，重装一次 |
+| 容器重建后脚本报缺包 | 用了方式 B 手动装包且容器重建了；改用方式 A 的一体化镜像即可根治 |
 | 智能体看不到最新的工具/技能 | 仓库副本没同步，重做第 1 步 |
 
 ---
