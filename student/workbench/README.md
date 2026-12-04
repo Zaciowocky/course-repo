@@ -22,6 +22,7 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 | 文件 | 内容 |
 |---|---|
 | `workbench.py` | 后端：送课件（末尾加两行脚本，磁盘上的文件不变）、管补充、记学习事件 |
+| `generate.py` | 补充生成前后的把关：按画像定补什么、先查复用、学伴写完再核档位和检查器 |
 | `static/overlay.js` | 插进课件页的脚本：按白名单重建 HTML、Shadow DOM 隔离、四种预置组件 |
 | `static/events.js` | 插进课件页的第二个脚本：进页、离页、作答发给 `POST /api/events` |
 | `static/index.*` | 目录页 |
@@ -38,8 +39,26 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 
 页面只给页面 ID、活动 ID、对错、误区编码和停留秒数，知识点、课节、课程版本由后端按 `materials/manifest.yaml` 补上。写入走 `student/learner`，与本地 MCP server 共用；`learner.db` 打不开时只是记不了，课件和补充照常。
 
+## 生成补充
+
+`POST /api/overlays/generate`，请求体 `{"page_id", "node_id"?, "reason"?, "kind"?}`。学伴只写 `title`、`blocks`、`sources`，其余外壳字段由工作台按画像定好：
+
+| 这一页知识点的画像 | 结果 |
+|---|---|
+| 没作答，或待确认（有效证据不到 3 次等） | `diagnose`：不生成，只做诊断 |
+| 有缺口，且直接先修也有缺口 | 补先修 `prerequisite_patch`，挂第一个挂点，讲先修知识点 |
+| 有缺口 | 分步例题 `worked_example`，针对仍在出现、犯得最多的误区 |
+| 初步掌握 / 可迁移 | 变式练习 `variant_practice` / 进阶任务 `transfer_task` |
+
+- 要补的目标 = 该知识点的全部 objectives，必修知识点必须全部覆盖（检查器 coverage），不然不写入
+- 生成前先按 `overlay-rules.yaml` 的复用键找现成的，找到就直接用，不再请学伴
+- 学伴写完再按当前画像核一次档位（写的时候学生可能又做了题），再过检查器；任何一步不过都不写入，返回 422 `degrade_to_hint`
+- `kind` 越过当前档位（如初步掌握要拓展阅读）降级为提示，并在日志里记一次越界
+- `node_id` 不给时：补先修挂第一个挂点，其余挂最后一个
+- 学伴还没接入时返回 503；测试里用替身（`tests/test_generate.py` 的 `stand_in`）
+
 ## 还没做
 
-- 学伴未接入，补充用 `overlay/samples/` 代替（`--demo`）
+- 学伴未接入：页面上还没有生成补充的入口，演示用 `overlay/samples/` 代替（`--demo`）
 - 补充里的练习题作答还不记（第 13 周与补充生成一起做）
-- 补充生成与查复用（第 13 周）、改版后自动再绑定（第 15 周；现在对不上的补充不展示）
+- 改版后自动再绑定（第 15 周；现在对不上的补充不展示）
