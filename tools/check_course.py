@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """课程仓库结构校验：ID 规范、先修无环、来源与页面引用、误区编码。"""
+import argparse
 import pathlib
 import re
 import sys
@@ -9,7 +10,12 @@ try:
 except ImportError:
     sys.exit("缺少依赖：pip install pyyaml")
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+_parser = argparse.ArgumentParser(description="课程结构校验")
+_parser.add_argument("--root", default=None, help="课程根目录（默认脚本所在仓库）")
+_args = _parser.parse_args()
+
+ROOT = pathlib.Path(_args.root).resolve() if _args.root else pathlib.Path(__file__).resolve().parents[1]
+IS_REPO_ROOT = ROOT == pathlib.Path(__file__).resolve().parents[1]
 
 P = {
     "kp": r"^KP-[A-Z]{3,4}-[0-9]{3}$",
@@ -22,10 +28,11 @@ errors = []
 warnings = []
 
 
-def load(rel):
+def load(rel, required=True):
     path = ROOT / rel
     if not path.exists():
-        errors.append(f"{rel}：文件不存在")
+        if required:
+            errors.append(f"{rel}：文件不存在")
         return None
     try:
         return yaml.safe_load(path.read_text(encoding="utf8"))
@@ -48,8 +55,8 @@ def unique(ids, kind):
     return seen
 
 
-# 契约里的 ID 规则若存在，用契约里的
-ids_doc = load("contracts/ids.yaml") or {}
+# 契约里的 ID 规则若存在，用契约里的（独立课程目录可没有 contracts/）
+ids_doc = load("contracts/ids.yaml", required=IS_REPO_ROOT) or {}
 prefixes = (ids_doc.get("prefixes") or {}) if isinstance(ids_doc, dict) else {}
 for key, name in (("knowledge", "kp"), ("source", "src"),
                   ("page", "page"), ("misconception", "mis")):
@@ -66,7 +73,7 @@ manifest = load("materials/manifest.yaml")
 try:
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
     from build_manifest import scan_pages
-    scanned = scan_pages()
+    scanned = scan_pages(ROOT)
     current = (manifest or {}).get("pages") or []
     normalize = lambda ps: [{k: p.get(k) for k in ("id", "file", "kp", "title", "slots")}
                             for p in ps]

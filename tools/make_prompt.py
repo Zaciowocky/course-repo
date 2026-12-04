@@ -71,7 +71,7 @@ def build_brief(task: dict, repo: Path = REPO_ROOT) -> tuple[str, dict]:
     kp_yaml = load_yaml(repo / "course/knowledge/knowledge_points.yaml")
     src_yaml = load_yaml(repo / "course/knowledge/sources.yaml")
     manifest = load_yaml(repo / "materials/manifest.yaml")
-    skeleton = (repo / "tools/page_skeleton.md").read_text(encoding="utf-8")
+    skeleton = SKELETON.read_text(encoding="utf-8")  # 骨架规范始终取脚本所在仓库的
 
     kps = validate_task(task, kp_yaml, src_yaml)
     sessions = task.get("scope", {}).get("sessions", [])
@@ -155,11 +155,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="由任务单组装课件生成简报")
     parser.add_argument("--task", type=Path, required=True, help="任务单 YAML 文件")
     parser.add_argument("--out", type=Path, default=None, help="简报输出路径（默认打印）")
+    parser.add_argument("--root", type=Path, default=REPO_ROOT, help="课程根目录（默认本仓库）")
     args = parser.parse_args(argv)
 
     task = load_yaml(args.task)
     try:
-        brief, front = build_brief(task)
+        brief, front = build_brief(task, repo=args.root)
     except TaskError as exc:
         print(f"任务单不满足生成条件：{exc}", file=sys.stderr)
         return 1

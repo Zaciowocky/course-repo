@@ -123,7 +123,7 @@ def check_html(html: str, expect_pg: str, expect_kp: str, used_nodes: set[str] |
     return errors
 
 
-def call_model(brief: str) -> tuple[str, dict]:
+def call_model(brief: str, system: str = SYSTEM_PROMPT) -> tuple[str, dict]:
     """调 OpenAI 兼容 chat/completions，返回 (文本, 调用信息)。"""
     base_url = os.environ.get("COURSE_GEN_BASE_URL", "https://api.deepseek.com").rstrip("/")
     api_key = os.environ.get("COURSE_GEN_API_KEY")
@@ -135,7 +135,7 @@ def call_model(brief: str) -> tuple[str, dict]:
     body = json.dumps({
         "model": model,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system},
             {"role": "user", "content": brief},
         ],
         "temperature": 0.4,
@@ -155,10 +155,11 @@ def call_model(brief: str) -> tuple[str, dict]:
     return data["choices"][0]["message"]["content"], info
 
 
-def run_verify(out: Path) -> list[str]:
+def run_verify(out: Path, root: Path = REPO_ROOT) -> list[str]:
     """落盘后的仓库级质检：build_manifest + check_course。"""
     errors = []
-    for cmd in (["tools/build_manifest.py"], ["tools/check_course.py"]):
+    for cmd in (["tools/build_manifest.py", "--root", str(root)],
+                ["tools/check_course.py", "--root", str(root)]):
         proc = subprocess.run(
             [sys.executable, *cmd], cwd=REPO_ROOT, capture_output=True, text=True, encoding="utf-8"
         )
@@ -168,7 +169,7 @@ def run_verify(out: Path) -> list[str]:
 
 
 def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
-             caller=call_model, verify: bool = True) -> int:
+             caller=call_model, verify: bool = True, root: Path = REPO_ROOT) -> int:
     brief = brief_path.read_text(encoding="utf-8")
     front = parse_front_matter(brief)
     expect_pg = front.get("page_id")
@@ -176,7 +177,7 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
     if not expect_pg or not expect_kp:
         print("简报缺少 front matter（page_id / kp），请先跑 tools/make_prompt.py", file=sys.stderr)
         return 1
-    out = out or (REPO_ROOT / front["file"])
+    out = out or (root / front["file"])
     if dry_run:
         out = Path(tempfile.mkdtemp(prefix="gen-page-")) / out.name
 
@@ -187,7 +188,7 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
         print(f"生成失败：{exc}", file=sys.stderr)
         return 1
 
-    used_nodes = load_used_nodes()
+    used_nodes = load_used_nodes(root)
     problems = check_html(html, expect_pg, expect_kp, used_nodes)
     if problems:
         print("静态自检未通过，产出已丢弃：", file=sys.stderr)
@@ -200,7 +201,7 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
     print(f"页面已写入：{out}")
 
     if verify and not dry_run:
-        problems = run_verify(out)
+        problems = run_verify(out, root)
         if problems:
             out.unlink()
             print("仓库级质检未通过，产出已删除：", file=sys.stderr)
@@ -229,8 +230,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--brief", type=Path, required=True, help="make_prompt.py 产出的生成简报")
     parser.add_argument("--out", type=Path, default=None, help="覆盖输出路径（默认取简报 front matter 的 file）")
     parser.add_argument("--dry-run", action="store_true", help="只生成到临时目录自检，不入库不验仓库")
+    parser.add_argument("--root", type=Path, default=REPO_ROOT, help="课程根目录（默认本仓库）")
     args = parser.parse_args(argv)
-    return generate(args.brief, args.out, dry_run=args.dry_run)
+    return generate(args.brief, args.out, dry_run=args.dry_run, root=args.root)
 
 
 if __name__ == "__main__":

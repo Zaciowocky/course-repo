@@ -1,0 +1,206 @@
+version: 0.1.0
+knowledge_points:
+- id: KP-SUC-001
+  title: 成功的科学定义与量化研究框架
+  session: S01
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 区分能力表现、成功、名气与个人满足感，并为给定案例完成分类
+  - 从销量、引用数、收入、粉丝量或认可度中选择可操作的成功指标
+  - 说明如何利用行为数据、对照实验和网络分析检验成功机制
+  assessment: 给出三个跨领域案例，学生能正确区分能力表现与成功，并为每个案例设计至少一个可量化指标。
+  core: true
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 把成功等同于个人幸福或内在满足
+  - code: MIS-SUC-001-02
+    name: 把能力表现、社会认可和名气视为同一概念
+  - code: MIS-SUC-001-03
+    name: 认为个案故事足以证明普适的成功规律
+  pages: []
+  sources:
+  - SRC-001
+- id: KP-SUC-002
+  title: 第一定律：能力表现与社会网络的条件性作用
+  session: S01
+  prerequisites:
+  - KP-SUC-001
+  difficulty: 进阶
+  objectives:
+  - 判断一个领域的能力表现是否具有可靠、可比较的测量尺度
+  - 根据可测量程度，解释能力表现或社会网络何者更能预测成功
+  - 绘制个人、组织与行业枢纽之间的基本关系网络，并识别可见度瓶颈
+  assessment: 面对体育、升学、艺术和职场案例，学生能依据测量条件正确选择能力表现模型或网络模型，并说明理由。
+  core: true
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 认为能力最强者必然获得最高社会回报
+  - code: MIS-SUC-002-02
+    name: 认为任何领域都能像网球一样精确测量个人表现
+  - code: MIS-SUC-002-03
+    name: 把建立网络误解为用关系替代能力与成果
+  pages: []
+  sources:
+  - SRC-001
+- id: KP-SUC-003
+  title: 第二定律：能力表现有界，成功无界
+  session: S01
+  prerequisites:
+  - KP-SUC-001
+  - KP-SUC-002
+  difficulty: 进阶
+  objectives:
+  - 比较钟形分布与幂律分布的形态、上界和极端值特征
+  - 解释顶尖能力差距很小时，收入、销量、引用量和声望为何仍可能相差数百倍
+  - 识别顺序偏差、即时偏差、规模效应和超级明星效应对结果的影响
+  assessment: 学生能根据一组表现与回报数据判断其更接近钟形分布还是幂律分布，并解释至少两种差距放大机制。
+  core: true
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 认为成功差距巨大必然意味着能力差距同样巨大
+  - code: MIS-SUC-003-02
+    name: 认为专家总能稳定地区分优秀者与最优秀者
+  - code: MIS-SUC-003-03
+    name: 认为与超级明星直接竞争一定能提升自己的表现
+  pages: []
+  sources:
+  - SRC-001
+- id: KP-SUC-004
+  title: 第三定律：初始成功、优先连接与社会适应度
+  session: S01
+  prerequisites:
+  - KP-SUC-002
+  - KP-SUC-003
+  difficulty: 综合
+  objectives:
+  - 用优先连接和马太效应解释成功的正反馈与累积优势
+  - 区分流行度、初始成功与社会适应度，并用公式描述三者对未来成功的作用
+  - 为众筹、产品发布或职业发展设计可检验的初始支持方案
+  assessment: 学生能用“初始成功×社会适应度=未来成功”分析一个案例，并提出包含启动、验证和长期留存指标的方案。
+  core: true
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 认为初始成功完全证明产品或个人具有最高品质
+  - code: MIS-SUC-004-02
+    name: 认为只要制造一次热度就能保证长期成功
+  - code: MIS-SUC-004-03
+    name: 把社会适应度简单等同于流行度或主观品质
+  pages: []
+  sources:
+  - SRC-001
+- id: KP-SUC-005
+  title: 社会影响、从众与自我应验预言
+  session: S02
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 根据平行市场实验解释社会信号为何提高结果的不确定性
+  - 识别排行榜、评价数量、声誉标签和他人选择造成的从众偏差
+  - 设计一种减少社会影响干扰的独立评价或匿名决策流程
+  assessment: 学生能从一个排名或评审场景中指出至少两种社会影响偏差，并给出可执行的去偏方案。
+  core: true
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 认为排行榜天然反映真实品质或社会适应度
+  - code: MIS-SUC-005-02
+    name: 认为从众只源于非理性，完全没有信息价值
+  - code: MIS-SUC-005-03
+    name: 认为初始负面评价必然像初始正面评价一样持续放大
+  pages: []
+  sources:
+  - SRC-001
+- id: KP-SUC-006
+  title: 第四定律上篇：成功团队的多样性、平衡性与领导结构
+  session: S02
+  prerequisites:
+  - KP-SUC-002
+  - KP-SUC-003
+  difficulty: 综合
+  objectives:
+  - 依据成员背景、既有关系和技能互补性评估团队多样性与平衡性
+  - 区分紧密关系、弱连接与禁三元组在创新协作中的作用
+  - 设计兼顾成员参与、集体智慧和单一整合者的团队结构
+  assessment: 学生能为一个创新项目组建团队，并用多样性、关系结构、话语权和领导机制四项指标论证方案。
+  core: true
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 认为把最强个体集中起来就必然形成最强团队
+  - code: MIS-SUC-006-02
+    name: 认为成员关系越紧密或越陌生越有利于创新
+  - code: MIS-SUC-006-03
+    name: 认为团队平等意味着不需要明确的整合者或领导者
+  pages: []
+  sources:
+  - SRC-001
+- id: KP-SUC-007
+  title: 第四定律下篇：团队功劳分配与独立声誉
+  session: S02
+  prerequisites:
+  - KP-SUC-004
+  - KP-SUC-006
+  difficulty: 综合
+  objectives:
+  - 根据合作网络、持续研究轨迹和领域身份判断功劳可能归属
+  - 识别明星虹吸、错误归因和性别偏差造成的功劳分配失衡
+  - 制定从学徒或协作者转向独立贡献者的成果归属策略
+  assessment: 给出一项多人合作成果，学生能预测功劳集中对象，指出潜在偏差，并提出至少两项保护独立贡献的措施。
+  core: true
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 认为实际工作量最大者自然会获得最多功劳
+  - code: MIS-SUC-007-02
+    name: 认为署名顺序足以决定长期荣誉归属
+  - code: MIS-SUC-007-03
+    name: 认为与超级明星合作只有收益而没有声誉被虹吸的风险
+  pages: []
+  sources:
+  - SRC-001
+- id: KP-SUC-008
+  title: 第五定律：持续尝试、Q因子与跨年龄成功
+  session: S03
+  prerequisites:
+  - KP-SUC-003
+  - KP-SUC-004
+  difficulty: 综合
+  objectives:
+  - 区分年龄效应、产出数量与单次作品成功概率
+  - 使用S=Qr模型分析个人转化能力与想法价值的组合结果
+  - 根据产出记录识别领域不匹配，并制定增加高质量尝试次数的计划
+  assessment: 学生能用产量、单次成功概率、Q因子和想法价值解释一条职业轨迹，并形成包含时间表与产出指标的持续尝试计划。
+  core: true
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 认为创造力会随年龄必然且持续下降
+  - code: MIS-SUC-008-02
+    name: 认为早期没有重大成果就不可能在晚年成功
+  - code: MIS-SUC-008-03
+    name: 把坚持理解为在错误领域重复同一种低价值尝试
+  pages: []
+  sources:
+  - SRC-001
+- id: KP-SUC-009
+  title: 五大成功定律的综合诊断与行动设计
+  session: S03
+  prerequisites:
+  - KP-SUC-005
+  - KP-SUC-007
+  - KP-SUC-008
+  difficulty: 综合
+  objectives:
+  - 按可测量性、网络位置、累积优势、团队结构和持续产出五个维度诊断成功案例
+  - 区分可控因素、概率因素与制度因素，并为三类因素分别提出行动措施
+  - 设计兼顾个人发展与机会公平的成功干预方案
+  assessment: 学生能运用五大定律完成一个真实案例的因果诊断，并提交含证据、风险、行动步骤和验收指标的策略报告。
+  core: true
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 把五大定律当作保证个人成功的固定操作手册
+  - code: MIS-SUC-009-02
+    name: 认为知道成功规律就能消除运气和不确定性
+  - code: MIS-SUC-009-03
+    name: 只用单一定律解释所有领域、阶段和合作情境
+  pages: []
+  sources:
+  - SRC-001

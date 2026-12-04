@@ -1,0 +1,20 @@
+version: 0.1.0
+sources:
+- id: SRC-001
+  title: 巴拉巴西成功定律
+  kind: textbook
+  tier: 指定
+  publisher: 教材
+  url: local
+  fetched: '2026-12-04'
+  applies_to:
+  - KP-SUC-001
+  - KP-SUC-002
+  - KP-SUC-003
+  - KP-SUC-004
+  - KP-SUC-005
+  - KP-SUC-006
+  - KP-SUC-007
+  - KP-SUC-008
+  - KP-SUC-009
+  usage: 《成功定律》课程教材，全部知识点的来源依据（页码见 notes/来源页码.md）
