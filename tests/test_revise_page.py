@@ -59,6 +59,17 @@ def test_revise_happy_path(root: Path, monkeypatch):
     assert backups[0].read_text(encoding="utf-8") == VALID_HTML  # 备份的是原版
 
 
+def test_history_backup_is_not_scanned_as_course_page(root: Path):
+    from build_manifest import scan_pages
+
+    history = root / "materials" / "_history"
+    history.mkdir()
+    (history / "PG-S01-001-20261204-180000.html").write_text(VALID_HTML, encoding="utf-8")
+    pages = scan_pages(root)
+    assert [p["id"] for p in pages] == ["PG-S01-001"]
+    assert all("_history" not in p["file"] for p in pages)
+
+
 def test_revise_rejects_lost_node(root: Path):
     bad = VALID_HTML.replace('data-node-id="NODE-S01-002"', 'data-node-id="NODE-S01-009"')
     rc = revise_page.revise(root, "PG-S01-001", "改", caller=caller_with(bad))
