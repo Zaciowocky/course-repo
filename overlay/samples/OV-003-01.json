@@ -1,0 +1,82 @@
+{
+ "version": "overlay.v0.1",
+ "id": "OV-003-01",
+ "course_id": "RAG",
+ "course_version": "0.2.0",
+ "kp_id": "KP-RAG-003",
+ "kp_rev": "d9d59e618ab31acf",
+ "page_id": "PG-S01-003",
+ "node_id": "NODE-S01-007",
+ "node_rev": "bf73e6de1110f661",
+ "kind": "worked_example",
+ "trigger": {
+  "reason": "misconception",
+  "state": "gap",
+  "event_ids": [
+   "3f2b8c1e-6d4a-4e0b-9a57-1c2d3e4f5a6b"
+  ],
+  "misconception": "MIS-RAG-003-02"
+ },
+ "targets": [
+  1
+ ],
+ "sources": [
+  "SRC-004"
+ ],
+ "title": "余弦相似度为什么会是负数",
+ "blocks": [
+  {
+   "type": "html",
+   "html": "<p>余弦相似度看的是两个向量的<strong>方向</strong>，不看长短。方向越一致越接近 1，垂直是 0，相反是 −1。</p>"
+  },
+  {
+   "type": "steps",
+   "covers": [
+    1
+   ],
+   "steps": [
+    {
+     "title": "取两个向量",
+     "html": "<p>查询 <code>q = (0.8, 0.3)</code>，番茄炒蛋 <code>D3 = (−0.6, 0.5)</code>。</p>"
+    },
+    {
+     "title": "算点积",
+     "html": "<p><code>0.8 × (−0.6) + 0.3 × 0.5 = −0.48 + 0.15 = −0.33</code>，这一步已经是负的。</p>"
+    },
+    {
+     "title": "除以两个长度",
+     "html": "<p>长度约 0.854 和 0.781，所以 <code>cos ≈ −0.33 ÷ 0.667 ≈ −0.49</code>。长度总是正的，正负号只由点积决定。</p>"
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "item_hash": "26dcdba691e8ae8e",
+   "item_kind": "followup",
+   "is_transfer": false,
+   "stem": "q = (1, 0)，d = (−3, 0)。cos(q, d) 是多少？",
+   "options": [
+    {
+     "text": "−1",
+     "correct": true,
+     "feedback": "对：方向正好相反，长度 3 被除掉了。"
+    },
+    {
+     "text": "1",
+     "correct": false,
+     "feedback": "方向相反，不是相同；余弦相似度可以取负值。",
+     "misconception": "MIS-RAG-003-02"
+    },
+    {
+     "text": "−3",
+     "correct": false,
+     "feedback": "−3 是点积，还要除以两个向量的长度。",
+     "misconception": "other"
+    }
+   ],
+   "explanation": "<p>点积 −3，长度 1 和 3，<code>−3 ÷ 3 = −1</code>。取值范围是 <code>[−1, 1]</code>。</p>"
+  }
+ ],
+ "generated_at": "2026-12-02T14:00:00.000Z",
+ "status": "active"
+}

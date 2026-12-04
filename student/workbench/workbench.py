@@ -1,0 +1,221 @@
+"""学生工作台后端（第 11 周原型）：打开课件 + 插入补充。任务书 2.2、4.5。
+
+- 只监听 127.0.0.1；原始课件只读，送出时在末尾加一行脚本，磁盘上的文件不变
+- 补充只存本机 <data>/_overlay/<课程>/<页面>/<OV-id>.json
+- 写入前、展示前都用 overlay/check_overlay.py 检查，不合格就不写入、不展示
+
+检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
+"""
+import argparse
+import html
+import json
+import os
+import pathlib
+import re
+import sys
+import tempfile
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+sys.path.insert(0, str(REPO / "overlay"))
+import check_overlay as co  # noqa: E402
+
+PORT = 18090
+INJECT = '<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
+STATIC = {"overlay.js", "index.js", "index.css"}
+LIMIT = co.RULES["insert"]["max_active_per_node"]
+BLOCKS = {d["properties"]["type"]["const"] for name, d in co.SCHEMA["definitions"].items() if name.endswith("_block")}
+
+
+class Store:
+    """本机的补充文件。目录和文件名都由已登记的 ID 拼出来，不接受外部路径。"""
+
+    def __init__(self, course_dir, data_dir):
+        self.course_dir = pathlib.Path(course_dir).resolve()
+        self.root = pathlib.Path(data_dir) / "_overlay"
+        self.degraded = 0       # 降级为提示的次数，第 13 周接上报 overlay_stats
+
+    def course(self):
+        return co.Course(self.course_dir)
+
+    def folder(self, course, page_id):
+        return self.root / course.id / page_id
+
+    def load(self, course, page_id):
+        """返回 (能展示的补充, 没展示的及原因)。坏文件不影响其他补充。"""
+        shown, skipped, per_node = [], [], {}
+        for path in sorted(self.folder(course, page_id).glob("*.json")):
+            try:
+                ov = json.loads(path.read_text(encoding="utf8"))
+                reasons = self._problems(ov, course, page_id, path.stem)
+            except Exception as e:                       # 手改坏的、读不出来的
+                reasons = [f"文件读不出来：{type(e).__name__}"]
+            if reasons:
+                skipped.append({"id": path.stem, "reasons": reasons})
+            else:
+                shown.append(ov)
+        shown.sort(key=lambda o: (o["generated_at"], o["id"]))
+        for ov in shown:
+            per_node.setdefault(ov["node_id"], []).append(ov)
+        extra = [ov for group in per_node.values() for ov in group[LIMIT:]]
+        skipped += [{"id": ov["id"], "reasons": [f"同一节点最多 {LIMIT} 份"]} for ov in extra]
+        return [ov for ov in shown if ov not in extra], skipped
+
+    def _problems(self, ov, course, page_id, stem):
+        # 不认识的组件类型：忽略并计数，不抛错（契约 README 冻结规则）
+        blocks = ov["blocks"]
+        ov["blocks"] = [b for b in blocks if b["type"] in BLOCKS]
+        found = co.check(ov, course)
+        if not found and (ov["page_id"], ov["id"]) != (page_id, stem):
+            found = ["文件位置与内容不一致"]
+        if not found and ov["status"] != "active":
+            found = [f"状态是 {ov['status']}"]
+        ov["ignored_blocks"] = len(blocks) - len(ov["blocks"])
+        return found
+
+    def save(self, ov):
+        """写入一份补充；返回问题列表，非空表示没写入、应降级为提示。"""
+        course = self.course()
+        problems = co.check(ov, course)
+        if not problems and ov["status"] != "active":
+            problems = ["status: 新写入的补充必须是 active"]
+        if not problems:
+            others = [o for o in self.load(course, ov["page_id"])[0]
+                      if o["node_id"] == ov["node_id"] and o["id"] != ov["id"]]
+            if len(others) >= LIMIT:
+                problems = ["insert: 这个节点的补充已经到上限"]
+        if problems:
+            self.degraded += 1
+            return problems
+        folder = self.folder(course, ov["page_id"])
+        folder.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=folder, suffix=".tmp")       # 先写临时文件再改名，断电不会留半份
+        with os.fdopen(fd, "w", encoding="utf8", newline="\n") as f:
+            json.dump(ov, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, folder / f"{ov['id']}.json")
+        return []
+
+    def remove(self, page_id, overlay_id):
+        course = self.course()
+        if page_id not in course.pages or not re.fullmatch(co.SCHEMA["properties"]["id"]["pattern"], overlay_id):
+            return False
+        path = self.folder(course, page_id) / f"{overlay_id}.json"
+        existed = path.exists()
+        path.unlink(missing_ok=True)
+        return existed
+
+
+def index_html(store, demo):
+    course = store.course()
+    syllabus = co._yaml(store.course_dir / "course/syllabus.yaml")
+    esc, rows = html.escape, []
+    for session in syllabus["sessions"]:
+        rows.append(f"<h2>{esc(session['id'])} · {esc(session['title'])}</h2><ul class=pages>")
+        for page in (p for p in course.pages.values() if p["id"].split("-")[1] == session["id"]):
+            kp, n = course.kps[page["kp"]], len(store.load(course, page["id"])[0])
+            rows.append(f"<li><a href='/{esc(page['file'])}'>{esc(kp['title'])}</a>"
+                        f"<span class=meta>{esc(page['id'])} · {'必修' if kp.get('core') else '选修'}</span>"
+                        + (f"<span class=badge>{n} 份补充</span>" if n else "") + "</li>")
+        rows.append("</ul>")
+    text = (HERE / "static/index.html").read_text(encoding="utf8")
+    for key, value in (("title", esc(syllabus["course"]["title"])), ("version", esc(f"{course.id} v{course.version}")),
+                       ("demo_hidden", "" if demo else "hidden"), ("rows", "".join(rows))):
+        text = text.replace("{{%s}}" % key, value)
+    return text
+
+
+def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False):
+    store = Store(course_dir, data_dir)
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.store = store
+    # 只认本机地址，防止别的网站把域名指到 127.0.0.1 来读学生数据
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+    @app.middleware("http")
+    async def same_origin_writes(request: Request, call_next):
+        # 写操作必须带自定义请求头：别的网站发不出来（浏览器会先拦预检）
+        if request.method not in ("GET", "HEAD") and request.headers.get("x-workbench") != "1":
+            return JSONResponse({"detail": "只接受工作台页面发起的写操作"}, status_code=403)
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.get("/", response_class=HTMLResponse)
+    def index():
+        return index_html(store, demo)
+
+    @app.get("/materials/{name:path}")
+    def material(name: str):
+        base = store.course_dir / "materials"
+        if not re.fullmatch(r"[A-Za-z0-9_./-]+", name):      # 挡掉盘符、反斜杠、Windows 的 ::$DATA 等写法
+            raise HTTPException(404)
+        path = (base / name).resolve()
+        if not path.is_relative_to(base) or not path.is_file():
+            raise HTTPException(404)
+        rel = path.relative_to(store.course_dir).as_posix()
+        page_id = next((p["id"] for p in store.course().pages.values() if p["file"] == rel), None)
+        if not page_id:
+            return FileResponse(path)
+        body = path.read_bytes()
+        at = body.lower().rfind(b"</body>")
+        at = len(body) if at < 0 else at
+        return Response(body[:at] + INJECT.format(page=page_id).encode() + body[at:], media_type="text/html; charset=utf-8")
+
+    @app.get("/wb/{name}")
+    def static(name: str):
+        if name not in STATIC:
+            raise HTTPException(404)
+        return FileResponse(HERE / "static" / name)
+
+    @app.get("/api/pages/{page_id}/overlays")
+    def overlays(page_id: str):
+        course = store.course()
+        if page_id not in course.pages:
+            raise HTTPException(404, "没有这一页")
+        shown, skipped = store.load(course, page_id)
+        return {"overlays": shown, "skipped": skipped, "html_tags": co.RULES["html"]["tags"]}
+
+    @app.post("/api/overlays")
+    async def add_overlay(request: Request):
+        try:
+            ov = json.loads(await request.body())
+        except ValueError:
+            raise HTTPException(400, "不是 JSON")
+        if not isinstance(ov, dict):
+            raise HTTPException(400, "不是补充")
+        problems = store.save(ov)
+        if problems:
+            return JSONResponse({"saved": False, "degrade_to_hint": True, "problems": problems}, status_code=422)
+        return {"saved": True, "id": ov["id"], "page_id": ov["page_id"]}
+
+    @app.delete("/api/overlays/{page_id}/{overlay_id}")
+    def delete_overlay(page_id: str, overlay_id: str):
+        if not store.remove(page_id, overlay_id):
+            raise HTTPException(404, "没有这份补充")
+        return {"removed": overlay_id}
+
+    @app.get("/api/demo/samples")
+    def demo_samples():
+        """学伴接入前用样例代替学伴生成的补充。"""
+        if not demo:
+            raise HTTPException(404)
+        return [json.loads(p.read_text(encoding="utf8")) for p in sorted((REPO / "overlay/samples").glob("*.json"))]
+
+    return app
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    parser = argparse.ArgumentParser(description="学生工作台")
+    parser.add_argument("--course", default=REPO, help="课程包目录")
+    parser.add_argument("--data", default=HERE / "data", help="学生数据目录")
+    parser.add_argument("--port", type=int, default=PORT)
+    parser.add_argument("--demo", action="store_true", help="显示演示按钮")
+    args = parser.parse_args()
+    print(f"http://127.0.0.1:{args.port}", flush=True)
+    uvicorn.run(create_app(args.course, args.data, args.demo), host="127.0.0.1", port=args.port, log_level="warning")

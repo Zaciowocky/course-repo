@@ -66,8 +66,25 @@ details{background:#f1f5f9;border-radius:6px;padding:8px 12px;margin-top:10px}
   <div class="feedback" id="simFb"></div>
 </section>
 
+<section data-node-id="NODE-S01-013">
+  <h2>三、交互：长得像 ≠ 是一回事</h2>
+  <p class="meta">判断什么：相似度分数高能不能直接当成"一个意思"；能改什么：点不同的句子对；观察什么：分数和真实语义的落差；独立验证：找到"满分 1.0 但意思完全拧了"的那一对。</p>
+  <p>下面这个计算器很"实在"：把句子切成两字一组（bigram），数数两句话有多少字重合，就算出相似度。
+  很多简易检索就是这么干的。来，挨个点一遍，看看它有多不靠谱：</p>
+  <p>
+    <button onclick="calc('猫追狗','红烧肉','八竿子打不着，字都不重合，检索器看都不看一眼——这很正常。')">「猫追狗」vs「红烧肉」</button>
+    <button onclick="calc('向量检索','向量数据库','都姓「向量」，但一个是方法、一个是工具——就像「炒饭」和「电饭煲」，有关系，不是一回事。')">「向量检索」vs「向量数据库」</button>
+    <button onclick="calc('猫追狗','猫捉鼠','字重合了一半，意思也确实沾边（都是猫在干活），但追的对象不一样。')">「猫追狗」vs「猫捉鼠」</button>
+    <button onclick="calc('检索增强生成','生成增强检索','字几乎全中，但词序一换，谁增强谁就反了——好比「我打他」和「他打我」。')">「检索增强生成」vs「生成增强检索」</button>
+    <button onclick="calc('猫追狗','狗追猫','满分 1.0！可意思完全拧了：bigram 只认字、不认顺序，谁追谁它根本不管。')">「猫追狗」vs「狗追猫」</button>
+    <button class="ghost" onclick="calc('','','')">重置</button>
+  </p>
+  <div class="feedback" id="semFb"></div>
+  <p class="meta">看出门道了吗：分数从 0 一路涨到 1.0，"意思对不对"却完全是另一回事。所以检索只能保证"沾边"，保证不了"正确"——这就是误区 MIS-RAG-003-01 要破的东西。</p>
+</section>
+
 <section data-node-id="NODE-S01-009">
-  <h2>三、即学即测（ACT-S01-003）</h2>
+  <h2>四、即学即测（ACT-S01-003）</h2>
   <p><strong>题目</strong>：q = (1, 0)，d₁ = (0, 1)，d₂ = (−1, 0)。余弦相似度 cos(q, d₁) 与 cos(q, d₂) 分别是多少？</p>
   <div id="quiz"></div>
   <div class="feedback" id="quizFb"></div>
@@ -78,6 +95,23 @@ details{background:#f1f5f9;border-radius:6px;padding:8px 12px;margin-top:10px}
     余弦相似度取值 [−1, 1]。</p>
     <p><strong>易错点</strong>：选 A 对应误区 <code>MIS-RAG-003-02</code>（以为取值范围是 0 到 1）；
     认为“相似度高就是同一个意思”对应误区 <code>MIS-RAG-003-01</code>。</p>
+  </details>
+</section>
+
+<section data-node-id="NODE-S01-016">
+  <h2>四、辨析：相似度高 ≠ 语义相同</h2>
+  <p>班级数据显示，不少同学踩中误区 <code>MIS-RAG-003-01</code>：把“向量相似度高”直接等同于“两句话是同一个意思”。这一节专门把这个坑填平。</p>
+  <p><strong>反例</strong>：“猫追老鼠”和“老鼠追猫”用词几乎一样，词向量拼出来的方向可能非常接近，余弦相似度很高——但意思完全相反。向量捕捉的是“语义空间的接近程度”，不是“逻辑等价”。</p>
+  <p><strong>对 RAG 的意义</strong>：检索阶段靠相似度把关，只能保证“找回来的文档和问题相关”，不能保证“每句话都能逐字对得上”。所以生成器仍然需要判断检索内容里哪些结论真正支持回答。</p>
+  <p><strong>辨析题</strong>：查询 q 与文档 d 的余弦相似度为 0.93，下列哪个推断是<strong>稳妥</strong>的？</p>
+  <div id="misQuiz"></div>
+  <div class="feedback" id="misFb"></div>
+  <details>
+    <summary>答案要点与解析</summary>
+    <p><strong>答案</strong>：B。</p>
+    <p><strong>要点</strong>：高相似度只说明 d 与 q 在语义空间中接近、值得送给生成器参考；
+    它不排除细节冲突（如“猫追老鼠”vs“老鼠追猫”）。选 A 正是误区 <code>MIS-RAG-003-01</code>；
+    选 C 则过度否定了检索的价值——相似度仍是目前最实用的相关性信号。</p>
   </details>
 </section>
 </main>
@@ -101,6 +135,18 @@ function update(){
 document.getElementById('qx').oninput=update;
 document.getElementById('qy').oninput=update;
 update();
+function bigramsOf(s){s=s.replace(/[^一-鿿a-z0-9]/gi,'').toLowerCase();
+  const m={};for(let i=0;i<s.length-1;i++){const g=s.slice(i,i+2);m[g]=(m[g]||0)+1;}
+  if(s.length===1)m[s]=1;return m;}
+function cosSim(a,b){let dot=0,na=0,nb=0;
+  for(const k in a){na+=a[k]*a[k];if(k in b)dot+=a[k]*b[k];}
+  for(const k in b)nb+=b[k]*b[k];
+  return na&&nb?dot/Math.sqrt(na*nb):0;}
+function calc(s1,s2,note){const fb=document.getElementById('semFb');
+  if(!s1){fb.textContent='';fb.className='feedback';return;}
+  const sim=cosSim(bigramsOf(s1),bigramsOf(s2));
+  fb.className='feedback '+(sim>0.99?'bad':'ok');
+  fb.textContent='「'+s1+'」vs「'+s2+'」：cos = '+sim.toFixed(2)+'。'+note;}
 const quiz={opts:[
  'A. 0 和 0',
  'B. 0 和 −1',
@@ -112,6 +158,18 @@ quiz.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='
   b.onclick=()=>{qfb.className='feedback '+(i===quiz.ans?'ok':'bad');
     qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想：代入公式 cos(q,d)=(q·d)/(|q||d|) 手算一遍';};
   qz.appendChild(b);});
+const misQuiz={opts:[
+ 'A. d 与 q 表达的意思完全相同，可以直接照抄进回答',
+ 'B. d 与 q 语义接近、值得参考，但具体结论仍需逐句核对',
+ 'C. 相似度没有任何参考价值，检索结果应当直接丢弃'],ans:1};
+const mqz=document.getElementById('misQuiz'),mfb=document.getElementById('misFb');
+misQuiz.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='ghost';
+  b.style.display='block';b.style.margin='6px 0';b.style.textAlign='left';b.textContent=o;
+  b.onclick=()=>{mfb.className='feedback '+(i===misQuiz.ans?'ok':'bad');
+    mfb.textContent=i===misQuiz.ans?'✓ 答对了：相似度是相关性信号，不是等价证明':
+    (i===0?'✗ 这正是误区 MIS-RAG-003-01：相似 ≠ 相同，想想“猫追老鼠”的例子':
+    '✗ 又走到另一个极端啦：相似度仍是检索最实用的相关性信号');};
+  mqz.appendChild(b);});
 </script>
 </body>
 </html>

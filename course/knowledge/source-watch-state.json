@@ -1,0 +1,34 @@
+{
+  "SRC-001": {
+    "fingerprint": {
+      "kind": "arxiv",
+      "version": 4,
+      "revised": "12 Apr 2021"
+    },
+    "checked": "2026-12-03"
+  },
+  "SRC-003": {
+    "fingerprint": {
+      "kind": "arxiv",
+      "version": 5,
+      "revised": "27 Mar 2024"
+    },
+    "checked": "2026-12-03"
+  },
+  "SRC-004": {
+    "fingerprint": {
+      "kind": "arxiv",
+      "version": 1,
+      "revised": null
+    },
+    "checked": "2026-12-03"
+  },
+  "SRC-005": {
+    "fingerprint": {
+      "kind": "arxiv",
+      "version": 3,
+      "revised": "20 Nov 2023"
+    },
+    "checked": "2026-12-03"
+  }
+}

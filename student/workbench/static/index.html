@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学生工作台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/wb/index.css">
+</head>
+<body>
+<header><h1>{{title}}</h1><p>{{version}}</p></header>
+<main>
+<section id="pages">{{rows}}</section>
+<section class="demo" {{demo_hidden}}>
+  <h2>演示</h2>
+  <p>学伴还没接进来，这里用样例代替学伴写好的补充。插入前会先过检查，不合格的不写进来。</p>
+  <div class="actions">
+    <button type="button" data-demo="insert">插入两份样例补充</button>
+    <button type="button" data-demo="bad" class="ghost">试插一份带脚本的</button>
+    <button type="button" data-demo="clear" class="ghost">清掉样例补充</button>
+  </div>
+  <ul id="out" aria-live="polite"></ul>
+</section>
+</main>
+<script src="/wb/index.js"></script>
+</body>
+</html>

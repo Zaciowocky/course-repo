@@ -25,12 +25,14 @@ NODE = re.compile(r'data-node-id="(NODE-S\d{2}-\d{3})"')
 TITLE = re.compile(r"<title>\s*(.*?)\s*</title>", re.S | re.I)
 
 
-def scan_pages():
+def scan_pages(root=None):
     """扫描全部课件页面，返回 manifest pages 列表（按页面 ID 排序）。"""
+    root = pathlib.Path(root) if root else ROOT
+    materials = root / "materials"
     pages = []
-    if not MATERIALS.exists():
+    if not materials.exists():
         return pages
-    for html in sorted(MATERIALS.rglob("*.html")):
+    for html in sorted(materials.rglob("*.html")):
         text = html.read_text(encoding="utf8")
         head = HEADER.search(text)
         if not head:
@@ -39,7 +41,7 @@ def scan_pages():
         title = TITLE.search(text)
         pages.append({
             "id": head.group(1),
-            "file": html.relative_to(ROOT).as_posix(),
+            "file": html.relative_to(root).as_posix(),
             "kp": head.group(2),
             "title": title.group(1) if title else "",
             "slots": nodes,
@@ -48,18 +50,24 @@ def scan_pages():
     return pages
 
 
-def main():
-    pages = scan_pages()
+def main(argv=None):
+    import argparse
+    parser = argparse.ArgumentParser(description="扫描 materials/ 反向生成 manifest.yaml")
+    parser.add_argument("--root", default=None, help="课程根目录（默认脚本所在仓库）")
+    args = parser.parse_args(argv)
+    root = pathlib.Path(args.root).resolve() if args.root else ROOT
+    manifest_path = root / "materials" / "manifest.yaml"
+    pages = scan_pages(root)
     version = "0.1.0"
-    if MANIFEST.exists():
-        old = yaml.safe_load(MANIFEST.read_text(encoding="utf8")) or {}
+    if manifest_path.exists():
+        old = yaml.safe_load(manifest_path.read_text(encoding="utf8")) or {}
         version = old.get("version", version)
     doc = {
         "version": version,
         # 契约：本文件由 tools/build_manifest.py 扫描生成，禁止手改
         "pages": pages,
     }
-    MANIFEST.write_text(
+    manifest_path.write_text(
         "# 由 tools/build_manifest.py 扫描生成，请勿手写；改动请改页面后重新生成\n"
         + yaml.safe_dump(doc, allow_unicode=True, sort_keys=False),
         encoding="utf8",

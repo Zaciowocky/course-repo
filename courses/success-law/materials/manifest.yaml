@@ -1,0 +1,11 @@
+# 由 tools/build_manifest.py 扫描生成，请勿手写；改动请改页面后重新生成
+version: 0.1.0
+pages:
+- id: PG-S01-001
+  file: materials/S01/pg-001.html
+  kp: KP-SUC-001
+  title: PG-S01-001 成功的科学定义与量化研究框架
+  slots:
+  - NODE-S01-001
+  - NODE-S01-002
+  - NODE-S01-003
