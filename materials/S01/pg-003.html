@@ -66,8 +66,25 @@ details{background:#f1f5f9;border-radius:6px;padding:8px 12px;margin-top:10px}
   <div class="feedback" id="simFb"></div>
 </section>
 
+<section data-node-id="NODE-S01-013">
+  <h2>三、交互：长得像 ≠ 是一回事</h2>
+  <p class="meta">判断什么：相似度分数高能不能直接当成"一个意思"；能改什么：点不同的句子对；观察什么：分数和真实语义的落差；独立验证：找到"满分 1.0 但意思完全拧了"的那一对。</p>
+  <p>下面这个计算器很"实在"：把句子切成两字一组（bigram），数数两句话有多少字重合，就算出相似度。
+  很多简易检索就是这么干的。来，挨个点一遍，看看它有多不靠谱：</p>
+  <p>
+    <button onclick="calc('猫追狗','红烧肉','八竿子打不着，字都不重合，检索器看都不看一眼——这很正常。')">「猫追狗」vs「红烧肉」</button>
+    <button onclick="calc('向量检索','向量数据库','都姓「向量」，但一个是方法、一个是工具——就像「炒饭」和「电饭煲」，有关系，不是一回事。')">「向量检索」vs「向量数据库」</button>
+    <button onclick="calc('猫追狗','猫捉鼠','字重合了一半，意思也确实沾边（都是猫在干活），但追的对象不一样。')">「猫追狗」vs「猫捉鼠」</button>
+    <button onclick="calc('检索增强生成','生成增强检索','字几乎全中，但词序一换，谁增强谁就反了——好比「我打他」和「他打我」。')">「检索增强生成」vs「生成增强检索」</button>
+    <button onclick="calc('猫追狗','狗追猫','满分 1.0！可意思完全拧了：bigram 只认字、不认顺序，谁追谁它根本不管。')">「猫追狗」vs「狗追猫」</button>
+    <button class="ghost" onclick="calc('','','')">重置</button>
+  </p>
+  <div class="feedback" id="semFb"></div>
+  <p class="meta">看出门道了吗：分数从 0 一路涨到 1.0，"意思对不对"却完全是另一回事。所以检索只能保证"沾边"，保证不了"正确"——这就是误区 MIS-RAG-003-01 要破的东西。</p>
+</section>
+
 <section data-node-id="NODE-S01-009">
-  <h2>三、即学即测（ACT-S01-003）</h2>
+  <h2>四、即学即测（ACT-S01-003）</h2>
   <p><strong>题目</strong>：q = (1, 0)，d₁ = (0, 1)，d₂ = (−1, 0)。余弦相似度 cos(q, d₁) 与 cos(q, d₂) 分别是多少？</p>
   <div id="quiz"></div>
   <div class="feedback" id="quizFb"></div>
@@ -101,6 +118,18 @@ function update(){
 document.getElementById('qx').oninput=update;
 document.getElementById('qy').oninput=update;
 update();
+function bigramsOf(s){s=s.replace(/[^一-鿿a-z0-9]/gi,'').toLowerCase();
+  const m={};for(let i=0;i<s.length-1;i++){const g=s.slice(i,i+2);m[g]=(m[g]||0)+1;}
+  if(s.length===1)m[s]=1;return m;}
+function cosSim(a,b){let dot=0,na=0,nb=0;
+  for(const k in a){na+=a[k]*a[k];if(k in b)dot+=a[k]*b[k];}
+  for(const k in b)nb+=b[k]*b[k];
+  return na&&nb?dot/Math.sqrt(na*nb):0;}
+function calc(s1,s2,note){const fb=document.getElementById('semFb');
+  if(!s1){fb.textContent='';fb.className='feedback';return;}
+  const sim=cosSim(bigramsOf(s1),bigramsOf(s2));
+  fb.className='feedback '+(sim>0.99?'bad':'ok');
+  fb.textContent='「'+s1+'」vs「'+s2+'」：cos = '+sim.toFixed(2)+'。'+note;}
 const quiz={opts:[
  'A. 0 和 0',
  'B. 0 和 −1',
