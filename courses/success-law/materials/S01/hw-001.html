@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!-- hw: HW-S01-001 kps: KP-SUC-001,KP-SUC-002,KP-SUC-003,KP-SUC-004 -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S01 课后作业：成功是怎么“长”出来的？</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #24324a;
+      --muted: #61708a;
+      --paper: #ffffff;
+      --bg: #eef4fb;
+      --primary: #3457d5;
+      --primary-soft: #e9edff;
+      --accent: #f39c3d;
+      --success: #16845b;
+      --line: #ccd7e7;
+      --answer: #f3faf7;
+      --warning: #fff7e8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.7;
+    }
+
+    main {
+      width: min(100% - 28px, 960px);
+      margin: 28px auto 56px;
+    }
+
+    header,
+    .panel,
+    .question,
+    footer {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 5px 18px rgba(45, 67, 110, 0.08);
+    }
+
+    header {
+      padding: 28px;
+      border-top: 7px solid var(--primary);
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.35;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 5vw, 2.5rem);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    h3 {
+      margin: 1.2rem 0 0.4rem;
+      font-size: 1.05rem;
+    }
+
+    p {
+      margin: 0.55rem 0;
+    }
+
+    .subtitle,
+    .meta,
+    .hint {
+      color: var(--muted);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-top: 16px;
+      font-size: 0.94rem;
+    }
+
+    .panel {
+      margin: 20px 0;
+      padding: 20px 24px;
+    }
+
+    .panel ul {
+      margin-bottom: 0;
+    }
+
+    .question {
+      margin: 22px 0;
+      padding: 24px;
+      scroll-margin-top: 16px;
+    }
+
+    .question-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .kp {
+      flex: 0 0 auto;
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #263fa6;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .kp-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .points {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .task {
+      padding: 12px 16px;
+      border-left: 4px solid var(--accent);
+      background: var(--warning);
+      border-radius: 5px 10px 10px 5px;
+    }
+
+    ol.alpha {
+      list-style-type: upper-alpha;
+    }
+
+    li {
+      margin: 0.42rem 0;
+    }
+
+    label.choice {
+      display: block;
+      margin: 8px 0;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    label.choice:hover {
+      border-color: var(--primary);
+      background: #f7f9ff;
+    }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+      width: 1.05rem;
+      height: 1.05rem;
+      margin-right: 7px;
+      accent-color: var(--primary);
+      vertical-align: -2px;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      margin: 7px 0 12px;
+      padding: 11px 12px;
+      border: 1px solid #aebbd0;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      outline: 3px solid rgba(52, 87, 213, 0.16);
+      border-color: var(--primary);
+    }
+
+    table {
+      width: 100%;
+      margin: 12px 0;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f2f5fa;
+    }
+
+    details {
+      margin-top: 18px;
+      border: 1px solid #b9dbc9;
+      border-radius: 11px;
+      background: var(--answer);
+      overflow: hidden;
+    }
+
+    summary {
+      padding: 12px 15px;
+      color: #126746;
+      font-weight: 750;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .answer {
+      padding: 2px 17px 17px;
+      border-top: 1px solid #c9e5d6;
+    }
+
+    .source,
+    .mis {
+      display: inline-block;
+      margin: 3px 4px 3px 0;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .source {
+      background: #e4f0ff;
+      color: #24558c;
+    }
+
+    .mis {
+      background: #ffe8e5;
+      color: #9c3027;
+    }
+
+    .formula {
+      margin: 12px 0;
+      padding: 13px;
+      border: 1px dashed #8999ba;
+      border-radius: 9px;
+      background: #fff;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .network {
+      overflow-x: auto;
+      margin: 12px 0;
+      padding: 14px;
+      border: 1px dashed var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: #344866;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      white-space: pre;
+    }
+
+    .self-check {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0;
+    }
+
+    button {
+      padding: 11px 17px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #5f6e84;
+    }
+
+    button:hover {
+      filter: brightness(0.94);
+    }
+
+    #status {
+      align-self: center;
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    footer {
+      padding: 20px 24px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 650px) {
+      main {
+        width: min(100% - 18px, 960px);
+        margin-top: 10px;
+      }
+
+      header,
+      .panel,
+      .question {
+        padding: 18px;
+        border-radius: 12px;
+      }
+
+      .question-head {
+        display: block;
+      }
+
+      .kp-group {
+        justify-content: flex-start;
+        margin-top: 9px;
+      }
+
+      table {
+        font-size: 0.92rem;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      main {
+        width: 100%;
+        margin: 0;
+      }
+
+      header,
+      .panel,
+      .question,
+      footer {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      .actions {
+        display: none;
+      }
+
+      details:not([open]) .answer {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body data-assign="HW-S01-001">
+  <main>
+    <header>
+      <h1>S01 课后作业：成功是怎么“长”出来的？</h1>
+      <p class="subtitle">别急着喊“他成功全靠实力！”——先把概念、数据和网络请上桌。</p>
+      <div class="meta">
+        <span><strong>作业编号：</strong>HW-S01-001</span>
+        <span><strong>题量：</strong>5 题</span>
+        <span><strong>建议用时：</strong>35–45 分钟</span>
+        <span><strong>总分：</strong>50 分</span>
+      </div>
+    </header>
+
+    <section class="panel" aria-labelledby="instructions">
+      <h2 id="instructions">作答说明</h2>
+      <ul>
+        <li>先独立作答，再展开每题下方的“答案与解析”。答案不会自己跳出来吓你。</li>
+        <li>开放题允许合理的不同答案，但必须写清指标、数据和检验方法。</li>
+        <li>每题完成后可以勾选“我已核对”。页面底部可一键重置。</li>
+        <li>本作业的结论依据仅标注为 <span class="source">SRC-001</span>。</li>
+      </ul>
+    </section>
+
+    <form id="homework">
+      <article class="question" id="q1">
+        <div class="question-head">
+          <div>
+            <h2>第 1 题：别让“成功”戴错帽子 <span class="points">（8 分）</span></h2>
+          </div>
+          <div class="kp-group">
+            <span class="kp">KP-SUC-001</span>
+          </div>
+        </div>
+
+        <p class="task">请为下列情境选择最主要的概念：<strong>能力表现、成功、名气、个人满足感</strong>。每个概念可以使用一次。</p>
+        <ol class="alpha">
+          <li>小林在标准化编程赛中，用时和正确率都排在全校第一。</li>
+          <li>小周的新应用获得大量付费用户，并带来可观收入。</li>
+          <li>小吴的视频名字几乎人人听过，但不少人从未完整看过。</li>
+          <li>小郑做完社区志愿项目后非常开心，觉得这件事很有意义。</li>
+        </ol>
+
+        <label for="q1a">A—D 依次分类：</label>
+        <input id="q1a" name="q1a" type="text" placeholder="例如：A 能力表现；B ……">
+
+        <p><strong>加一小问：</strong>如果要研究小周的“市场成功”，下面哪个指标最可操作？</p>
+        <label class="choice"><input type="radio" name="q1metric"> 小周觉得自己成长了多少</label>
+        <label class="choice"><input type="radio" name="q1metric"> 应用的付费用户数或收入</label>
+        <label class="choice"><input type="radio" name="q1metric"> 小周讲故事时有多激动</label>
+
+        <details>
+          <summary>展开答案与解析</summary>
+          <div class="answer">
+            <p><strong>参考答案：</strong>A 能力表现；B 成功；C 名气；D 个人满足感。指标应选“应用的付费用户数或收入”。</p>
+            <p>能力表现描述任务完成得怎样；成功强调一个人的成果被他人或社会如何认可、采用和回报；名气是广泛的可见度或知名度；个人满足感则是主观体验。四者可能相关，却不能直接画等号。<span class="source">来源：SRC-001</span></p>
+            <p>研究市场成功时，付费用户数、销量或收入可以持续记录、横向比较，也能明确时间窗口，因此比“感觉不错”更适合作为操作化指标。若研究学术成功，可考虑引用数；若研究公众影响，可考虑粉丝量或认可度，但应同时说明平台、样本和统计周期。<span class="source">来源：SRC-001</span></p>
+            <p>
+              <span class="mis">MIS-SUC-001-01</span>
+              个人幸福或内在满足不等于社会层面的成功。
+            </p>
+            <p>
+              <span class="mis">MIS-SUC-001-02</span>
+              能力表现、社会认可和名气是不同概念，不能塞进同一个“反正都很厉害”的抽屉。
+            </p>
+          </div>
+        </details>
+
+        <div class="self-check">
+          <label><input type="checkbox" name="done1"> 我已完成并核对第 1 题</label>
+        </div>
+      </article>
+
+      <article class="question" id="q2">
+        <div class="question-head">
+          <div>
+            <h2>第 2 题：实力负责进场，网络负责让人看见？ <span class="points">（9 分）</span></h2>
+          </div>
+          <div class="kp-group">
+            <span class="kp">KP-SUC-002</span>
+          </div>
+        </div>
+
+        <p>比较下面两个领域：</p>
+        <table>
+          <thead>
+            <tr>
+              <th>领域</th>
+              <th>现有记录</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>百米赛跑</td>
+              <td>有统一距离、电子计时和明确排名</td>
+            </tr>
+            <tr>
+              <td>独立插画</td>
+              <td>风格多样，评价者偏好不同，曝光渠道分散</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ol>
+          <li>哪个领域的能力表现更容易被可靠、可比地测量？为什么？</li>
+          <li>在哪个领域中，策展人、平台推荐、同行转发等社会网络因素更可能影响成功？</li>
+          <li>假设一位优秀插画师只把作品存进自己的电脑，请画出或写出一条帮助作品被看见的基本关系链，并指出可见度瓶颈。</li>
+        </ol>
+
+        <label for="q2answer">你的回答：</label>
+        <textarea id="q2answer" name="q2answer" placeholder="1. ……&#10;2. ……&#10;3. 插画师 → ……；瓶颈是……"></textarea>
+
+        <details>
+          <summary>展开答案与解析</summary>
+          <div class="answer">
+            <p><strong>参考答案：</strong></p>
+            <ol>
+              <li>百米赛跑更容易可靠比较，因为任务、距离和计时规则较统一，表现可以直接量化。</li>
+              <li>独立插画领域中，网络更可能显著影响成功。作品质量仍是基础，但当“谁最好”难以精确排序时，作品是否进入策展人、平台、组织或受众的视野就更关键。</li>
+              <li>示例关系链如下：</li>
+            </ol>
+            <div class="network">插画师 → 同行社群 → 策展人／平台编辑 → 展览或推荐位 → 目标受众
+   │            │                    │
+ 作品成果     反馈与转发            行业枢纽</div>
+            <p>若插画师与同行社群之间没有连接，或作品无法到达平台编辑这一行业枢纽，可见度就会卡住。瓶颈不是“能力消失了”，而是成果没有进入能产生认可的网络。<span class="source">来源：SRC-001</span></p>
+            <p>第一定律的条件性要点是：当表现能够被可靠测量时，表现本身通常更能预测成功；当表现难以精确区分时，网络会在社会认可中发挥更大作用。<span class="source">来源：SRC-001</span></p>
+            <p>
+              <span class="mis">MIS-SUC-002-01</span>
+              能力最强者不保证自动获得最高社会回报，尤其是在评价模糊、信息不完全的领域。
+            </p>
+            <p>
+              <span class="mis">MIS-SUC-002-02</span>
+              不是任何领域都能像计时比赛那样精确测量个人表现。
+            </p>
+            <p>
+              <span class="mis">MIS-SUC-002-03</span>
+              建立网络不是拿关系替代能力，而是让真实成果进入评价、传播和采用的通道。
+            </p>
+          </div>
+        </details>
+
+        <div class="self-check">
+          <label><input type="checkbox" name="done2"> 我已完成并核对第 2 题</label>
+        </div>
+      </article>
+
+      <article class="question" id="q3">
+        <div class="question-head">
+          <div>
+            <h2>第 3 题：只快一点点，为什么回报多很多？ <span class="points">（10 分）</span></h2>
+          </div>
+          <div class="kp-group">
+            <span class="kp">KP-SUC-003</span>
+          </div>
+        </div>
+
+        <p>某领域顶尖选手的能力评分分别为 96、97、98、99、100，差距很小；他们获得的商业收入却分别为 8 万、12 万、30 万、150 万、900 万元。</p>
+
+        <ol>
+          <li>哪组数据更像“有界、集中”的钟形分布所描述的表现？哪组更具有幂律式的长尾和极端值特征？</li>
+          <li>“收入高出 100 倍，所以能力也一定高出 100 倍”是否成立？说明理由。</li>
+          <li>将下列现象与机制匹配：
+            <ul>
+              <li>评委先看到的作品成为心中标杆，影响后续评分。</li>
+              <li>观众更偏爱刚刚看过或刚刚爆红的选手。</li>
+              <li>大型平台把同一位明星推荐给数百万用户。</li>
+              <li>所有注意力集中到少数头部人物，其他优秀者反而更难被注意。</li>
+            </ul>
+            可选机制：<strong>顺序偏差、即时偏差、规模效应、超级明星效应</strong>。
+          </li>
+        </ol>
+
+        <label for="q3answer">你的回答：</label>
+        <textarea id="q3answer" name="q3answer" placeholder="1. ……&#10;2. ……&#10;3. 依次为……"></textarea>
+
+        <details>
+          <summary>展开答案与解析</summary>
+          <div class="answer">
+            <p><strong>参考答案：</strong></p>
+            <ol>
+              <li>能力评分更接近有界且集中的表现分布；收入呈现更强的长尾特征，少数极端值远高于其他人。</li>
+              <li>不成立。能力通常受人类生理、认知或测量尺度限制，顶尖者之间的差距可能很小；成功却能借助传播、市场规模和注意力集中不断放大，因此收入、销量、引用量或声望可能相差数百倍。<span class="source">来源：SRC-001</span></li>
+              <li>依次为：顺序偏差、即时偏差、规模效应、超级明星效应。</li>
+            </ol>
+            <p>当多位候选人的水平都很高时，专家也未必能稳定地区分“优秀”和“最优秀”；展示顺序、最近发生的信息和集体关注都可能改变结果。<span class="source">来源：SRC-001</span></p>
+            <p>超级明星的存在还可能挤占注意力或让旁人产生压力，因此与超级明星直接竞争并不必然提高自己的表现或回报。<span class="source">来源：SRC-001</span></p>
+            <p>
+              <span class="mis">MIS-SUC-003-01</span>
+              成功差距巨大，不代表能力差距同样巨大。
+            </p>
+            <p>
+              <span class="mis">MIS-SUC-003-02</span>
+              专家并非总能稳定地区分顶尖候选人，尤其当能力差距已经非常小时。
+            </p>
+            <p>
+              <span class="mis">MIS-SUC-003-03</span>
+              靠近或直接挑战超级明星不是自动升级按钮，还要考虑注意力挤压与竞争压力。
+            </p>
+          </div>
+        </details>
+
+        <div class="self-check">
+          <label><input type="checkbox" name="done3"> 我已完成并核对第 3 题</label>
+        </div>
+      </article>
+
+      <article class="question" id="q4">
+        <div class="question-head">
+          <div>
+            <h2>第 4 题：第一批掌声，会不会自己生出更多掌声？ <span class="points">（10 分）</span></h2>
+          </div>
+          <div class="kp-group">
+            <span class="kp">KP-SUC-004</span>
+          </div>
+        </div>
+
+        <p>两个内容相近的校园众筹项目同时上线。项目甲在首日得到 40 位校友支持，项目乙首日只有 3 位支持者。一周后，甲被更多人看到并获得 300 位支持者；乙停在 15 位。</p>
+
+        <ol>
+          <li>用“优先连接”或“马太效应”解释项目甲的增长。</li>
+          <li>分别说明以下三个概念：
+            <ul>
+              <li><strong>流行度：</strong></li>
+              <li><strong>初始成功：</strong></li>
+              <li><strong>社会适应度：</strong></li>
+            </ul>
+          </li>
+          <li>补全一个用于表达未来成功的简化关系式，并解释为什么不能只看当前热度：</li>
+        </ol>
+
+        <div class="formula">未来获得新支持的可能性 ∝（__________ + 基础吸引）× __________</div>
+
+        <p><strong>实验设计：</strong>如果你有两个相似的众筹页面，怎样检验“初始支持是否会带来后续增长”？请写出实验组、对照组、控制变量和结果指标。</p>
+        <textarea name="q4answer" aria-label="第4题回答" placeholder="概念解释：……&#10;公式：……&#10;实验组：……；对照组：……；控制变量：……；指标：……"></textarea>
+
+        <details>
+          <summary>展开答案与解析</summary>
+          <div class="answer">
+            <p><strong>参考答案：</strong>项目甲的早期支持使它看起来更受欢迎，更容易获得展示、信任和后续连接；新增支持又进一步提升流行度，形成正反馈与累积优势，即“有者愈有”的马太效应。<span class="source">来源：SRC-001</span></p>
+            <ul>
+              <li><strong>流行度：</strong>当前已经积累的关注、连接或支持数量。</li>
+              <li><strong>初始成功：</strong>早期获得的支持、采用或认可，它可能启动后续增长。</li>
+              <li><strong>社会适应度：</strong>一个项目在特定社会环境中持续吸引支持的能力，体现其与受众需求、传播环境和采用条件的匹配程度；它不等于当前流行度，也不只是某个人说“质量真棒”。<span class="source">来源：SRC-001</span></li>
+            </ul>
+            <div class="formula">未来获得新支持的可能性 ∝（当前流行度 + 基础吸引）× 社会适应度</div>
+            <p>可接受含义相近的公式。重点是：未来成功同时受到既有累积和社会适应度影响，当前热度不能单独保证长期成功。<span class="source">来源：SRC-001</span></p>
+            <p><strong>实验示例：</strong>随机把访客分配到内容、价格、上线时间和宣传渠道相同的两个页面；实验组在开始时获得一批真实且事先安排的种子支持，对照组不安排或安排较少支持；随后停止干预，比较两组在固定期限内的新支持人数、支持转化率和筹款额。若需研究不同种子量，可设置多个随机实验组。行为数据比“我朋友说这招肯定行”的个案故事更能检验机制。</p>
+            <p>
+              <span class="mis">MIS-SUC-004-01</span>
+              初始成功会影响后续选择，但不能完全证明产品具有最高品质。
+            </p>
+            <p>
+              <span class="mis">MIS-SUC-004-02</span>
+              一次热度不保证长期成功；缺少社会适应度，热度也可能迅速退潮。
+            </p>
+            <p>
+              <span class="mis">MIS-SUC-004-03</span>
+              社会适应度不是流行度本身，也不是脱离社会环境的主观品质评分。
+            </p>
+          </div>
+        </details>
+
+        <div class="self-check">
+          <label><input type="checkbox" name="done4"> 我已完成并核对第 4 题</label>
+        </div>
+      </article>
+
+      <article class="question" id="q5">
+        <div class="question-head">
+          <div>
+            <h2>第 5 题：给身边的小项目装一台“成功研究仪” <span class="points">（13 分）</span></h2>
+          </div>
+          <div class="kp-group">
+            <span class="kp">KP-SUC-001</span>
+            <span class="kp">KP-SUC-002</span>
+            <span class="kp">KP-SUC-003</span>
+            <span class="kp">KP-SUC-004</span>
+          </div>
+        </div>
+
+        <p class="task">这是综合应用题。请选择一个你身边的真实或合理虚构案例，例如社团招新、校园义卖、学习账号、手工作品、众筹产品、求职作品集或社区活动。不要只写“努力就会成功”——这句话很热血，但数据表会一脸茫然。</p>
+
+        <ol>
+          <li><strong>概念与指标：</strong>你研究的是能力表现、成功、名气还是个人满足感？选择一个主要成功指标，并写明统计周期。</li>
+          <li><strong>可测量性：</strong>该领域的能力表现能否被可靠比较？表现与网络中，哪个更可能预测成功？为什么？</li>
+          <li><strong>网络图：</strong>写出“个人／项目 → 组织 → 行业或平台枢纽 → 受众”的关系链，圈定一个可见度瓶颈。</li>
+          <li><strong>差距判断：</strong>如果少数参与者得到远高于他人的回报，你会检查哪些机制？至少写出规模效应、超级明星效应、顺序偏差或即时偏差中的两项。</li>
+          <li><strong>可检验方案：</strong>设计初始支持的实验组与对照组，并说明需要收集的行为数据。最后写一句：什么结果会支持你的假设，什么结果会让你修改假设？</li>
+        </ol>
+
+        <label for="q5case">案例名称：</label>
+        <input id="q5case" name="q5case" type="text" placeholder="例如：校园旧书交换小程序">
+
+        <label for="q5design">你的完整研究设计：</label>
+        <textarea id="q5design" name="q5design" style="min-height: 260px;" placeholder="1. 概念、指标与周期：……&#10;2. 能力可测量性及网络作用：……&#10;3. 关系链与瓶颈：……&#10;4. 可能的放大机制：……&#10;5. 实验、行为数据与判断标准：……"></textarea>
+
+        <details>
+          <summary>展开参考答案与评分解析</summary>
+          <div class="answer">
+            <p><strong>示例：校园旧书交换小程序</strong></p>
+            <ol>
+              <li><strong>概念与指标：</strong>研究“成功”，而不是开发者本人有多开心。主要指标为上线后 30 天内完成的有效换书订单数；辅助指标为注册到完成换书的转化率。可操作指标应明确对象、单位和时间窗口。<span class="source">来源：SRC-001</span></li>
+              <li><strong>可测量性：</strong>程序运行速度、错误率可测，但“哪款校园交换产品最好”还涉及体验和需求匹配，难以只靠一个尺度精确排序。因此基本产品能力是门槛，社团推荐、校园媒体和同学传播等网络因素可能强烈影响实际采用。<span class="source">来源：SRC-001</span></li>
+              <li><strong>关系链：</strong>开发小组 → 班级与读书社 → 校园媒体／学生会公众号 → 有换书需求的学生。若程序无法进入校园媒体和活跃社群，瓶颈就是“项目到组织枢纽”的连接。</li>
+              <li><strong>放大机制：</strong>检查平台是否把大量曝光集中给头部项目，即规模效应；检查一个全校知名应用是否吸走多数注意力，即超级明星效应；也可随机调整推荐顺序以检验顺序偏差，或比较刚发布信息与较早信息的点击率以检验即时偏差。</li>
+              <li><strong>实验：</strong>随机选择条件相似的班级。实验组在首日获得一批种子用户和真实换书记录，对照组不提供种子支持；两组使用相同文案、功能、推广时间与入口。收集曝光量、点击率、注册数、发单数、成交数、复访率以及用户传播路径。若停止种子支持后，实验组仍持续获得显著更多的新用户和订单，则结果支持“初始成功会通过社会影响产生累积优势”；若差异很快消失，应检查社会适应度、样本量或其他混杂因素，并修改假设。<span class="source">来源：SRC-001</span></li>
+            </ol>
+
+            <h3>建议评分</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>项目</th>
+                  <th>分值</th>
+                  <th>达标表现</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>概念与指标</td>
+                  <td>3 分</td>
+                  <td>概念不混淆；指标可记录、可比较且有时间窗口</td>
+                </tr>
+                <tr>
+                  <td>表现与网络</td>
+                  <td>2 分</td>
+                  <td>根据可测量程度作出有条件的判断</td>
+                </tr>
+                <tr>
+                  <td>网络与瓶颈</td>
+                  <td>2 分</td>
+                  <td>至少包含个人、组织、枢纽和受众</td>
+                </tr>
+                <tr>
+                  <td>放大机制</td>
+                  <td>2 分</td>
+                  <td>正确应用至少两种机制</td>
+                </tr>
+                <tr>
+                  <td>检验设计</td>
+                  <td>4 分</td>
+                  <td>有实验组、对照组、控制变量、行为指标和判断标准</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p>
+              <span class="mis">MIS-SUC-001-01</span>
+              满足感可以研究，但不能不加说明地替代社会成功。
+              <span class="mis">MIS-SUC-001-02</span>
+              能力、认可与名气应分别定义。
+              <span class="mis">MIS-SUC-001-03</span>
+              单个励志故事不能证明普适规律，需要行为数据、对照实验或网络分析。
+            </p>
+            <p>
+              <span class="mis">MIS-SUC-002-01</span>
+              最强表现不保证最高回报。
+              <span class="mis">MIS-SUC-002-02</span>
+              先判断领域是否具有可靠测量尺度。
+              <span class="mis">MIS-SUC-002-03</span>
+              网络应传播成果，而非替代成果。
+            </p>
+            <p>
+              <span class="mis">MIS-SUC-003-01</span>
+              回报的巨大差距不能直接换算成能力差距。
+              <span class="mis">MIS-SUC-003-02</span>
+              顶尖者很接近时，评价可能受情境影响。
+              <span class="mis">MIS-SUC-003-03</span>
+              超级明星可能带来示范，也可能挤压注意力，不能只假设正面作用。
+            </p>
+            <p>
+              <span class="mis">MIS-SUC-004-01</span>
+              初始成功不是最高品质证明书。
+              <span class="mis">MIS-SUC-004-02</span>
+              一次热度不等于长期增长。
+              <span class="mis">MIS-SUC-004-03</span>
+              社会适应度要通过持续吸引和匹配环境来理解，不能等同于流行度。
+            </p>
+          </div>
+        </details>
+
+        <div class="self-check">
+          <label><input type="checkbox" name="done5"> 我已完成并核对第 5 题</label>
+        </div>
+      </article>
+
+      <div class="actions">
+        <button type="button" onclick="showProgress()">查看完成进度</button>
+        <button type="button" class="secondary" onclick="resetHomework()">重置全部作答</button>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+
+    <footer>
+      <p><strong>本作业唯一参考来源：</strong><span class="source">SRC-001</span>《巴拉巴西成功定律》</p>
+      <p>温馨提示：研究成功不是为了把人生变成排行榜，而是为了少一点“全靠玄学”，多一点可检验的解释。</p>
+    </footer>
+  </main>
+
+  <script>
+    function showProgress() {
+      var checked = document.querySelectorAll('input[name^="done"]:checked').length;
+      var status = document.getElementById('status');
+      if (checked === 5) {
+        status.textContent = '5/5 已核对。全员到齐，成功机制可以开会了！';
+      } else {
+        status.textContent = checked + '/5 已核对，还差 ' + (5 - checked) + ' 题。';
+      }
+    }
+
+    function resetHomework() {
+      document.getElementById('homework').reset();
+      document.querySelectorAll('details').forEach(function (item) {
+        item.open = false;
+      });
+      document.getElementById('status').textContent = '已重置。答案和思路都获得了一次重新出发的机会。';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
