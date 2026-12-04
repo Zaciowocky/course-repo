@@ -1,0 +1,72 @@
+version: 0.1.0
+frozen: null          # 会签合并时填日期
+owner: 陈奕霖
+reviewed_by: 待成员 A 会签
+description: >-
+  个性化补充（overlay.schema.json）里 schema 管不到的规则：HTML 白名单、写入前检查、指纹算法、改版后再绑定、
+  对课件页面的约定。参考实现 overlay/check_overlay.py（单独一个 PR），工作台与课件检查器快速模式共用。
+
+storage: _overlay/<course_id>/<page_id>/<id>.json    # 学生本机；原始课件只读，卸载补充 = 删这个文件
+
+# ---------- 受限 HTML ----------
+html:
+  tags: [p, br, strong, em, code, pre, ul, ol, li, table, thead, tbody, tr, th, td, blockquote, sub, sup]
+  void_tags: [br]
+  attributes: []          # v0.1 一律不带属性：没有 id/class/style/on*/href，也就没有脚本、外链和样式冲突
+  forbid: [comment, doctype, processing_instruction, unclosed_tag]
+  insert: DOMParser 解析后按白名单逐个重建节点，不直接 innerHTML；text 类字段用 textContent
+insert:
+  position: after_node
+  isolation: shadow_dom   # 课件页有自己的全局样式和按 id / class 找元素的脚本，隔离后互不影响
+  max_active_per_node: 3  # 初值
+  unknown_block_type: 忽略并计数，不抛错
+
+# ---------- 写入前检查：任何一条不过就不写入，降级为提示（计入上报 overlay_stats.degraded_to_hint） ----------
+checks:
+  schema: 符合 overlay.schema.json
+  id: id 中间三位等于 kp_id 的三位序号
+  mount: course_id 与课程一致；page_id、node_id 在 manifest.yaml 中，且节点属于该页
+  kp: prerequisite_patch 的 kp_id 是页面知识点的先修（可隔层）；其余种类 kp_id 等于页面知识点；知识点不存在或 retired 不写
+  rev: kp_rev、node_rev 与当前课程内容一致
+  sources: 每个来源都在 sources.yaml 登记
+  misconception: 误区编码是 kp_id 登记的，或 other
+  coverage: targets、covers 都在 objectives 范围内；必修（core）知识点的 targets 被各块 covers 100% 覆盖
+  choice: 恰好一个正确选项，正确选项不带 misconception，item_hash 与内容一致
+  html: 符合上面的白名单
+  # 机器查不出、由学伴提示词约束：不引用学生提问或答案的原话；内容须有 sources 支撑
+
+reuse:    # 生成前先查：这几项相同且 status = active 就直接用，不再生成
+  key: [kp_id, kp_rev, node_id, node_rev, kind, trigger.misconception]
+
+# ---------- 指纹：UTF-8 的 SHA-256 十六进制前 16 位 ----------
+fingerprints:
+  canonical_json: 键排序、分隔符 "," 和 ":"、不转义中文
+  kp_rev:
+    of: knowledge_points.yaml 该条目的 canonical_json
+    ignore: [session, pages]                  # 只换位置不算知识点变了
+  node_rev:
+    of: 课件源文件中该节点的全部文字，连续空白压成一个空格、去首尾空白
+  item_hash:
+    of: '{"options": [各选项文字], "stem": 题干} 的 canonical_json'
+
+# ---------- 课程改版后再绑定：自上而下取第一条 ----------
+rebind:
+  - {when: page_node_or_kp_missing, action: disable}   # 页面、节点、知识点不存在，或知识点 retired
+  - {when: migration_overlay_action, action: as_migration}   # 迁移清单给了 overlay_action（keep/review/disable）
+  - {when: kp_rev_or_node_rev_changed, action: review}
+  - {when: otherwise, action: keep}
+rebind_status: {keep: active, review: needs_review, disable: disabled}
+rebind_notes:
+  - keep 把 course_version、kp_rev、node_rev 更新为新值；已是 disabled 的不因改版恢复
+  - needs_review 不展示，由学伴对照新内容重新生成或停用
+
+# ---------- 对课件页面的约定（反向约束课件生成 Skill，成员 A 会签） ----------
+page_conventions:
+  node_tags: [section, div]      # data-node-id 只标在这些块级元素上
+  required:
+    - 节点互不嵌套，标签成对闭合，页面里的节点与 manifest.yaml 的 slots 一致
+    - 页面不写会拦同源脚本的 CSP
+    - 脚本和样式不依赖节点是第几个兄弟（:nth-child、nextElementSibling 等），节点后面会插入补充
+    - id、class、自定义元素不用 wb- 前缀（工作台保留）
+  pending:    # 第 12 周记录学习事件要用，现有 8 页都还没有
+    - '即学即测判分后派发 document.dispatchEvent(new CustomEvent("course:answer", {detail: {activity_id, result, misconception}}))'

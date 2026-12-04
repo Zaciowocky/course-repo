@@ -1,0 +1,47 @@
+{
+ "version": "overlay.v0.1",
+ "id": "OV-001-01",
+ "course_id": "RAG",
+ "course_version": "0.2.0",
+ "kp_id": "KP-RAG-001",
+ "kp_rev": "784ec61bc2201311",
+ "page_id": "PG-S01-003",
+ "node_id": "NODE-S01-007",
+ "node_rev": "bf73e6de1110f661",
+ "kind": "prerequisite_patch",
+ "trigger": {
+  "reason": "ask",
+  "state": "gap",
+  "event_ids": [
+   "8a1d0c52-7b3e-4f96-8d21-5e6f7a8b9c0d"
+  ]
+ },
+ "targets": [
+  1,
+  2
+ ],
+ "sources": [
+  "SRC-001",
+  "SRC-003"
+ ],
+ "title": "先补一下：编码、检索、生成各管什么",
+ "blocks": [
+  {
+   "type": "html",
+   "covers": [
+    1
+   ],
+   "html": "<ul><li><strong>查询编码</strong>：把问题变成向量。</li><li><strong>检索</strong>：拿这个向量去文档库里找最接近的几篇。</li><li><strong>生成</strong>：大模型看着问题和找到的文档写回答。</li></ul>"
+  },
+  {
+   "type": "reveal",
+   "covers": [
+    2
+   ],
+   "summary": "五步连起来是什么顺序？",
+   "html": "<ol><li>问题</li><li>查询向量</li><li>检索文档</li><li>拼接上下文</li><li>生成回答</li></ol><p>这一页讲的相似度，用在第 3 步。</p>"
+  }
+ ],
+ "generated_at": "2026-12-02T14:05:00.000Z",
+ "status": "active"
+}

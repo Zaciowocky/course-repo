@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "个性化补充（契约⑩⑫）",
+  "description": "学伴为一名学生生成、挂在课件某个节点后面的补充。只存学生本机 _overlay/，不进仓库、不上报。schema 管形状；要查知识库和课件才能判断的规则见 overlay-rules.yaml。",
+  "version": "0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "id", "course_id", "course_version", "kp_id", "kp_rev", "page_id", "node_id", "node_rev", "kind", "trigger", "targets", "sources", "title", "blocks", "generated_at", "status"],
+  "properties": {
+    "version": {"const": "overlay.v0.1"},
+    "id": {"type": "string", "pattern": "^OV-[0-9]{3}-[0-9]{2}$", "description": "OV-<kp_id 的三位序号>-<两位序号>。"},
+    "course_id": {"type": "string", "pattern": "^[A-Z]{3,4}$"},
+    "course_version": {"type": "string", "minLength": 1, "maxLength": 32, "description": "生成时固定的课程版本；再绑定判为 keep 后更新。"},
+    "kp_id": {"type": "string", "pattern": "^KP-[A-Z]{3,4}-[0-9]{3}$", "description": "补充讲的知识点。补先修时是先修知识点，其余等于页面的知识点。"},
+    "kp_rev": {"$ref": "#/definitions/hash16", "description": "知识点修订号；知识库暂无此字段，用条目内容指纹。"},
+    "page_id": {"type": "string", "pattern": "^PG-S[0-9]{2}-[0-9]{3}$"},
+    "node_id": {"type": "string", "pattern": "^NODE-S[0-9]{2}-[0-9]{3}$", "description": "挂点，插在这个节点后面。"},
+    "node_rev": {"$ref": "#/definitions/hash16", "description": "生成时该节点文字的指纹，用来发现课件改过。"},
+    "kind": {"enum": ["prerequisite_patch", "worked_example", "variant_practice", "transfer_task", "extend_reading"], "description": "补充种类，同 state-gate.yaml 的 overlay_kinds。"},
+    "trigger": {
+      "type": "object",
+      "description": "触发证据：为什么给这个学生生成。",
+      "additionalProperties": false,
+      "required": ["reason", "state", "event_ids"],
+      "properties": {
+        "reason": {"enum": ["gap", "misconception", "ask", "hint", "review"]},
+        "state": {"enum": ["gap", "partial", "transfer"], "description": "生成时该学生在页面知识点上的档位（state-gate.yaml 按它放行）；unseen 不生成补充。"},
+        "event_ids": {"type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}},
+        "misconception": {"$ref": "#/definitions/misconception"}
+      },
+      "if": {"properties": {"reason": {"const": "misconception"}}},
+      "then": {"required": ["misconception"]}
+    },
+    "targets": {"$ref": "#/definitions/objectives", "description": "要补的目标：知识点 objectives 的第几条（从 1 数，由 kp_rev 锁定）。"},
+    "sources": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^SRC-[0-9]{3}$"}},
+    "title": {"type": "string", "minLength": 1, "maxLength": 40},
+    "blocks": {
+      "type": "array", "minItems": 1, "maxItems": 6,
+      "items": {"oneOf": [
+        {"$ref": "#/definitions/html_block"}, {"$ref": "#/definitions/steps_block"},
+        {"$ref": "#/definitions/reveal_block"}, {"$ref": "#/definitions/choice_block"}
+      ]}
+    },
+    "generated_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "description": "UTC 毫秒，同 learner.db。"},
+    "status": {"enum": ["active", "needs_review", "disabled"], "description": "只有 active 会展示；课程改版后由再绑定更新。"}
+  },
+  "allOf": [
+    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "gap"}}}}}, "then": {"properties": {"kind": {"enum": ["prerequisite_patch", "worked_example"]}}}},
+    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "partial"}}}}}, "then": {"properties": {"kind": {"enum": ["variant_practice"]}}}},
+    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "transfer"}}}}}, "then": {"properties": {"kind": {"enum": ["transfer_task", "extend_reading"]}}}}
+  ],
+  "definitions": {
+    "hash16": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+    "misconception": {"type": "string", "pattern": "^(MIS-[A-Z]{3,4}-[0-9]{3}-[0-9]{2}|other)$"},
+    "objectives": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 1, "maximum": 20}},
+    "html": {"type": "string", "minLength": 1, "maxLength": 2000, "description": "受限 HTML：标签白名单见 overlay-rules.yaml，一律不带属性。"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 300, "description": "纯文本，按文字显示，不解析 HTML。"},
+    "html_block": {
+      "type": "object", "additionalProperties": false, "required": ["type", "html"],
+      "properties": {"type": {"const": "html"}, "html": {"$ref": "#/definitions/html"}, "covers": {"$ref": "#/definitions/objectives"}}
+    },
+    "steps_block": {
+      "type": "object", "additionalProperties": false, "required": ["type", "steps"], "description": "分步例题，一次揭开一步。",
+      "properties": {
+        "type": {"const": "steps"}, "covers": {"$ref": "#/definitions/objectives"},
+        "steps": {"type": "array", "minItems": 2, "maxItems": 6, "items": {
+          "type": "object", "additionalProperties": false, "required": ["title", "html"],
+          "properties": {"title": {"$ref": "#/definitions/text"}, "html": {"$ref": "#/definitions/html"}}}}
+      }
+    },
+    "reveal_block": {
+      "type": "object", "additionalProperties": false, "required": ["type", "summary", "html"], "description": "折叠内容，点开才看。",
+      "properties": {"type": {"const": "reveal"}, "summary": {"$ref": "#/definitions/text"}, "html": {"$ref": "#/definitions/html"}, "covers": {"$ref": "#/definitions/objectives"}}
+    },
+    "choice_block": {
+      "type": "object", "additionalProperties": false, "required": ["type", "item_hash", "item_kind", "is_transfer", "stem", "options", "explanation"],
+      "description": "单选题。作答由工作台按 events.schema.json 记事件，item_hash / item_kind / is_transfer 原样带入。",
+      "properties": {
+        "type": {"const": "choice"}, "covers": {"$ref": "#/definitions/objectives"},
+        "item_hash": {"$ref": "#/definitions/hash16"},
+        "item_kind": {"enum": ["diagnostic", "followup", "review"]},
+        "is_transfer": {"type": "boolean"},
+        "stem": {"$ref": "#/definitions/text"},
+        "options": {"type": "array", "minItems": 2, "maxItems": 5, "items": {
+          "type": "object", "additionalProperties": false, "required": ["text", "correct"],
+          "properties": {
+            "text": {"$ref": "#/definitions/text"}, "correct": {"type": "boolean"}, "feedback": {"$ref": "#/definitions/text"},
+            "misconception": {"$ref": "#/definitions/misconception"}}}},
+        "explanation": {"$ref": "#/definitions/html"}
+      }
+    }
+  }
+}
