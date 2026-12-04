@@ -1,0 +1,28 @@
+version: 0.1.0
+course:
+  id: SUC
+  title: 成功定律
+  version: 0.1.0
+  objectives:
+  - 能用量化指标区分能力表现与成功
+  - 能运用五大定律诊断真实成功案例
+  - 能设计基于网络与累积优势的个人行动方案
+sessions:
+- id: S01
+  title: 成功的科学与前三定律
+  knowledge_points:
+  - KP-SUC-001
+  - KP-SUC-002
+  - KP-SUC-003
+  - KP-SUC-004
+- id: S02
+  title: 社会影响与团队成功
+  knowledge_points:
+  - KP-SUC-005
+  - KP-SUC-006
+  - KP-SUC-007
+- id: S03
+  title: 第五定律与综合应用
+  knowledge_points:
+  - KP-SUC-008
+  - KP-SUC-009
