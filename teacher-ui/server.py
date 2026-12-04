@@ -36,7 +36,35 @@ app = FastAPI(title="课程流水线教师端")
 
 # ---------------------------------------------------------------- 工具
 
+TASKS_FILE = UI_DIR / "tasks.json"
 TASKS: dict[str, dict] = {}
+TASKS_LOCK = threading.Lock()
+
+
+def save_tasks() -> None:
+    """任务状态落盘（原子写）；锁避免并发任务争用同一个临时文件。"""
+    with TASKS_LOCK:
+        tmp = TASKS_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(TASKS, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(TASKS_FILE)
+
+
+def load_tasks() -> None:
+    if not TASKS_FILE.exists():
+        return
+    try:
+        TASKS.update(json.loads(TASKS_FILE.read_text(encoding="utf-8")))
+    except json.JSONDecodeError:
+        return
+    # 上次服务退出时还在跑的任务：子进程已随服务终止，如实标注
+    for t in TASKS.values():
+        if t["status"] == "running":
+            t["status"] = "interrupted"
+            t["log"] += "\n[服务重启，此任务被中断；已生成的产物以仓库文件为准，可重新发起]\n"
+    save_tasks()
+
+
+load_tasks()
 
 
 def load_env() -> dict:
@@ -63,18 +91,25 @@ def load_env() -> dict:
 
 
 def run_bg(label: str, argv: list[str]) -> str:
-    """后台跑流水线脚本，输出实时累积，前端轮询。"""
+    """后台跑流水线脚本，输出实时累积并持久化，前端轮询。"""
     tid = uuid.uuid4().hex[:8]
-    TASKS[tid] = {"label": label, "status": "running", "log": f"$ {' '.join(argv)}\n"}
+    TASKS[tid] = {"label": label, "status": "running",
+                  "log": f"$ {' '.join(argv)}\n", "started": __import__("time").time()}
+    save_tasks()
 
     def worker():
         proc = subprocess.Popen(
             [sys.executable, *argv], cwd=REPO_ROOT, env=load_env(),
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
             encoding="utf-8", errors="replace")
+        n = 0
         for line in proc.stdout:
             TASKS[tid]["log"] += line
+            n += 1
+            if n % 5 == 0:  # 每 5 行落一次盘，兼顾实时性与 IO
+                save_tasks()
         TASKS[tid]["status"] = "done" if proc.wait() == 0 else "failed"
+        save_tasks()
 
     threading.Thread(target=worker, daemon=True).start()
     return tid
@@ -118,7 +153,12 @@ def list_courses():
         out.append({"slug": slug, "name": name, "kps": len(kps),
                     "sessions": [s.get("id") for s in sessions],
                     "pages": [{"id": p["id"], "kp": p.get("kp"), "file": p["file"],
-                               "root": slug} for p in pages]})
+                               "root": slug} for p in pages],
+                    "assignments": [
+                        {"id": f"{f.stem.split('-')[0].upper()}-{f.parent.name}-{f.stem.split('-')[1]}",
+                         "file": str(f.relative_to(root)).replace("\\", "/")}
+                        for f in sorted((root / "materials").glob("S*/[he][wx]-*.html"))
+                    ] if (root / "materials").exists() else []})
     return out
 
 
@@ -126,11 +166,17 @@ def list_courses():
 
 @app.post("/api/prepare")
 async def prepare(mindmap: UploadFile, course_name: str, kp_prefix: str):
-    saved = UPLOAD_DIR / f"{uuid.uuid4().hex[:6]}-{Path(mindmap.filename).name}"
+    """接收思维导图或 PDF，按真实文件类型选择提取器。"""
+    filename = Path(mindmap.filename or "").name
+    suffix = Path(filename).suffix.lower()
+    if suffix not in (".html", ".htm", ".pdf"):
+        raise HTTPException(400, "教材只支持思维导图 HTML 或 PDF 文件")
+    saved = UPLOAD_DIR / f"{uuid.uuid4().hex[:6]}-{filename}"
     saved.write_bytes(await mindmap.read())
+    source_flag = "--pdf" if suffix == ".pdf" else "--mindmap"
     tid = run_bg(f"提取知识点（{course_name}）", [
         str(REPO_ROOT / "tools" / "new_course.py"), "prepare",
-        "--mindmap", str(saved), "--course-name", course_name, "--kp-prefix", kp_prefix])
+        source_flag, str(saved), "--course-name", course_name, "--kp-prefix", kp_prefix])
     return {"task": tid}
 
 
@@ -215,6 +261,69 @@ def generate(body: GenerateBody):
         str(REPO_ROOT / "tools" / "new_course.py"), "generate",
         "--root", str(course_root_of(body.root)), "--session", body.session, "--yes"])
     return {"task": tid}
+
+
+@app.get("/api/assignment/plan")
+def assignment_plan(root: str, session: str, kind: str = "homework"):
+    """作业/考卷报价：只读大纲与知识库，不调模型。"""
+    if kind not in ("homework", "exam"):
+        raise HTTPException(400, "kind 只能是 homework/exam")
+    r = course_root_of(root)
+    sy = yaml.safe_load((r / "course" / "syllabus.yaml").read_text(encoding="utf-8"))
+    sess = next((s for s in sy.get("sessions", []) if s.get("id") == session), None)
+    if not sess:
+        raise HTTPException(404, f"大纲里找不到课节 {session}")
+    kps = sess.get("knowledge_points", [])
+    kind_name = "课后作业" if kind == "homework" else "测验考卷"
+    est = 12_000 if kind == "homework" else 18_000
+    mat = r / "materials" / session
+    existing = sorted(f.name for f in mat.glob(("hw" if kind == "homework" else "ex") + "-*.html")) if mat.exists() else []
+    text = (f"准备生成{kind_name}（课节 {session}，覆盖 {len(kps)} 个知识点：{', '.join(kps)}）\n"
+            f"单次模型调用，估算消耗 ~{est:,} tokens（以实际返回为准）\n"
+            + (f"该课节已有{kind_name}：{', '.join(existing)}（新文件编号顺延，不覆盖）\n" if existing else ""))
+    return {"ok": True, "text": text, "existing": existing}
+
+
+class AssignmentBody(BaseModel):
+    root: str
+    session: str
+    kind: str = "homework"
+
+
+@app.post("/api/assignment/generate")
+def assignment_generate(body: AssignmentBody):
+    if body.kind not in ("homework", "exam"):
+        raise HTTPException(400, "kind 只能是 homework/exam")
+    tid = run_bg(f"生成{'作业' if body.kind == 'homework' else '考卷'}（{body.root}/{body.session}）", [
+        str(REPO_ROOT / "tools" / "generate_assignment.py"),
+        "--root", str(course_root_of(body.root)), "--section", body.session, "--kind", body.kind])
+    return {"task": tid}
+
+
+class ReviseBody(BaseModel):
+    root: str
+    page_id: str
+    note: str
+
+
+@app.post("/api/revise")
+def revise(body: ReviseBody):
+    if not body.note.strip():
+        raise HTTPException(400, "修改意见不能为空")
+    tid = run_bg(f"修订课件（{body.page_id}）", [
+        str(REPO_ROOT / "tools" / "revise_page.py"),
+        "--root", str(course_root_of(body.root)), "--page", body.page_id,
+        "--note", body.note])
+    return {"task": tid}
+
+
+@app.get("/api/tasks")
+def list_tasks():
+    """最近的任务（新的在前），供页面刷新后恢复进度。"""
+    return sorted(
+        ({"id": k, "label": v["label"], "status": v["status"],
+          "started": v.get("started", 0)} for k, v in TASKS.items()),
+        key=lambda t: t["started"], reverse=True)[:20]
 
 
 @app.get("/api/tasks/{tid}")
