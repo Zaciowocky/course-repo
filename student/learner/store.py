@@ -25,6 +25,8 @@ EVENT_FIELDS = list(EVENT_SCHEMA["properties"])
 KNOWN_OPS = set(EVENT_SCHEMA["properties"]["op"]["enum"])
 MAX_STAY = EVENT_SCHEMA["properties"]["duration_s"]["maximum"]
 DB_VERSION = re.search(r"-- version: (\S+)", SQL).group(1)
+JSON_COLUMNS = set(re.findall(r"json_valid\((\w+)\)", SQL))     # 存 JSON 文本的列，读出时还原
+TOOLS = {t["name"]: t for t in yaml.safe_load((CONTRACTS / "local-mcp-tools.yaml").read_text(encoding="utf8"))["tools"]}
 
 
 class LocalError(Exception):
@@ -94,6 +96,7 @@ class Learner:
                 return self._event_result(event, ignored=True)
             counted = profile.is_evidence(event, RULES)
             changed = self.recompute(event["kp_id"], "event", event=event if counted else None)
+            self._update_lesson(event)
             return self._event_result(event, counted=counted, changed=changed)
 
     def _normalize(self, event):
@@ -168,3 +171,126 @@ class Learner:
             "p_mastery_after, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (kp_id, json.dumps(ids), correction_id, "correction" if correction_id else event["item_kind"],
              event["result"] if event else None, state_before, new["state"], new["pending"], new["p_mastery"], now))
+
+    # ---------- 事件带来的其他更新 ----------
+    def _update_lesson(self, event):
+        if "session_id" not in event:
+            return
+        key, ts = (event["course_id"], event["session_id"]), event["ts"]
+        self.con.execute("INSERT OR IGNORE INTO lesson_state (course_id, session_id, pinned_version, started_at, updated_at) "
+                         "VALUES (?, ?, ?, ?, ?)", (*key, event["version"], ts, ts))
+        row = self.con.execute("SELECT * FROM lesson_state WHERE course_id = ? AND session_id = ?", key).fetchone()
+        late = ts < row["updated_at"]                           # 补发的旧事件不把“当前位置”往回拨
+        status, sets = json.loads(row["activity_status"]), {"updated_at": max(ts, row["updated_at"])}
+        if event["op"] == "page_enter" and not late:
+            sets["current_page_id"] = event.get("page_id")
+        if event["op"] == "answer" and "activity_id" in event:
+            if status.get(event["activity_id"]) != "done":
+                status[event["activity_id"]] = "done" if event.get("done") else "doing"
+            sets["activity_status"] = json.dumps(status, ensure_ascii=False)
+            if not late:
+                sets["current_activity_id"] = event["activity_id"]
+        self.con.execute(f"UPDATE lesson_state SET {', '.join(f'{k} = ?' for k in sets)} WHERE course_id = ? AND session_id = ?",
+                         (*sets.values(), *key))
+
+    # ---------- 工具的输入与读取 ----------
+    def _input(self, tool, args):
+        """按 local-mcp-tools.yaml 的 input 校验，补上默认值。"""
+        schema = TOOLS[tool]["input"]
+        error = next(jsonschema.Draft7Validator(schema).iter_errors(args), None)
+        if error:
+            raise LocalError("LOCAL-422-01", f"{'/'.join(map(str, error.path)) or tool}：{error.message}")
+        return {**{k: v["default"] for k, v in schema["properties"].items() if "default" in v}, **args}
+
+    def _rows(self, sql, *params):
+        with self._lock:
+            rows = self.con.execute(sql, params).fetchall()
+        return [{k: json.loads(r[k]) if k in JSON_COLUMNS and r[k] is not None else r[k] for k in r.keys()} for r in rows]
+
+    # ---------- 画像查询 ----------
+    def get_kp_state(self, **args):
+        ids = self._input("get_kp_state", args).get("kp_ids")
+        rows = {r["kp_id"]: r for r in self._rows("SELECT * FROM kp_state ORDER BY kp_id")}
+        active = self._rows("SELECT kp_id, code, count, last_seen_at FROM kp_misconceptions WHERE status = 'active' ORDER BY last_seen_at")
+        items = [rows.get(k) or self._blank(k) for k in ids] if ids else list(rows.values())
+        for item in items:
+            item["misconceptions_active"] = [{k: m[k] for k in ("code", "count", "last_seen_at")} for m in active if m["kp_id"] == item["kp_id"]]
+        return {"items": items}
+
+    def _blank(self, kp_id):
+        """还没有任何记录的知识点：没有事件可重放，就是 unseen、待确认。"""
+        kp = self.kps.get(kp_id)
+        return {**profile.compute(kp, [], [], RULES)[0], "kp_id": kp_id, "course_version": None, "kp_rev": kp_rev(kp) if kp else None,
+                "retention": None, "prereq_gaps": self._prereq_gaps(kp_id), "updated_at": None, "updated_by": None}
+
+    def list_uncertain(self, **args):
+        """待确认的知识点：当前课节优先，其次有效证据少的优先。传了 session_id 就只看这一课节。"""
+        a = self._input("list_uncertain", args)
+        session_of = lambda r: (self.kps.get(r["kp_id"]) or {}).get("session")       # noqa: E731
+        latest = self._rows("SELECT session_id FROM lesson_state ORDER BY updated_at DESC LIMIT 1")
+        current = a.get("session_id") or (latest[0]["session_id"] if latest else None)
+        rows = [r for r in self._rows("SELECT kp_id, state, pending_reason, evidence_count, p_mastery FROM kp_state WHERE pending = 1")
+                if r["kp_id"].split("-")[1] == a.get("course_id", r["kp_id"].split("-")[1])
+                and session_of(r) == a.get("session_id", session_of(r))]
+        rows.sort(key=lambda r: (session_of(r) != current, r["evidence_count"], r["kp_id"]))
+        return {"items": rows[:a["limit"]]}
+
+    def get_prereq_gaps(self, **args):
+        """沿先修关系往上查 depth 层，返回没学、有缺口或还待确认的；同一知识点只按最近的一层报一次。"""
+        a = self._input("get_prereq_gaps", args)
+        states = {r["kp_id"]: r for r in self._rows("SELECT kp_id, state, pending, p_mastery FROM kp_state")}
+        gaps, seen, layer = [], {a["kp_id"]}, [a["kp_id"]]
+        for depth in range(1, a["depth"] + 1):
+            layer = [p for k in layer for p in (self.kps.get(k) or {}).get("prerequisites", [])]
+            layer = [p for p in dict.fromkeys(layer) if p not in seen]
+            seen.update(layer)
+            for p in layer:
+                s = states.get(p) or {"kp_id": p, "state": "unseen", "pending": 1, "p_mastery": None}
+                if s["state"] in ("unseen", "gap") or s["pending"]:
+                    gaps.append({**s, "depth": depth})
+        return {"kp_id": a["kp_id"], "gaps": gaps}
+
+    def get_lesson_state(self, **args):
+        a = self._input("get_lesson_state", args)
+        rows = self._rows("SELECT * FROM lesson_state WHERE course_id = ? AND session_id = ?", a["course_id"], a["session_id"])
+        return {"lesson": rows[0] if rows else None}
+
+    # ---------- 学生更正（profile-rules.yaml 的 corrections） ----------
+    def apply_correction(self, **args):
+        a = self._input("apply_correction", args)
+        with self.writing() as con:
+            cid = self._open_correction(a) if a["action"] == "open" else self._resolve_correction(a)
+            c = con.execute("SELECT kp_id, status FROM corrections WHERE id = ?", (cid,)).fetchone()
+            state = con.execute("SELECT kp_id, state, pending, pending_reason, p_mastery FROM kp_state WHERE kp_id = ?", (c["kp_id"],))
+            return {"correction_id": cid, "status": c["status"], "probe_required": c["status"] == "pending", "kp_state": dict(state.fetchone())}
+
+    def _open_correction(self, a):
+        kp_id, now = a["kp_id"], self.now()
+        if not self.con.execute("SELECT 1 FROM kp_state WHERE kp_id = ?", (kp_id,)).fetchone():
+            raise LocalError("LOCAL-404-01", f"{kp_id} 还没有学习记录，没有可更正的判断")
+        if a["direction"] == "higher":
+            waiting = self.con.execute("SELECT id FROM corrections WHERE kp_id = ? AND status = 'pending'", (kp_id,)).fetchone()
+            if waiting:                     # 已经在等验证题：不重复发起
+                return waiting["id"]
+        status, resolved_at = ("accepted", now) if a["direction"] == "lower" else ("pending", None)
+        cid = self.con.execute("INSERT INTO corrections (kp_id, direction, reason, status, created_at, resolved_at) VALUES (?, ?, ?, ?, ?, ?)",
+                               (kp_id, a["direction"], a.get("reason"), status, now, resolved_at)).lastrowid
+        self.recompute(kp_id, "correction", correction_id=cid)
+        return cid
+
+    def _resolve_correction(self, a):
+        c = self.con.execute("SELECT * FROM corrections WHERE id = ?", (a["correction_id"],)).fetchone()
+        probe = self.con.execute("SELECT * FROM events WHERE event_id = ?", (a["probe_event_id"],)).fetchone()
+        if c is None or probe is None:
+            raise LocalError("LOCAL-404-01", "更正或验证题作答不存在")
+        if c["status"] != "pending":
+            raise LocalError("LOCAL-409-01", f"更正 {c['id']} 已经结束（{c['status']}）")
+        probe = dict(probe)
+        if probe["kp_id"] != c["kp_id"] or probe["ts"] < c["created_at"] or not profile.is_evidence(probe, RULES):
+            raise LocalError("LOCAL-422-01", "验证题须是更正之后、同一知识点上的有效作答")
+        status = "accepted" if profile.is_independent(probe, RULES) else "rejected"
+        self.con.execute("UPDATE corrections SET probe_activity_id = ?, probe_item_hash = ?, probe_event_id = ?, probe_result = ?, "
+                         "status = ?, resolved_at = ? WHERE id = ?", (probe["activity_id"], probe["item_hash"], probe["event_id"],
+                                                                       probe["result"], status, self.now(), c["id"]))
+        self.recompute(c["kp_id"], "correction", event=probe, correction_id=c["id"])
+        return c["id"]
