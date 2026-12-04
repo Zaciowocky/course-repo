@@ -23,6 +23,14 @@ requirements:
     - python tools/check_course.py
     - python -m pytest -q
 reviewer: <教师账号>               # 合并与打 tag 仅教师本人
+
+# —— 追溯字段：记录本次生产用的 Skill、模型与资料版本，Skill 迭代后据此判断哪些页面要重做 ——
+trace:
+  skills:                        # 用到的 Skill 及其版本
+    course-material-generator: 0.1.0
+  model: <模型与版本>            # 如 deepseek-chat / codex gpt-x
+  materials_version: v<x.y.z>    # 依据的课程版本（tag）
+  knowledge_version: <knowledge_points.yaml 的 version>
 ```
 
 ## 填写规则
@@ -31,3 +39,4 @@ reviewer: <教师账号>               # 合并与打 tag 仅教师本人
 2. `allow_write` 之外的路径出现改动，PR 一律打回。
 3. 修订（rev-N）时只改 `brief` 涉及的页面，`scope` 其余部分保持不变。
 4. 任务失败：删除 worktree 与分支，主分支不受影响；推倒重来另开新任务单并链接旧 PR。
+5. `trace` 每次生产必填；Skill 或资料版本变化后，旧 `trace` 的页面列入重审候选。
