@@ -23,3 +23,7 @@ Thumbs.db
 # 本地数据库（SQLite）
 *.db
 *.db-journal
+
+# 教师端本地文件
+teacher-ui/.env
+teacher-ui/uploads/
