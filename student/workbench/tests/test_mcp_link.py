@@ -87,9 +87,10 @@ def test_answer_in_workbench_then_tutor_sees_it(both):
     lesson = tutor.tool("get_lesson_state", course_id="RAG", session_id="S02")["lesson"]
     assert (lesson["current_page_id"], lesson["activity_status"]) == ("PG-S02-001", {"ACT-S02-001": "doing"})
 
+    assert wrong["mistake"]["created"] and wrong["mistake"]["box"] == 1                # 工作台判错时已记进错题本
     mistake = tutor.tool("add_mistake", kp_id="KP-RAG-005", item={"activity_id": "ACT-S02-001"}, stem_snapshot="预算只够放 2 段材料时怎么选",
                          judged_by="auto", misconception="MIS-RAG-005-01", source_event_id=wrong["event_id"])
-    assert mistake["created"] and mistake["box"] == 1
+    assert (mistake["mistake_id"], mistake["created"], mistake["wrong_count"]) == (wrong["mistake"]["mistake_id"], False, 1)   # 学伴再记不重复
     tutor.tool("record_event", course_id="RAG", version="0.2.0", session_id="S02", kp_id="KP-RAG-005", page_id="PG-S02-001", op="ask")
 
     right = answer(client, True)                                                 # 学伴讲完，学生再答

@@ -36,8 +36,13 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 | 打开课件页 | `page_enter` | 从别的页跳回看过的页，另记一条 `revisit`（刷新不算） |
 | 离开课件页 | `page_leave` | `duration_s` 只算页面在前台的时间，超过 3600 按 3600 记 |
 | 课件判分后派发 `course:answer` | `answer` | `item_kind=check`；答对记 `done`；误区编码不在知识库里的记 `other` |
+| 补充里的选择题交答案（`overlay.js` 派发 `wb:answer`） | `answer` | 页面只报补充 ID、题目指纹、选了第几个；对错、误区、`item_kind`、`is_transfer` 按磁盘上正在展示的那份补充判，知识点记补充讲的知识点（补先修时是先修） |
 
-页面只给页面 ID、活动 ID、对错、误区编码和停留秒数，知识点、课节、课程版本由后端按 `materials/manifest.yaml` 补上。写入走 `student/learner`，与本地 MCP server 共用；`learner.db` 打不开时只是记不了，课件和补充照常。
+页面只给页面 ID、活动 ID、对错、误区编码和停留秒数，知识点、课节、课程版本由后端按 `materials/manifest.yaml` 补上。
+
+判错的作答由工作台记进错题本（`add_mistake`，`judged_by=auto`）：课件题的题干快照取课件里写着该活动编号的那一节文字，正确答案引用记活动编号；补充里的题，题干快照是题干加各选项，正确答案引用记正确选项的文字。这两类题学伴不用再记；同一次作答重复记不会多算一次。
+
+写入走 `student/learner`，与本地 MCP server 共用；`learner.db` 打不开时只是记不了，课件和补充照常。
 
 ## 生成补充
 
@@ -60,5 +65,4 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 ## 还没做
 
 - 学伴未接入：页面上还没有生成补充的入口，演示用 `overlay/samples/` 代替（`--demo`）
-- 补充里的练习题作答还不记（第 13 周与补充生成一起做）
 - 改版后自动再绑定（第 15 周；现在对不上的补充不展示）

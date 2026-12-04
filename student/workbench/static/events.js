@@ -1,6 +1,7 @@
 // 工作台注入到课件页末尾的第二个脚本：把进页、离页、作答记进本机 learner.db（POST /api/events）。
 // 只发页面 ID、操作、活动 ID、对错、误区编码和停留秒数；知识点、课节、课程版本由后端按课程清单补上。
-// 作答来自课件判分后派发的 course:answer（约定见 tools/page_skeleton.md）。记录失败不影响课件。
+// 作答来自课件判分后派发的 course:answer（约定见 tools/page_skeleton.md），以及 overlay.js 派发的补充练习 wb:answer。
+// 记录失败不影响课件。
 (() => {
   const PAGE = document.currentScript.dataset.wbPage;
 
@@ -40,6 +41,11 @@
     if (typeof d.result !== "boolean") return console.warn("course:answer 少了 result（布尔）", d);
     send({ op: "answer", activity_id: d.activity_id, result: d.result ? "correct" : "incorrect",
            ...(d.result ? {} : { misconception: d.misconception || "other" }) });
+  });
+
+  document.addEventListener("wb:answer", (e) => {
+    const { overlay_id, item_hash, option } = e.detail || {};
+    send({ op: "answer", overlay_id, item_hash, option });
   });
 
   enter();

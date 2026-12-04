@@ -4,7 +4,7 @@
 - 补充只存本机 <data>/_overlay/<课程>/<页面>/<OV-id>.json
 - 写入前、展示前都用 overlay/check_overlay.py 检查，不合格就不写入、不展示
 - 学伴生成补充前后的把关在 generate.py：按画像定补什么、先查复用、写完再核档位
-- 进页、离页、作答记进本机 <data>/learner.db，经 student/learner 写入（与本地 MCP server 共用）
+- 进页、离页、作答（课件的即学即测与补充里的练习）记进本机 <data>/learner.db，经 student/learner 写入（与本地 MCP server 共用）；判错的进错题本
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
 """
@@ -38,7 +38,8 @@ INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
           '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n')
 STATIC = {"overlay.js", "events.js", "index.js", "index.css"}
 PAGE_OPS = {"page_enter", "page_leave", "answer"}                    # 页面能记的操作，其余由学伴记
-PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s"}
+PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s", "overlay_id", "item_hash", "option"}
+OVERLAY_FIELDS = {"overlay_id", "item_hash", "option"}                # 补充里的练习：页面只说哪份补充、哪道题、选了第几个
 LIMIT = co.RULES["insert"]["max_active_per_node"]
 BLOCKS = {d["properties"]["type"]["const"] for name, d in co.SCHEMA["definitions"].items() if name.endswith("_block")}
 
@@ -136,7 +137,8 @@ class Events:
             return self.learner
 
     def record(self, body):
-        """页面只给页面 ID、操作、活动 ID、对错、误区编码、停留秒数；知识点、课节、课程版本按课程清单补上，页面说了不算。"""
+        """页面只给页面 ID、操作、活动 ID、对错、误区编码、停留秒数；知识点、课节、课程版本按课程清单补上，页面说了不算。
+        补充里的练习只给补充 ID、题目指纹和选项序号，对错、误区、题型按磁盘上的补充判。判错的记进错题本。"""
         course = self.store.course()
         page = course.pages.get(body.get("page_id"))
         if page is None:
@@ -144,7 +146,12 @@ class Events:
         if body.get("op") not in PAGE_OPS or set(body) - PAGE_FIELDS:
             raise LocalError("LOCAL-422-01", f"页面只能记 {sorted(PAGE_OPS)}，字段只能有 {sorted(PAGE_FIELDS)}")
         event = {**body, "course_id": course.id, "version": course.version, "kp_id": page["kp"], "session_id": page["id"][3:6]}
-        if event["op"] == "answer":
+        mistake = None
+        if event["op"] == "answer" and OVERLAY_FIELDS & set(body):
+            mistake = self._overlay_answer(course, page, event)
+        elif OVERLAY_FIELDS & set(body):
+            raise LocalError("LOCAL-422-01", "补充练习的字段只能用在作答上")
+        elif event["op"] == "answer":
             if not re.fullmatch(r"ACT-S\d{2}-\d{3}", str(event.get("activity_id"))):
                 raise LocalError("LOCAL-422-01", "课件作答要带活动 ID")
             event["item_kind"] = "check"                                  # 课件里的即学即测是检测题
@@ -153,11 +160,44 @@ class Events:
             if event.get("result") in ("incorrect", "partial"):          # 编码只能取知识库登记的，取不到记 other
                 known = {m["code"] for kp in course.kps.values() for m in kp.get("misconceptions", [])}
                 event["misconception"] = code if code in known else "other"
+                mistake = {"item": {"activity_id": event["activity_id"]}, "answer_ref": event["activity_id"],
+                           "stem_snapshot": self._activity_text(page, event["activity_id"])}
         learner = self.open()
         revisit = event["op"] == "page_enter" and learner.is_revisit(course.id, page["id"])
         recorded = [learner.record_event(event)]
         if revisit:                                                       # 跳回看过的页：另记一条纠结信号
             recorded.append(learner.record_event({**event, "op": "revisit"}))
+        if mistake and not recorded[0]["duplicate"]:
+            code = {"misconception": event["misconception"]} if "misconception" in event else {}
+            recorded[0]["mistake"] = learner.add_mistake(kp_id=event["kp_id"], judged_by="auto", source_event_id=recorded[0]["event_id"],
+                                                         **mistake, **code)
+        return recorded
+
+    def _overlay_answer(self, course, page, event):
+        """补充里的选择题：按当前展示的那份补充判对错，改写成作答事件；判错时返回要记进错题本的内容。"""
+        if set(event) & {"activity_id", "result", "misconception"}:
+            raise LocalError("LOCAL-422-01", "补充练习的对错由工作台判，页面不能给 activity_id、result、misconception")
+        ov_id, item, picked = event.pop("overlay_id", None), event.pop("item_hash", None), event.pop("option", None)
+        ov = next((o for o in self.store.load(course, page["id"])[0] if o["id"] == ov_id), {})
+        block = next((b for b in ov.get("blocks", []) if b["type"] == "choice" and b["item_hash"] == item), None)
+        if block is None:
+            raise LocalError("LOCAL-422-01", "这一页现在没有展示这道补充练习")
+        if type(picked) is not int or not 0 <= picked < len(block["options"]):
+            raise LocalError("LOCAL-422-01", "选项序号不对")
+        option, right = block["options"][picked], next(o for o in block["options"] if o["correct"])
+        event.update(kp_id=ov["kp_id"], item_hash=item, item_kind=block["item_kind"], is_transfer=block["is_transfer"],
+                     result="correct" if option["correct"] else "incorrect")
+        if option["correct"]:
+            return None
+        event["misconception"] = option.get("misconception", "other")
+        stem = "\n".join([block["stem"], *(f"{chr(65 + k)}. {o['text']}" for k, o in enumerate(block["options"]))])
+        return {"item": {"item_hash": item}, "stem_snapshot": stem, "student_answer": option["text"], "answer_ref": right["text"]}
+
+    def _activity_text(self, page, activity_id):
+        """课件里写着这个活动编号的那个节点的文字（题目与答案要点），做错题本的题干快照。"""
+        nodes = co._Nodes((self.store.course_dir / page["file"]).read_text(encoding="utf8")).nodes
+        texts = (" ".join("".join(n["text"]).split()) for n in nodes.values())
+        return next((t[:2000] for t in texts if activity_id in t), f"{page['id']} 的即学即测 {activity_id}")
         return recorded
 
 
