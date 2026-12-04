@@ -25,3 +25,21 @@ python student/learner/server.py --course <课程包目录> --data <学生数据
 - `tools/list` 给出契约里 callers 含 `tutor` 的工具（现为 14 个），`inputSchema` 原样取自契约（`record_event` 为 `events.schema.json`），不写数据的工具标 `readOnlyHint`
 - 工具失败时结果标 `isError`，内容为 `{"code", "message"}`，错误码见契约的 `errors`；`learner.db` 版本不对时照常握手、列工具，每次调用都返回 `LOCAL-412-01`
 - 运行环境要有 `pyyaml`、`jsonschema`（与工作台相同）
+
+### 接到 Hermes
+
+写在 `HERMES_HOME/config.yaml`（`HERMES_HOME` 指向工作台自己的数据目录，见 `docs/hermes-inproc-verification.md`）：
+
+```yaml
+mcp_servers:
+  learner:
+    command: <装了 pyyaml、jsonschema 的 python>      # Hermes 自己的 3.14 环境没有 pyyaml
+    args: ["<仓库>/student/learner/server.py", "--course", "<课程包目录>", "--data", "<学生数据目录>"]
+tools:
+  tool_search:
+    enabled: "off"        # 不关的话，MCP 工具会藏到 tool_search 后面，模型只看到 3 个中转工具
+logging:
+  level: WARNING
+```
+
+建 `AIAgent` 时传 `enabled_toolsets=["mcp-learner"]`，模型看到的就只有这 14 个 `mcp__learner__*` 工具。12-04 用 Hermes v0.23.4（mcp SDK 2.3.0）实测：登记 14 个，调用与出错结果正常；工作台作答后学伴查到画像变化见 `student/workbench/tests/test_mcp_link.py`。
