@@ -3,6 +3,7 @@
 - 只监听 127.0.0.1；原始课件只读，送出时在末尾加两行脚本，磁盘上的文件不变
 - 补充只存本机 <data>/_overlay/<课程>/<页面>/<OV-id>.json
 - 写入前、展示前都用 overlay/check_overlay.py 检查，不合格就不写入、不展示
+- 学伴生成补充前后的把关在 generate.py：按画像定补什么、先查复用、写完再核档位
 - 进页、离页、作答记进本机 <data>/learner.db，经 student/learner 写入（与本地 MCP server 共用）
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
@@ -26,6 +27,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "overlay"))
 import check_overlay as co  # noqa: E402
+import generate as gen  # noqa: E402
 
 sys.path.insert(0, str(REPO / "student"))
 from learner.knowledge import load_knowledge  # noqa: E402
@@ -188,7 +190,8 @@ def index_html(store, demo):
     return text
 
 
-def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False):
+def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None):
+    """tutor：学伴写补充的函数，收 brief、返回 {title, blocks, sources}；None = 学伴还没接入。"""
     store = Store(course_dir, data_dir)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store = store
@@ -247,6 +250,18 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False):
         if problems:
             return JSONResponse({"saved": False, "degrade_to_hint": True, "problems": problems}, status_code=422)
         return {"saved": True, "id": ov["id"], "page_id": ov["page_id"]}
+
+    @app.post("/api/overlays/generate")
+    async def generate_overlay(request: Request):
+        body = await json_body(request)
+        if set(body) - {"page_id", "node_id", "reason", "kind"}:
+            raise HTTPException(422, "只能给 page_id、node_id、reason、kind")
+        try:
+            status, out = await run_in_threadpool(gen.run, events.open(), store, tutor, body.get("page_id"),
+                                                  body.get("node_id"), body.get("reason"), body.get("kind"))
+        except LocalError as e:
+            return JSONResponse({"code": e.code, "message": e.message}, status_code=503 if e.code == "LOCAL-412-01" else 422)
+        return JSONResponse(out, status_code=status)
 
     @app.delete("/api/overlays/{page_id}/{overlay_id}")
     def delete_overlay(page_id: str, overlay_id: str):

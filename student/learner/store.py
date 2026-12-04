@@ -469,3 +469,12 @@ class Learner:
         last = self._rows("SELECT course_id, page_id FROM events WHERE op = 'page_enter' ORDER BY ts DESC, rowid DESC LIMIT 1")
         seen = self._rows("SELECT 1 FROM events WHERE op = 'page_enter' AND course_id = ? AND page_id = ? LIMIT 1", course_id, page_id)
         return bool(seen) and (last[0]["course_id"], last[0]["page_id"]) != (course_id, page_id)
+
+    def recent_evidence(self, kp_id, misconception=None, limit=10):
+        """这个知识点最近的有效作答事件 ID（新的在前），生成补充时填触发证据。给了误区编码就先取犯这个误区的那几次。"""
+        e = RULES["evidence"]
+        rows = self._rows(f"SELECT event_id, misconception FROM events WHERE kp_id = ? AND op = ? "
+                          f"AND item_kind IN ({', '.join('?' * len(e['item_kinds']))}) AND result IN ({', '.join('?' * len(e['results']))}) "
+                          "ORDER BY ts DESC, rowid DESC", kp_id, e["op"], *e["item_kinds"], *e["results"])
+        rows.sort(key=lambda r: misconception is not None and r["misconception"] != misconception)   # 稳定排序，组内仍是新的在前
+        return [r["event_id"] for r in rows[:limit]]
