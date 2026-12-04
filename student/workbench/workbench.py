@@ -1,8 +1,9 @@
-"""学生工作台后端（第 11 周原型）：打开课件 + 插入补充。任务书 2.2、4.5。
+"""学生工作台后端：打开课件 + 插入补充 + 记学习事件。任务书 2.2、4.5。
 
-- 只监听 127.0.0.1；原始课件只读，送出时在末尾加一行脚本，磁盘上的文件不变
+- 只监听 127.0.0.1；原始课件只读，送出时在末尾加两行脚本，磁盘上的文件不变
 - 补充只存本机 <data>/_overlay/<课程>/<页面>/<OV-id>.json
 - 写入前、展示前都用 overlay/check_overlay.py 检查，不合格就不写入、不展示
+- 进页、离页、作答记进本机 <data>/learner.db，经 student/learner 写入（与本地 MCP server 共用）
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
 """
@@ -14,9 +15,11 @@ import pathlib
 import re
 import sys
 import tempfile
+import threading
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -24,9 +27,16 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "overlay"))
 import check_overlay as co  # noqa: E402
 
+sys.path.insert(0, str(REPO / "student"))
+from learner.knowledge import load_knowledge  # noqa: E402
+from learner.store import Learner, LocalError  # noqa: E402
+
 PORT = 18090
-INJECT = '<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
-STATIC = {"overlay.js", "index.js", "index.css"}
+INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
+          '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n')
+STATIC = {"overlay.js", "events.js", "index.js", "index.css"}
+PAGE_OPS = {"page_enter", "page_leave", "answer"}                    # 页面能记的操作，其余由学伴记
+PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s"}
 LIMIT = co.RULES["insert"]["max_active_per_node"]
 BLOCKS = {d["properties"]["type"]["const"] for name, d in co.SCHEMA["definitions"].items() if name.endswith("_block")}
 
@@ -109,6 +119,56 @@ class Store:
         return existed
 
 
+class Events:
+    """把页面上的操作记进 <data>/learner.db。第一次记的时候才打开；打不开只影响记录，课件和补充照常。"""
+
+    def __init__(self, store, data_dir):
+        self.store, self.path = store, pathlib.Path(data_dir) / "learner.db"
+        self.learner, self._lock = None, threading.Lock()
+
+    def open(self):
+        with self._lock:
+            if self.learner is None:
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                self.learner = Learner(self.path, load_knowledge(self.store.course_dir))
+            return self.learner
+
+    def record(self, body):
+        """页面只给页面 ID、操作、活动 ID、对错、误区编码、停留秒数；知识点、课节、课程版本按课程清单补上，页面说了不算。"""
+        course = self.store.course()
+        page = course.pages.get(body.get("page_id"))
+        if page is None:
+            raise LookupError("没有这一页")
+        if body.get("op") not in PAGE_OPS or set(body) - PAGE_FIELDS:
+            raise LocalError("LOCAL-422-01", f"页面只能记 {sorted(PAGE_OPS)}，字段只能有 {sorted(PAGE_FIELDS)}")
+        event = {**body, "course_id": course.id, "version": course.version, "kp_id": page["kp"], "session_id": page["id"][3:6]}
+        if event["op"] == "answer":
+            if not re.fullmatch(r"ACT-S\d{2}-\d{3}", str(event.get("activity_id"))):
+                raise LocalError("LOCAL-422-01", "课件作答要带活动 ID")
+            event["item_kind"] = "check"                                  # 课件里的即学即测是检测题
+            event["done"] = event.get("result") == "correct"              # 答对了这道题才算做完，答错还能再答
+            code = event.pop("misconception", None)
+            if event.get("result") in ("incorrect", "partial"):          # 编码只能取知识库登记的，取不到记 other
+                known = {m["code"] for kp in course.kps.values() for m in kp.get("misconceptions", [])}
+                event["misconception"] = code if code in known else "other"
+        learner = self.open()
+        revisit = event["op"] == "page_enter" and learner.is_revisit(course.id, page["id"])
+        recorded = [learner.record_event(event)]
+        if revisit:                                                       # 跳回看过的页：另记一条纠结信号
+            recorded.append(learner.record_event({**event, "op": "revisit"}))
+        return recorded
+
+
+async def json_body(request):
+    try:
+        body = json.loads(await request.body())
+    except ValueError:
+        raise HTTPException(400, "不是 JSON")
+    if not isinstance(body, dict):
+        raise HTTPException(400, "应为 JSON 对象")
+    return body
+
+
 def index_html(store, demo):
     course = store.course()
     syllabus = co._yaml(store.course_dir / "course/syllabus.yaml")
@@ -132,6 +192,7 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False):
     store = Store(course_dir, data_dir)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store = store
+    app.state.events = events = Events(store, data_dir)
     # 只认本机地址，防止别的网站把域名指到 127.0.0.1 来读学生数据
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -181,12 +242,7 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False):
 
     @app.post("/api/overlays")
     async def add_overlay(request: Request):
-        try:
-            ov = json.loads(await request.body())
-        except ValueError:
-            raise HTTPException(400, "不是 JSON")
-        if not isinstance(ov, dict):
-            raise HTTPException(400, "不是补充")
+        ov = await json_body(request)
         problems = store.save(ov)
         if problems:
             return JSONResponse({"saved": False, "degrade_to_hint": True, "problems": problems}, status_code=422)
@@ -197,6 +253,16 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False):
         if not store.remove(page_id, overlay_id):
             raise HTTPException(404, "没有这份补充")
         return {"removed": overlay_id}
+
+    @app.post("/api/events")
+    async def add_event(request: Request):
+        body = await json_body(request)
+        try:
+            return {"recorded": await run_in_threadpool(events.record, body)}     # 另一个进程在写时要排队，别卡住别的请求
+        except LookupError as e:
+            raise HTTPException(404, str(e))
+        except LocalError as e:
+            return JSONResponse({"code": e.code, "message": e.message}, status_code=503 if e.code == "LOCAL-412-01" else 422)
 
     @app.get("/api/demo/samples")
     def demo_samples():

@@ -462,3 +462,10 @@ class Learner:
         rows = self._rows("SELECT * FROM sessions WHERE course_id = ? AND session_id = coalesce(?, session_id) ORDER BY started_at DESC, id DESC LIMIT 1",
                           a["course_id"], a.get("session_id"))
         return {"summary": rows[0] if rows else None}
+
+    # ---------- 工作台自用，不开放给学伴 ----------
+    def is_revisit(self, course_id, page_id):
+        """进这一页算不算回跳：以前进过，且上一次进的是别的页（刷新不算）。要在记这次 page_enter 之前问。"""
+        last = self._rows("SELECT course_id, page_id FROM events WHERE op = 'page_enter' ORDER BY ts DESC, rowid DESC LIMIT 1")
+        seen = self._rows("SELECT 1 FROM events WHERE op = 'page_enter' AND course_id = ? AND page_id = ? LIMIT 1", course_id, page_id)
+        return bool(seen) and (last[0]["course_id"], last[0]["page_id"]) != (course_id, page_id)
