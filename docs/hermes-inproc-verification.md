@@ -71,7 +71,7 @@
 | 项 | 计划 |
 |---|---|
 | 真实模型的首字延迟与费用 | 组里定模型和 API key 后，设 3 个环境变量重跑 `run_checks.py` 补数 |
-| 本地 MCP server 接入后的工具白名单 | 第 12 周（任务书 4.5「画像与记忆接入」）：白名单改为只含本地 MCP 工具集，补一项检查 |
+| 本地 MCP server 接入后的工具白名单 | 12-04 已核对：按 `mcp_servers` 配置，Hermes 登记 14 个 `mcp__learner__*` 工具，工具集名 `mcp-learner`；`config.yaml` 须关掉 `tools.tool_search`，否则模型只看到 `tool_search`、`tool_describe`、`tool_call` 三个中转工具（配置见 `student/learner/README.md`）。白名单改为 `enabled_toolsets=["mcp-learner"]`、`run_checks.py` 补检查，随工作台接入学伴一起做 |
 | 系统提示里剩余的 Hermes 文档提示（约 400 字，无隐私） | 可再屏蔽，优先级低 |
 | 常驻 Hermes 进程（API Server）备选 | 主方案已通过，暂不实测 |
 | Hermes 升级 | 补丁依赖内部函数名；每次升级后重跑 `run_checks.py`，C4、C8 会发现补丁失效 |
