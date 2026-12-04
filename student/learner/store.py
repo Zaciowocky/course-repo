@@ -97,6 +97,8 @@ class Learner:
                 return self._event_result(event, ignored=True)
             counted = profile.is_evidence(event, RULES)
             changed = self.recompute(event["kp_id"], "event", event=event if counted else None)
+            if counted:
+                self._settle_strategies(event)
             self._update_lesson(event)
             return self._event_result(event, counted=counted, changed=changed)
 
@@ -114,11 +116,15 @@ class Learner:
         if error:
             raise LocalError("LOCAL-422-01", f"{'/'.join(map(str, error.path)) or '事件'}：{error.message}")
         event.setdefault("event_id", str(uuid.uuid4()))
-        try:
-            event["ts"] = profile.format_ts(profile.parse_ts(event["ts"])) if "ts" in event else self.now()
-        except (ValueError, OverflowError) as e:
-            raise LocalError("LOCAL-422-01", f"ts：{e}") from e
+        event["ts"] = self._utc(event["ts"], "ts") if "ts" in event else self.now()
         return event, ignored
+
+    @staticmethod
+    def _utc(text, field):
+        try:
+            return profile.format_ts(profile.parse_ts(text))
+        except (ValueError, OverflowError) as e:
+            raise LocalError("LOCAL-422-01", f"{field}：{e}") from e
 
     def _event_result(self, event, duplicate=False, ignored=False, counted=False, changed=False):
         row = self.con.execute("SELECT * FROM kp_state WHERE kp_id = ?", (event["kp_id"],)).fetchone()
@@ -372,3 +378,87 @@ class Learner:
             con.execute("UPDATE mistakes SET box = ?, box5_streak = ?, status = ?, next_review_at = ?, updated_at = ? WHERE id = ?",
                         (box, streak, "mastered" if mastered else "active", None if mastered else self._due_after(e["ts"], box), self.now(), m["id"]))
             return {"mistake": dict(con.execute("SELECT id, box, box5_streak, status, next_review_at FROM mistakes WHERE id = ?", (m["id"],)).fetchone())}
+
+    # ---------- 问答记忆 ----------
+    def add_qa(self, **args):
+        """不传 qa_id 新建一条；传了就只更新给出的字段。学生原话不经这里。"""
+        a = self._input("add_qa", args)
+        cols = {k: a[k] for k in ("kp_id", "page_id", "question_summary", "answer_summary", "followup_result", "mistake_id") if k in a}
+        if "resolved" in a:
+            cols["resolved"] = int(a["resolved"])
+        if "struggle" in a:
+            cols["struggle"] = json.dumps(a["struggle"])
+        if "followup" in a:
+            cols.update(followup_activity_id=a["followup"].get("activity_id"), followup_item_hash=a["followup"].get("item_hash"))
+        now = self.now()
+        with self.writing() as con:
+            if "mistake_id" in a and not con.execute("SELECT 1 FROM mistakes WHERE id = ?", (a["mistake_id"],)).fetchone():
+                raise LocalError("LOCAL-404-01", f"错题 {a['mistake_id']} 不存在")
+            if "qa_id" not in a:
+                cols.update(created_at=now, updated_at=now)
+                return {"qa_id": con.execute(f"INSERT INTO qa_memory ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})", list(cols.values())).lastrowid}
+            cols["updated_at"] = now
+            if not con.execute(f"UPDATE qa_memory SET {', '.join(f'{k} = ?' for k in cols)} WHERE id = ?", (*cols.values(), a["qa_id"])).rowcount:
+                raise LocalError("LOCAL-404-01", f"问答 {a['qa_id']} 不存在")
+            return {"qa_id": a["qa_id"]}
+
+    def search_memory(self, **args):
+        """按知识点、摘要里的子串查四个记忆库，各取最新的 limit 条。没有文字列的讲法记忆不按 text 过滤。"""
+        a = self._input("search_memory", args)
+        kinds = {"mistakes": ("mistakes", "first_wrong_at", "status = 'active'", ["stem_snapshot"]),
+                 "qa": ("qa_memory", "created_at", "resolved = 0", ["question_summary", "answer_summary"]),
+                 "strategies": ("strategies", "updated_at", "awaiting_outcome = 1", []),
+                 "sessions": ("sessions", "started_at", "ended_at IS NULL", ["stuck_summary"])}
+        out = {}
+        for kind in a["kinds"]:
+            table, order, unresolved, text_columns = kinds[kind]
+            where, params = [], []
+            if "kp_id" in a:
+                where.append("EXISTS (SELECT 1 FROM json_each(kp_ids) WHERE value = ?)" if kind == "sessions" else "kp_id = ?")
+                params.append(a["kp_id"])
+            if "text" in a and text_columns:
+                where.append("(" + " OR ".join(f"instr({c}, ?) > 0" for c in text_columns) + ")")
+                params += [a["text"]] * len(text_columns)
+            if a["unresolved_only"]:
+                where.append(unresolved)
+            columns = TOOLS["search_memory"]["output"][kind]["columns"]
+            out[kind] = self._rows(f"SELECT {'*' if columns == 'all' else ', '.join(columns)} FROM {table} "
+                                   f"{'WHERE ' + ' AND '.join(where) if where else ''} ORDER BY {order} DESC LIMIT ?", *params, a["limit"])
+        return out
+
+    # ---------- 讲法记忆（profile-rules.yaml 的 strategies） ----------
+    def update_strategy(self, **args):
+        """used：用了一次、等下一次有效作答结算；rating：学生点了有用 / 没用。"""
+        a = self._input("update_strategy", args)
+        sets = ("used_count = used_count + 1, awaiting_outcome = 1, last_used_at = :now" if a["event"] == "used"
+                else f"rating_{a['rating']} = rating_{a['rating']} + 1")
+        key = {"kp_id": a["kp_id"], "kind": a["kind"], "now": self.now()}
+        with self.writing() as con:
+            con.execute("INSERT INTO strategies (kp_id, kind, updated_at) VALUES (:kp_id, :kind, :now) ON CONFLICT DO NOTHING", key)
+            con.execute(f"UPDATE strategies SET {sets}, updated_at = :now WHERE kp_id = :kp_id AND kind = :kind", key)
+            return {"strategy": self._rows("SELECT * FROM strategies WHERE kp_id = ? AND kind = ?", a["kp_id"], a["kind"])[0]}
+
+    def _settle_strategies(self, event):
+        """讲完等结果的讲法，用这次有效作答结算；比讲解还早的补发作答不算。"""
+        self.con.execute("UPDATE strategies SET success_after = success_after + ?, awaiting_outcome = 0, updated_at = ? "
+                         "WHERE kp_id = ? AND awaiting_outcome = 1 AND last_used_at <= ?",
+                         (int(profile.is_independent(event, RULES)), self.now(), event["kp_id"], event["ts"]))
+
+    # ---------- 课节摘要 ----------
+    def write_session_summary(self, **args):
+        a = self._input("write_session_summary", args)
+        row = {k: a.get(k) for k in ("course_id", "session_id", "course_version", "stuck_summary")}
+        row.update(kp_ids=json.dumps(a.get("kp_ids", [])), todo=json.dumps(a.get("todo", []), ensure_ascii=False),
+                   next_start=json.dumps(a["next_start"]) if "next_start" in a else None, started_at=self._utc(a["started_at"], "started_at"),
+                   ended_at=self._utc(a["ended_at"], "ended_at") if "ended_at" in a else None)
+        if row["ended_at"] and row["ended_at"] < row["started_at"]:
+            raise LocalError("LOCAL-422-01", "ended_at 早于 started_at")
+        with self.writing() as con:
+            return {"summary_id": con.execute(f"INSERT INTO sessions ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})", list(row.values())).lastrowid}
+
+    def get_session_summary(self, **args):
+        """这门课（或这一课节）最近一次学习的摘要。"""
+        a = self._input("get_session_summary", args)
+        rows = self._rows("SELECT * FROM sessions WHERE course_id = ? AND session_id = coalesce(?, session_id) ORDER BY started_at DESC, id DESC LIMIT 1",
+                          a["course_id"], a.get("session_id"))
+        return {"summary": rows[0] if rows else None}
