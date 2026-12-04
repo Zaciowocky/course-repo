@@ -38,6 +38,22 @@
 - 选择题点选即时反馈；`<details>` 内含**答案要点与解析**。
 - 解析必须标注**易错点对应的误区编码**（如 `MIS-RAG-001-01`），编码只能来自知识库已登记条目。
 
+### 学习事件：判分后派发 course:answer（必有，学生端工作台依赖）
+
+每次判分（无论对错）都要向页面派发学习事件，否则学生端拿不到作答结果：
+
+```js
+document.dispatchEvent(new CustomEvent('course:answer', {detail: {
+  activity_id: 'ACT-S02-001',   // 本测的 ACT 编号
+  result: ok,                   // 布尔：答对 true / 答错 false
+  misconception: ok ? null : misCode  // 答错时给该选项对应的 MIS 编码；无对应记 'other'
+}}));
+```
+
+- 每个错误选项→误区编码的映射写成一个查表对象（如 `const quizMis={0:'MIS-RAG-005-01',3:'other'}`），编码同样只能来自知识库。
+- 参考实现：`materials/S02/pg-001.html` 的即学即测段。
+- 交互实验（非 ACT）不派发；一次判分只派发一次，重置后再次判分再派发。
+
 ## 内容红线
 
 - 每条结论可回查已登记的 `SRC-*`，禁止编造来源。

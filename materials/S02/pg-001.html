@@ -39,7 +39,7 @@ details{background:#f1f5f9;border-radius:6px;padding:8px 12px;margin-top:10px}
 
 <section data-node-id="NODE-S02-001">
   <h2>一、概念：提示词是一份有预算的装配单</h2>
-  一个典型的 RAG 提示词 = <strong>指令</strong>（告诉模型怎么答）+ <strong>检索片段</strong>（依据材料）+ <strong>问题</strong>。
+  <p>一个典型的 RAG 提示词 = <strong>指令</strong>（告诉模型怎么答）+ <strong>检索片段</strong>（依据材料）+ <strong>问题</strong>。
   模型的上下文窗口是有限的，装不下就要取舍；而且片段放在什么位置会影响它被使用的概率：
   开头和结尾的利用率高，<strong>中段的利用率显著下降</strong>（中间丢失，SRC-005）。</p>
   <p>所以组装策略不是“全塞进去”，而是：最重要的片段放在首尾、控制总长度、必要时做摘要压缩（SRC-002）。</p>
@@ -95,10 +95,16 @@ const quiz={opts:[
  'B. 随机选 2 段',
  'C. 按相关性和对问题的贡献选 2 段，放在开头或结尾',
  'D. 只放问题，不放材料'],ans:2};
+// 选错选项 → 知识库已登记的误区编码（未登记的记 other）
+const quizMis={0:'MIS-RAG-005-01',1:'other',3:'other'};
 const qz=document.getElementById('quiz'),qfb=document.getElementById('quizFb');
 quiz.opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;
-  b.onclick=()=>{qfb.className='feedback '+(i===quiz.ans?'ok':'bad');
-    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想：预算有限时的取舍原则与位置策略';};
+  b.onclick=()=>{const ok=i===quiz.ans;
+    qfb.className='feedback '+(ok?'ok':'bad');
+    qfb.textContent=ok?'✓ 回答正确':'✗ 再想想：预算有限时的取舍原则与位置策略';
+    // 学习事件：判分后向学生端工作台派发（契约⑩⑫ page_conventions）
+    document.dispatchEvent(new CustomEvent('course:answer',{detail:{
+      activity_id:'ACT-S02-001',result:ok,misconception:ok?null:(quizMis[i]||'other')}}));};
   qz.appendChild(b);});
 </script>
 </body>
