@@ -318,7 +318,8 @@ class Learner:
         return profile.format_ts(start), profile.format_ts(start + timedelta(days=1))
 
     def add_mistake(self, **args):
-        """新错题进第 1 盒；同一道题再错只累加次数、回第 1 盒。排期从出错那次作答的时间算起。"""
+        """新错题进第 1 盒；同一道题再错只累加次数、回第 1 盒。排期从出错那次作答的时间算起。
+        首次出错的那次作答再记一遍不重复累加（课件和补充里的题，工作台判错时已经记过）。"""
         a = self._input("add_mistake", args)
         item, now = a["item"], self.now()
         with self.writing() as con:
@@ -326,9 +327,11 @@ class Learner:
             if source["kp_id"] != a["kp_id"]:
                 raise LocalError("LOCAL-422-01", "source_event_id 不是这个知识点上的作答")
             due = self._due_after(source["ts"], 1)
-            old = con.execute("SELECT id FROM mistakes WHERE kp_id = ? AND activity_id IS ? AND item_hash IS ?",
+            old = con.execute("SELECT id, source_event_id FROM mistakes WHERE kp_id = ? AND activity_id IS ? AND item_hash IS ?",
                               (a["kp_id"], item.get("activity_id"), item.get("item_hash"))).fetchone()
-            if old:
+            if old and old["source_event_id"] == source["event_id"]:
+                mid = old["id"]
+            elif old:
                 con.execute("UPDATE mistakes SET wrong_count = wrong_count + 1, box = 1, box5_streak = 0, status = 'active', next_review_at = ?, "
                             "student_answer = coalesce(?, student_answer), misconception = coalesce(?, misconception), "
                             "hint_level = coalesce(?, hint_level), updated_at = ? WHERE id = ?",
