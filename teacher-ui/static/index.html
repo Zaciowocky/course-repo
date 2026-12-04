@@ -90,10 +90,14 @@
       </div>
       <div style="margin-top:14px"><button class="btn" onclick="doPrepare()">开始提取（约 1 分钟，调一次模型）</button></div>
     </div>
+    <div id="candidateList"></div>
   </div>
 
   <div class="step" id="step2">
-    <h2>② 审阅候选知识点 <span class="pill warn">人工红线：AI 不会替你决定</span></h2>
+    <div class="row" style="justify-content:space-between">
+      <h2>② 审阅候选知识点 <span class="pill warn">人工红线：AI 不会替你决定</span></h2>
+      <button class="btn ghost" onclick="backToUpload()">← 返回上传新教材</button>
+    </div>
     <div id="kpList"></div>
     <div class="row" style="margin-top:10px">
       <button class="btn ghost" onclick="saveDraft()">💾 保存修改</button>
@@ -196,20 +200,36 @@ async function doPrepare() {
   fd.append('mindmap', f); fd.append('course_name', name); fd.append('kp_prefix', prefix);
   logBox('newCourseLog', '模型正在读教材提取知识点');
   const { task } = await api('/api/prepare', { method: 'POST', body: fd });
-  pollTask(task, 'newCourseLog', st => {
-    if (st === 'done') { alert('提取完成，进入审阅'); loadCandidates(); }
+  pollTask(task, 'newCourseLog', async st => {
+    if (st === 'done') {
+      const list = await api('/api/candidates');
+      alert('提取完成，进入审阅');
+      if (list.length) openCandidate(list[list.length - 1].task);
+    }
   });
 }
 
 async function loadCandidates() {
   const list = await api('/api/candidates');
-  const latest = list[list.length - 1];
-  if (!latest) return;
-  DRAFT_TASK = latest.task;
-  DRAFT = await api(`/api/candidates/${latest.task}/draft`);
+  const box = document.getElementById('candidateList');
+  if (!list.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `
+    <h2 style="margin-top:18px">待审阅的候选批次</h2>
+    ${list.map(c => `
+      <div class="card row" style="justify-content:space-between">
+        <span><b>${c.task}</b> <span class="muted">（${c.files.join('、')}）</span></span>
+        <button class="btn ghost" onclick="openCandidate('${c.task}')">审阅这批 →</button>
+      </div>`).join('')}`;
+}
+async function openCandidate(task) {
+  DRAFT_TASK = task;
+  DRAFT = await api(`/api/candidates/${task}/draft`);
   REJECTED = new Set();
   renderKps();
   setStep(2);
+}
+function backToUpload() {
+  [1, 2, 3].forEach(i => document.getElementById('step' + i).classList.toggle('active', i === 1));
 }
 function setStep(n) {
   [1, 2, 3].forEach(i => document.getElementById('step' + i).classList.toggle('active', i === n));
