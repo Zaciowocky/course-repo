@@ -58,6 +58,16 @@ class Store(Protocol):
     def list_audit(self, *, action: str | None = None, target: str | None = None,
                    limit: int = 100) -> list[dict]: ...
 
+    # 课程版本
+    def add_course_version(self, *, course_id: str, tag: str, changelog: str,
+                           migration_required: bool, published_by: str) -> bool: ...
+    def list_course_versions(self, course_id: str) -> list[dict]: ...
+
+    # 求助处理
+    def set_issue_status(self, issue_id: str, *, status: str, reply: str | None,
+                         replied_by: str) -> bool: ...
+    def list_student_issues(self, student_id: str) -> list[dict]: ...
+
 
 class SqliteStore:
     """单文件 SQLite；测试用临时文件，生产可换 PostgreSQL 实现。"""
@@ -240,15 +250,33 @@ class SqliteStore:
         self.conn.commit()
 
     def list_issues(self, status: str) -> list[dict]:
-        rows = self.conn.execute(
-            "SELECT * FROM issues WHERE status = ? ORDER BY created_at", (status,)
-        )
-        out = []
-        for r in rows:
-            item = dict(r)
-            item["context"] = json.loads(item.get("context") or "{}")
-            out.append(item)
-        return out
+        rows = self.conn.execute(ISSUE_SELECT + " WHERE i.status = ? ORDER BY i.created_at",
+                                 (status,))
+        return [_issue_row(dict(r)) for r in rows]
+
+    def list_student_issues(self, student_id: str) -> list[dict]:
+        rows = self.conn.execute(ISSUE_SELECT + " WHERE i.student_id = ? ORDER BY i.created_at",
+                                 (student_id,))
+        return [_issue_row(dict(r)) for r in rows]
+
+    def set_issue_status(self, issue_id: str, *, status: str, reply: str | None,
+                         replied_by: str) -> bool:
+        now = utcnow()
+        cur = self.conn.execute(
+            "UPDATE issues SET status = ?, resolved_at = ? WHERE issue_id = ?",
+            (status, now if status == "resolved" else None, issue_id))
+        if cur.rowcount == 0:
+            self.conn.rollback()
+            return False
+        if reply:
+            self.conn.execute(
+                "INSERT INTO issue_replies (issue_id, reply, replied_by, replied_at)"
+                " VALUES (?,?,?,?) ON CONFLICT (issue_id) DO UPDATE SET"
+                " reply = excluded.reply, replied_by = excluded.replied_by,"
+                " replied_at = excluded.replied_at",
+                (issue_id, reply, replied_by, now))
+        self.conn.commit()
+        return True
 
     def add_announcement(self, item: dict) -> None:
         self.conn.execute(
@@ -269,7 +297,8 @@ class SqliteStore:
     def reset_all(self) -> None:
         """测试用：清空所有业务表。"""
         for table in ("misconceptions", "content_gaps", "kp_stats", "reports",
-                      "issues", "announcements", "tokens", "accounts", "audit_log"):
+                      "issues", "issue_replies", "announcements", "tokens", "accounts",
+                      "audit_log", "course_versions"):
             self.conn.execute(f"DELETE FROM {table}")
         self.conn.commit()
 
@@ -310,6 +339,9 @@ class SqliteStore:
             counts[table] = n
         counts["reports"] = self.conn.execute(
             "DELETE FROM reports WHERE student_id = ?", (student_id,)).rowcount
+        self.conn.execute(
+            "DELETE FROM issue_replies WHERE issue_id IN"
+            " (SELECT issue_id FROM issues WHERE student_id = ?)", (student_id,))
         counts["issues"] = self.conn.execute(
             "DELETE FROM issues WHERE student_id = ?", (student_id,)).rowcount
         self.conn.commit()
@@ -320,6 +352,27 @@ class SqliteStore:
         cur = self.conn.execute("DELETE FROM accounts WHERE username = ?", (username,))
         self.conn.commit()
         return cur.rowcount > 0
+
+    # ---------- 课程版本 ----------
+    def add_course_version(self, *, course_id: str, tag: str, changelog: str,
+                           migration_required: bool, published_by: str) -> bool:
+        try:
+            self.conn.execute(
+                "INSERT INTO course_versions (course_id, tag, changelog, migration_required,"
+                " published_at, published_by, ord) VALUES (?,?,?,?,?,?,?)",
+                (course_id, tag, changelog, int(bool(migration_required)), utcnow(),
+                 published_by, time.time_ns()))
+        except sqlite3.IntegrityError:
+            self.conn.rollback()
+            return False
+        self.conn.commit()
+        return True
+
+    def list_course_versions(self, course_id: str) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT course_id, tag, changelog, migration_required, published_at, published_by"
+            " FROM course_versions WHERE course_id = ? ORDER BY ord", (course_id,))
+        return [_version_row(dict(r)) for r in rows]
 
     # ---------- 审计 ----------
     def add_audit(self, *, actor: str, actor_role: str, action: str,
@@ -349,6 +402,22 @@ class SqliteStore:
 
     def close(self) -> None:
         self.conn.close()
+
+
+ISSUE_SELECT = (
+    "SELECT i.*, r.reply, r.replied_by, r.replied_at FROM issues i"
+    " LEFT JOIN issue_replies r ON r.issue_id = i.issue_id"
+)
+
+
+def _issue_row(row: dict) -> dict:
+    row["context"] = json.loads(row.get("context") or "{}")
+    return row
+
+
+def _version_row(row: dict) -> dict:
+    row["migration_required"] = bool(row["migration_required"])
+    return row
 
 
 def _audit_row(row: dict) -> dict:

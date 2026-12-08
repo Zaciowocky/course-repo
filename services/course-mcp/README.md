@@ -138,6 +138,22 @@ curl -X POST http://127.0.0.1:8000/mcp \
 
 > 这是最小可用的传输层：单次 POST 调用，不维持 SSE 会话。要用标准 MCP 客户端（如 MCP Inspector）连，需要补会话管理，属于后续工作。
 
+## 发布、公告与求助回复（中枢 → 学生）
+
+| 接口 | 谁 | 作用 |
+|---|---|---|
+| `POST /admin/course/versions` | 教师 | 发布新版课件 `{tag, changelog, migration_required?, announce?}`，默认同时发公告 |
+| `GET /tools/list_course_versions` | 都可 | 已发布的全部版本，从旧到新 |
+| `POST /admin/announcements` | 教师 | 发公告 `{title, body, tag?}` |
+| `POST /admin/issues/{issue_id}` | 教师 | 回复并 / 或关闭求助 `{reply?, status?}`，`status` 默认 `resolved` |
+| `GET /me/issues` | 学生 | 自己的求助、状态与教师回复 |
+
+**版本闸**：上报的 `course_version` 必须在 `get_course_version` 返回的 `accepted_versions` 里——
+最近一次「要求迁移」的版本及其之后的所有版本。发小修版（`migration_required=false`）时，
+还没刷新课件的学生照样能上报；发了要求迁移的版本，旧版上报返回 `DATA-422-03` 并提示当前版本。
+
+库里没有任何版本时（全新库或被清空）自动登记首版 `v0.1.0`。
+
 ## 数据导出与删除（隐私）
 
 学生对自己的数据有完整处置权，教师可代为导出或删除：

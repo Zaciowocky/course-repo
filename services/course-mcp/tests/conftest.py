@@ -23,7 +23,8 @@ STUDENT_PASSWORD = "Student@12345"
 
 TABLES = [
     "misconceptions", "content_gaps", "kp_stats", "reports",
-    "issues", "announcements", "tokens", "accounts", "audit_log",
+    "issues", "issue_replies", "announcements", "tokens", "accounts", "audit_log",
+    "course_versions",
 ]
 
 

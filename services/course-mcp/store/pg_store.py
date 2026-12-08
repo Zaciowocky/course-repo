@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import json
 import pathlib
+import time
 
 import pg8000.dbapi
 
-from store.sqlite_store import _audit_row, new_audit_id, utcnow
+from store.sqlite_store import (
+    ISSUE_SELECT, _audit_row, _issue_row, _version_row, new_audit_id, utcnow,
+)
 
 SCHEMA_PATH = pathlib.Path(__file__).parent / "schema.sql"
 
@@ -246,11 +249,58 @@ class PgStore:
 
     def list_issues(self, status: str) -> list[dict]:
         cur = self.conn.cursor()
-        cur.execute("SELECT * FROM issues WHERE status = %s ORDER BY created_at", (status,))
-        rows = _rows(cur)
+        cur.execute(ISSUE_SELECT + " WHERE i.status = %s ORDER BY i.created_at", (status,))
+        rows = [_issue_row(r) for r in _rows(cur)]
         cur.close()
-        for item in rows:
-            item["context"] = json.loads(item.get("context") or "{}")
+        return rows
+
+    def list_student_issues(self, student_id: str) -> list[dict]:
+        cur = self.conn.cursor()
+        cur.execute(ISSUE_SELECT + " WHERE i.student_id = %s ORDER BY i.created_at", (student_id,))
+        rows = [_issue_row(r) for r in _rows(cur)]
+        cur.close()
+        return rows
+
+    def set_issue_status(self, issue_id: str, *, status: str, reply: str | None,
+                         replied_by: str) -> bool:
+        now = utcnow()
+        cur = self.conn.cursor()
+        cur.execute("UPDATE issues SET status = %s, resolved_at = %s WHERE issue_id = %s",
+                    (status, now if status == "resolved" else None, issue_id))
+        if cur.rowcount == 0:
+            cur.close()
+            return False
+        if reply:
+            cur.execute(
+                "INSERT INTO issue_replies (issue_id, reply, replied_by, replied_at)"
+                " VALUES (%s,%s,%s,%s) ON CONFLICT (issue_id) DO UPDATE SET"
+                " reply = EXCLUDED.reply, replied_by = EXCLUDED.replied_by,"
+                " replied_at = EXCLUDED.replied_at",
+                (issue_id, reply, replied_by, now))
+        cur.close()
+        return True
+
+    # ---------- 课程版本 ----------
+    def add_course_version(self, *, course_id: str, tag: str, changelog: str,
+                           migration_required: bool, published_by: str) -> bool:
+        cur = self.conn.cursor()
+        cur.execute(
+            "INSERT INTO course_versions (course_id, tag, changelog, migration_required,"
+            " published_at, published_by, ord) VALUES (%s,%s,%s,%s,%s,%s,%s)"
+            " ON CONFLICT (course_id, tag) DO NOTHING",
+            (course_id, tag, changelog, int(bool(migration_required)), utcnow(),
+             published_by, time.time_ns()))
+        inserted = cur.rowcount > 0
+        cur.close()
+        return inserted
+
+    def list_course_versions(self, course_id: str) -> list[dict]:
+        cur = self.conn.cursor()
+        cur.execute(
+            "SELECT course_id, tag, changelog, migration_required, published_at, published_by"
+            " FROM course_versions WHERE course_id = %s ORDER BY ord", (course_id,))
+        rows = [_version_row(r) for r in _rows(cur)]
+        cur.close()
         return rows
 
     def add_announcement(self, item: dict) -> None:
@@ -284,7 +334,8 @@ class PgStore:
         """测试用：清空所有业务表。"""
         cur = self.conn.cursor()
         for table in ("misconceptions", "content_gaps", "kp_stats", "reports",
-                      "issues", "announcements", "tokens", "accounts", "audit_log"):
+                      "issues", "issue_replies", "announcements", "tokens", "accounts",
+                      "audit_log", "course_versions"):
             cur.execute(f"DELETE FROM {table}")
         cur.close()
 
@@ -318,6 +369,8 @@ class PgStore:
             counts[table] = cur.rowcount
         cur.execute("DELETE FROM reports WHERE student_id = %s", (student_id,))
         counts["reports"] = cur.rowcount
+        cur.execute("DELETE FROM issue_replies WHERE issue_id IN"
+                    " (SELECT issue_id FROM issues WHERE student_id = %s)", (student_id,))
         cur.execute("DELETE FROM issues WHERE student_id = %s", (student_id,))
         counts["issues"] = cur.rowcount
         cur.close()
