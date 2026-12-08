@@ -153,7 +153,29 @@ curl -X POST http://127.0.0.1:8000/mcp \
 删除是**真删**，不是标记：`reports`、`kp_stats`、`misconceptions`、`content_gaps`、`issues` 逐表清掉，
 班级视图随之少一个人（有测试锁住）。
 
-> 真实部署时建议加一条审计记录（谁在什么时候删了谁），当前版本没做，因为还缺审计表。
+每次删除、导出都会写一条审计记录，见下一节。
+
+## 审计日志
+
+`audit_log` 表记录「谁、什么时候、对谁、做了什么」，教师用 `GET /admin/audit` 查（按时间倒序，
+可用 `action`、`target`、`limit` 过滤，`limit` 最大 500）。
+
+| action | 什么时候写 | target | detail |
+|---|---|---|---|
+| `auth.password_change` | 改密成功（含首次改初始密码） | 用户名 | `was_initial` |
+| `auth.revoke` | 吊销令牌 | 用户名 | — |
+| `roster.import` | 导入花名册（JSON/CSV/MCP） | — | 新建/跳过/重置人数，被重置的学号 |
+| `student.delete_data` | 学生清空学习数据 | 学号 | 各表删除行数 |
+| `student.delete_account` | 学生注销账号 | 学号 | 各表删除行数、账号是否删除 |
+| `admin.export_student` | 教师导出某学生数据 | 学号 | 上报条数、求助条数 |
+| `admin.delete_student` | 教师删除学生 | 学号 | 各表删除行数 |
+
+约定：
+
+- **只记动作、对象与计数**，不记密码（包括一次性初始密码）、上报内容或求助原文，有测试锁住。
+- **失败的动作不记**（原密码错、删除不存在的学生），记录里只有真正发生过的事。
+- **学生删数据不清审计**：审计本身就是为了证明「删过」，学号作为对象保留。
+- 审计 ID 形如 `AUD-<纳秒时间戳>-<随机>`，SQLite 与 PostgreSQL 都按它排序，同一秒内也保持先后。
 
 ## 安全设计
 
@@ -229,4 +251,4 @@ cd services/course-mcp
 python -m pytest -q
 ```
 
-34 条，覆盖：花名册导入（JSON/CSV/BOM/表头错误）、登录与改密、首次登录拦截、越权矩阵、报文校验、去重、班级视图聚合与抑制。
+74 条（带 PostgreSQL 再加 8 条），覆盖：花名册导入（JSON/CSV/BOM/表头错误）、登录与改密、首次登录拦截、越权矩阵、报文校验、去重、班级视图聚合与抑制、MCP 传输、导出与删除、审计日志。

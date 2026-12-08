@@ -97,3 +97,18 @@ CREATE TABLE IF NOT EXISTS announcements (
     tag          TEXT,
     published_at TEXT NOT NULL
 );
+
+-- 审计日志：谁在什么时候对谁做了什么。
+-- 只记动作、对象与计数，不记上报内容或求助原文；学生删除数据时不清这张表（留痕本身就是目的）。
+CREATE TABLE IF NOT EXISTS audit_log (
+    audit_id    TEXT PRIMARY KEY,
+    at          TEXT NOT NULL,
+    actor       TEXT NOT NULL,
+    actor_role  TEXT NOT NULL,
+    action      TEXT NOT NULL,
+    target      TEXT,
+    detail      TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_at ON audit_log (at);
+CREATE INDEX IF NOT EXISTS idx_audit_target ON audit_log (target);

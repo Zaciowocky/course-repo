@@ -8,8 +8,15 @@ from __future__ import annotations
 import json
 import pathlib
 import sqlite3
+import time
+import uuid
 from datetime import datetime, timezone
 from typing import Any, Protocol
+
+
+def new_audit_id() -> str:
+    """按时间可排序的审计 ID：两库都按它倒序，同一秒内也保持写入先后。"""
+    return f"AUD-{time.time_ns():020d}-{uuid.uuid4().hex[:6]}"
 
 
 def utcnow() -> str:
@@ -44,6 +51,12 @@ class Store(Protocol):
     def list_issues(self, status: str) -> list[dict]: ...
     def list_announcements(self, course_id: str) -> list[dict]: ...
     def ping(self) -> bool: ...
+
+    # 审计
+    def add_audit(self, *, actor: str, actor_role: str, action: str,
+                  target: str | None, detail: dict | None = None) -> str: ...
+    def list_audit(self, *, action: str | None = None, target: str | None = None,
+                   limit: int = 100) -> list[dict]: ...
 
 
 class SqliteStore:
@@ -256,7 +269,7 @@ class SqliteStore:
     def reset_all(self) -> None:
         """测试用：清空所有业务表。"""
         for table in ("misconceptions", "content_gaps", "kp_stats", "reports",
-                      "issues", "announcements", "tokens", "accounts"):
+                      "issues", "announcements", "tokens", "accounts", "audit_log"):
             self.conn.execute(f"DELETE FROM {table}")
         self.conn.commit()
 
@@ -308,5 +321,36 @@ class SqliteStore:
         self.conn.commit()
         return cur.rowcount > 0
 
+    # ---------- 审计 ----------
+    def add_audit(self, *, actor: str, actor_role: str, action: str,
+                  target: str | None, detail: dict | None = None) -> str:
+        audit_id = new_audit_id()
+        self.conn.execute(
+            "INSERT INTO audit_log (audit_id, at, actor, actor_role, action, target, detail)"
+            " VALUES (?,?,?,?,?,?,?)",
+            (audit_id, utcnow(), actor, actor_role, action, target,
+             json.dumps(detail or {}, ensure_ascii=False, sort_keys=True)),
+        )
+        self.conn.commit()
+        return audit_id
+
+    def list_audit(self, *, action: str | None = None, target: str | None = None,
+                   limit: int = 100) -> list[dict]:
+        sql, args = "SELECT * FROM audit_log WHERE 1=1", []
+        if action:
+            sql += " AND action = ?"
+            args.append(action)
+        if target:
+            sql += " AND target = ?"
+            args.append(target)
+        sql += " ORDER BY audit_id DESC LIMIT ?"
+        args.append(int(limit))
+        return [_audit_row(dict(r)) for r in self.conn.execute(sql, args)]
+
     def close(self) -> None:
         self.conn.close()
+
+
+def _audit_row(row: dict) -> dict:
+    row["detail"] = json.loads(row.get("detail") or "{}")
+    return row
