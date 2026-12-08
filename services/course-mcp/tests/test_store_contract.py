@@ -90,3 +90,27 @@ def test_content_gap_aggregation(store):
     gaps = store.content_gap_students()
     assert gaps[0]["page_id"] == "PG-S01-001"
     assert int(gaps[0]["students"]) == 3
+
+
+@pytest.mark.parametrize("store", backends(), indirect=True)
+def test_audit_roundtrip_and_order(store):
+    first = store.add_audit(actor="teacher", actor_role="teacher", action="roster.import",
+                            target=None, detail={"created": 2})
+    second = store.add_audit(actor="2026101", actor_role="student",
+                             action="student.delete_data", target="2026101",
+                             detail={"deleted": {"reports": 1}})
+    entries = store.list_audit()
+    assert [e["audit_id"] for e in entries] == [second, first]  # 同一秒内也按写入先后倒序
+    assert entries[0]["detail"] == {"deleted": {"reports": 1}}
+    assert [e["audit_id"] for e in store.list_audit(target="2026101")] == [second]
+    assert [e["audit_id"] for e in store.list_audit(action="roster.import")] == [first]
+    assert len(store.list_audit(limit=1)) == 1
+
+
+@pytest.mark.parametrize("store", backends(), indirect=True)
+def test_delete_student_data_keeps_audit(store):
+    store.add_audit(actor="2026101", actor_role="student", action="student.delete_data",
+                    target="2026101", detail={})
+    store.delete_student_data("2026101")
+    store.delete_account("2026101")
+    assert len(store.list_audit(target="2026101")) == 1

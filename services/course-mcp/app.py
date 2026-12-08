@@ -13,7 +13,7 @@ import pathlib
 from collections import defaultdict
 
 import jsonschema
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
@@ -141,6 +141,25 @@ def require_role(role: str):
     return _dep
 
 
+# ---------- 审计 ----------
+AUDIT_ACTIONS = (
+    "auth.password_change",   # 改密（含首次登录改初始密码）
+    "auth.revoke",            # 吊销令牌
+    "roster.import",          # 导入花名册（含重置已有学生的密码）
+    "student.delete_data",    # 学生清空自己的学习数据
+    "student.delete_account", # 学生注销自己的账号
+    "admin.delete_student",   # 教师删除学生（数据 + 账号）
+    "admin.export_student",   # 教师导出某个学生的全部数据
+)
+
+
+def _audit(user: dict, action: str, target: str | None = None, detail: dict | None = None) -> None:
+    """记一条审计。只放动作、对象与计数，不放上报内容或求助原文。"""
+    assert action in AUDIT_ACTIONS, action
+    store.add_audit(actor=user["username"], actor_role=user["role"], action=action,
+                    target=target, detail=detail)
+
+
 # ---------- 账号 ----------
 @app.post("/auth/login")
 def login(body: LoginIn) -> dict:
@@ -172,12 +191,15 @@ def change_password(body: PasswordIn, user: dict = Depends(current_user_raw)) ->
         raise HTTPException(status_code=422, detail="DATA-422-05 新密码不能与原密码相同")
     password_hash, salt = hash_password(body.new_password)
     store.set_password(user["username"], password_hash, salt, must_change=0)
+    _audit(user, "auth.password_change", user["username"],
+           {"was_initial": bool(user.get("must_change"))})
     return {"ok": True, "username": user["username"]}
 
 
 @app.post("/auth/revoke")
 def revoke(user: dict = Depends(current_user_raw)) -> dict:
     store.revoke_token(user["_token_hash"])
+    _audit(user, "auth.revoke", user["username"])
     return {"revoked": True, "username": user["username"]}
 
 
@@ -185,7 +207,7 @@ def revoke(user: dict = Depends(current_user_raw)) -> dict:
 @app.post("/admin/roster")
 def import_roster(body: RosterIn, user: dict = Depends(require_role("teacher"))) -> dict:
     """导入花名册（JSON）：按学号建账号，返回一次性初始密码。"""
-    return _import_rows([row.model_dump() for row in body.students], body.reset_existing)
+    return _import_rows([row.model_dump() for row in body.students], body.reset_existing, user)
 
 
 @app.post("/admin/roster/csv")
@@ -197,7 +219,7 @@ async def import_roster_csv(request: Request, reset_existing: bool = False,
     直接 `curl --data-binary @花名册.csv` 即可，不需要 multipart。
     """
     raw = (await request.body()).decode("utf-8-sig")
-    return _import_rows(_parse_roster_csv(raw), reset_existing)
+    return _import_rows(_parse_roster_csv(raw), reset_existing, user)
 
 
 def _parse_roster_csv(raw: str) -> list[dict]:
@@ -234,7 +256,7 @@ def _parse_roster_csv(raw: str) -> list[dict]:
     return rows
 
 
-def _import_rows(rows: list[dict], reset_existing: bool) -> dict:
+def _import_rows(rows: list[dict], reset_existing: bool, user: dict) -> dict:
     created, reset, skipped = [], [], []
     for row in rows:
         existing = store.get_account(row["student_id"])
@@ -257,6 +279,13 @@ def _import_rows(rows: list[dict], reset_existing: bool) -> dict:
         )
         created.append({"student_id": row["student_id"], "username": row["student_id"],
                         "name": row.get("name"), "initial_password": password})
+    _audit(user, "roster.import", None, {
+        "created": len(created),
+        "skipped": len(skipped),
+        "reset": len(reset),
+        # 重置密码是高风险动作，单独列出被重置的学号（不含密码）
+        "reset_student_ids": [r["student_id"] for r in reset],
+    })
     return {
         "created": created,
         "reset": reset,
@@ -401,7 +430,7 @@ def tool_list_issues(status: str, user: dict) -> dict:
 
 def tool_import_roster(students: list[dict], reset_existing: bool, user: dict) -> dict:
     _require(user, "teacher")
-    return _import_rows(students, reset_existing)
+    return _import_rows(students, reset_existing, user)
 
 
 def tool_list_roster(user: dict) -> dict:
@@ -637,6 +666,7 @@ def export_my_data(user: dict = Depends(require_role("student"))) -> dict:
 def delete_my_learning_data(user: dict = Depends(require_role("student"))) -> dict:
     """只删学习数据（上报与求助），保留账号，用于「清空我的学习记录」。"""
     counts = store.delete_student_data(user["student_id"])
+    _audit(user, "student.delete_data", user["student_id"], {"deleted": counts})
     return {"deleted": counts, "note": "账号保留，学习数据已删除且不可恢复。"}
 
 
@@ -645,6 +675,8 @@ def delete_my_account(user: dict = Depends(require_role("student"))) -> dict:
     """连账号一起删：先清学习数据，再删账号与令牌。"""
     counts = store.delete_student_data(user["student_id"])
     removed = store.delete_account(user["username"])
+    _audit(user, "student.delete_account", user["student_id"],
+           {"deleted": counts, "account_removed": removed})
     return {"deleted": counts, "account_removed": removed}
 
 
@@ -653,6 +685,8 @@ def admin_export_student(student_id: str, user: dict = Depends(require_role("tea
     data = store.export_student(student_id)
     if data is None:
         raise HTTPException(status_code=404, detail="DATA-404-02 学生不存在")
+    _audit(user, "admin.export_student", student_id,
+           {"reports": len(data["reports"]), "issues": len(data["issues"])})
     return data
 
 
@@ -662,7 +696,19 @@ def admin_delete_student(student_id: str, user: dict = Depends(require_role("tea
     removed = store.delete_account(student_id)
     if not removed:
         raise HTTPException(status_code=404, detail="DATA-404-02 学生不存在")
+    _audit(user, "admin.delete_student", student_id, {"deleted": counts})
     return {"deleted": counts, "account_removed": True}
+
+
+@app.get("/admin/audit")
+def list_audit(action: str | None = None, target: str | None = None,
+               limit: int = Query(100, ge=1, le=500),
+               user: dict = Depends(require_role("teacher"))) -> dict:
+    """查审计日志，按时间倒序。可按动作、对象（学号/用户名）过滤。"""
+    if action is not None and action not in AUDIT_ACTIONS:
+        raise HTTPException(status_code=422, detail=f"DATA-422-08 未知动作：{action}")
+    return {"entries": store.list_audit(action=action, target=target, limit=limit),
+            "actions": list(AUDIT_ACTIONS)}
 
 
 # ---------- 运维 ----------

@@ -12,7 +12,7 @@ import pathlib
 
 import pg8000.dbapi
 
-from store.sqlite_store import utcnow
+from store.sqlite_store import _audit_row, new_audit_id, utcnow
 
 SCHEMA_PATH = pathlib.Path(__file__).parent / "schema.sql"
 
@@ -284,7 +284,7 @@ class PgStore:
         """测试用：清空所有业务表。"""
         cur = self.conn.cursor()
         for table in ("misconceptions", "content_gaps", "kp_stats", "reports",
-                      "issues", "announcements", "tokens", "accounts"):
+                      "issues", "announcements", "tokens", "accounts", "audit_log"):
             cur.execute(f"DELETE FROM {table}")
         cur.close()
 
@@ -330,6 +330,37 @@ class PgStore:
         deleted = cur.rowcount > 0
         cur.close()
         return deleted
+
+    # ---------- 审计 ----------
+    def add_audit(self, *, actor: str, actor_role: str, action: str,
+                  target: str | None, detail: dict | None = None) -> str:
+        audit_id = new_audit_id()
+        cur = self.conn.cursor()
+        cur.execute(
+            "INSERT INTO audit_log (audit_id, at, actor, actor_role, action, target, detail)"
+            " VALUES (%s,%s,%s,%s,%s,%s,%s)",
+            (audit_id, utcnow(), actor, actor_role, action, target,
+             json.dumps(detail or {}, ensure_ascii=False, sort_keys=True)),
+        )
+        cur.close()
+        return audit_id
+
+    def list_audit(self, *, action: str | None = None, target: str | None = None,
+                   limit: int = 100) -> list[dict]:
+        sql, args = "SELECT * FROM audit_log WHERE 1=1", []
+        if action:
+            sql += " AND action = %s"
+            args.append(action)
+        if target:
+            sql += " AND target = %s"
+            args.append(target)
+        sql += " ORDER BY audit_id DESC LIMIT %s"
+        args.append(int(limit))
+        cur = self.conn.cursor()
+        cur.execute(sql, tuple(args))
+        rows = [_audit_row(r) for r in _rows(cur)]
+        cur.close()
+        return rows
 
     def close(self) -> None:
         self.conn.close()
