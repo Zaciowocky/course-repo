@@ -238,6 +238,10 @@ def _import_rows(rows: list[dict], reset_existing: bool) -> dict:
     created, reset, skipped = [], [], []
     for row in rows:
         existing = store.get_account(row["student_id"])
+        if existing and existing["role"] != "student":
+            # 学号与教师用户名撞车时绝不能重置——否则一张花名册就能接管教师账号
+            skipped.append({"student_id": row["student_id"], "reason": "与非学生账号重名"})
+            continue
         if existing:
             if not reset_existing:
                 skipped.append({"student_id": row["student_id"], "reason": "已存在"})
@@ -658,6 +662,10 @@ def admin_export_student(student_id: str, user: dict = Depends(require_role("tea
 
 @app.delete("/admin/students/{student_id}")
 def admin_delete_student(student_id: str, user: dict = Depends(require_role("teacher"))) -> dict:
+    account = store.get_account(student_id)
+    if not account or account["role"] != "student":
+        # 只删学生；教师账号走这个接口一律当作不存在，避免误删自己或同事
+        raise HTTPException(status_code=404, detail="DATA-404-02 学生不存在")
     counts = store.delete_student_data(student_id)
     removed = store.delete_account(student_id)
     if not removed:

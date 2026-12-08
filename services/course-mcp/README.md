@@ -148,7 +148,7 @@ curl -X POST http://127.0.0.1:8000/mcp \
 | `POST /me/delete-data` | 学生 | 只删学习数据，账号保留（「清空我的学习记录」） |
 | `DELETE /me` | 学生 | 连账号一起删，令牌立即失效 |
 | `GET /admin/students/{学号}/export` | 教师 | 代学生导出 |
-| `DELETE /admin/students/{学号}` | 教师 | 代学生删除 |
+| `DELETE /admin/students/{学号}` | 教师 | 代学生删除（只对学生账号生效，教师账号返回 404） |
 
 删除是**真删**，不是标记：`reports`、`kp_stats`、`misconceptions`、`content_gaps`、`issues` 逐表清掉，
 班级视图随之少一个人（有测试锁住）。
@@ -164,6 +164,8 @@ curl -X POST http://127.0.0.1:8000/mcp \
 | 令牌 | 库里只存 SHA-256 哈希，明文只在登录响应里出现 |
 | 首次登录 | 强制改密，未改密时业务接口一律 403 |
 | 隐私 | 上报报文里没有自由文本字段，多一个字段直接被 schema 拒 |
+| 教师账号保护 | 花名册学号与教师用户名重名时一律跳过（即使带 `reset_existing`）；`DELETE /admin/students/*` 只删学生 |
+| 越权矩阵 | `tests/test_authz_matrix.py`：每个接口 × 每种身份 + 同班互查 + 令牌失效，新增接口往表里加一行 |
 
 ## 环境变量
 
