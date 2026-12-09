@@ -19,3 +19,12 @@ button.ghost { background: #fff; color: #7a5600; }
 #out li { overflow-wrap: anywhere; }
 .ok { color: #15803d; }
 .bad { color: #b91c1c; }
+header nav { margin-top: 6px; font-size: 14px; }
+header nav a { color: #9bd3fb; }
+ul.reviews { list-style: none; margin: 0; padding: 0; }
+ul.reviews > li { padding: 10px 0; border-top: 1px solid #eef2f7; }
+.row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.row button { margin-left: auto; }
+.quiz fieldset { border: 0; margin: 8px 0; padding: 0; }
+.quiz legend { font-weight: 600; padding: 0; }
+.quiz label { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; cursor: pointer; }

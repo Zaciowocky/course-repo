@@ -97,7 +97,7 @@ def test_answer_judged_by_backend_then_box_moves(client, pick, result, box):
     assert r.status_code == 200
     out = r.json()
     assert (out["result"], out["mistake"]["box"], out["mistake"]["status"]) == (result, box, "active")
-    assert out["correct_option"] == 0 and out["explanation"] == "预算有限时按 相关性 挑。"
+    assert out["correct_option"] == 0 and out["explanation"] == "预算有限时按相关性挑。"
     e = dict(client.learner.con.execute("SELECT kp_id, session_id, item_kind, item_hash, result, misconception FROM events ORDER BY rowid DESC").fetchone())
     assert e == {"kp_id": KP, "session_id": "S02", "item_kind": "review", "item_hash": q["item_hash"], "result": result,
                  "misconception": None if result == "correct" else CODE}
@@ -158,3 +158,13 @@ def test_bad_requests(client):
 def test_not_due_yet(client):
     clock(client, "2026-12-07T06:00:00.000Z")                                                    # 出错当天还没到期
     assert client.get("/api/reviews").json()["items"] == [] and prepare(client).status_code == 404
+
+
+def test_review_page_served(client):
+    page = client.get("/review")
+    assert page.status_code == 200 and '<script src="/wb/review.js">' in page.text
+    assert client.get("/wb/review.js").status_code == 200 and 'href="/review"' in client.get("/").text
+
+
+def test_explanation_as_plain_text():
+    assert wb.rv._plain("<p>甲<strong>乙</strong> &lt;b&gt;</p><p>丙</p><ul><li>丁</li><li>戊</li></ul>") == "甲乙 <b> 丙 丁 戊"

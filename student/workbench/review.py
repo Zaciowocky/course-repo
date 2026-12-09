@@ -27,8 +27,9 @@ def _norm(text):
 
 
 def _plain(fragment):
-    """受限 HTML（已过白名单）转成纯文字，页面按文字显示。"""
-    return _norm(html.unescape(re.sub(r"<[^>]*>", " ", fragment)))
+    """受限 HTML（已过白名单）转成纯文字，页面按文字显示。块级标签之间留空格，行内标签直接去掉。"""
+    spaced = re.sub(r"</?(p|br|li|ul|ol|pre|blockquote|table|tr|td|th)\b[^>]*>", " ", fragment)
+    return _norm(html.unescape(re.sub(r"<[^>]*>", "", spaced)))
 
 
 def check_variant(block, mistake, kp, used):

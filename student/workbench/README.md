@@ -27,6 +27,7 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 | `static/overlay.js` | 插进课件页的脚本：按白名单重建 HTML、Shadow DOM 隔离、四种预置组件 |
 | `static/events.js` | 插进课件页的第二个脚本：进页、离页、作答发给 `POST /api/events` |
 | `static/index.*` | 目录页 |
+| `static/review.*` | 今日复习页（`/review`）：开始一道 → 出变式题 → 交答案后看对错、讲解和下次复习时间 |
 
 补充的格式与检查规则见 `contracts/overlay.schema.json`、`contracts/overlay-rules.yaml`；写入前和展示前都用 `overlay/check_overlay.py` 检查，不合格不写入、不展示。
 
@@ -80,5 +81,4 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 ## 还没做
 
 - 学伴未接入：页面上还没有生成补充的入口，演示用 `overlay/samples/` 代替（`--demo`）
-- 错题回顾的页面（下一个 PR）
 - 改版后自动再绑定（第 15 周；现在对不上的补充不展示）

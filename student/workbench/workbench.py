@@ -38,7 +38,7 @@ from learner.store import Learner, LocalError  # noqa: E402
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
           '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n')
-STATIC = {"overlay.js", "events.js", "index.js", "index.css"}
+STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js"}
 PAGE_OPS = {"page_enter", "page_leave", "answer"}                    # 页面能记的操作，其余由学伴记
 PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s", "overlay_id", "item_hash", "option"}
 OVERLAY_FIELDS = {"overlay_id", "item_hash", "option"}                # 补充里的练习：页面只说哪份补充、哪道题、选了第几个
@@ -255,6 +255,10 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None):
     @app.get("/", response_class=HTMLResponse)
     def index():
         return index_html(store, demo)
+
+    @app.get("/review", response_class=HTMLResponse)
+    def review_page():
+        return FileResponse(HERE / "static/review.html")
 
     @app.get("/materials/{name:path}")
     def material(name: str):
