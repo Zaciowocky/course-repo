@@ -11,12 +11,16 @@
 - 课程服务的账号在 account.py（学号 + 初始密码登录、首次先改密，本机只存 token），收发在 hub.py；上报档位存在基础画像里
 - 上报的草稿与发件箱在 outbox.py：确认过的报告原样排队发，断网留着，开工作台时和每天 22:00 补报
 - /report 页面：登录改密、选档位、预览确认、看发件箱，导出或清空自己在课程服务上的数据
+- 课程换了版本：开工作台时按迁移清单处理本机的补充（挂回 / 复核 / 停用）和画像（标待复核），见 rebind.py；
+  学伴按新内容重写的补充写入后，同一节点同一种类待复核的旧补充停用
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
 """
 import argparse
+import collections
 import html
 import json
+import logging
 import os
 import pathlib
 import re
@@ -34,6 +38,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "overlay"))
 import check_overlay as co  # noqa: E402
 import generate as gen  # noqa: E402
+import rebind as rb  # noqa: E402
 import review as rv  # noqa: E402
 import warmup as wu  # noqa: E402
 
@@ -54,6 +59,7 @@ PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "durat
 OVERLAY_FIELDS = {"overlay_id", "item_hash", "option"}                # 补充里的练习：页面只说哪份补充、哪道题、选了第几个
 LIMIT = co.RULES["insert"]["max_active_per_node"]
 BLOCKS = {d["properties"]["type"]["const"] for name, d in co.SCHEMA["definitions"].items() if name.endswith("_block")}
+log = logging.getLogger("workbench")
 
 
 class Store:
@@ -131,7 +137,20 @@ class Store:
             json.dump(ov, f, ensure_ascii=False, indent=1)
         os.replace(tmp, folder / f"{ov['id']}.json")
         self.tally.add(course, ov["page_id"], "generated")
+        self._replace_reviewed(folder, ov)
         return []
+
+    @staticmethod
+    def _replace_reviewed(folder, ov):
+        """复核做完：同一节点、同一种类待复核的旧补充，由这份按新内容写的接替，旧的停用（overlay-rules.yaml rebind_notes）。"""
+        for path in folder.glob("*.json"):
+            try:
+                old = json.loads(path.read_text(encoding="utf8"))
+                stale = old["status"] == "needs_review" and (old["node_id"], old["kind"]) == (ov["node_id"], ov["kind"])
+            except Exception:                            # 坏文件不管，展示时照样被检查挡住
+                continue
+            if stale and path.stem != ov["id"]:
+                rb._write(path, {**old, "status": "disabled"})
 
     def remove(self, page_id, overlay_id):
         course = self.course()
@@ -251,6 +270,30 @@ def index_html(store, demo):
     return text
 
 
+def rebind_at_start(store, events):
+    """课程可能换了版本：对照迁移清单处理本机的补充和画像（rebind.py）。出什么错都不挡住开工作台，下次启动再试。"""
+    try:
+        return rb.run(store, events.open)
+    except Exception as e:
+        log.warning("再绑定没做成（%s），下次启动再试", e)
+        return {"failed": type(e).__name__}
+
+
+def rebind_note(out):
+    """再绑定结果的一句话，开工作台时打印；什么都没动返回 None。"""
+    if not out:
+        return None
+    if "version" not in out:
+        return f"课程改版后的再绑定没做成（{out['failed']}），下次启动再试"
+    n = collections.Counter(o["result"] for o in out["overlays"])
+    parts = [f"课程 {out['course_id']} 现在是 {out['version']}：补充挂回 {n['keep']}、待复核 {n['review']}、停用 {n['disable']}",
+             f"画像里 {len(out['kps_changed'])} 个知识点待复核"]
+    parts += [f"{len(out['bad_lists'])} 份迁移清单不合格，当作没有"] if out["bad_lists"] else []
+    parts += [f"补充没改成（{out['failed']}）"] if out.get("failed") else []
+    parts += [f"画像没对照完（{out['profile_failed']}）"] if out.get("profile_failed") else []
+    return "；".join(parts)
+
+
 def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, hub=None):
     """tutor：学伴写东西的函数，收 brief（task 为 overlay：返回 {title, blocks, sources}；task 为 variant / diagnostic：
     返回一道复习 / 诊断选择题）；None = 学伴还没接入。hub：课程服务的客户端（hub.Hub）；None = 没配置，不能登录和上报。"""
@@ -262,6 +305,7 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
     warmups = wu.Warmups(data_dir)
     app.state.account = account = acct.Account(data_dir, hub) if hub else None
     app.state.outbox = outbox = ob.Outbox(data_dir, store, account, events.open)
+    app.state.rebind = rebind_at_start(store, events)
     # 只认本机地址，防止别的网站把域名指到 127.0.0.1 来读学生数据
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -492,5 +536,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(f"http://127.0.0.1:{args.port}", flush=True)
     app = create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None)
+    if rebind_note(app.state.rebind):
+        print(rebind_note(app.state.rebind), flush=True)
     threading.Thread(target=ob.keep_sending, args=(app.state.outbox, threading.Event()), daemon=True).start()   # 补报
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
