@@ -8,6 +8,7 @@
 - warm-up 在 warmup.py：开课前请学伴出诊断题摸先修，后端判分，按证据分流（直接进核心 / 插短补习 / 先做区分性诊断）
 - 进页、离页、作答（课件的即学即测与补充里的练习）记进本机 <data>/learner.db，经 student/learner 写入（与本地 MCP server 共用）；判错的进错题本
 - 进度上报在 report.py：按档位算一节课的统计数字（只有数字，不带原文），生成给学生看的中文预览；补充的生成与降级按课节记在本机
+- 课程服务的账号在 account.py（学号 + 初始密码登录、首次先改密，本机只存 token），收发在 hub.py；上报档位存在基础画像里
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
 """
@@ -38,6 +39,8 @@ sys.path.insert(0, str(REPO / "student"))
 from learner.knowledge import load_knowledge  # noqa: E402
 from learner.store import Learner, LocalError  # noqa: E402
 import report as rp  # noqa: E402
+import account as acct  # noqa: E402
+import hub as hb  # noqa: E402
 
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
@@ -244,15 +247,16 @@ def index_html(store, demo):
     return text
 
 
-def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None):
+def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, hub=None):
     """tutor：学伴写东西的函数，收 brief（task 为 overlay：返回 {title, blocks, sources}；task 为 variant / diagnostic：
-    返回一道复习 / 诊断选择题）；None = 学伴还没接入。"""
+    返回一道复习 / 诊断选择题）；None = 学伴还没接入。hub：课程服务的客户端（hub.Hub）；None = 没配置，不能登录和上报。"""
     store = Store(course_dir, data_dir)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store = store
     app.state.events = events = Events(store, data_dir)
     app.state.reviews = reviews = rv.Reviews(data_dir)
     warmups = wu.Warmups(data_dir)
+    app.state.account = account = acct.Account(data_dir, hub) if hub else None
     # 只认本机地址，防止别的网站把域名指到 127.0.0.1 来读学生数据
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -371,6 +375,46 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None):
     async def warmup_skip(session_id: str):
         return await with_learner(warmups.skip, session_id)
 
+    async def on_hub(name, *args):
+        """调账号的 name 方法（会连课程服务）：没配置 503，连不上 503，服务回的 4xx 原样转给页面（带错误码），本地检查没过 422。"""
+        if account is None:
+            return JSONResponse({"code": "LOCAL-412-02", "message": "还没配置课程服务地址（启动时加 --hub）"}, status_code=503)
+        try:
+            return await run_in_threadpool(getattr(account, name), *args)
+        except hb.HubError as e:
+            status = e.status if e.status and 400 <= e.status < 500 else 503
+            return JSONResponse({"code": e.code, "message": e.message}, status_code=status)
+        except LocalError as e:
+            return JSONResponse({"code": e.code, "message": e.message}, status_code=int(e.code[6:9]) if e.code[6:9] in ("401", "403") else 422)
+
+    async def fields(request, *names):
+        body = await json_body(request)
+        if set(body) != set(names):
+            raise HTTPException(422, f"只能给 {'、'.join(names)}")
+        return [body[n] for n in names]
+
+    @app.get("/api/account")
+    async def account_view():
+        tier = await run_in_threadpool(lambda: events.open().get_report_tier())
+        return {"hub": account is not None, **(account.view() if account else {"logged_in": False}), "report": tier}
+
+    @app.post("/api/account/login")
+    async def login(request: Request):
+        return await on_hub("login", *await fields(request, "student_id", "password"))
+
+    @app.post("/api/account/password")
+    async def change_password(request: Request):
+        return await on_hub("change_password", *await fields(request, "old_password", "new_password"))
+
+    @app.post("/api/account/logout")
+    async def logout():
+        return await on_hub("logout")
+
+    @app.post("/api/account/tier")
+    async def report_tier(request: Request):
+        tier, = await fields(request, "tier")
+        return await with_learner(lambda learner, course: learner.set_report_tier(tier))
+
     @app.delete("/api/overlays/{page_id}/{overlay_id}")
     def delete_overlay(page_id: str, overlay_id: str):
         if not store.remove(page_id, overlay_id):
@@ -405,6 +449,8 @@ if __name__ == "__main__":
     parser.add_argument("--data", default=HERE / "data", help="学生数据目录")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--demo", action="store_true", help="显示演示按钮")
+    parser.add_argument("--hub", help="课程服务地址，如 http://127.0.0.1:8000；不给就不能登录和上报")
     args = parser.parse_args()
     print(f"http://127.0.0.1:{args.port}", flush=True)
-    uvicorn.run(create_app(args.course, args.data, args.demo), host="127.0.0.1", port=args.port, log_level="warning")
+    uvicorn.run(create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None),
+                host="127.0.0.1", port=args.port, log_level="warning")

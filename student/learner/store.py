@@ -522,3 +522,19 @@ class Learner:
                             f"json_group_array(DISTINCT CASE WHEN op = 'page_enter' THEN page_id END) AS entered {version_rows} AND session_id = ?",
                             stay_cap, course_id, version, session_id)[0]
         return {"kps": out, "study_seconds": lesson["stay"], "pages_entered": sorted(p for p in json.loads(lesson["entered"]) if p)}
+
+    def get_report_tier(self):
+        """基础画像里的上报档位与授权时间；tier 为 None = 还没授权，不上报。"""
+        rows = self._rows("SELECT report_tier, report_consent_at FROM student_profile WHERE id = 1")
+        return {"tier": rows[0]["report_tier"], "consent_at": rows[0]["report_consent_at"]} if rows else {"tier": None, "consent_at": None}
+
+    def set_report_tier(self, tier):
+        """学生选上报档位：standard（标准）/ minimal（最少）；None = 撤回授权，不再上报。"""
+        if tier not in (None, "standard", "minimal"):
+            raise LocalError("LOCAL-422-01", "档位只能是 standard（标准）、minimal（最少）或不上报")
+        now = self.now()
+        with self.writing() as con:
+            con.execute("INSERT OR IGNORE INTO student_profile (id, updated_at) VALUES (1, ?)", (now,))
+            con.execute("UPDATE student_profile SET report_tier = ?, report_consent_at = ?, updated_at = ? WHERE id = 1",
+                        (tier, now if tier else None, now))
+        return self.get_report_tier()
