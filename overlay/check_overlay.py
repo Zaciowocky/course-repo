@@ -183,13 +183,19 @@ def check(ov, course):
     return found
 
 
-def rebind(ov, course, migration_action=None):
-    """课程改版后给已有补充定去留：keep / review / disable。"""
+def rebind(ov, course, migration_action=None, chain_complete=True):
+    """课程改版后给已有补充定去留：keep / review / disable（overlay-rules.yaml rebind，自上而下取第一条）。
+
+    migration_action：迁移清单里命中它的变更中最严的处理，没命中为 None；
+    chain_complete：清单从补充的版本一份不缺地接到当前版本。
+    """
     kp, node = course.kps.get(ov["kp_id"]), course.node(ov["page_id"], ov["node_id"])
     if not node or not kp or kp.get("retired"):
         return "disable"
-    if migration_action:
+    if migration_action in ("disable", "review"):
         return migration_action
+    if migration_action == "keep" and chain_complete:
+        return "keep"
     return "keep" if (ov["kp_rev"], ov["node_rev"]) == (kp_rev(kp), node["rev"]) else "review"
 
 
