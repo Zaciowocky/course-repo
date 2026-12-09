@@ -9,6 +9,7 @@
 - 进页、离页、作答（课件的即学即测与补充里的练习）记进本机 <data>/learner.db，经 student/learner 写入（与本地 MCP server 共用）；判错的进错题本
 - 进度上报在 report.py：按档位算一节课的统计数字（只有数字，不带原文），生成给学生看的中文预览；补充的生成与降级按课节记在本机
 - 课程服务的账号在 account.py（学号 + 初始密码登录、首次先改密，本机只存 token），收发在 hub.py；上报档位存在基础画像里
+- 上报的草稿与发件箱在 outbox.py：确认过的报告原样排队发，断网留着，开工作台时和每天 22:00 补报
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
 """
@@ -41,6 +42,7 @@ from learner.store import Learner, LocalError  # noqa: E402
 import report as rp  # noqa: E402
 import account as acct  # noqa: E402
 import hub as hb  # noqa: E402
+import outbox as ob  # noqa: E402
 
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
@@ -257,6 +259,7 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
     app.state.reviews = reviews = rv.Reviews(data_dir)
     warmups = wu.Warmups(data_dir)
     app.state.account = account = acct.Account(data_dir, hub) if hub else None
+    app.state.outbox = outbox = ob.Outbox(data_dir, store, account, events.open)
     # 只认本机地址，防止别的网站把域名指到 127.0.0.1 来读学生数据
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -415,6 +418,28 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
         tier, = await fields(request, "tier")
         return await with_learner(lambda learner, course: learner.set_report_tier(tier))
 
+    @app.post("/api/report/{session_id}/preview")
+    async def report_preview(session_id: str):
+        return await with_learner(outbox.draft, session_id)
+
+    @app.post("/api/report/{session_id}/confirm")
+    async def report_confirm(session_id: str, request: Request):
+        return await with_learner(outbox.confirm, session_id, *await fields(request, "report_id"))
+
+    @app.get("/api/report")
+    def report_state():
+        return outbox.state()
+
+    @app.post("/api/report/flush")
+    async def report_flush():
+        return await run_in_threadpool(outbox.flush)
+
+    @app.delete("/api/report/outbox/{report_id}")
+    def report_withdraw(report_id: str):
+        if not outbox.withdraw(report_id):
+            raise HTTPException(404, "发件箱里没有这份")
+        return {"withdrawn": report_id}
+
     @app.delete("/api/overlays/{page_id}/{overlay_id}")
     def delete_overlay(page_id: str, overlay_id: str):
         if not store.remove(page_id, overlay_id):
@@ -452,5 +477,6 @@ if __name__ == "__main__":
     parser.add_argument("--hub", help="课程服务地址，如 http://127.0.0.1:8000；不给就不能登录和上报")
     args = parser.parse_args()
     print(f"http://127.0.0.1:{args.port}", flush=True)
-    uvicorn.run(create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None),
-                host="127.0.0.1", port=args.port, log_level="warning")
+    app = create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None)
+    threading.Thread(target=ob.keep_sending, args=(app.state.outbox, threading.Event()), daemon=True).start()   # 补报
+    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")

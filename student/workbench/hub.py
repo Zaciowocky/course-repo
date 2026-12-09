@@ -70,3 +70,10 @@ class Hub:
 
     def revoke(self, token):
         return self.call("POST", "/auth/revoke", token)
+
+    def course_version(self, token, course_id):
+        return self.call("GET", f"/tools/get_course_version?course_id={course_id}", token)
+
+    def report_progress(self, token, report):
+        """REST 端点的请求体就是报告本身（MCP 的 tools/call 才包成 {report}）。"""
+        return self.call("POST", "/tools/report_progress", token, report)
