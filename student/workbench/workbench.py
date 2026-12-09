@@ -5,6 +5,7 @@
 - 写入前、展示前都用 overlay/check_overlay.py 检查，不合格就不写入、不展示
 - 学伴生成补充前后的把关在 generate.py：按画像定补什么、先查复用、写完再核档位
 - 错题回顾在 review.py：到期的错题请学伴出变式题，检查后给学生做，按对错换盒
+- warm-up 在 warmup.py：开课前按画像定摸哪些先修，请学伴出诊断题，检查后给学生做
 - 进页、离页、作答（课件的即学即测与补充里的练习）记进本机 <data>/learner.db，经 student/learner 写入（与本地 MCP server 共用）；判错的进错题本
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
@@ -30,6 +31,7 @@ sys.path.insert(0, str(REPO / "overlay"))
 import check_overlay as co  # noqa: E402
 import generate as gen  # noqa: E402
 import review as rv  # noqa: E402
+import warmup as wu  # noqa: E402
 
 sys.path.insert(0, str(REPO / "student"))
 from learner.knowledge import load_knowledge  # noqa: E402
@@ -192,15 +194,13 @@ class Events:
         if option["correct"]:
             return None
         event["misconception"] = option.get("misconception", "other")
-        stem = "\n".join([block["stem"], *(f"{chr(65 + k)}. {o['text']}" for k, o in enumerate(block["options"]))])
-        return {"item": {"item_hash": item}, "stem_snapshot": stem, "student_answer": option["text"], "answer_ref": right["text"]}
+        return {"item": {"item_hash": item}, "stem_snapshot": rv.snapshot(block), "student_answer": option["text"], "answer_ref": right["text"]}
 
     def _activity_text(self, page, activity_id):
         """课件里写着这个活动编号的那个节点的文字（题目与答案要点），做错题本的题干快照。"""
         nodes = co._Nodes((self.store.course_dir / page["file"]).read_text(encoding="utf8")).nodes
         texts = (" ".join("".join(n["text"]).split()) for n in nodes.values())
         return next((t[:2000] for t in texts if activity_id in t), f"{page['id']} 的即学即测 {activity_id}")
-        return recorded
 
 
 async def json_body(request):
@@ -233,13 +233,14 @@ def index_html(store, demo):
 
 
 def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None):
-    """tutor：学伴写东西的函数，收 brief（task 为 overlay：返回 {title, blocks, sources}；task 为 variant：返回一道选择题）；
-    None = 学伴还没接入。"""
+    """tutor：学伴写东西的函数，收 brief（task 为 overlay：返回 {title, blocks, sources}；task 为 variant / diagnostic：
+    返回一道复习 / 诊断选择题）；None = 学伴还没接入。"""
     store = Store(course_dir, data_dir)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store = store
     app.state.events = events = Events(store, data_dir)
     app.state.reviews = reviews = rv.Reviews(data_dir)
+    warmups = wu.Warmups(data_dir)
     # 只认本机地址，防止别的网站把域名指到 127.0.0.1 来读学生数据
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -334,6 +335,18 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None):
         if set(body) != {"item_hash", "option"}:
             raise HTTPException(422, "只能给 item_hash 和 option")
         return await with_learner(reviews.answer, mistake_id, body["item_hash"], body["option"])
+
+    @app.get("/api/warmup/{session_id}")
+    async def warmup_state(session_id: str):
+        return await with_learner(warmups.state, session_id)
+
+    @app.post("/api/warmup/{session_id}/start")
+    async def warmup_start(session_id: str):
+        return await with_learner(warmups.start, tutor, session_id)
+
+    @app.post("/api/warmup/{session_id}/skip")
+    async def warmup_skip(session_id: str):
+        return await with_learner(warmups.skip, session_id)
 
     @app.delete("/api/overlays/{page_id}/{overlay_id}")
     def delete_overlay(page_id: str, overlay_id: str):

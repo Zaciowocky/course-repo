@@ -32,8 +32,8 @@ def _plain(fragment):
     return _norm(html.unescape(re.sub(r"<[^>]*>", "", spaced)))
 
 
-def check_variant(block, mistake, kp, used):
-    """返回问题列表，空才给学生做。"""
+def check_choice(block, kp, item_kind, code=None):
+    """学伴出的选择题的通用检查（复习变式题、warm-up 诊断题共用）：code 是必须有错误选项对着的误区。返回问题列表。"""
     found = [f"schema: {e.message}" for e in jsonschema.Draft7Validator(CHOICE).iter_errors(block)]
     if found:
         return found
@@ -41,15 +41,45 @@ def check_variant(block, mistake, kp, used):
     right = [o for o in block["options"] if o["correct"]]
     say("choice", len(right) == 1 and "misconception" not in right[0], "正确选项须恰好一个，且不带误区编码")
     say("choice", block["item_hash"] == co.item_hash(block), "item_hash 与题目内容不一致")
-    say("choice", block["item_kind"] == "review", "复习题的 item_kind 须是 review")
+    say("choice", block["item_kind"] == item_kind, f"这道题的 item_kind 须是 {item_kind}")
     codes = {o.get("misconception") for o in block["options"]} - {None}
     say("misconception", codes <= {m["code"] for m in kp.get("misconceptions", [])} | {"other"}, f"误区编码不属于 {kp['id']}")
-    code = mistake["misconception"]
     say("misconception", code in (None, "other") or code in codes, f"要有一个错误选项对着误区 {code}")
-    say("variant", block["item_hash"] not in {mistake["item_hash"], *used}, "和原题或以前出过的变式题重复")
-    say("variant", _norm(block["stem"]) not in _norm(mistake["stem_snapshot"]), "题干照抄了原题")
     found.extend(f"html: {e}" for e in co.html_errors(block["explanation"]))
     return found
+
+
+def check_variant(block, mistake, kp, used):
+    """返回问题列表，空才给学生做。"""
+    found = check_choice(block, kp, "review", mistake["misconception"])
+    if found[:1] and found[0].startswith("schema"):
+        return found
+    if block["item_hash"] in {mistake["item_hash"], *used}:
+        found.append("variant: 和原题或以前出过的变式题重复")
+    if _norm(block["stem"]) in _norm(mistake["stem_snapshot"]):
+        found.append("variant: 题干照抄了原题")
+    return found
+
+
+def question(block):
+    """给页面的样子：只有题干和选项，不带对错、误区和讲解。"""
+    order = list(range(len(block["options"])))
+    random.Random(block["item_hash"]).shuffle(order)          # 每次一样，但正确答案不总在第一个
+    return {"item_hash": block["item_hash"], "stem": block["stem"], "options": [{"i": i, "text": block["options"][i]["text"]} for i in order]}
+
+
+def snapshot(block):
+    """选择题记进错题本的题干快照：题干加 A、B、C… 各选项。"""
+    return "\n".join([block["stem"], *(f"{chr(65 + k)}. {o['text']}" for k, o in enumerate(block["options"]))])
+
+
+def save_json(path, record):
+    """先写临时文件再改名，断电不会留半份。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf8", newline="\n") as f:
+        json.dump(record, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
 
 
 class Reviews:
@@ -66,12 +96,7 @@ class Reviews:
             return {"used": [], "today": None}
 
     def _save(self, course, mistake_id, record):
-        path = self._path(course, mistake_id)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
-        with os.fdopen(fd, "w", encoding="utf8", newline="\n") as f:
-            json.dump(record, f, ensure_ascii=False, indent=1)
-        os.replace(tmp, path)
+        save_json(self._path(course, mistake_id), record)
 
     @staticmethod
     def _names(course):
@@ -90,10 +115,7 @@ class Reviews:
 
     @staticmethod
     def _question(mistake_id, block):
-        order = list(range(len(block["options"])))
-        random.Random(block["item_hash"]).shuffle(order)          # 每次一样，但正确答案不总在第一个
-        return {"mistake_id": mistake_id, "item_hash": block["item_hash"], "stem": block["stem"],
-                "options": [{"i": i, "text": block["options"][i]["text"]} for i in order]}
+        return {"mistake_id": mistake_id, **question(block)}
 
     def prepare(self, learner, course, tutor, mistake_id):
         """给一道今天到期的错题出变式题（当天出过就直接给）。返回 (HTTP 状态码, 响应体)。"""

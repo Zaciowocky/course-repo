@@ -191,6 +191,9 @@ class Learner:
         status, sets = json.loads(row["activity_status"]), {"updated_at": max(ts, row["updated_at"])}
         if event["op"] == "page_enter" and not late:
             sets["current_page_id"] = event.get("page_id")
+            stack = json.loads(row["return_stack"])
+            if stack and stack[-1]["page_id"] == event.get("page_id"):      # 补习完回到了该回的页：出栈
+                sets["return_stack"] = json.dumps(stack[:-1])
         if event["op"] == "answer" and "activity_id" in event:
             if status.get(event["activity_id"]) != "done":
                 status[event["activity_id"]] = "done" if event.get("done") else "doing"
@@ -472,6 +475,21 @@ class Learner:
         last = self._rows("SELECT course_id, page_id FROM events WHERE op = 'page_enter' ORDER BY ts DESC, rowid DESC LIMIT 1")
         seen = self._rows("SELECT 1 FROM events WHERE op = 'page_enter' AND course_id = ? AND page_id = ? LIMIT 1", course_id, page_id)
         return bool(seen) and (last[0]["course_id"], last[0]["page_id"]) != (course_id, page_id)
+
+    def set_warmup(self, course_id, session_id, version, result, branch, return_to=None):
+        """写课节画像的 warm-up 结果与分流去向；插短补习时把补习完要回的页压进返回栈（进到那一页时出栈）。"""
+        now = self.now()
+        with self.writing() as con:
+            con.execute("INSERT OR IGNORE INTO lesson_state (course_id, session_id, pinned_version, started_at, updated_at) "
+                        "VALUES (?, ?, ?, ?, ?)", (course_id, session_id, version, now, now))
+            row = con.execute("SELECT return_stack, updated_at FROM lesson_state WHERE course_id = ? AND session_id = ?",
+                              (course_id, session_id)).fetchone()
+            stack = json.loads(row["return_stack"])
+            if return_to and stack[-1:] != [return_to]:
+                stack.append(return_to)
+            con.execute("UPDATE lesson_state SET warmup_result = ?, warmup_branch = ?, return_stack = ?, updated_at = ? "
+                        "WHERE course_id = ? AND session_id = ?",
+                        (json.dumps(result), branch, json.dumps(stack), max(now, row["updated_at"]), course_id, session_id))
 
     def recent_evidence(self, kp_id, misconception=None, limit=10):
         """这个知识点最近的有效作答事件 ID（新的在前），生成补充时填触发证据。给了误区编码就先取犯这个误区的那几次。"""
