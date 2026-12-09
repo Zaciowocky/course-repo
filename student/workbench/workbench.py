@@ -13,8 +13,9 @@
 - /report 页面：登录改密、选档位、预览确认、看发件箱，导出或清空自己在课程服务上的数据
 - 课程换了版本：开工作台时按迁移清单处理本机的补充（挂回 / 复核 / 停用）和画像（标待复核），见 rebind.py；
   学伴按新内容重写的补充写入后，同一节点同一种类待复核的旧补充停用
+- 课程同步在 sync.py：查新版本、下载，没有学到一半的课节才换（或学生确认），换完再绑定
 
-检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
+检查器和契约用工作台自带的，课程包只读 course/ 与 materials/（换版本时只用 git 切到老师发布的 tag），不执行课程包里的代码。
 """
 import argparse
 import collections
@@ -49,6 +50,7 @@ import report as rp  # noqa: E402
 import account as acct  # noqa: E402
 import hub as hb  # noqa: E402
 import outbox as ob  # noqa: E402
+import sync as sy  # noqa: E402
 
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
@@ -294,6 +296,19 @@ def rebind_note(out):
     return "；".join(parts)
 
 
+def sync_note(out):
+    """开工作台时自动换了版本的一句话；没换返回 None。"""
+    if not out:
+        return None
+    if "to" not in out:
+        return f"换版本没做成（{out.get('detail')}），下次启动再试"
+    parts = [f"课程从 {out['from']} 换到了 {out['to']}"] + ([out["warning"]] if out.get("warning") else [])
+    n = out.get("rebind") or {}
+    if "keep" in n:
+        parts.append(f"补充挂回 {n['keep']}、待复核 {n['review']}、停用 {n['disable']}，画像里 {n['kps_changed']} 个知识点待复核")
+    return "；".join(parts)
+
+
 def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, hub=None):
     """tutor：学伴写东西的函数，收 brief（task 为 overlay：返回 {title, blocks, sources}；task 为 variant / diagnostic：
     返回一道复习 / 诊断选择题）；None = 学伴还没接入。hub：课程服务的客户端（hub.Hub）；None = 没配置，不能登录和上报。"""
@@ -305,6 +320,8 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
     warmups = wu.Warmups(data_dir)
     app.state.account = account = acct.Account(data_dir, hub) if hub else None
     app.state.outbox = outbox = ob.Outbox(data_dir, store, account, events.open)
+    app.state.sync = sync = sy.Sync(store, events, data_dir, account)
+    app.state.synced = sync.at_start()             # 下载好的新版本，没有学到一半的课节就换上
     app.state.rebind = rebind_at_start(store, events)
     # 只认本机地址，防止别的网站把域名指到 127.0.0.1 来读学生数据
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
@@ -393,6 +410,23 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
             return JSONResponse({"code": e.code, "message": e.message}, status_code=503 if e.code == "LOCAL-412-01" else 422)
         status, body = out if isinstance(out, tuple) else (200, out)
         return JSONResponse(body, status_code=status)
+
+    @app.get("/api/course")
+    async def course_state():
+        return await run_in_threadpool(sync.state)
+
+    @app.post("/api/course/check")
+    async def course_check():
+        status, out = await run_in_threadpool(sync.check)
+        return JSONResponse(out, status_code=status)
+
+    @app.post("/api/course/switch")
+    async def course_switch(request: Request):
+        body = await json_body(request)
+        if set(body) - {"confirm"} or not isinstance(body.get("confirm", False), bool):
+            raise HTTPException(422, "只能给 confirm（true / false）")
+        status, out = await run_in_threadpool(sync.switch, body.get("confirm", False))
+        return JSONResponse(out, status_code=status)
 
     @app.get("/api/reviews")
     async def list_reviews():
@@ -536,7 +570,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(f"http://127.0.0.1:{args.port}", flush=True)
     app = create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None)
-    if rebind_note(app.state.rebind):
-        print(rebind_note(app.state.rebind), flush=True)
+    for note in (sync_note(app.state.synced), rebind_note(app.state.rebind)):
+        if note:
+            print(note, flush=True)
+    threading.Thread(target=app.state.sync.check, daemon=True).start()          # 查一次新版本：只下载，不换
     threading.Thread(target=ob.keep_sending, args=(app.state.outbox, threading.Event()), daemon=True).start()   # 补报
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")

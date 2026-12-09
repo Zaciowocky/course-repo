@@ -13,6 +13,9 @@ a:hover { text-decoration: underline; }
 .meta { font-size: 13px; color: #64748b; }
 .badge { font-size: 12px; font-weight: 600; color: #7a5600; background: #fbeec4; border-radius: 4px; padding: 1px 8px; }
 .demo { background: #fffdf5; border-color: #e8d9a8; }
+.course { background: #f3f8fe; border-color: #c4d9ef; }
+.course p { margin: 4px 0; }
+.course .actions { margin-top: 6px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 button { font: inherit; font-size: 14px; cursor: pointer; border-radius: 6px; padding: 6px 14px; border: 1px solid #b07d00; background: #b07d00; color: #fff; }
 button.ghost { background: #fff; color: #7a5600; }

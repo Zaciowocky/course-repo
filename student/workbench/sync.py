@@ -6,6 +6,7 @@
   下载      git fetch 拿到新 tag，眼前的课件不动
   切换      没有学到一半的课节才换，或学生确认；git checkout 到新 tag，再按迁移清单再绑定（rebind.py）
   学到一半  进过这一课节的页（lesson_state 有这一行），这一课节各页的即学即测还没全部做对
+开工作台时，下载好的新版本在没有学到一半的课节时自动换上（不连网）。
 课程包就是工作台所在的仓库（开发时的默认）、或不是 git clone 时，只看不动。不执行课程包里的任何代码。
 记录在 <data>/_sync/<课程>.json：最近一次查到的版本、什么时候查的、下载好待换的版本、上一次换版本。
 
@@ -206,6 +207,19 @@ class Sync:
             return None
         results = [o["result"] for o in done["overlays"]]
         return {r: results.count(r) for r in ("keep", "review", "disable")} | {"kps_changed": len(done["kps_changed"])}
+
+    def at_start(self):
+        """开工作台时：下载好的新版本，没有学到一半的课节就换上，不连网。出错不挡住开工作台。"""
+        try:
+            if self.why_not():
+                return None
+            course = self.store.course()
+            if newer(self._load(course).get("downloaded"), course.version) and self._busy(course) == []:
+                return self.switch()[1]
+        except Exception as e:
+            log.warning("换版本没做成（%s），下次启动再试", e)
+            return {"detail": type(e).__name__}
+        return None
 
 
 def clone(url, folder):

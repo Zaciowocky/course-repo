@@ -9,11 +9,12 @@ cd student/workbench
 pip install -r requirements.txt
 python workbench.py            # http://127.0.0.1:18090
 python workbench.py --demo     # 多三个演示按钮：插入样例、试插不合格的、清掉样例
+python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程并切到最新的版本，之后 --course <目录>
 ```
 
 | 选项 | 默认 | 说明 |
 |---|---|---|
-| `--course` | 本仓库根目录 | 课程包目录，只用其中的 `course/` 与 `materials/`，只读 |
+| `--course` | 本仓库根目录 | 课程包目录，只用其中的 `course/` 与 `materials/`，不改内容；是课程仓库的 clone 时可换到老师发布的新版本（见“课程同步”） |
 | `--data` | `student/workbench/data` | 学生数据目录，补充存在 `_overlay/<课程>/<页面>/<OV-id>.json`，学习记录在 `learner.db`（第一次记录时才建）；不进 git |
 | `--port` | 18090 | 只监听 127.0.0.1 |
 | `--hub` | 无 | 课程服务地址（如 `http://127.0.0.1:8000`）；不给就不能登录和上报，确认的报告先存在本机 |
@@ -128,6 +129,20 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 - 记录：`<data>/_rebind/<课程>.jsonl`，只有 ID、版本、结论和原因；开工作台时在命令行打印一句结果
 - 测试报告：`docs/overlay-rebind-test.md`（四类变更的合法与异常样例、恢复过程；`python student/acceptance/rebind_cases.py` 重跑）
 
+## 课程同步
+
+任务书 2.2（调用 `get_course_version`）、3.2 阶段②（学生端获取指定版本，学习中途内容不变）；开题报告 4.3.1；契约 `learner.sql` 的 `lesson_state.pinned_version`。代码在 `sync.py`。
+
+- 课程包：课程仓库的一份 git clone，停在老师发布的某个版本 tag（如 `v0.3.0`）上
+- 查：开工作台时查一次，首页打开时离上次超过 6 小时再查；登录了问课程服务，没登录或连不上就问课程仓库有哪些 tag
+- 下载：比本机新就 `git fetch` 那个 tag，眼前的课件不变
+- 学到一半：进过这一课节的页，这一课节各页的即学即测还没全部做对
+- 换：没有学到一半的课节，下次开工作台自动换，也可以在首页点“现在换”；有的话首页提示学完再换，学生点“学到一半也现在换”才换，这几节课固定的版本（`pinned_version`）改成新版本
+- 换完：按迁移清单再绑定（见上一节），首页和命令行显示结果
+- 不动：课程包就是工作台所在的仓库（开发时的默认）、不是 git clone、里面有文件被改过；连不上、git 出错时这次不动，首页显示原因
+- 记录：`<data>/_sync/<课程>.json`，最近查到的版本、下载好待换的版本、上一次换版本
+- 接口：`GET /api/course`、`POST /api/course/check`、`POST /api/course/switch`（`{"confirm": true}` = 学到一半也换）
+
 ## 实验与报告
 
 - 实验数据与个性化对齐报告（结题材料）：`docs/personalization-alignment-report.md`——补充对不对得上、画像判得准不准、warm-up 分流对不对；`python student/acceptance/alignment.py`、`python student/acceptance/profile_trials.py` 重跑
@@ -135,4 +150,4 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 ## 还没做
 
 - 学伴未接入：页面上还没有生成补充的入口，演示用 `overlay/samples/` 代替（`--demo`）
-- 学到一半不切换版本：工作台只读一份课程包，换了版本就整体用新版；同时留着新旧两版、学完这节再切换还没做
+- 课件的作答事件：只有 PG-S02-001 判分后派发 `course:answer`（`tools/page_skeleton.md`），其余 7 页的即学即测记不下来，学过这些页的课节算不成学完，换版本只能学生确认
