@@ -26,8 +26,7 @@
 | `learner.sql` | 学生本机 learner.db 建表语句：画像 5 表 + 误区子表、记忆 4 库、只追加的事件表 | 陈奕霖 | v0.1 待会签（C） |
 | `profile-rules.yaml` | 画像判定规则：有效证据、BKT、四档阈值、待确认、学生更正、误区消退、遗忘、错题五盒 | 陈奕霖 | v0.1 待会签（C） |
 | `local-mcp-tools.yaml` | 本地 MCP server 的 14 个工具：输入（JSON Schema）、输出、读写的表、错误码 | 陈奕霖 | v0.1 待会签（C） |
-
-后续补：`migrations.schema.json`（迁移清单）。
+| `migrations.schema.json` | 迁移清单：每发一版附一份，写明改了哪些页面、节点、知识点，学生本机已有的补充怎么处理 | 谢文博（陈奕霖起草） | v0.1 草案待会签（A） |
 
 ## 变更记录
 
@@ -121,6 +120,39 @@
 - **返回给学伴的内容不含学生原文**：返回值会进入模型上下文、发给模型服务商。学生原问题、更正理由、学生答案只写不读；学生原问题由工作台补写，不经学伴转手。
 - **`record_event` 幂等**：同一 `event_id` 重放不重复计数，离线补发安全；未识别的 op 入库但不参与计算。
 - **讲法效果由 server 结算**：学伴讲完只报 `used`，下一次有效作答回来时 `record_event` 自动记效果，不靠学伴自评。
+
+### migrations v0.1（草案，任务书 4.1、4.5）
+
+老师每发一个新版本，随 tag 附一份 `materials/migrations/<to>.yaml`。学生工作台启动时按它给本机已有的补充定去留（挂回 / 复核 / 停用），并给画像里受影响的知识点标“待复核”。任务书里迁移清单由成员 A 产出，这里先按学生端要用的起草，会签时请 A 确认或改。
+
+```yaml
+version: migrations.v0.1
+course_id: RAG
+from: 0.2.0
+to: 0.3.0
+changes:
+  - {type: layout, pages: [PG-S01-002], overlay_action: keep, note: 换版式，文字不变}
+  - type: restructure
+    moves: [{node: NODE-S01-009, to_page: PG-S01-011}]
+    overlay_action: keep
+    note: PG-S01-003 拆成两页，后半挪到新页
+  - {type: restructure, nodes: [NODE-S01-013], overlay_action: disable, note: 删掉辨析互动区}
+  - {type: conclusion, nodes: [NODE-S01-008], kps: [KP-RAG-003], overlay_action: review, note: 改了相似度的结论}
+  - {type: kp_change, kps: [KP-RAG-005], overlay_action: disable, note: KP-RAG-005 停用，换成新知识点}
+```
+
+v0.1.1 那次只给 PG-S01-003 加了节点 NODE-S01-016，是纯新增，写成 `changes: []`。
+
+| 要点 | 说明 |
+|---|---|
+| 写什么 | 只写改动已有页面、节点、知识点的地方；纯新增不写 |
+| 命中 | 补充挂的页在 `pages` 里，或挂的节点在 `nodes` / `moves` 里，或讲的知识点在 `kps` 里 |
+| 清单与指纹 | 清单说 `review` / `disable` 就照办；说 `keep` 且清单一份不缺，指纹变了也挂回（如措辞微调）；清单没写到或缺了一份，按指纹判，内容变了就复核 |
+| 挂回后再查 | 挂回的补充再过一遍写入前检查（误区编码、目标条数、来源等），不过就改判复核 |
+| 跨几个版本 | 按 from → to 一份份接，学生跳过几个版本也能接上 |
+| 画像 | `kps` 里处理不是 keep 的知识点标待复核（`kp_changed`），档位保持，在新版本上作答一次后解除 |
+
+清单怎么产生由 A 定；一个省事的办法是检查脚本比对新旧两版的 manifest 和节点指纹出草稿（哪些节点没了、挪了、文字变了），教师 Agent 再补类型和说明。
 
 ## 未冻结项怎么处理
 
