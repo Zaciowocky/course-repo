@@ -23,6 +23,7 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 |---|---|
 | `workbench.py` | 后端：送课件（末尾加两行脚本，磁盘上的文件不变）、管补充、记学习事件 |
 | `review.py` | 错题回顾：到期错题请学伴出变式题，检查后给学生做，后端判对错并换盒 |
+| `warmup.py` | warm-up 课前诊断分流：按画像定摸哪些先修，学伴出诊断题，后端判分后分流 |
 | `generate.py` | 补充生成前后的把关：按画像定补什么、先查复用、学伴写完再核档位和检查器 |
 | `static/overlay.js` | 插进课件页的脚本：按白名单重建 HTML、Shadow DOM 隔离、四种预置组件 |
 | `static/events.js` | 插进课件页的第二个脚本：进页、离页、作答发给 `POST /api/events` |
@@ -77,6 +78,24 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 - 变式题的检查：选择题形状与受限 HTML 同补充里的选择题；`item_kind` 须是 `review`；恰好一个正确选项、`item_hash` 与内容一致；题目指纹不能是原题或以前出过的，题干不能照抄题干快照；原错题带误区时，要有一个错误选项对着这个误区
 - 当天出好的题存在 `<data>/_review/<课程>/<错题 ID>.json`，刷新不重出；做过的题记进 `used`，以后不再出
 - 学生答案（`student_answer`）不进给学伴的 brief
+
+## warm-up 课前诊断分流
+
+开始一个课节前用 1—3 道诊断题摸先修（任务书 2.2），按证据分流，结果写进课节画像 `lesson_state.warmup_result` / `warmup_branch`：
+
+| 接口 | 做什么 |
+|---|---|
+| `GET /api/warmup/{课节}` | 当前状态：`new` 没开始 / `asking` 在做题（只给题干和打乱的选项）/ `done` 定好了去向 |
+| `POST /api/warmup/{课节}/start` | 定要摸的先修，请学伴出题（brief 的 `task` 为 `diagnostic`，`context.trigger` 为 `warmup`）；做过了原样返回 |
+| `POST /api/warmup/{课节}/answer` | `{"item_hash", "option"}`：后端判对错，记 `item_kind=diagnostic`、`session_id` 为这个课节的作答，判错进错题本；这一层做完就分流 |
+| `POST /api/warmup/{课节}/skip` | 跳过，直接进核心 |
+
+- 摸哪些：本课节知识点的先修里不属于本课节的。画像已确认有缺口的不考、直接补；已确认掌握且没有到期错题的不考；其余按“有到期错题 → 有效证据少”取前 3 个。有到期错题的，题目要对着那道错题的误区
+- 诊断题的检查：同错题回顾的选择题检查，`item_kind` 须是 `diagnostic`，且至少一个错误选项标了知识库登记的误区；出不好题的知识点这次不考
+- 分流：画像已确认有缺口，或做错且犯的登记误区以前就犯过 → `remedial` 插短补习；做错但证据只有这一次 → `diagnostic`，再出一道区分性诊断题（换角度、对着刚犯的误区），再错就补习、对了进核心、出不了题也补习；都做对 → `direct`；跳过 → `skipped`
+- 插短补习：先看要补的知识点所在的页，看完回本课第一页；回哪里压进 `lesson_state.return_stack`，学生进到那一页时出栈
+- 第一课节没有课外的先修，不出题，直接进核心
+- 题目和正确答案只存在 `<data>/_warmup/<课程>/<课节>.json`
 
 ## 还没做
 

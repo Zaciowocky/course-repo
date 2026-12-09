@@ -5,7 +5,7 @@
 - 写入前、展示前都用 overlay/check_overlay.py 检查，不合格就不写入、不展示
 - 学伴生成补充前后的把关在 generate.py：按画像定补什么、先查复用、写完再核档位
 - 错题回顾在 review.py：到期的错题请学伴出变式题，检查后给学生做，按对错换盒
-- warm-up 在 warmup.py：开课前按画像定摸哪些先修，请学伴出诊断题，检查后给学生做
+- warm-up 在 warmup.py：开课前请学伴出诊断题摸先修，后端判分，按证据分流（直接进核心 / 插短补习 / 先做区分性诊断）
 - 进页、离页、作答（课件的即学即测与补充里的练习）记进本机 <data>/learner.db，经 student/learner 写入（与本地 MCP server 共用）；判错的进错题本
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
@@ -343,6 +343,13 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None):
     @app.post("/api/warmup/{session_id}/start")
     async def warmup_start(session_id: str):
         return await with_learner(warmups.start, tutor, session_id)
+
+    @app.post("/api/warmup/{session_id}/answer")
+    async def warmup_answer(session_id: str, request: Request):
+        body = await json_body(request)
+        if set(body) != {"item_hash", "option"}:
+            raise HTTPException(422, "只能给 item_hash 和 option")
+        return await with_learner(warmups.answer, tutor, session_id, body["item_hash"], body["option"])
 
     @app.post("/api/warmup/{session_id}/skip")
     async def warmup_skip(session_id: str):

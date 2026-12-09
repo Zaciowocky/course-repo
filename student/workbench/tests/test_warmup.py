@@ -144,3 +144,83 @@ def test_tutor_failure_and_missing(client, tmp_path):
     none = wb.create_app(data_dir=tmp_path / "x")
     assert TestClient(none, base_url="http://127.0.0.1:18090").post("/api/warmup/S02/start", headers=WRITE).status_code == 503
     none.state.events.learner.close()
+
+
+# ---------- 判分与分流 ----------
+def answer(c, q, right, session="S02"):
+    i = next(o["i"] for o in q["options"] if ("对的" in o["text"]) == right and "无关" not in o["text"])
+    return c.post(f"/api/warmup/{session}/answer", json={"item_hash": q["item_hash"], "option": i}, headers=WRITE)
+
+
+def test_all_right_goes_direct(client):
+    for q in start(client).json()["questions"]:
+        out = answer(client, q, True).json()
+    assert (out["result"], out["warmup"]["branch"], out["warmup"]["next"]) == ("correct", "direct", "core")
+    row = lesson(client)
+    assert row["warmup_branch"] == "direct" and [r["result"] for r in row["warmup_result"]] == ["correct"] * 3 and row["return_stack"] == []
+    kinds = client.learner.con.execute("SELECT DISTINCT item_kind, session_id FROM events").fetchall()
+    assert [tuple(k) for k in kinds] == [("diagnostic", "S02")]
+
+
+@pytest.mark.parametrize("second,nxt", [(True, "core"), (False, "remedial")])
+def test_one_wrong_then_differential_probe(client, second, nxt):
+    w = start(client).json()
+    first = answer(client, w["questions"][0], False).json()
+    assert first["result"] == "incorrect" and first["correct_option"] == 0 and first["explanation"] == "看分工。"
+    for q in w["questions"][1:]:
+        out = answer(client, q, True).json()["warmup"]
+    assert (out["branch"], out["layer"], len(out["questions"])) == ("diagnostic", 2, 1)        # 只错一次：先做区分性诊断
+    brief = client.briefs[-1]
+    assert brief["purpose"].startswith("区分性诊断") and brief["write"]["misconception_option"] == "MIS-RAG-001-01"
+    assert w["questions"][0]["item_hash"] in brief["write"]["avoid_item_hashes"] and lesson(client)["warmup_branch"] == "diagnostic"
+    done = answer(client, out["questions"][0], second).json()["warmup"]
+    assert (done["branch"], done["next"], [r["kp_id"] for r in done["remedial"]]) == ("diagnostic", nxt, [] if second else ["KP-RAG-001"])
+    mistakes = client.learner.con.execute("SELECT count(*) FROM mistakes WHERE kp_id = 'KP-RAG-001'").fetchone()[0]
+    assert mistakes == (1 if second else 2) and len(lesson(client)["warmup_result"]) == 4
+    assert lesson(client)["return_stack"] == ([] if second else [{"page_id": "PG-S02-001", "activity_id": None}])
+
+
+def test_confirmed_gap_remedial_even_if_rest_right(client):
+    history(client, "KP-RAG-002", "incorrect", "incorrect", "incorrect")
+    mastered(client, "KP-RAG-001")
+    for q in start(client).json()["questions"]:
+        out = answer(client, q, True).json()["warmup"]
+    assert (out["branch"], out["next"], [r["kp_id"] for r in out["remedial"]]) == ("remedial", "remedial", ["KP-RAG-002"])
+
+
+def test_repeat_misconception_is_clear_gap(client):
+    history(client, "KP-RAG-001", "incorrect", code="MIS-RAG-001-01")                            # 以前犯过同一个误区
+    mastered(client, "KP-RAG-004")
+    for q in start(client).json()["questions"]:
+        out = answer(client, q, q["kp_title"] != TITLE["KP-RAG-001"]).json()["warmup"]
+    assert (out["branch"], out["next"], [r["kp_id"] for r in out["remedial"]]) == ("remedial", "remedial", ["KP-RAG-001"])
+    assert len(client.briefs) == 3                                                               # 证据明确，不走第二层
+
+
+def test_differential_probe_failure_goes_remedial(client):
+    w = start(client).json()
+    client.write = lambda b: 1 / 0
+    answer(client, w["questions"][0], False)
+    for q in w["questions"][1:]:
+        out = answer(client, q, True).json()["warmup"]
+    assert (out["branch"], out["next"], [r["kp_id"] for r in out["remedial"]]) == ("diagnostic", "remedial", ["KP-RAG-001"])
+
+
+def test_skip_second_layer_keeps_diagnostic(client):
+    w = start(client).json()
+    for k, q in enumerate(w["questions"]):
+        answer(client, q, k > 0)
+    out = client.post("/api/warmup/S02/skip", headers=WRITE).json()
+    assert (out["branch"], out["next"], lesson(client)["warmup_branch"]) == ("diagnostic", "core", "diagnostic")
+
+
+def test_bad_answers(client):
+    q = start(client).json()["questions"][0]
+    url = "/api/warmup/S02/answer"
+    for body, status in [({"item_hash": "0" * 16, "option": 0}, 404), ({"item_hash": q["item_hash"], "option": 5}, 422),
+                         ({"item_hash": q["item_hash"], "option": True}, 422), ({"item_hash": q["item_hash"]}, 422),
+                         ({"item_hash": q["item_hash"], "option": 0, "result": "correct"}, 422)]:
+        assert client.post(url, json=body, headers=WRITE).status_code == status
+    assert client.post(url, json={"item_hash": q["item_hash"], "option": 0}).status_code == 403
+    answer(client, q, True)
+    assert answer(client, q, True).status_code == 409
