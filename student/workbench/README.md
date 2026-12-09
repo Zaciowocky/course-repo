@@ -16,6 +16,7 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 | `--course` | 本仓库根目录 | 课程包目录，只用其中的 `course/` 与 `materials/`，只读 |
 | `--data` | `student/workbench/data` | 学生数据目录，补充存在 `_overlay/<课程>/<页面>/<OV-id>.json`，学习记录在 `learner.db`（第一次记录时才建）；不进 git |
 | `--port` | 18090 | 只监听 127.0.0.1 |
+| `--hub` | 无 | 课程服务地址（如 `http://127.0.0.1:8000`）；不给就不能登录和上报，确认的报告先存在本机 |
 
 ## 文件
 
@@ -29,6 +30,10 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 | `static/events.js` | 插进课件页的第二个脚本：进页、离页、作答发给 `POST /api/events` |
 | `static/index.*` | 目录页 |
 | `static/review.*` | 今日复习页（`/review`）：开始一道 → 出变式题 → 交答案后看对错、讲解和下次复习时间 |
+| `report.py` | 进度上报的报告：从 learner.db 算一节课的 report.v0.2，按档位裁剪、按契约校验，生成中文预览 |
+| `outbox.py` | 上报的草稿与发件箱：确认后原样发，断网排队，开工作台时与每天 22:00 补报 |
+| `account.py`、`hub.py` | 课程服务账号（学号 + 初始密码登录、首次改密、退出吊销）与收发 |
+| `static/report.*` | 上报与我的数据页（`/report?session=S01`）：登录改密、选档位、预览确认、发件箱、导出 / 清空课程服务上的数据 |
 | `static/warmup.*` | 课前 warm-up 页（`/warmup?session=S02`，目录页每个课节旁有入口）：做诊断题 → 看分流结果，补习时列出先看哪几页 |
 
 补充的格式与检查规则见 `contracts/overlay.schema.json`、`contracts/overlay-rules.yaml`；写入前和展示前都用 `overlay/check_overlay.py` 检查，不合格不写入、不展示。
@@ -97,6 +102,17 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 - 插短补习：先看要补的知识点所在的页，看完回本课第一页；回哪里压进 `lesson_state.return_stack`，学生进到那一页时出栈
 - 第一课节没有课外的先修，不出题，直接进核心
 - 题目和正确答案只存在 `<data>/_warmup/<课程>/<课节>.json`
+
+## 进度上报
+
+任务书 2.2、4.4；契约 `contracts/report.schema.json`、`contracts/mcp-tools.yaml`。联调记录见 `docs/report-progress-link.md`。
+
+- 账号：学号 + 初始密码登录，首次登录先改密，改之前不上报；本机 `<data>/_reports/account.json` 只存 token，不存密码，页面拿不到 token
+- 档位：标准 / 最少 / 不上报，存在 learner.db 的基础画像（`report_tier`、`report_consent_at`）；默认不上报
+- 报告：知识点的数字是这门课这个版本从头到现在累计的（课程服务每人每知识点只取最新一条）；只有统计数字，不带原文和精确时间
+- 预览即所发：预览时存草稿 `drafts/<课节>.json`，确认时原样进 `outbox/`；发出去或课程服务说收过（DATA-409-01）→ `sent/`，拒收 → `rejected/`（记原因、不重发）
+- 补报：连不上、没登录、过期、没改密、撤回授权时留在 `outbox/`；开工作台时、每天 22:00、页面上点“现在补报”时再发
+- 我的数据：导出 / 清空自己在课程服务上的报告和求助记录（清空要二次确认，账号保留，本机记录不动）
 
 ## 还没做
 
