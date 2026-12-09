@@ -78,7 +78,7 @@ def plan(learner, store, course, page_id, node_id=None, reason=None, kind=None):
         return {"action": "hint", "why": f"{page_id} 上 {prefix}xx 的编号用完了"}
     shell = {"id": f"{prefix}{max(used, default=0) + 1:02d}", **shell}
     names = {m["code"]: m["name"] for m in kp.get("misconceptions", [])}
-    return {"action": "write", "brief": {"overlay": shell, "write": {
+    return {"action": "write", "brief": {"task": "overlay", "overlay": shell, "write": {
         "fields": list(WRITES),
         "kp_title": kp["title"],
         "objectives": {i: text for i, text in enumerate(kp["objectives"], 1)},

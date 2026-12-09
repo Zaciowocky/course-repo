@@ -22,6 +22,7 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 | 文件 | 内容 |
 |---|---|
 | `workbench.py` | 后端：送课件（末尾加两行脚本，磁盘上的文件不变）、管补充、记学习事件 |
+| `review.py` | 错题回顾：到期错题请学伴出变式题，检查后给学生做，后端判对错并换盒 |
 | `generate.py` | 补充生成前后的把关：按画像定补什么、先查复用、学伴写完再核档位和检查器 |
 | `static/overlay.js` | 插进课件页的脚本：按白名单重建 HTML、Shadow DOM 隔离、四种预置组件 |
 | `static/events.js` | 插进课件页的第二个脚本：进页、离页、作答发给 `POST /api/events` |
@@ -62,7 +63,22 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 - `node_id` 不给时：补先修挂第一个挂点，其余挂最后一个
 - 学伴还没接入时返回 503；测试里用替身（`tests/test_generate.py` 的 `stand_in`）
 
+## 错题回顾
+
+排期、每日上限（5 道）、换盒都在 `student/learner`（`list_due_reviews`、`record_review`），这里管出变式题和作答：
+
+| 接口 | 做什么 |
+|---|---|
+| `GET /api/reviews` | 今天要复习的错题：知识点、误区、盒子、当天的变式题出好没有（不带题干快照） |
+| `POST /api/reviews/{错题 ID}/variant` | 请学伴出变式题（brief 的 `task` 为 `variant`），检查通过才给；页面只拿到题干和打乱顺序的选项，不含答案 |
+| `POST /api/reviews/{错题 ID}/answer` | `{"item_hash", "option"}`：后端判对错，记 `item_kind=review` 的作答，再 `record_review` 换盒；返回对错、正确选项、讲解（纯文字）和新的盒子 |
+
+- 变式题的检查：选择题形状与受限 HTML 同补充里的选择题；`item_kind` 须是 `review`；恰好一个正确选项、`item_hash` 与内容一致；题目指纹不能是原题或以前出过的，题干不能照抄题干快照；原错题带误区时，要有一个错误选项对着这个误区
+- 当天出好的题存在 `<data>/_review/<课程>/<错题 ID>.json`，刷新不重出；做过的题记进 `used`，以后不再出
+- 学生答案（`student_answer`）不进给学伴的 brief
+
 ## 还没做
 
 - 学伴未接入：页面上还没有生成补充的入口，演示用 `overlay/samples/` 代替（`--demo`）
+- 错题回顾的页面（下一个 PR）
 - 改版后自动再绑定（第 15 周；现在对不上的补充不展示）

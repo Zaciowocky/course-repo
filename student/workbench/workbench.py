@@ -4,6 +4,7 @@
 - 补充只存本机 <data>/_overlay/<课程>/<页面>/<OV-id>.json
 - 写入前、展示前都用 overlay/check_overlay.py 检查，不合格就不写入、不展示
 - 学伴生成补充前后的把关在 generate.py：按画像定补什么、先查复用、写完再核档位
+- 错题回顾在 review.py：到期的错题请学伴出变式题，检查后给学生做，按对错换盒
 - 进页、离页、作答（课件的即学即测与补充里的练习）记进本机 <data>/learner.db，经 student/learner 写入（与本地 MCP server 共用）；判错的进错题本
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
@@ -28,6 +29,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "overlay"))
 import check_overlay as co  # noqa: E402
 import generate as gen  # noqa: E402
+import review as rv  # noqa: E402
 
 sys.path.insert(0, str(REPO / "student"))
 from learner.knowledge import load_knowledge  # noqa: E402
@@ -231,11 +233,13 @@ def index_html(store, demo):
 
 
 def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None):
-    """tutor：学伴写补充的函数，收 brief、返回 {title, blocks, sources}；None = 学伴还没接入。"""
+    """tutor：学伴写东西的函数，收 brief（task 为 overlay：返回 {title, blocks, sources}；task 为 variant：返回一道选择题）；
+    None = 学伴还没接入。"""
     store = Store(course_dir, data_dir)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store = store
     app.state.events = events = Events(store, data_dir)
+    app.state.reviews = reviews = rv.Reviews(data_dir)
     # 只认本机地址，防止别的网站把域名指到 127.0.0.1 来读学生数据
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -302,6 +306,30 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None):
         except LocalError as e:
             return JSONResponse({"code": e.code, "message": e.message}, status_code=503 if e.code == "LOCAL-412-01" else 422)
         return JSONResponse(out, status_code=status)
+
+    async def with_learner(fn, *args):
+        """在线程里跑要用 learner.db 的函数；库打不开时返回 503，其余本地错误 422。"""
+        try:
+            out = await run_in_threadpool(lambda: fn(events.open(), store.course(), *args))
+        except LocalError as e:
+            return JSONResponse({"code": e.code, "message": e.message}, status_code=503 if e.code == "LOCAL-412-01" else 422)
+        status, body = out if isinstance(out, tuple) else (200, out)
+        return JSONResponse(body, status_code=status)
+
+    @app.get("/api/reviews")
+    async def list_reviews():
+        return await with_learner(reviews.due)
+
+    @app.post("/api/reviews/{mistake_id}/variant")
+    async def review_variant(mistake_id: int):
+        return await with_learner(reviews.prepare, tutor, mistake_id)
+
+    @app.post("/api/reviews/{mistake_id}/answer")
+    async def review_answer(mistake_id: int, request: Request):
+        body = await json_body(request)
+        if set(body) != {"item_hash", "option"}:
+            raise HTTPException(422, "只能给 item_hash 和 option")
+        return await with_learner(reviews.answer, mistake_id, body["item_hash"], body["option"])
 
     @app.delete("/api/overlays/{page_id}/{overlay_id}")
     def delete_overlay(page_id: str, overlay_id: str):
