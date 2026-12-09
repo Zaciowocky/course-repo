@@ -128,6 +128,10 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 - 记录：`<data>/_rebind/<课程>.jsonl`，只有 ID、版本、结论和原因；开工作台时在命令行打印一句结果
 - 测试报告：`docs/overlay-rebind-test.md`（四类变更的合法与异常样例、恢复过程；`python student/acceptance/rebind_cases.py` 重跑）
 
+## 实验与报告
+
+- 实验数据与个性化对齐报告（结题材料）：`docs/personalization-alignment-report.md`——补充对不对得上、画像判得准不准、warm-up 分流对不对；`python student/acceptance/alignment.py`、`python student/acceptance/profile_trials.py` 重跑
+
 ## 还没做
 
 - 学伴未接入：页面上还没有生成补充的入口，演示用 `overlay/samples/` 代替（`--demo`）
