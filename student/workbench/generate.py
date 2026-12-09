@@ -107,12 +107,12 @@ def _gate(learner, store, course, ov):
 def accept(learner, store, course, brief, content):
     """把学伴写的内容装进外壳再写入。返回 (补充, 问题列表)；问题非空表示没写入、降级为提示。"""
     if not isinstance(content, dict) or set(content) != set(WRITES):
-        store.degraded += 1
+        store.count(brief["overlay"]["page_id"], "degraded_to_hint")
         return None, [f"content: 学伴只能写 {', '.join(WRITES)} 三个字段"]
     ov = {**brief["overlay"], **content, "generated_at": learner.now(), "status": "active"}
     problems = _gate(learner, store, course, ov)
     if problems:
-        store.degraded += 1
+        store.count(ov["page_id"], "degraded_to_hint")
         return ov, problems
     return ov, store.save(ov)
 
@@ -133,7 +133,7 @@ def run(learner, store, tutor, page_id, node_id=None, reason=None, kind=None):
     if p["action"] == "reuse":
         return 200, {"outcome": "reused", "overlay": p["overlay"]}
     if p["action"] == "hint":
-        store.degraded += 1
+        store.count(page_id, "degraded_to_hint")
         return 422, {"outcome": "degraded", "degrade_to_hint": True, "problems": [p["why"]]}
     if tutor is None:
         return 503, {"detail": "学伴还没接入"}
@@ -141,7 +141,7 @@ def run(learner, store, tutor, page_id, node_id=None, reason=None, kind=None):
         content = tutor(p["brief"])
     except Exception as e:                       # 学伴超时、模型出错：这次不生成
         log.warning("学伴没写出补充：%s", e)
-        store.degraded += 1
+        store.count(page_id, "degraded_to_hint")
         return 422, {"outcome": "degraded", "degrade_to_hint": True, "problems": [f"tutor: 学伴没写出来（{type(e).__name__}）"]}
     ov, problems = accept(learner, store, course, p["brief"], content)
     if problems:

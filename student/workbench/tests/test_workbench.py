@@ -103,7 +103,7 @@ def test_insert_then_show_then_remove(client):
 def test_bad_overlay_not_written_and_degraded(client, change):
     r = put(client, {**SAMPLE, **change})
     assert r.status_code == 422 and r.json()["degrade_to_hint"] and client.store.degraded == 1
-    assert not files(client)
+    assert [p.relative_to(client.data).as_posix() for p in files(client)] == ["_reports/overlay_tally.json"]   # 只记了一次降级
 
 
 def test_node_limit(client):

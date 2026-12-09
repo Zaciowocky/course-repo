@@ -7,6 +7,7 @@
 - 错题回顾在 review.py：到期的错题请学伴出变式题，检查后给学生做，按对错换盒
 - warm-up 在 warmup.py：开课前请学伴出诊断题摸先修，后端判分，按证据分流（直接进核心 / 插短补习 / 先做区分性诊断）
 - 进页、离页、作答（课件的即学即测与补充里的练习）记进本机 <data>/learner.db，经 student/learner 写入（与本地 MCP server 共用）；判错的进错题本
+- 进度上报在 report.py：按档位算一节课的统计数字（只有数字，不带原文），生成给学生看的中文预览；补充的生成与降级按课节记在本机
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
 """
@@ -36,6 +37,7 @@ import warmup as wu  # noqa: E402
 sys.path.insert(0, str(REPO / "student"))
 from learner.knowledge import load_knowledge  # noqa: E402
 from learner.store import Learner, LocalError  # noqa: E402
+import report as rp  # noqa: E402
 
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
@@ -54,7 +56,15 @@ class Store:
     def __init__(self, course_dir, data_dir):
         self.course_dir = pathlib.Path(course_dir).resolve()
         self.root = pathlib.Path(data_dir) / "_overlay"
-        self.degraded = 0       # 降级为提示的次数，第 13 周接上报 overlay_stats
+        self.tally = rp.Tally(data_dir)         # 按课节记补充生成了几份、降级为提示几次，上报 overlay_stats 用
+
+    @property
+    def degraded(self):
+        """降级为提示的总次数（各课节加起来）。"""
+        return self.tally.total("degraded_to_hint")
+
+    def count(self, page_id, key):
+        self.tally.add(self.course(), str(page_id), key)
 
     def course(self):
         return co.Course(self.course_dir)
@@ -106,7 +116,7 @@ class Store:
             if len(others) >= LIMIT:
                 problems = ["insert: 这个节点的补充已经到上限"]
         if problems:
-            self.degraded += 1
+            self.tally.add(course, str(ov.get("page_id")), "degraded_to_hint")
             return problems
         folder = self.folder(course, ov["page_id"])
         folder.mkdir(parents=True, exist_ok=True)
@@ -114,6 +124,7 @@ class Store:
         with os.fdopen(fd, "w", encoding="utf8", newline="\n") as f:
             json.dump(ov, f, ensure_ascii=False, indent=1)
         os.replace(tmp, folder / f"{ov['id']}.json")
+        self.tally.add(course, ov["page_id"], "generated")
         return []
 
     def remove(self, page_id, overlay_id):

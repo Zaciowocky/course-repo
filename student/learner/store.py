@@ -499,3 +499,26 @@ class Learner:
                           "ORDER BY ts DESC, rowid DESC", kp_id, e["op"], *e["item_kinds"], *e["results"])
         rows.sort(key=lambda r: misconception is not None and r["misconception"] != misconception)   # 稳定排序，组内仍是新的在前
         return [r["event_id"] for r in rows[:limit]]
+
+    def report_numbers(self, course_id, version, session_id, kp_ids, stay_cap):
+        """上报要的、kp_state 里没有的数字，都是这门课这个版本从头到现在累计的。kp_ids 是这一课节的知识点，
+        这一课节里练到的别的知识点（如 warm-up 摸的先修）排在后面。每次页面停留先截到 stay_cap 秒再加。"""
+        version_rows = "FROM events WHERE course_id = ? AND version = ?"
+        extra = self._rows(f"SELECT DISTINCT kp_id {version_rows} AND session_id = ? ORDER BY kp_id", course_id, version, session_id)
+        kps = list(dict.fromkeys([*kp_ids, *(r["kp_id"] for r in extra)]))
+        marks = ", ".join("?" * len(kps))
+        out = {k: {"first_ts": None, "hint_level_max": None, "duration_s": 0, "reviews_done": 0, "reviews_due": 0, "questions_open": 0} for k in kps}
+        for r in self._rows("SELECT kp_id, min(ts) AS first_ts, "
+                            "max(CASE WHEN op = 'answer' AND result IN ('correct', 'incorrect', 'partial') THEN coalesce(hint_level, 0) END) AS hint_level_max, "
+                            "coalesce(sum(CASE WHEN op = 'page_leave' THEN min(coalesce(duration_s, 0), ?) END), 0) AS duration_s, "
+                            f"sum(op = 'answer' AND item_kind = 'review') AS reviews_done {version_rows} AND kp_id IN ({marks}) GROUP BY kp_id",
+                            stay_cap, course_id, version, *kps):
+            out[r["kp_id"]].update({k: r[k] for k in ("first_ts", "hint_level_max", "duration_s", "reviews_done")})
+        for column, sql in (("reviews_due", "mistakes WHERE status = 'active' AND next_review_at < ?"), ("questions_open", "qa_memory WHERE resolved = 0")):
+            due = (self._today()[1],) if column == "reviews_due" else ()
+            for r in self._rows(f"SELECT kp_id, count(*) AS n FROM {sql} AND kp_id IN ({marks}) GROUP BY kp_id", *due, *kps):
+                out[r["kp_id"]][column] = r["n"]
+        lesson = self._rows(f"SELECT coalesce(sum(CASE WHEN op = 'page_leave' THEN min(coalesce(duration_s, 0), ?) END), 0) AS stay, "
+                            f"json_group_array(DISTINCT CASE WHEN op = 'page_enter' THEN page_id END) AS entered {version_rows} AND session_id = ?",
+                            stay_cap, course_id, version, session_id)[0]
+        return {"kps": out, "study_seconds": lesson["stay"], "pages_entered": sorted(p for p in json.loads(lesson["entered"]) if p)}
