@@ -141,9 +141,13 @@ class Learner:
         old = con.execute("SELECT * FROM kp_state WHERE kp_id = ?", (kp_id,)).fetchone()
         events, kp = [dict(r) for r in con.execute("SELECT * FROM events WHERE kp_id = ? ORDER BY ts, rowid", (kp_id,))], self.kps.get(kp_id)
         corrections = [dict(r) for r in con.execute("SELECT * FROM corrections WHERE kp_id = ?", (kp_id,))]
-        held = old["state"] if old and old["pending_reason"] == "kp_changed" else None
+        changed = old is not None and old["pending_reason"] == "kp_changed"     # 改版待复核：新版本上有效作答一次才解除
+        rechecked = changed and any(e["version"].lstrip("v") == old["course_version"].lstrip("v") and profile.is_evidence(e, RULES)
+                                    for e in events)                      # 版本号带不带 v 都算同一个
+        held = old["state"] if changed and not rechecked else None
         new, misconceptions = profile.compute(kp, events, corrections, RULES, held)
-        new.update(course_version=events[-1]["version"] if events else old["course_version"], kp_rev=kp_rev(kp) if kp else None)
+        version = old["course_version"] if held is not None or not events else events[-1]["version"]   # 待复核时记着要在哪个版本上复核
+        new.update(course_version=version, kp_rev=kp_rev(kp) if kp else None)
         if event is None and correction_id is None and old:      # 只来了纠结信号：判定结果和它依据的版本原样不动
             new.update({k: old[k] for k in ("state", "pending", "pending_reason", "p_mastery", "course_version", "kp_rev")})
         new.update(kp_id=kp_id, retention=profile.retention(new["last_success_at"], new["half_life_days"], now),
@@ -522,6 +526,22 @@ class Learner:
                             f"json_group_array(DISTINCT CASE WHEN op = 'page_enter' THEN page_id END) AS entered {version_rows} AND session_id = ?",
                             stay_cap, course_id, version, session_id)[0]
         return {"kps": out, "study_seconds": lesson["stay"], "pages_entered": sorted(p for p in json.loads(lesson["entered"]) if p)}
+
+    def kp_versions(self):
+        """画像里每个知识点依据的课程版本和知识点指纹，改版后对照迁移清单用：{知识点 ID: (版本, 指纹)}。"""
+        return {r["kp_id"]: (r["course_version"], r["kp_rev"]) for r in self._rows("SELECT kp_id, course_version, kp_rev FROM kp_state")}
+
+    def mark_kp_changed(self, version, checked, changed):
+        """对照过迁移清单的知识点（profile-rules.yaml pending_when.kp_changed）：course_version、kp_rev 改为当前的；
+        changed 里的再标待复核，档位不动。一个事务里做完。"""
+        now = self.now()
+        with self.writing() as con:
+            for kp_id in checked:
+                rev = kp_rev(self.kps[kp_id]) if kp_id in self.kps else None
+                con.execute("UPDATE kp_state SET course_version = ?, kp_rev = ?, updated_at = ?, updated_by = 'migration' WHERE kp_id = ?",
+                            (version, rev, now, kp_id))
+            for kp_id in changed:
+                con.execute("UPDATE kp_state SET pending = 1, pending_reason = 'kp_changed' WHERE kp_id = ?", (kp_id,))
 
     def get_report_tier(self):
         """基础画像里的上报档位与授权时间；tier 为 None = 还没授权，不上报。"""
