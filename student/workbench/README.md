@@ -29,6 +29,7 @@ python workbench.py --demo     # 多三个演示按钮：插入样例、试插�
 | `static/events.js` | 插进课件页的第二个脚本：进页、离页、作答发给 `POST /api/events` |
 | `static/index.*` | 目录页 |
 | `static/review.*` | 今日复习页（`/review`）：开始一道 → 出变式题 → 交答案后看对错、讲解和下次复习时间 |
+| `static/warmup.*` | 课前 warm-up 页（`/warmup?session=S02`，目录页每个课节旁有入口）：做诊断题 → 看分流结果，补习时列出先看哪几页 |
 
 补充的格式与检查规则见 `contracts/overlay.schema.json`、`contracts/overlay-rules.yaml`；写入前和展示前都用 `overlay/check_overlay.py` 检查，不合格不写入、不展示。
 

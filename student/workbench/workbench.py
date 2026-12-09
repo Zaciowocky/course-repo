@@ -40,7 +40,7 @@ from learner.store import Learner, LocalError  # noqa: E402
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
           '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n')
-STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js"}
+STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js"}
 PAGE_OPS = {"page_enter", "page_leave", "answer"}                    # 页面能记的操作，其余由学伴记
 PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s", "overlay_id", "item_hash", "option"}
 OVERLAY_FIELDS = {"overlay_id", "item_hash", "option"}                # 补充里的练习：页面只说哪份补充、哪道题、选了第几个
@@ -218,7 +218,8 @@ def index_html(store, demo):
     syllabus = co._yaml(store.course_dir / "course/syllabus.yaml")
     esc, rows = html.escape, []
     for session in syllabus["sessions"]:
-        rows.append(f"<h2>{esc(session['id'])} · {esc(session['title'])}</h2><ul class=pages>")
+        rows.append(f"<h2>{esc(session['id'])} · {esc(session['title'])}"
+                    f"<a class=warm href='/warmup?session={esc(session['id'])}'>课前 warm-up →</a></h2><ul class=pages>")
         for page in (p for p in course.pages.values() if p["id"].split("-")[1] == session["id"]):
             kp, n = course.kps[page["kp"]], len(store.load(course, page["id"])[0])
             rows.append(f"<li><a href='/{esc(page['file'])}'>{esc(kp['title'])}</a>"
@@ -260,6 +261,10 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None):
     @app.get("/review", response_class=HTMLResponse)
     def review_page():
         return FileResponse(HERE / "static/review.html")
+
+    @app.get("/warmup", response_class=HTMLResponse)
+    def warmup_page():
+        return FileResponse(HERE / "static/warmup.html")
 
     @app.get("/materials/{name:path}")
     def material(name: str):

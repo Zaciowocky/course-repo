@@ -224,3 +224,10 @@ def test_bad_answers(client):
     assert client.post(url, json={"item_hash": q["item_hash"], "option": 0}).status_code == 403
     answer(client, q, True)
     assert answer(client, q, True).status_code == 409
+
+
+# ---------- 页面 ----------
+def test_warmup_page_served(client):
+    page = client.get("/warmup")
+    assert page.status_code == 200 and '<script src="/wb/warmup.js">' in page.text
+    assert client.get("/wb/warmup.js").status_code == 200 and "href='/warmup?session=S02'" in client.get("/").text

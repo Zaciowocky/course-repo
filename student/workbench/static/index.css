@@ -28,3 +28,4 @@ ul.reviews > li { padding: 10px 0; border-top: 1px solid #eef2f7; }
 .quiz fieldset { border: 0; margin: 8px 0; padding: 0; }
 .quiz legend { font-weight: 600; padding: 0; }
 .quiz label { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; cursor: pointer; }
+h2 a.warm { font-size: 13px; font-weight: normal; margin-left: 12px; }
