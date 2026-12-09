@@ -543,6 +543,17 @@ class Learner:
             for kp_id in changed:
                 con.execute("UPDATE kp_state SET pending = 1, pending_reason = 'kp_changed' WHERE kp_id = ?", (kp_id,))
 
+    def lessons(self, course_id):
+        """这门课已开始的各课节：固定的版本和各活动状态。课程同步看有没有学到一半的。"""
+        return self._rows("SELECT session_id, pinned_version, activity_status FROM lesson_state WHERE course_id = ? ORDER BY session_id",
+                          course_id)
+
+    def repin(self, course_id, session_ids, version):
+        """学生确认学到一半也换版本：这几节课改固定在新版本。"""
+        with self.writing() as con:
+            con.executemany("UPDATE lesson_state SET pinned_version = ? WHERE course_id = ? AND session_id = ?",
+                            [(version, course_id, s) for s in session_ids])
+
     def get_report_tier(self):
         """基础画像里的上报档位与授权时间；tier 为 None = 还没授权，不上报。"""
         rows = self._rows("SELECT report_tier, report_consent_at FROM student_profile WHERE id = 1")
