@@ -72,9 +72,9 @@ def test_uncertain_current_session_first_then_fewest_evidence(db):
 
 
 def test_prereq_gaps_by_depth(db):
-    for _ in range(3):
-        db.record_event(event(kp_id="KP-RAG-001", result="incorrect"))                            # 有缺口
-        db.record_event(event())                                                                  # KP-RAG-003 已定档 partial，不算缺口
+    for _ in range(3):                  # 作答写定时间：同一毫秒里“先发起更正、再作答”，用真时钟会偶尔把更正排到作答前
+        db.record_event(event(kp_id="KP-RAG-001", result="incorrect", ts=T("12:00")))             # 有缺口
+        db.record_event(event(ts=T("12:00")))                                                     # KP-RAG-003 已定档 partial，不算缺口
     gaps = lambda **a: [(g["kp_id"], g["state"], g["depth"]) for g in db.get_prereq_gaps(**a)["gaps"]]   # noqa: E731
     assert gaps(kp_id="KP-RAG-008") == [("KP-RAG-001", "gap", 1), ("KP-RAG-005", "unseen", 1)]
     # 第 2 层经 KP-RAG-003 又到 KP-RAG-001，只按第 1 层报一次
