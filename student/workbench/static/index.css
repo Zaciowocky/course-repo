@@ -29,3 +29,10 @@ ul.reviews > li { padding: 10px 0; border-top: 1px solid #eef2f7; }
 .quiz legend { font-weight: 600; padding: 0; }
 .quiz label { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; cursor: pointer; }
 h2 a.warm { font-size: 13px; font-weight: normal; margin-left: 12px; }
+h3 { font-size: 14px; color: #334155; margin: 12px 0 4px; }
+.form { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; margin: 8px 0; }
+.form[hidden] { display: none; }
+.form p { flex-basis: 100%; margin: 0; }
+.form label, #tier label { display: flex; gap: 6px; align-items: baseline; }
+#tier label { padding: 3px 0; cursor: pointer; }
+input:not([type=radio]) { font: inherit; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; }

@@ -77,3 +77,9 @@ class Hub:
     def report_progress(self, token, report):
         """REST 端点的请求体就是报告本身（MCP 的 tools/call 才包成 {report}）。"""
         return self.call("POST", "/tools/report_progress", token, report)
+
+    def export(self, token):
+        return self.call("GET", "/me/export", token)
+
+    def delete_data(self, token):
+        return self.call("POST", "/me/delete-data", token)

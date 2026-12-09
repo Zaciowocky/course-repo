@@ -10,6 +10,7 @@
 - 进度上报在 report.py：按档位算一节课的统计数字（只有数字，不带原文），生成给学生看的中文预览；补充的生成与降级按课节记在本机
 - 课程服务的账号在 account.py（学号 + 初始密码登录、首次先改密，本机只存 token），收发在 hub.py；上报档位存在基础画像里
 - 上报的草稿与发件箱在 outbox.py：确认过的报告原样排队发，断网留着，开工作台时和每天 22:00 补报
+- /report 页面：登录改密、选档位、预览确认、看发件箱，导出或清空自己在课程服务上的数据
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/，不执行课程包里的代码。
 """
@@ -47,7 +48,7 @@ import outbox as ob  # noqa: E402
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
           '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n')
-STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js"}
+STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js", "report.js"}
 PAGE_OPS = {"page_enter", "page_leave", "answer"}                    # 页面能记的操作，其余由学伴记
 PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s", "overlay_id", "item_hash", "option"}
 OVERLAY_FIELDS = {"overlay_id", "item_hash", "option"}                # 补充里的练习：页面只说哪份补充、哪道题、选了第几个
@@ -235,7 +236,8 @@ def index_html(store, demo):
     esc, rows = html.escape, []
     for session in syllabus["sessions"]:
         rows.append(f"<h2>{esc(session['id'])} · {esc(session['title'])}"
-                    f"<a class=warm href='/warmup?session={esc(session['id'])}'>课前 warm-up →</a></h2><ul class=pages>")
+                    f"<a class=warm href='/warmup?session={esc(session['id'])}'>课前 warm-up →</a>"
+                    f"<a class=warm href='/report?session={esc(session['id'])}'>学完上报 →</a></h2><ul class=pages>")
         for page in (p for p in course.pages.values() if p["id"].split("-")[1] == session["id"]):
             kp, n = course.kps[page["kp"]], len(store.load(course, page["id"])[0])
             rows.append(f"<li><a href='/{esc(page['file'])}'>{esc(kp['title'])}</a>"
@@ -283,6 +285,10 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
     @app.get("/warmup", response_class=HTMLResponse)
     def warmup_page():
         return FileResponse(HERE / "static/warmup.html")
+
+    @app.get("/report", response_class=HTMLResponse)
+    def report_page():
+        return FileResponse(HERE / "static/report.html")
 
     @app.get("/materials/{name:path}")
     def material(name: str):
@@ -412,6 +418,14 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
     @app.post("/api/account/logout")
     async def logout():
         return await on_hub("logout")
+
+    @app.get("/api/account/export")
+    async def export_my_data():
+        return await on_hub("export")
+
+    @app.post("/api/account/delete-data")
+    async def delete_my_data(request: Request):
+        return await on_hub("delete_data", *await fields(request, "confirm"))
 
     @app.post("/api/account/tier")
     async def report_tier(request: Request):

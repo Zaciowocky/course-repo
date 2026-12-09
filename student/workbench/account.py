@@ -71,6 +71,16 @@ class Account:
             self.path.unlink(missing_ok=True)
         return self.view()
 
+    def export(self):
+        """我在课程服务上的数据：账号信息、发过的报告、求助记录（契约 data_rights.export）。"""
+        return self.hub.export(self.token())
+
+    def delete_data(self, confirm):
+        """清空我在课程服务上的学习数据，账号保留，不能恢复；本机的记录不动（data_rights.delete_data）。"""
+        if confirm is not True:
+            raise LocalError("LOCAL-422-01", "清空不能恢复，要带 confirm: true")
+        return self.hub.delete_data(self.token())
+
     def token(self):
         """上报和“我的数据”用：没登录、过期、还没改初始密码都不给。"""
         a = self._need()
