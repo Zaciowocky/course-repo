@@ -100,6 +100,7 @@
   <button class="active" onclick="showTab(0)">📚 课程总览</button>
   <button onclick="showTab(1)">🌱 开新课（①—④）</button>
   <button onclick="showTab(2)">🛠 生成材料（⑤）</button>
+  <button onclick="showTab(3)">🏫 班级</button>
 </nav>
 
 <main>
@@ -110,6 +111,19 @@
   <div id="publishBox" style="display:none" class="card">
     <h2>审核与发布 <span class="muted" id="publishTitle"></span></h2>
     <div class="muted">只发布这门课程；自动校验后推送独立分支，不会直接改 main，也不会夹带其他本地改动。</div>
+    <div id="publishSetup" style="display:none;margin-top:12px">
+      <div class="row">
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="pubHub" style="width:auto"> 同时登记到中枢版本</label>
+        <span style="font-size:13px">版本号</span><input type="text" id="pubTag" class="mini" style="width:110px">
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="pubMigration" style="width:auto"> 要求迁移</label>
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="pubAnnounce" checked style="width:auto"> 发公告</label>
+      </div>
+      <div class="muted" id="pubHint" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" onclick="doPublish()">✅ 确认发布</button>
+        <button class="btn ghost" onclick="cancelPublish()">取消</button>
+      </div>
+    </div>
     <div id="publishLog"></div>
     <div id="publishResult" style="margin-top:10px"></div>
   </div>
@@ -288,6 +302,60 @@
   <div id="planBox"></div>
   <div id="genLog"></div>
 </section>
+
+<!-- ============ 班级 ============ -->
+<section class="tab" id="tab3">
+  <div class="row space">
+    <h2>班级与中枢 <span class="muted">花名册、班级视图、求助回复、版本发布</span></h2>
+    <button class="btn ghost" onclick="loadClassPage()">重新连接</button>
+  </div>
+  <div id="hubStatus"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="row space"><b>花名册</b><span class="muted" id="rosterSummary"></span></div>
+      <label>粘贴 CSV（学号,姓名,班级），或选择文件</label>
+      <textarea id="rosterCsv" rows="3" placeholder="学号,姓名,班级&#10;2026010,张三,01班"></textarea>
+      <div class="row" style="margin-top:8px">
+        <input type="file" id="rosterFile" accept=".csv,.txt" style="width:auto">
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="rosterReset" style="width:auto"> 重置已存在学生的密码</label>
+        <button class="btn" onclick="importRoster()">导入花名册</button>
+      </div>
+      <div id="rosterResult"></div>
+      <div id="rosterTable" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="row space"><b>版本</b><span class="muted" id="versionSummary"></span></div>
+      <div id="versionList"></div>
+      <div class="grid2" style="margin-top:10px">
+        <div><label>版本号</label><input type="text" id="newVersionTag" placeholder="v0.2.1"></div>
+        <div><label>变更说明</label><input type="text" id="newVersionChangelog" placeholder="第 3 页补充了……"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="newVersionMigration" style="width:auto"> 要求迁移（旧版上报被拒）</label>
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="newVersionAnnounce" checked style="width:auto"> 同时发公告</label>
+        <button class="btn" onclick="publishVersion()">发布版本</button>
+      </div>
+      <div id="versionResult"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row space"><b>班级视图</b><span class="muted">上报人数少于 5 的知识点被抑制；标记来自中枢聚合</span></div>
+    <div id="classView"></div>
+  </div>
+
+  <div class="card">
+    <div class="row space">
+      <b>学生求助</b>
+      <select id="issueStatus" class="mini" onchange="loadIssues()">
+        <option value="pending">待处理</option><option value="resolved">已解决</option>
+      </select>
+    </div>
+    <div id="issueList"></div>
+  </div>
+</section>
 </main>
 
 <div id="taskCenter">
@@ -310,6 +378,7 @@ async function showTab(i) {
   if (i === 0) loadCourses();
   if (i === 1) { showStep(1); loadCandidates(); }
   if (i === 2) { await ensureCourses(); fillGenForm(); }
+  if (i === 3) { await loadClassPage(); }
 }
 function showStep(n) {
   [1, 2, 3, 4].forEach(i => document.getElementById('step' + i).classList.toggle('active', i === n));
@@ -453,21 +522,60 @@ async function toggleKnowledge(slug) {
     panel.innerHTML = `<span class="pill err">读取失败：${esc(e.message)}</span>`;
   }
 }
-let PUBLISHING = false;
+let PUBLISHING = false, PENDING_PUBLISH = null;
+let HUB_INFO = { reachable: false, url: "", latest_tag: "", course_id: "RAG", error: "" };
+
+async function refreshHubInfo() {
+  try {
+    HUB_INFO = await api('/api/hub/status');
+  } catch (e) {
+    HUB_INFO = { reachable: false, url: "", latest_tag: "", course_id: "RAG", error: e.message };
+  }
+  return HUB_INFO;
+}
 async function publishCourse(slug) {
   if (PUBLISHING) { alert('已有一门课程正在发布，请等当前任务结束。'); return; }
   const course = COURSES.find(c => c.slug === slug);
-  if (!confirm(`请确认已逐页审阅《${course.name}》的当前课件、作业和考卷。\n\n确认后系统会自动校验、提交并推送独立发布分支；不会直接修改 main。`)) return;
-  PUBLISHING = true;
+  PENDING_PUBLISH = course;
+  await refreshHubInfo();
   document.getElementById('publishBox').style.display = 'block';
   document.getElementById('publishTitle').textContent = course.name;
   document.getElementById('publishResult').innerHTML = '';
+  document.getElementById('publishLog').innerHTML = '';
+  document.getElementById('publishSetup').style.display = 'block';
+  document.getElementById('pubTag').value = 'v' + (course.version || '0.1.0');
+  document.getElementById('pubHub').checked = HUB_INFO.reachable && HUB_INFO.authenticated;
+  document.getElementById('pubHub').disabled = !HUB_INFO.reachable;
+  document.getElementById('pubHint').textContent = HUB_INFO.reachable
+    ? `中枢 ${HUB_INFO.url}（当前最新 ${HUB_INFO.latest_tag || '未知'}）；登记失败不会回滚 Git 发布。`
+    : `中枢未连接（${HUB_INFO.url || '未配置'}）：只发布 Git 分支。`;
+}
+function cancelPublish() {
+  PENDING_PUBLISH = null;
+  document.getElementById('publishSetup').style.display = 'none';
+  document.getElementById('publishBox').style.display = 'none';
+}
+async function doPublish() {
+  const course = PENDING_PUBLISH;
+  if (!course || PUBLISHING) return;
+  const publishVersion = document.getElementById('pubHub').checked;
+  const tag = document.getElementById('pubTag').value.trim();
+  if (publishVersion && !tag) { alert('要登记中枢就填版本号'); return; }
+  if (!confirm(`请确认已逐页审阅《${course.name}》的当前课件、作业和考卷。\n\n`
+      + `确认后系统会自动校验、提交并推送独立发布分支；不会直接修改 main。\n`
+      + (publishVersion ? `同时把版本 ${tag} 登记到中枢。` : ''))) return;
+  PUBLISHING = true;
+  document.getElementById('publishSetup').style.display = 'none';
   logBox('publishLog', '正在隔离校验并发布课程');
   let task;
   try {
     ({ task } = await api('/api/publish', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ root: slug }) }));
+      body: JSON.stringify({
+        root: course.slug, publish_version: publishVersion, tag,
+        migration_required: document.getElementById('pubMigration').checked,
+        announce: document.getElementById('pubAnnounce').checked,
+      }) }));
   } catch (error) {
     PUBLISHING = false;
     throw error;
@@ -481,10 +589,12 @@ async function publishCourse(slug) {
       return;
     }
     const t = await api('/api/tasks/' + task);
-    const match = t.log.match(/^PR_URL=(.+)$/m);
-    document.getElementById('publishResult').innerHTML = match
-      ? `<span class="pill ok">已推送</span> <a href="${match[1].trim()}" target="_blank" rel="noopener">打开预填 PR 页面 →</a>`
-      : '<span class="pill ok">已完成</span> <span class="muted">远程已经是最新版本，无需新 PR。</span>';
+    const pr = t.log.match(/^PR_URL=(.+)$/m);
+    const hub = t.log.match(/^HUB_VERSION=(.+)$/m);
+    document.getElementById('publishResult').innerHTML =
+      (pr ? `<span class="pill ok">已推送</span> <a href="${pr[1].trim()}" target="_blank" rel="noopener">打开预填 PR 页面 →</a>`
+          : '<span class="pill ok">已完成</span> <span class="muted">远程已经是最新版本，无需新 PR。</span>')
+      + (hub ? ` <span class="pill ok">中枢版本 ${esc(hub[1].trim())}</span>` : '');
   });
 }
 let CURRENT = null;
@@ -1007,6 +1117,193 @@ async function doGenerate() {
   });
 }
 
+/* ---------- 班级与中枢 ---------- */
+const STATE_LABEL = { gap: '未掌握', partial: '部分掌握', transfer: '可迁移', unseen: '未测' };
+const MARK_LABEL = { unmastered_high: '未掌握偏多', hint_dependent: '依赖提示', misconception_common: '共性误区' };
+
+async function loadClassPage() {
+  const box = document.getElementById('hubStatus');
+  box.innerHTML = '<div class="muted">正在连接中枢……</div>';
+  await refreshHubInfo();
+  if (!HUB_INFO.reachable) {
+    box.innerHTML = `<div class="card"><span class="pill err">中枢不可达</span>
+      <span class="muted">${esc(HUB_INFO.url || '未配置 COURSE_MCP_URL')} ${esc(HUB_INFO.error || '')}</span>
+      <div class="muted" style="margin-top:6px">备课、生成材料不受影响；启动 demo/run_demo.py 或配置 COURSE_MCP_URL 后点“重新连接”。</div></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="card tight row space">
+    <span><span class="pill ok">已连接</span>
+      <span class="muted">${esc(HUB_INFO.url)} · 课程 ${esc(HUB_INFO.course_id)} · 最新版本 ${esc(HUB_INFO.latest_tag || '—')}</span></span>
+  </div>`;
+  loadRoster(); loadClassView(); loadIssues(); loadVersions();
+}
+
+async function loadRoster() {
+  const box = document.getElementById('rosterTable');
+  box.innerHTML = '<div class="muted">加载花名册……</div>';
+  try {
+    const r = await api('/api/hub/roster');
+    const students = r.students || [];
+    document.getElementById('rosterSummary').textContent = `共 ${r.total ?? students.length} 人`;
+    box.innerHTML = `<div class="mdwrap"><table class="md"><thead><tr>
+      <th>学号</th><th>姓名</th><th>班级</th><th>状态</th><th>最近登录</th></tr></thead><tbody>
+      ${students.map(s => `<tr><td>${esc(s.student_id)}</td><td>${esc(s.name || '')}</td>
+        <td>${esc(s.class_name || '')}</td>
+        <td>${s.must_change_password ? '<span class="pill warn">待改密</span>' : '<span class="pill ok">已激活</span>'}</td>
+        <td class="muted">${esc(s.last_login_at || '从未')}</td></tr>`).join('')
+        || '<tr><td colspan="5" class="muted">还没有学生，先导入花名册</td></tr>'}
+      </tbody></table></div>`;
+  } catch (e) {
+    box.innerHTML = `<span class="pill err">${esc(e.message)}</span>`;
+  }
+}
+
+async function importRoster() {
+  const file = document.getElementById('rosterFile').files[0];
+  let text = document.getElementById('rosterCsv').value;
+  if (file) text = await file.text();
+  if (!text.trim()) { alert('先粘贴 CSV 或选择文件'); return; }
+  const reset = document.getElementById('rosterReset').checked;
+  try {
+    const r = await api('/api/hub/roster', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ csv: text, reset_existing: reset }) });
+    renderRosterResult(r);
+    loadRoster();
+  } catch (e) {
+    document.getElementById('rosterResult').innerHTML =
+      `<div class="card tight"><span class="pill err">导入失败：${esc(e.message)}</span></div>`;
+  }
+}
+function renderRosterResult(r) {
+  const created = r.created || [], reset = r.reset || [], skipped = r.skipped || [];
+  const fresh = [...created, ...reset];
+  document.getElementById('rosterResult').innerHTML = `<div class="card tight" style="margin-top:8px">
+    <b>导入结果</b>
+    <span class="muted">新建 ${created.length} · 重置 ${reset.length} · 跳过 ${skipped.length}</span>
+    ${fresh.length ? `<div class="mdwrap"><table class="md"><thead><tr>
+        <th>学号</th><th>姓名</th><th>初始密码（只显示这一次）</th></tr></thead><tbody>
+        ${fresh.map(s => `<tr><td>${esc(s.student_id)}</td><td>${esc(s.name || '')}</td>
+          <td><code>${esc(s.initial_password)}</code></td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="muted">离开本页后密码不可再查；请现在发给学生。学生首次登录必须改密。</div>` : ''}
+    ${skipped.length ? `<div class="muted">跳过：${skipped.map(s => esc(s.student_id) + '（' + esc(s.reason) + '）').join('、')}</div>` : ''}
+  </div>`;
+}
+
+async function loadClassView() {
+  const box = document.getElementById('classView');
+  box.innerHTML = '<div class="muted">加载班级视图……</div>';
+  try {
+    const r = await api('/api/hub/class-view');
+    const cards = (r.kp_stats || []).map(k => {
+      if (k.suppressed) {
+        return `<div class="card tight"><b>${esc(k.kp_id)}</b>
+          <span class="pill warn">上报 ${k.students} 人，少于 ${r.min_sample} 人已抑制</span></div>`;
+      }
+      const dist = k.distribution || {};
+      const tags = ['gap', 'partial', 'transfer', 'unseen']
+        .map(s => `<span class="tag">${STATE_LABEL[s]} ${dist[s] || 0}</span>`).join('');
+      const mis = (k.misconceptions || []).map(m =>
+        `<span class="chip">${esc(m.code)} ×${m.students}（${Math.round((m.share || 0) * 100)}%）</span>`).join('');
+      const marks = (k.markers || []).map(m =>
+        `<span class="pill ${m === 'unmastered_high' ? 'err' : 'warn'}">${MARK_LABEL[m] || esc(m)}</span>`).join(' ');
+      return `<div class="card tight">
+        <div class="row space"><b>${esc(k.kp_id)}</b><span>${marks}</span></div>
+        <div class="muted">${k.students} 名学生 · 未掌握比例 ${Math.round((k.unmastered_ratio || 0) * 100)}%</div>
+        <div style="margin-top:6px">${tags}</div>
+        <div style="margin-top:6px">${mis}</div></div>`;
+    }).join('') || '<div class="muted">还没有上报数据</div>';
+    const gaps = (r.content_gaps || []).map(g =>
+      `<span class="chip">${esc(g.page_id || g.kp_id || '')} · ${g.students} 人${g.mentions ? ' · 提及 ' + g.mentions : ''}</span>`).join('');
+    box.innerHTML = cards + (gaps
+      ? `<div class="card tight"><b>内容缺口（≥3 人）</b><div style="margin-top:6px">${gaps}</div></div>` : '');
+  } catch (e) {
+    box.innerHTML = `<span class="pill err">${esc(e.message)}</span>`;
+  }
+}
+
+async function loadIssues() {
+  const status = document.getElementById('issueStatus').value;
+  const box = document.getElementById('issueList');
+  box.innerHTML = '<div class="muted">加载求助……</div>';
+  try {
+    const r = await api('/api/hub/issues?status=' + encodeURIComponent(status));
+    const issues = r.issues || [];
+    box.innerHTML = issues.map((it, idx) => `<div class="card tight">
+      <div class="row space"><b>${esc(it.kp_id || '—')}</b>
+        <span class="muted">${esc(it.student_id || '')} · ${esc(it.created_at || '')}</span></div>
+      <div style="margin:6px 0">${esc(it.question || '')}</div>
+      ${it.reply ? `<div class="muted">已回复（${esc(it.replied_by || '')}）：${esc(it.reply)}</div>` : ''}
+      ${status === 'pending' ? `<textarea id="issueReply-${idx}" rows="2" placeholder="回复学生（可留空，只改状态）"></textarea>
+        <div class="row" style="margin-top:6px">
+          <button class="btn sm" onclick="replyIssue('${escAttr(it.issue_id)}', ${idx}, true)">回复并结案</button>
+          <button class="btn ghost sm" onclick="replyIssue('${escAttr(it.issue_id)}', ${idx}, false)">只回复</button>
+        </div>` : ''}
+    </div>`).join('') || '<div class="muted">没有求助</div>';
+  } catch (e) {
+    box.innerHTML = `<span class="pill err">${esc(e.message)}</span>`;
+  }
+}
+async function replyIssue(id, idx, resolve) {
+  const el = document.getElementById('issueReply-' + idx);
+  const reply = el ? el.value.trim() : '';
+  try {
+    await api('/api/hub/issues/' + encodeURIComponent(id), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reply, status: resolve ? 'resolved' : 'pending' }) });
+    loadIssues();
+  } catch (e) {
+    alert('回复失败：' + e.message);
+  }
+}
+
+async function loadVersions() {
+  const box = document.getElementById('versionList');
+  box.innerHTML = '<div class="muted">加载版本……</div>';
+  try {
+    const r = await api('/api/hub/versions');
+    const versions = r.versions || [];
+    document.getElementById('versionSummary').textContent =
+      versions.length ? `共 ${versions.length} 个版本` : '还没有版本';
+    box.innerHTML = `<div class="mdwrap"><table class="md"><thead><tr>
+      <th>版本</th><th>说明</th><th>迁移</th><th>发布人</th><th>时间</th></tr></thead><tbody>
+      ${versions.slice().reverse().map(v => `<tr><td>${esc(v.tag)}</td><td>${esc(v.changelog)}</td>
+        <td>${v.migration_required ? '<span class="pill err">要求迁移</span>' : '—'}</td>
+        <td>${esc(v.published_by || '')}</td><td class="muted">${esc(v.published_at || '')}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    const tagInput = document.getElementById('newVersionTag');
+    if (!tagInput.value && versions.length) {
+      const m = String(versions[versions.length - 1].tag).match(/^v(\d+)\.(\d+)\.(\d+)$/);
+      if (m) tagInput.value = `v${m[1]}.${m[2]}.${Number(m[3]) + 1}`;
+    }
+  } catch (e) {
+    box.innerHTML = `<span class="pill err">${esc(e.message)}</span>`;
+  }
+}
+async function publishVersion() {
+  const body = {
+    tag: document.getElementById('newVersionTag').value.trim(),
+    changelog: document.getElementById('newVersionChangelog').value.trim(),
+    migration_required: document.getElementById('newVersionMigration').checked,
+    announce: document.getElementById('newVersionAnnounce').checked,
+  };
+  if (!body.tag || !body.changelog) { alert('版本号和变更说明都要填'); return; }
+  if (!confirm(`发布版本 ${body.tag}？${body.migration_required ? '\n这将拒收旧版本的上报。' : ''}`)) return;
+  try {
+    const r = await api('/api/hub/versions', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    document.getElementById('versionResult').innerHTML = `<div class="card tight" style="margin-top:8px">
+      <span class="pill ok">已发布 ${esc(r.latest_tag || body.tag)}</span>
+      ${body.announce ? '<span class="muted">并已发公告</span>' : ''}</div>`;
+    loadVersions();
+    refreshHubInfo();
+  } catch (e) {
+    document.getElementById('versionResult').innerHTML =
+      `<div class="card tight" style="margin-top:8px"><span class="pill err">发布失败：${esc(e.message)}</span></div>`;
+  }
+}
+
 /* ---------- 任务中心（持久化：刷新不丢） ---------- */
 const WATCHED = new Set();
 const STATUS_TEXT = { running: '⏳ 进行中', done: '✅ 完成', failed: '❌ 失败', interrupted: '⚠️ 被中断' };
@@ -1055,6 +1352,7 @@ function watchTask(tid) {
 }
 
 loadCourses();
+refreshHubInfo();
 initTasks();
 </script>
 </body>

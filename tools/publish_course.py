@@ -12,6 +12,9 @@
 
 push 成功后输出 PR_URL=<GitHub compare URL>。未接 GitHub API 时，由教师端
 打开这个预填 PR 页面；不会直接推 main，也不会绕过团队评审。
+
+可选：--publish-version 在 push 成功后把同一版本登记到课程中枢
+（POST /admin/course/versions）。中枢不可达只告警，不影响已经完成的本地发布。
 """
 
 from __future__ import annotations
@@ -27,6 +30,10 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote, urlsplit
+
+import yaml
+
+from hub_client import Hub, HubError
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -115,8 +122,38 @@ def pull_request_url(remote_url: str, base: str, branch: str) -> str | None:
             f"...{quote(branch, safe='/')}?expand=1")
 
 
+def course_version(root: Path) -> str:
+    """课程当前版本号（syllabus 的 course.version），用于默认的发布 tag。"""
+    path = root / "course" / "syllabus.yaml"
+    if not path.exists():
+        return "0.1.0"
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    course = data.get("course") or {}
+    return str(course.get("version") or "0.1.0")
+
+
+def publish_to_hub(root: Path, slug: str, hub_url: str, tag: str | None,
+                   migration_required: bool, announce: bool,
+                   course_id: str) -> dict | None:
+    """登记中枢版本。失败只告警：本地分支已经推上去了，不能被中枢回滚。"""
+    tag = tag or f"v{course_version(root)}"
+    try:
+        result = Hub(hub_url).publish_version(
+            tag=tag, changelog=f"课程 {slug} 课件发布到 {tag}",
+            migration_required=migration_required, announce=announce,
+            course_id=course_id)
+    except HubError as exc:
+        print(f"⚠️ 中枢版本登记失败（本地发布已完成）：{exc}", file=sys.stderr)
+        return None
+    print(f"HUB_VERSION={result.get('latest_tag', tag)}")
+    return result
+
+
 def publish(root: Path, repo: Path = REPO_ROOT, remote: str = "origin",
-            base: str = "main", yes: bool = False) -> int:
+            base: str = "main", yes: bool = False,
+            hub_url: str | None = None, publish_version: bool = False,
+            tag: str | None = None, migration_required: bool = False,
+            announce: bool = True, course_id: str = "RAG") -> int:
     paths, root_rel, slug = release_paths(root, repo)
     repo = repo.resolve()
     print(f"发布课程：{root_rel}；范围：{', '.join(p.as_posix() for p in paths)}")
@@ -149,6 +186,12 @@ def publish(root: Path, repo: Path = REPO_ROOT, remote: str = "origin",
         pr_url = pull_request_url(git(repo, "config", "--get", f"remote.{remote}.url"), base, branch)
         if pr_url:
             print(f"PR_URL={pr_url}")
+        if publish_version:
+            if not hub_url:
+                print("⚠️ 已要求登记中枢版本，但没有 --hub 或 COURSE_MCP_URL；跳过。",
+                      file=sys.stderr)
+            else:
+                publish_to_hub(root, slug, hub_url, tag, migration_required, announce, course_id)
         return 0
     finally:
         if added:
@@ -166,9 +209,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--remote", default="origin")
     parser.add_argument("--base", default="main")
     parser.add_argument("--yes", action="store_true", help="确认已人工审核，允许 commit 和 push")
+    parser.add_argument("--hub", default=os.environ.get("COURSE_MCP_URL"),
+                        help="课程中枢地址，如 http://127.0.0.1:8000；默认读 COURSE_MCP_URL")
+    parser.add_argument("--publish-version", action="store_true",
+                        help="push 成功后把同一版本登记到中枢（调用 /admin/course/versions）")
+    parser.add_argument("--tag", default=None, help="中枢版本号，默认 v<课程版本>")
+    parser.add_argument("--course-id", default=os.environ.get("COURSE_MCP_COURSE_ID", "RAG"))
+    parser.add_argument("--migration-required", action="store_true",
+                        help="登记为要求迁移的版本：旧版上报会被拒")
+    parser.add_argument("--no-announce", action="store_true",
+                        help="登记版本时不自动发公告（默认会发）")
     args = parser.parse_args(argv)
     try:
-        return publish(args.root, repo=args.repo, remote=args.remote, base=args.base, yes=args.yes)
+        return publish(args.root, repo=args.repo, remote=args.remote, base=args.base,
+                       yes=args.yes, hub_url=args.hub, publish_version=args.publish_version,
+                       tag=args.tag, migration_required=args.migration_required,
+                       announce=not args.no_announce, course_id=args.course_id)
     except PublishError as exc:
         print(f"❌ 发布已停止：{exc}", file=sys.stderr)
         return 1

@@ -32,9 +32,36 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+_TOOLS = REPO_ROOT / "tools"
+if str(_TOOLS) not in sys.path:
+    sys.path.insert(0, str(_TOOLS))
+from hub_client import Hub, HubError  # noqa: E402
+
 UI_DIR = Path(__file__).resolve().parent
 UPLOAD_DIR = UI_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
+
+# 课程中枢连接（教师端只是代理，不存学生原始数据）
+HUB_URL = os.environ.get("COURSE_MCP_URL", "http://127.0.0.1:8000")
+HUB_USER = os.environ.get("COURSE_MCP_ADMIN_USER", "teacher")
+HUB_PASSWORD = os.environ.get("COURSE_MCP_ADMIN_PASSWORD", "Teacher@12345")
+HUB_COURSE_ID = os.environ.get("COURSE_MCP_COURSE_ID", "RAG")
+_HUB: Hub | None = None
+_HUB_LOCK = threading.Lock()
+
+
+def get_hub() -> Hub:
+    """中枢客户端单例；token 缓存在实例里，服务重启后自动重登。"""
+    global _HUB
+    with _HUB_LOCK:
+        if _HUB is None or _HUB.base_url != HUB_URL.rstrip("/"):
+            _HUB = Hub(HUB_URL, HUB_USER, HUB_PASSWORD)
+        return _HUB
+
+
+def hub_fail(exc: HubError):
+    raise HTTPException(502 if exc.status == 0 else exc.status, exc.detail)
+
 
 app = FastAPI(title="课程流水线教师端")
 
@@ -193,8 +220,9 @@ def list_courses():
         pages = (yaml.safe_load(mf_file.read_text(encoding="utf-8")) or {}).get("pages", []) if mf_file.exists() else []
         course_meta = sy.get("course", {})
         name = course_meta.get("title", slug) if isinstance(course_meta, dict) else str(course_meta or slug)
+        version = course_meta.get("version", "0.1.0") if isinstance(course_meta, dict) else "0.1.0"
         out.append({
-            "slug": slug, "name": name, "kps": len(kps),
+            "slug": slug, "name": name, "version": version, "kps": len(kps),
             "unassigned": sum(1 for kp in kps if not kp.get("session")),
             "sessions": [s.get("id") for s in sessions],
             "session_info": [{"id": s.get("id"), "title": s.get("title", ""),
@@ -234,6 +262,115 @@ def knowledge(root: str):
     unassigned = [brief[kp["id"]] for kp in kps if kp["id"] not in assigned]
     return {"course": sy.get("course", {}), "sessions": grouped,
             "unassigned": unassigned, "total": len(kps)}
+
+
+# ---------------------------------------------------------------- 班级与中枢
+
+def _hub_course(course_id: str = "") -> str:
+    return course_id or HUB_COURSE_ID
+
+
+@app.get("/api/hub/status")
+def hub_status():
+    """中枢连线状态：不可达时教师端其他页签照常工作，只是班级页显示离线。"""
+    hub = get_hub()
+    reachable = hub.health()
+    error, latest_tag, authenticated = "", "", False
+    if reachable:
+        try:
+            versions = (hub.versions(HUB_COURSE_ID).get("versions") or [])
+            latest_tag = versions[-1].get("tag", "") if versions else ""
+            authenticated = True
+        except HubError as exc:
+            error = exc.detail
+    return {"url": HUB_URL, "course_id": HUB_COURSE_ID, "reachable": reachable,
+            "authenticated": authenticated, "latest_tag": latest_tag, "error": error}
+
+
+@app.get("/api/hub/roster")
+def hub_roster():
+    try:
+        return get_hub().roster()
+    except HubError as exc:
+        hub_fail(exc)
+
+
+class RosterBody(BaseModel):
+    csv: str
+    reset_existing: bool = False
+
+
+@app.post("/api/hub/roster")
+def hub_import_roster(body: RosterBody):
+    """花名册导入：CSV 原文交给中枢解析，初始密码只在这次响应里返回一次。"""
+    if not body.csv.strip():
+        raise HTTPException(400, "花名册内容为空")
+    try:
+        return get_hub().import_roster_csv(body.csv, body.reset_existing)
+    except HubError as exc:
+        hub_fail(exc)
+
+
+@app.get("/api/hub/class-view")
+def hub_class_view(course_id: str = ""):
+    try:
+        return get_hub().class_view(_hub_course(course_id))
+    except HubError as exc:
+        hub_fail(exc)
+
+
+@app.get("/api/hub/issues")
+def hub_issues(status: str = "pending"):
+    if status not in ("pending", "resolved"):
+        raise HTTPException(400, "status 只能是 pending 或 resolved")
+    try:
+        return get_hub().issues(status)
+    except HubError as exc:
+        hub_fail(exc)
+
+
+class IssueReplyBody(BaseModel):
+    reply: str = ""
+    status: str = "resolved"
+
+
+@app.post("/api/hub/issues/{issue_id}")
+def hub_reply_issue(issue_id: str, body: IssueReplyBody):
+    if body.status not in ("pending", "resolved"):
+        raise HTTPException(400, "status 只能是 pending 或 resolved")
+    try:
+        return get_hub().reply_issue(issue_id, body.reply.strip() or None, body.status)
+    except HubError as exc:
+        hub_fail(exc)
+
+
+@app.get("/api/hub/versions")
+def hub_versions(course_id: str = ""):
+    try:
+        return get_hub().versions(_hub_course(course_id))
+    except HubError as exc:
+        hub_fail(exc)
+
+
+class VersionBody(BaseModel):
+    tag: str
+    changelog: str
+    migration_required: bool = False
+    announce: bool = True
+    course_id: str = ""
+
+
+@app.post("/api/hub/versions")
+def hub_publish_version(body: VersionBody):
+    if not body.tag.strip() or not body.changelog.strip():
+        raise HTTPException(400, "版本号和变更说明都要填")
+    try:
+        return get_hub().publish_version(
+            tag=body.tag.strip(), changelog=body.changelog.strip(),
+            migration_required=body.migration_required, announce=body.announce,
+            course_id=_hub_course(body.course_id))
+    except HubError as exc:
+        hub_fail(exc)
 
 
 # ---------------------------------------------------------------- 阶段 1：分批与提取
@@ -583,14 +720,31 @@ def revise(body: ReviseBody):
 
 class PublishBody(BaseModel):
     root: str
+    publish_version: bool = False
+    tag: str = ""
+    migration_required: bool = False
+    announce: bool = True
 
 
 @app.post("/api/publish")
 def publish_course(body: PublishBody):
-    """教师明确确认后发布；工具在隔离 worktree 中校验、提交、push。"""
+    """教师明确确认后发布；工具在隔离 worktree 中校验、提交、push。
+
+    勾选"同时登记中枢版本"时，push 成功后调用 /admin/course/versions；
+    中枢失败只告警，不回滚已经完成的本地发布。
+    """
     root = course_root_of(body.root)
-    tid = run_bg(f"审核发布（{body.root}）", [tool("publish_course.py"),
-                                          "--root", str(root), "--yes"])
+    argv = [tool("publish_course.py"), "--root", str(root), "--yes"]
+    if body.publish_version:
+        argv += ["--hub", HUB_URL, "--publish-version",
+                 "--course-id", HUB_COURSE_ID]
+        if body.tag.strip():
+            argv += ["--tag", body.tag.strip()]
+        if body.migration_required:
+            argv.append("--migration-required")
+        if not body.announce:
+            argv.append("--no-announce")
+    tid = run_bg(f"审核发布（{body.root}）", argv)
     return {"task": tid}
 
 

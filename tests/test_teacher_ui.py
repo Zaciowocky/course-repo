@@ -256,3 +256,156 @@ def test_approve_records_request_and_invokes_pipeline(client: TestClient, repo: 
 def test_path_traversal_is_rejected(client: TestClient):
     assert client.get("/api/file", params={"path": "../secret.txt"}).status_code == 400
     assert client.get("/api/candidates/..%2F..%2Fetc/coverage").status_code in (400, 404)
+
+
+# ---------------------------------------------------------------- 班级与中枢
+
+class FakeHub:
+    def __init__(self):
+        self.calls: list[tuple] = []
+        self.error = None
+        self.versions_data = {"versions": [
+            {"tag": "v0.1.0", "changelog": "首版", "migration_required": False,
+             "published_by": "bootstrap", "published_at": "2026-12-01"},
+            {"tag": "v0.2.0", "changelog": "第二版", "migration_required": False,
+             "published_by": "teacher", "published_at": "2026-12-10"}]}
+
+    def _fail(self):
+        if self.error:
+            raise server.HubError(*self.error)
+
+    def health(self):
+        return self.error is None
+
+    def versions(self, course_id="RAG"):
+        self.calls.append(("versions", course_id))
+        self._fail()
+        return self.versions_data
+
+    def roster(self):
+        self.calls.append(("roster",))
+        self._fail()
+        return {"students": [{"student_id": "2026001", "name": "张三",
+                              "class_name": "01班", "must_change_password": True,
+                              "last_login_at": None}], "total": 1}
+
+    def import_roster_csv(self, text, reset_existing=False):
+        self.calls.append(("import_roster_csv", text, reset_existing))
+        self._fail()
+        return {"created": [{"student_id": "2026002", "name": "李四",
+                             "initial_password": "abc12345"}],
+                "reset": [], "skipped": [], "note": "只显示一次"}
+
+    def class_view(self, course_id="RAG"):
+        self.calls.append(("class_view", course_id))
+        self._fail()
+        return {"course_id": course_id, "min_sample": 5, "kp_stats": [
+            {"kp_id": "KP-RAG-003", "students": 5, "suppressed": False,
+             "distribution": {"unseen": 0, "gap": 2, "partial": 2, "transfer": 1},
+             "unmastered_ratio": 0.4, "misconceptions": [], "markers": []}],
+            "content_gaps": []}
+
+    def issues(self, status="pending"):
+        self.calls.append(("issues", status))
+        self._fail()
+        return {"issues": [{"issue_id": "ISS-1", "student_id": "2026001",
+                            "kp_id": "KP-RAG-003", "question": "为什么？",
+                            "status": status, "created_at": "2026-12-10"}]}
+
+    def reply_issue(self, issue_id, reply=None, status="resolved"):
+        self.calls.append(("reply_issue", issue_id, reply, status))
+        self._fail()
+        return {"issue_id": issue_id, "status": status, "replied": reply is not None}
+
+    def publish_version(self, tag, changelog, migration_required=False, announce=True,
+                        course_id="RAG"):
+        self.calls.append(("publish_version", tag, changelog, migration_required,
+                           announce, course_id))
+        self._fail()
+        return {"latest_tag": tag, "accepted_versions": [tag],
+                "announcement": {"id": "ANN-1"} if announce else None}
+
+
+@pytest.fixture()
+def fake_hub(monkeypatch) -> FakeHub:
+    hub = FakeHub()
+    monkeypatch.setattr(server, "get_hub", lambda: hub)
+    monkeypatch.setattr(server, "HUB_COURSE_ID", "RAG")
+    return hub
+
+
+def test_hub_status_reports_latest_version(client: TestClient, fake_hub: FakeHub):
+    data = client.get("/api/hub/status").json()
+    assert data["reachable"] is True and data["authenticated"] is True
+    assert data["latest_tag"] == "v0.2.0"
+    assert data["course_id"] == "RAG"
+
+
+def test_hub_status_offline_degrades(client: TestClient, fake_hub: FakeHub):
+    fake_hub.error = (0, "中枢不可达：connection refused")
+    data = client.get("/api/hub/status").json()
+    assert data["reachable"] is False
+    assert data["latest_tag"] == ""
+
+
+def test_hub_roster_read_and_import(client: TestClient, fake_hub: FakeHub):
+    assert client.get("/api/hub/roster").json()["total"] == 1
+    r = client.post("/api/hub/roster", json={"csv": "学号,姓名\n2026002,李四",
+                                             "reset_existing": True})
+    assert r.status_code == 200, r.text
+    assert r.json()["created"][0]["initial_password"] == "abc12345"
+    assert ("import_roster_csv", "学号,姓名\n2026002,李四", True) in fake_hub.calls
+    assert client.post("/api/hub/roster", json={"csv": "  "}).status_code == 400
+
+
+def test_hub_class_view_uses_course_id(client: TestClient, fake_hub: FakeHub):
+    data = client.get("/api/hub/class-view").json()
+    assert data["kp_stats"][0]["kp_id"] == "KP-RAG-003"
+    assert ("class_view", "RAG") in fake_hub.calls
+    client.get("/api/hub/class-view", params={"course_id": "OTHER"})
+    assert ("class_view", "OTHER") in fake_hub.calls
+
+
+def test_hub_issue_reply(client: TestClient, fake_hub: FakeHub):
+    assert client.get("/api/hub/issues", params={"status": "pending"}).json()["issues"]
+    assert client.get("/api/hub/issues", params={"status": "bad"}).status_code == 400
+    r = client.post("/api/hub/issues/ISS-1", json={"reply": "先看第 3 页", "status": "resolved"})
+    assert r.json() == {"issue_id": "ISS-1", "status": "resolved", "replied": True}
+    assert ("reply_issue", "ISS-1", "先看第 3 页", "resolved") in fake_hub.calls
+
+
+def test_hub_publish_version(client: TestClient, fake_hub: FakeHub):
+    r = client.post("/api/hub/versions", json={"tag": "v0.2.1", "changelog": "补第 3 页",
+                                               "migration_required": True, "announce": False})
+    assert r.status_code == 200, r.text
+    assert r.json()["latest_tag"] == "v0.2.1"
+    assert ("publish_version", "v0.2.1", "补第 3 页", True, False, "RAG") in fake_hub.calls
+    assert client.post("/api/hub/versions", json={"tag": "", "changelog": "x"}).status_code == 400
+
+
+def test_hub_errors_map_to_http_status(client: TestClient, fake_hub: FakeHub):
+    fake_hub.error = (422, "DATA-422-09 版本号须形如 v1.2.3")
+    r = client.get("/api/hub/roster")
+    assert r.status_code == 422
+    assert "DATA-422-09" in r.json()["detail"]
+    fake_hub.error = (0, "中枢不可达：connection refused")
+    assert client.get("/api/hub/roster").status_code == 502
+
+
+def test_publish_can_request_hub_version(client: TestClient, monkeypatch):
+    captured = {}
+
+    def fake_bg(label, argv):
+        captured["argv"] = argv
+        return "job3"
+
+    monkeypatch.setattr(server, "run_bg", fake_bg)
+    monkeypatch.setattr(server, "HUB_URL", "http://hub:8000")
+    monkeypatch.setattr(server, "HUB_COURSE_ID", "RAG")
+    body = {"root": "main", "publish_version": True, "tag": "v0.9.0",
+            "migration_required": True, "announce": False}
+    assert client.post("/api/publish", json=body).json() == {"task": "job3"}
+    argv = captured["argv"]
+    assert "--publish-version" in argv and "--hub" in argv and "http://hub:8000" in argv
+    assert "--tag" in argv and "v0.9.0" in argv
+    assert "--migration-required" in argv and "--no-announce" in argv

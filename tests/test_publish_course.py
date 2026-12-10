@@ -117,3 +117,87 @@ def test_github_pr_url_supports_ssh_443():
         "ssh://git@ssh.github.com:443/Zaciowocky/course-repo", "main", "publish/demo-1")
     assert url == "https://github.com/Zaciowocky/course-repo/compare/main...publish/demo-1?expand=1"
     assert publish_course.pull_request_url("C:/tmp/remote.git", "main", "publish/x") is None
+
+
+def _course_version(repo: Path, version: str) -> None:
+    (repo / "course" / "syllabus.yaml").write_text(
+        f"course:\n  id: RAG\n  title: 演示\n  version: {version}\n", encoding="utf-8")
+
+
+def test_publish_registers_hub_version_after_push(local_remote, monkeypatch, capsys):
+    repo, remote = local_remote
+    monkeypatch.setattr(publish_course, "validate_release", lambda worktree, root_rel: None)
+    _course_version(repo, "0.2.1")
+    (repo / "course" / "outline.txt").write_text("审核后的新大纲\n", encoding="utf-8")
+    calls = {}
+
+    class FakeHub:
+        def __init__(self, url):
+            calls["url"] = url
+
+        def publish_version(self, **kwargs):
+            calls["kwargs"] = kwargs
+            return {"latest_tag": kwargs["tag"]}
+
+    monkeypatch.setattr(publish_course, "Hub", FakeHub)
+    assert publish_course.publish(repo, repo=repo, yes=True, hub_url="http://hub:8000",
+                                  publish_version=True) == 0
+    out = capsys.readouterr().out
+    assert "HUB_VERSION=v0.2.1" in out
+    assert calls["url"] == "http://hub:8000"
+    assert calls["kwargs"]["tag"] == "v0.2.1"
+    assert calls["kwargs"]["course_id"] == "RAG"
+    assert calls["kwargs"]["announce"] is True
+    assert bare_git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/publish").startswith(
+        "refs/heads/publish/")
+
+
+def test_explicit_tag_and_no_announce_reach_hub(local_remote, monkeypatch):
+    repo, _ = local_remote
+    monkeypatch.setattr(publish_course, "validate_release", lambda worktree, root_rel: None)
+    (repo / "course" / "outline.txt").write_text("改过了\n", encoding="utf-8")
+    calls = {}
+
+    class FakeHub:
+        def __init__(self, url):
+            pass
+
+        def publish_version(self, **kwargs):
+            calls.update(kwargs)
+            return {"latest_tag": kwargs["tag"]}
+
+    monkeypatch.setattr(publish_course, "Hub", FakeHub)
+    assert publish_course.publish(repo, repo=repo, yes=True, hub_url="http://hub:8000",
+                                  publish_version=True, tag="v9.9.9",
+                                  migration_required=True, announce=False) == 0
+    assert calls["tag"] == "v9.9.9"
+    assert calls["migration_required"] is True
+    assert calls["announce"] is False
+
+
+def test_hub_failure_does_not_roll_back_publish(local_remote, monkeypatch, capsys):
+    repo, remote = local_remote
+    monkeypatch.setattr(publish_course, "validate_release", lambda worktree, root_rel: None)
+    (repo / "course" / "outline.txt").write_text("已推上去的内容\n", encoding="utf-8")
+
+    class DownHub:
+        def __init__(self, url):
+            pass
+
+        def publish_version(self, **kwargs):
+            raise publish_course.HubError(0, "中枢不可达：connection refused")
+
+    monkeypatch.setattr(publish_course, "Hub", DownHub)
+    assert publish_course.publish(repo, repo=repo, yes=True, hub_url="http://hub:8000",
+                                  publish_version=True) == 0
+    captured = capsys.readouterr()
+    assert "中枢版本登记失败" in captured.err
+    assert bare_git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/publish")
+
+
+def test_publish_version_without_hub_is_skipped(local_remote, monkeypatch, capsys):
+    repo, _ = local_remote
+    monkeypatch.setattr(publish_course, "validate_release", lambda worktree, root_rel: None)
+    (repo / "course" / "outline.txt").write_text("仍然发布\n", encoding="utf-8")
+    assert publish_course.publish(repo, repo=repo, yes=True, publish_version=True) == 0
+    assert "没有 --hub" in capsys.readouterr().err

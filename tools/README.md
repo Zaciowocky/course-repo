@@ -15,7 +15,8 @@
 | `watch_sources.py` | 来源监测（手动触发）：检查动态来源是否有新版本，输出候选更新清单；只提建议不改课程 |
 | `weekly_report_demo.py` | 班级周报样例生成器：模拟数据灌入 course-mcp 后调 get_class_view，渲染周报 Markdown 并映射到课件页面 |
 | （后续）`build.py` | 由 materials/ 生成可分发课程包 |
-| `publish_course.py` | 教师审核后在隔离 worktree 校验单门课程，提交并 push 独立发布分支，返回 PR 链接 |
+| `publish_course.py` | 教师审核后在隔离 worktree 校验单门课程，提交并 push 独立发布分支，返回 PR 链接；可选登记中枢版本 |
+| `hub_client.py` | 课程中枢教师端客户端（花名册、班级视图、求助回复、版本发布），只用标准库 |
 
 ## 课程审核发布
 
@@ -23,10 +24,13 @@
 python tools/publish_course.py --root .                 # 只展示主课程发布计划，不动 Git
 python tools/publish_course.py --root . --yes           # 校验、commit、push 主课程
 python tools/publish_course.py --root courses/demo --yes # 只发布 courses/demo
+python tools/publish_course.py --root . --yes --hub http://127.0.0.1:8000 \
+  --publish-version --tag v0.2.1                        # push 后登记中枢版本
 ```
 
 发布只复制所选课程，排除 `_history`；不会夹带当前工作区的其他改动或直接推 main。
-成功输出 `PR_URL=<预填 compare URL>`。测试使用本地 bare 远程，不访问 GitHub。
+成功输出 `PR_URL=<预填 compare URL>`；登记中枢成功时再输出 `HUB_VERSION=<tag>`。
+中枢不可达只告警，不回滚已完成的 Git 发布。测试使用本地 bare 远程，不访问 GitHub。
 
 ## 开新课：完整总库 → 课程子集
 
