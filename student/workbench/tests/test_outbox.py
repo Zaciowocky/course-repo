@@ -23,7 +23,7 @@ SID, NEW = "2026101", "MyPass2026"
 def course(tmp_path, monkeypatch):
     hub = CourseHub(tmp_path / "hub.db", monkeypatch)
     hub.initial = hub.roster(SID)[SID]
-    hub.svc.COURSE["latest_tag"] = f"v{COURSE.version}"     # 课程服务里写死的是 v0.1.0，课程已到 0.2.0（联调时再对）
+    hub.publish(f"v{COURSE.version}")     # 课程服务首版是 v0.1.0，课程已到 0.2.0；教师发布新版
     yield hub
     hub.close()
 
@@ -117,7 +117,8 @@ def test_resent_after_crash_is_deduplicated(client, course):
 
 
 def test_rejected_not_retried(client, course):
-    course.svc.COURSE["latest_tag"] = "v9.0.0"               # 课程已经更新：旧版本的报告服务不收
+    # 教师发布了要求迁移的新版：旧版本的报告服务不收
+    course.publish("v9.0.0", migration_required=True)
     state = confirm(client, preview(client)).json()
     assert state["pending"] == [] and state["rejected"][0]["note"].startswith("DATA-422-03")
     assert post(client, "report/flush").json()["last"]["rejected"] == 0
@@ -126,7 +127,7 @@ def test_rejected_not_retried(client, course):
 @pytest.mark.parametrize("trouble,code", [
     ("logout", "LOCAL-401-01"), ("consent", "LOCAL-409-02"), ("format", "LOCAL-409-04"), ("revoked", "AUTH-401-03"),
 ])
-def test_kept_until_fixed(client, course, trouble, code):
+def test_kept_until_fixed(client, course, monkeypatch, trouble, code):
     """断网时确认的报告在发件箱里；来网后遇到这些情况也留着，等学生处理。"""
     course.offline = True
     confirm(client, preview(client))
@@ -136,7 +137,7 @@ def test_kept_until_fixed(client, course, trouble, code):
     elif trouble == "consent":                                # 确认后又撤回了授权
         post(client, "account/tier", tier=None)
     elif trouble == "format":
-        course.svc.COURSE["report_schema_version"] = "report.v0.3"
+        monkeypatch.setattr(course.svc, "REPORT_SCHEMA_VERSION", "report.v0.3")
     else:
         course.http.post("/auth/revoke", headers={"Authorization": f"Bearer {client.app.state.account.token()}"})
     state = post(client, "report/flush").json()

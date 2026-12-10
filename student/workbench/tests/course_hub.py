@@ -43,5 +43,14 @@ class CourseHub:
         assert r.status_code == 200, r.text
         return {c["student_id"]: c["initial_password"] for c in r.json()["created"]}
 
+    def publish(self, tag, changelog="测试版本", migration_required=False):
+        """教师发布课程版本。#104 起版本存库，不再有可改的 COURSE 常量。"""
+        r = self.http.post("/admin/course/versions",
+                           headers={"Authorization": f"Bearer {self.token(*TEACHER)}"},
+                           json={"tag": tag, "changelog": changelog,
+                                 "migration_required": migration_required})
+        assert r.status_code == 200, r.text
+        return r.json()
+
     def close(self):
         self.svc.store.conn.close()

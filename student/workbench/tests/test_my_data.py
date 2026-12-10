@@ -21,7 +21,7 @@ SID, NEW = "2026101", "MyPass2026"
 def course(tmp_path, monkeypatch):
     hub = CourseHub(tmp_path / "hub.db", monkeypatch)
     hub.initial = hub.roster(SID)[SID]
-    hub.svc.COURSE["latest_tag"] = f"v{COURSE.version}"
+    hub.publish(f"v{COURSE.version}")
     yield hub
     hub.close()
 
