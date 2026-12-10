@@ -1,4 +1,5 @@
 """warm-up 课前诊断分流：按画像定摸哪些先修，学伴出诊断题，后端判分，按证据分流（几种模拟画像各走一遍）。"""
+import copy
 import json
 import pathlib
 import sys
@@ -113,6 +114,19 @@ def test_due_mistake_steers_probe(client):
     start(client)
     assert [b["context"]["kp_id"] for b in client.briefs] == ["KP-RAG-003", "KP-RAG-001", "KP-RAG-002"]   # 有到期错题的先考
     assert client.briefs[0]["write"]["misconception_option"] == "MIS-RAG-003-02"
+
+
+def test_core_prerequisites_first(client):
+    """先考必修知识点要用的先修：KP-RAG-004 只给选修的 KP-RAG-007 用，有到期错题也排在后面。"""
+    source = history(client, "KP-RAG-004", "incorrect", code="MIS-RAG-004-02", ts="2026-12-08T04:00:00.000Z")
+    client.learner.add_mistake(kp_id="KP-RAG-004", item={"activity_id": "ACT-S01-004"}, stem_snapshot="原题", judged_by="auto",
+                               misconception="MIS-RAG-004-02", source_event_id=source)
+    course = copy.deepcopy(COURSE)
+    assert [a["kp_id"] for a in wb.wu.plan(client.learner, course, "S02")[0]] == ["KP-RAG-001", "KP-RAG-002", "KP-RAG-003"]
+    course.kps["KP-RAG-007"]["core"], course.kps["KP-RAG-008"]["core"] = True, False            # 假如 007 必修、008 选修
+    asks = wb.wu.plan(client.learner, course, "S02")[0]
+    assert [a["kp_id"] for a in asks] == ["KP-RAG-004", "KP-RAG-002", "KP-RAG-001"]             # 必修要用的里有到期错题的先考；001、003 只剩选修用
+    assert asks[0]["code"] == "MIS-RAG-004-02"
 
 
 def test_first_session_has_no_prerequisite(client):

@@ -37,10 +37,16 @@ def check_probe(block, kp, code, avoid):
 
 def plan(learner, course, session_id):
     """这节课要摸的先修：本课节知识点的先修里不属于本课节的。
-    画像已确认有缺口的不考、直接补；已确认掌握且没有到期错题的不考；其余按“有到期错题 → 证据少”取前 3 个。
+    画像已确认有缺口的不考、直接补；已确认掌握且没有到期错题的不考；其余先考本课节必修知识点要用的（只给选修知识点用的排后面），
+    再按“有到期错题 → 证据少”取前 3 个。
     返回 (要出题的 [{kp_id, code, avoid}], 已确认有缺口的 [kp_id])。"""
     mine = sorted(k for k, kp in course.kps.items() if kp.get("session") == session_id)
-    pre = list(dict.fromkeys(p for k in mine for p in course.kps[k].get("prerequisites", []) if p in course.kps and p not in mine))
+    core = {}                                                                   # 先修 → 有没有必修知识点要用它
+    for k in mine:
+        for p in course.kps[k].get("prerequisites", []):
+            if p in course.kps and p not in mine:
+                core[p] = core.get(p, False) or bool(course.kps[k].get("core"))
+    pre = list(core)
     if not pre:
         return [], []
     states = {s["kp_id"]: s for s in learner.get_kp_state(kp_ids=pre)["items"]}
@@ -49,7 +55,7 @@ def plan(learner, course, session_id):
         due.setdefault(m["kp_id"], m)
     gaps = [k for k in pre if not states[k]["pending"] and states[k]["state"] == "gap"]
     ask = [k for k in pre if k not in gaps and (states[k]["pending"] or k in due)]
-    ask.sort(key=lambda k: (k not in due, states[k]["evidence_count"], k))
+    ask.sort(key=lambda k: (not core[k], k not in due, states[k]["evidence_count"], k))
     return [{"kp_id": k, "code": due[k]["misconception"] if k in due else None,
              "avoid": [due[k]["item_hash"]] if k in due and due[k]["item_hash"] else []} for k in ask[:MAX_ITEMS]], gaps
 
