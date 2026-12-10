@@ -641,6 +641,11 @@ class Learner:
                                    (self.now(), *params)).rowcount
             return con.execute(f"DELETE FROM {table} WHERE {where}", params).rowcount     # 删错题时问答里的关联置空（外键）
 
+    def open_corrections(self):
+        """还没结束的更正（“我其实会了”在等验证题）：{知识点 ID: {id, direction, created_at}}。"""
+        rows = self._rows("SELECT id, kp_id, direction, created_at FROM corrections WHERE status = 'pending' ORDER BY id")
+        return {r.pop("kp_id"): r for r in rows}
+
     def export_all(self):
         """导出本机全部学习数据：learner.db 每张表原样（JSON 列还原），学生自己下载保存。"""
         tables = [r["name"] for r in self._rows("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]

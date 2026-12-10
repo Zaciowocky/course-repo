@@ -14,6 +14,7 @@
 - 课程换了版本：开工作台时按迁移清单处理本机的补充（挂回 / 复核 / 停用）和画像（标待复核），见 rebind.py；
   学伴按新内容重写的补充写入后，同一节点同一种类待复核的旧补充停用
 - 课程同步在 sync.py：查新版本、下载，没有学到一半的课节才换（或学生确认），换完再绑定
+- 我的记录在 records.py：看画像和四个记忆库、改初问卷、删记忆、导出，发起更正（“会了”要做验证题）
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/（换版本时只用 git 切到老师发布的 tag），不执行课程包里的代码。
 """
@@ -50,6 +51,7 @@ import report as rp  # noqa: E402
 import account as acct  # noqa: E402
 import hub as hb  # noqa: E402
 import outbox as ob  # noqa: E402
+import records as rc  # noqa: E402
 import sync as sy  # noqa: E402
 
 PORT = 18090
@@ -318,6 +320,7 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
     app.state.events = events = Events(store, data_dir)
     app.state.reviews = reviews = rv.Reviews(data_dir)
     warmups = wu.Warmups(data_dir)
+    records = rc.Records(data_dir)
     app.state.account = account = acct.Account(data_dir, hub) if hub else None
     app.state.outbox = outbox = ob.Outbox(data_dir, store, account, events.open)
     app.state.sync = sync = sy.Sync(store, events, data_dir, account)
@@ -461,6 +464,51 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
     @app.post("/api/warmup/{session_id}/skip")
     async def warmup_skip(session_id: str):
         return await with_learner(warmups.skip, session_id)
+
+    @app.get("/api/me")
+    async def my_records():
+        return await with_learner(records.view)
+
+    @app.post("/api/me/profile")
+    async def my_profile(request: Request):
+        body = await json_body(request)
+        if not body or set(body) - set(rc.BASIC):
+            raise HTTPException(422, f"只能改 {'、'.join(rc.BASIC)}")
+        return await with_learner(records.set_profile, body)
+
+    @app.post("/api/me/forget")
+    async def my_forget(request: Request):
+        body = await json_body(request)
+        if set(body) - {"kind", "key", "raw_only"} or "kind" not in body or not isinstance(body.get("raw_only", False), bool):
+            raise HTTPException(422, "给 kind，可选 key（哪一条，不给 = 这一类全部）和 raw_only（只删原问题）")
+        return await with_learner(records.forget, body["kind"], body.get("key"), body.get("raw_only", False))
+
+    @app.get("/api/me/export")
+    async def my_export():
+        try:
+            out = await run_in_threadpool(lambda: events.open().export_all())
+        except LocalError as e:
+            return JSONResponse({"code": e.code, "message": e.message}, status_code=503)
+        name = f"learning-data-{out['exported_at'][:10]}.json"
+        return JSONResponse(out, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+    @app.post("/api/me/corrections")
+    async def my_correction(request: Request):
+        body = await json_body(request)
+        if set(body) - {"kp_id", "direction", "reason"} or not {"kp_id", "direction"} <= set(body):
+            raise HTTPException(422, "给 kp_id 和 direction（higher / lower），可选 reason")
+        return await with_learner(records.correct, tutor, body["kp_id"], body["direction"], body.get("reason"))
+
+    @app.post("/api/me/corrections/{kp_id}/probe")
+    async def my_correction_probe(kp_id: str):
+        return await with_learner(records.probe, tutor, kp_id)
+
+    @app.post("/api/me/corrections/{kp_id}/answer")
+    async def my_correction_answer(kp_id: str, request: Request):
+        body = await json_body(request)
+        if set(body) != {"item_hash", "option"}:
+            raise HTTPException(422, "只能给 item_hash 和 option")
+        return await with_learner(records.answer, kp_id, body["item_hash"], body["option"])
 
     async def on_hub(name, *args):
         """调账号的 name 方法（会连课程服务）：没配置 503，连不上 503，服务回的 4xx 原样转给页面（带错误码），本地检查没过 422。"""
