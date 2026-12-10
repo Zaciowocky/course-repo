@@ -26,6 +26,7 @@ from simulate import report  # noqa: E402
 SERVICE = wb.REPO / "services" / "course-mcp"
 COURSE = wb.co.Course(wb.REPO)
 TAG, NEW = f"v{COURSE.version}", "LinkPass2026"
+NEXT = "v{}.{}.{}".format(*COURSE.version.split(".")[:2], int(COURSE.version.split(".")[2]) + 1)
 SECRET = "我其实不太懂为什么要先检索"                     # 学生问题的原话：只进本机问答记忆
 WRITE = {"X-Workbench": "1"}
 S01 = [p for p in COURSE.pages if p.startswith("PG-S01")]
@@ -89,13 +90,22 @@ class Student:
         return draft, self.post(f"report/{session}/confirm", report_id=view["report_id"])
 
 
+def align(svc, teacher, token, tag, migration_required=False):
+    """把本进程里起的课程服务的当前版本设成 tag。#104 以前版本写死在 app.py 的 COURSE 常量里（联调记录里的发现 1），直接改；
+    #104 以后由教师发布（POST /admin/course/versions），只能往上发。两种都认，合不合 #104 都能跑。"""
+    if hasattr(svc, "COURSE"):
+        svc.COURSE["latest_tag"] = tag
+    else:
+        teacher.call("POST", "/admin/course/versions", token, {"tag": tag, "changelog": "联调", "migration_required": migration_required})
+
+
 def scenarios(rows, tmp, hub_url=None):
     svc, line = (None, wb.hb._urllib) if hub_url else local_hub(tmp)
-    if svc:                       # 课程服务 app.py 里 latest_tag 写死 v0.1.0，课程已是 0.2.0（联调记录里的发现 1）：这里先对上
-        svc.COURSE["latest_tag"] = TAG
     base = hub_url or "http://hub.local"
     teacher = wb.hb.Hub(base, send=line)
     t = teacher.login(os.environ.get("COURSE_MCP_ADMIN_USER", "teacher"), os.environ.get("COURSE_MCP_ADMIN_PASSWORD", "Teacher@12345"))["token"]
+    if svc:                       # 课程服务的版本先对上课程包
+        align(svc, teacher, t, TAG)
     view = lambda: {k["kp_id"]: k for k in teacher.call("GET", f"/tools/get_class_view?course_id={COURSE.id}", t)["kp_stats"]}  # noqa: E731
     row = lambda item, who, expect, got: rows.append({"item": item, "who": who, "expect": expect, "got": got, "ok": expect == got})  # noqa: E731
     stamp = time.strftime("%m%d%H%M%S")
@@ -116,15 +126,6 @@ def scenarios(rows, tmp, hub_url=None):
         row("首次登录先改密", "全部 6 人", [[True] * 6, [False] * 6, "LOCAL-403-05", 1],
             [firsts, after, early["last"]["error"]["code"], late["last"]["sent"]])
         sent.append(draft)
-
-        if svc:                                                              # 版本对不上 → 拒收、进“没被接收”、不重发；对上后发出
-            svc.COURSE["latest_tag"] = "v0.1.0"
-            _, refused = students[4].send()
-            svc.COURSE["latest_tag"] = TAG
-            row("课程版本闸", students[4].sid, ["DATA-422-03", []],
-                [(refused["rejected"] or [{"note": "收了"}])[0]["note"][:11], students[4].post("report/flush")["pending"]])
-        else:
-            row("课程版本闸", "课程服务", TAG, teacher.call("GET", f"/tools/get_course_version?course_id={COURSE.id}", t)["latest_tag"])
 
         students[2].line.down = True                                        # 断网确认 → 待发；来网补报
         draft, offline = students[2].send()
@@ -159,6 +160,14 @@ def scenarios(rows, tmp, hub_url=None):
             dist.update({st: n - before.get(kp, {}).get("distribution", {}).get(st, 0) for st, n in cv[kp].get("distribution", {}).items()})
         row("班级视图", "教师", [[6] * 4, True, dict(counts)],
             [[cv[k]["students"] - before.get(k, {}).get("students", 0) for k in s01], cv["KP-RAG-005"]["suppressed"], {k: v for k, v in dist.items() if v}])
+
+        if svc:                 # 版本对不上 → 拒收、进“没被接收”、不重发。放在最后：#104 以后版本只能往上发，发了要迁移的新版，旧版上报一律拒收
+            align(svc, teacher, t, "v0.1.0") if hasattr(svc, "COURSE") else align(svc, teacher, t, NEXT, migration_required=True)
+            _, refused = students[4].send()
+            row("课程版本闸", students[4].sid, ["DATA-422-03", []],
+                [(refused["rejected"] or [{"note": "收了"}])[0]["note"][:11], students[4].post("report/flush")["pending"]])
+        else:
+            row("课程版本闸", "课程服务", TAG, teacher.call("GET", f"/tools/get_course_version?course_id={COURSE.id}", t)["latest_tag"])
 
         for s in students:
             s.post("account/delete-data", confirm=True)
