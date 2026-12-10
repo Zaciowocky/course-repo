@@ -33,7 +33,8 @@ jobs:
         with:
           python-version: "3.11"
       - name: 安装依赖
-        run: pip install pyyaml jsonschema pytest fastapi httpx pg8000
+        # python-multipart：教师端测试要发 multipart 表单；pypdf：PDF 提取测试要读教材
+        run: pip install pyyaml jsonschema pytest fastapi httpx pg8000 python-multipart pypdf
       - name: 运行测试
         run: pytest -q
 

@@ -25,7 +25,6 @@ import time
 import uuid
 from pathlib import Path
 
-import uvicorn
 import yaml
 from fastapi import FastAPI, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
@@ -789,6 +788,8 @@ async def on_error(request, exc):  # noqa: ARG001
 
 
 if __name__ == "__main__":
+    import uvicorn  # 只有真正启动服务才需要；导入模块做测试时不依赖它
+
     port = int(os.environ.get("TEACHER_UI_PORT", "8788"))
     print(f"教师端已启动：http://127.0.0.1:{port}")
     uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
