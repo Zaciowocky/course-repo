@@ -8,7 +8,7 @@ import report_link  # noqa: E402
 
 def test_report_progress_link():
     rows = report_link.run()
-    assert [r["item"] for r in rows] == ["首次登录先改密", "课程版本闸", "离线补报", "预览即所发", "两档", "只含统计字段",
-                                         "report_id 去重", "班级视图", "我的数据（清空）"]
+    assert [r["item"] for r in rows] == ["首次登录先改密", "离线补报", "预览即所发", "两档", "只含统计字段",
+                                         "report_id 去重", "班级视图", "课程版本闸", "我的数据（清空）"]
     failed = [r for r in rows if not r["ok"]]
     assert not failed, report_link.report(failed)
