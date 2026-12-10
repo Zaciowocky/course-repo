@@ -111,6 +111,7 @@ def test_courses_show_unassigned_and_sessions(client: TestClient):
     assert main["kps"] == 3
     assert main["unassigned"] == 1
     assert main["sessions"] == ["S01"]
+    assert main["id"] == "SUC" and main["version"] == "0.1.0"
     assert main["session_info"][0]["kps"] == ["KP-SUC-001", "KP-SUC-002"]
 
 
@@ -403,9 +404,10 @@ def test_publish_can_request_hub_version(client: TestClient, monkeypatch):
     monkeypatch.setattr(server, "HUB_URL", "http://hub:8000")
     monkeypatch.setattr(server, "HUB_COURSE_ID", "RAG")
     body = {"root": "main", "publish_version": True, "tag": "v0.9.0",
-            "migration_required": True, "announce": False}
+            "course_id": "RAG", "migration_required": True, "announce": False}
     assert client.post("/api/publish", json=body).json() == {"task": "job3"}
     argv = captured["argv"]
     assert "--publish-version" in argv and "--hub" in argv and "http://hub:8000" in argv
     assert "--tag" in argv and "v0.9.0" in argv
+    assert "--course-id" in argv and "RAG" in argv
     assert "--migration-required" in argv and "--no-announce" in argv

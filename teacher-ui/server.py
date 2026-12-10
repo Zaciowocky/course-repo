@@ -221,8 +221,10 @@ def list_courses():
         course_meta = sy.get("course", {})
         name = course_meta.get("title", slug) if isinstance(course_meta, dict) else str(course_meta or slug)
         version = course_meta.get("version", "0.1.0") if isinstance(course_meta, dict) else "0.1.0"
+        course_ident = course_meta.get("id", slug) if isinstance(course_meta, dict) else slug
         out.append({
-            "slug": slug, "name": name, "version": version, "kps": len(kps),
+            "slug": slug, "name": name, "version": version, "id": course_ident,
+            "kps": len(kps),
             "unassigned": sum(1 for kp in kps if not kp.get("session")),
             "sessions": [s.get("id") for s in sessions],
             "session_info": [{"id": s.get("id"), "title": s.get("title", ""),
@@ -722,6 +724,7 @@ class PublishBody(BaseModel):
     root: str
     publish_version: bool = False
     tag: str = ""
+    course_id: str = ""
     migration_required: bool = False
     announce: bool = True
 
@@ -737,7 +740,7 @@ def publish_course(body: PublishBody):
     argv = [tool("publish_course.py"), "--root", str(root), "--yes"]
     if body.publish_version:
         argv += ["--hub", HUB_URL, "--publish-version",
-                 "--course-id", HUB_COURSE_ID]
+                 "--course-id", body.course_id or HUB_COURSE_ID]
         if body.tag.strip():
             argv += ["--tag", body.tag.strip()]
         if body.migration_required:

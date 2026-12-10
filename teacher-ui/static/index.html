@@ -533,22 +533,37 @@ async function refreshHubInfo() {
   }
   return HUB_INFO;
 }
+function suggestTag(version, latest) {
+  const base = 'v' + String(version || '0.1.0');
+  const cur = base.match(/^v(\d+)\.(\d+)\.(\d+)$/);
+  const top = String(latest || '').match(/^v(\d+)\.(\d+)\.(\d+)$/);
+  if (!cur || !top) return base;
+  const cmp = (a, b) => Number(a[1]) - Number(b[1]) || Number(a[2]) - Number(b[2])
+    || Number(a[3]) - Number(b[3]);
+  if (cmp(cur, top) > 0) return base;
+  return `v${top[1]}.${top[2]}.${Number(top[3]) + 1}`;
+}
 async function publishCourse(slug) {
   if (PUBLISHING) { alert('已有一门课程正在发布，请等当前任务结束。'); return; }
   const course = COURSES.find(c => c.slug === slug);
   PENDING_PUBLISH = course;
   await refreshHubInfo();
+  const courseId = course.id || course.slug;
+  const hubCourseOk = HUB_INFO.reachable && HUB_INFO.authenticated
+    && courseId === HUB_INFO.course_id;
   document.getElementById('publishBox').style.display = 'block';
   document.getElementById('publishTitle').textContent = course.name;
   document.getElementById('publishResult').innerHTML = '';
   document.getElementById('publishLog').innerHTML = '';
   document.getElementById('publishSetup').style.display = 'block';
-  document.getElementById('pubTag').value = 'v' + (course.version || '0.1.0');
-  document.getElementById('pubHub').checked = HUB_INFO.reachable && HUB_INFO.authenticated;
-  document.getElementById('pubHub').disabled = !HUB_INFO.reachable;
-  document.getElementById('pubHint').textContent = HUB_INFO.reachable
-    ? `中枢 ${HUB_INFO.url}（当前最新 ${HUB_INFO.latest_tag || '未知'}）；登记失败不会回滚 Git 发布。`
-    : `中枢未连接（${HUB_INFO.url || '未配置'}）：只发布 Git 分支。`;
+  document.getElementById('pubTag').value = suggestTag(course.version, HUB_INFO.latest_tag);
+  document.getElementById('pubHub').checked = hubCourseOk;
+  document.getElementById('pubHub').disabled = !hubCourseOk;
+  document.getElementById('pubHint').textContent = !HUB_INFO.reachable
+    ? `中枢未连接（${HUB_INFO.url || '未配置'}）：只发布 Git 分支。`
+    : !hubCourseOk
+      ? `该课程（${courseId}）不属于中枢课程 ${HUB_INFO.course_id}：只发布 Git 分支。`
+      : `中枢 ${HUB_INFO.url}（当前最新 ${HUB_INFO.latest_tag || '未知'}）；登记失败不会回滚 Git 发布。`;
 }
 function cancelPublish() {
   PENDING_PUBLISH = null;
@@ -573,6 +588,7 @@ async function doPublish() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         root: course.slug, publish_version: publishVersion, tag,
+        course_id: course.id || '',
         migration_required: document.getElementById('pubMigration').checked,
         announce: document.getElementById('pubAnnounce').checked,
       }) }));
