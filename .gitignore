@@ -30,3 +30,5 @@ teacher-ui/uploads/
 
 # 测试缓存
 .pytest_cache/
+teacher-ui/tasks.json
+demo/.data/

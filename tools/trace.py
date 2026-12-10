@@ -53,7 +53,7 @@ def build(kp_id):
         "knowledge_point": {
             "id": kp.get("id"),
             "title": kp.get("title"),
-            "session": kp.get("session"),
+            "session": kp.get("session") or "待分配",
             "difficulty": kp.get("difficulty"),
             "core": kp.get("core", False),
             "prerequisites": kp.get("prerequisites", []),

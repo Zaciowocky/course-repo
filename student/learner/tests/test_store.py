@@ -155,6 +155,20 @@ def test_failure_rolls_back_everything(db, monkeypatch):
     assert db.record_event(event())["counted_as_evidence"]
 
 
+def test_lesson_state(db):
+    enter = dict(op="page_enter", result=..., item_kind=..., hint_level=..., activity_id=...)
+    db.record_event(event(**enter, ts="2026-12-02T12:00:00Z"))
+    db.record_event(event(ts="2026-12-02T12:10:00Z"))
+    db.record_event(event(ts="2026-12-02T12:11:00Z", done=True))
+    db.record_event(event(ts="2026-12-02T12:12:00Z"))
+    db.record_event(event(**{**enter, "page_id": "PG-S01-001"}, ts="2026-12-02T11:00:00Z"))    # 补发的旧翻页
+    lesson, = rows(db, "SELECT * FROM lesson_state")
+    assert (lesson["current_page_id"], lesson["current_activity_id"], lesson["pinned_version"]) == ("PG-S01-003", "ACT-S01-003", "v0.2.0")
+    assert json.loads(lesson["activity_status"]) == {"ACT-S01-003": "done"} and lesson["updated_at"] == "2026-12-02T12:12:00.000Z"
+    db.record_event(event(session_id=..., kp_id="KP-RAG-001"))
+    assert len(rows(db, "SELECT * FROM lesson_state")) == 1
+
+
 def test_prereq_gaps_follow_the_prerequisite(db):
     db.record_event(event())
     for _ in range(3):

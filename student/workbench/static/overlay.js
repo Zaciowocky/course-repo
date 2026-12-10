@@ -91,7 +91,7 @@
 
     reveal: (b, tags) => h("details", {}, h("summary", { text: b.summary }), restricted(b.html, tags)),
 
-    choice: (b, tags) => {
+    choice: (b, tags, ov) => {
       // 显示顺序由题目指纹决定：每次一样，但正确答案不会总排第一
       const seed = parseInt(b.item_hash.slice(0, 8), 16);
       const order = b.options.map((_, i) => i);
@@ -115,6 +115,8 @@
         fb.className = option.correct ? "fb ok" : "fb bad";
         fb.textContent = (option.correct ? "✓ " : "✗ ") + (option.feedback || (option.correct ? "答对了" : "再想想"));
         radios.forEach((r) => { r.disabled = true; });
+        // 交给 events.js 记作答：只说哪份补充、哪道题、选了第几个，对错由后端按补充判
+        document.dispatchEvent(new CustomEvent("wb:answer", { detail: { overlay_id: ov.id, item_hash: b.item_hash, option: Number(picked.value) } }));
         submit.remove();
         form.append(h("details", {}, h("summary", { text: "看解析" }), restricted(b.explanation, tags)));
       });
@@ -133,7 +135,7 @@
       h("div", { class: "top" }, h("span", { class: "tag", text: `学伴补充 · ${KIND[ov.kind] || "补充"}` }), h("h3", { text: ov.title })),
       h("p", { class: "why", text: `为什么给你看：${REASON[ov.trigger.reason] || "和你最近的学习有关"}` }),
       ...ov.blocks.filter((b) => BLOCKS[b.type]).map((b) => {
-        const el = BLOCKS[b.type](b, tags);
+        const el = BLOCKS[b.type](b, tags, ov);
         el.classList.add("block");
         return el;
       }),

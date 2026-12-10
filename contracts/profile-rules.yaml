@@ -61,7 +61,15 @@ states:
   pending_when:
     few_evidence: evidence_count < min_evidence
     correction: 学生发起更正、验证题还没做完
-    kp_changed: 迁移清单把该知识点标为 review（跨版本再绑定待复核）
+    kp_changed: 课程改版后该知识点要复核（跨版本再绑定待复核，细则见下）
+  # kp_changed 的细则（工作台启动时对照迁移清单，接清单的办法同 overlay-rules.yaml rebind_scope.chain）：
+  #   对照哪些行：kp_state.course_version 不是当前版本的
+  #   标：清单 kps 里有它且处理是 review 或 disable；没写到它、或清单链断了，就看 kp_rev 变没变（变了就标）；
+  #       处理是 keep 且清单一份不缺的不标
+  #   对照过的行（标不标都算）course_version、kp_rev 改为当前值，updated_by = migration；标的行档位保持改版前的；
+  #       证据表不写（evidence 要求有作答事件或更正，改版两样都没有）
+  #   解除：在新版本（version = kp_state.course_version）上有一次有效作答，之后照常判档；改版前的作答照样计入
+  #   不标：知识点已不存在或 retired；画像里还没有这一行（没学过）
 
 # ---------- 误区（任务书 4.3） ----------
 misconceptions:

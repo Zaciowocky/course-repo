@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的记录 · 学生工作台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/wb/index.css">
+</head>
+<body>
+<header><h1>我的记录</h1><nav><a href="/">← 课程目录</a></nav></header>
+<main>
+<p class="meta" id="summary" aria-live="polite">正在取记录……</p>
+<section>
+  <h2>关于我（初问卷）</h2>
+  <p class="meta">学伴按这几项决定讲多深、先用哪种讲法。只存在这台电脑上，随时可以改。</p>
+  <form class="form" id="profile"></form>
+</section>
+<section>
+  <h2>学伴对我的判断</h2>
+  <p class="meta">每个知识点学到哪一档，是按你做题的情况算的。觉得不对可以更正：说“其实没懂”马上照改（掌握度压到一半以下）；说“其实会了”要先做一道验证题，做对了算进判断，做错不改。</p>
+  <ul class="reviews" id="kps"></ul>
+</section>
+<section>
+  <h2>学伴记住的事</h2>
+  <p class="meta">学伴靠这几类记录接着上次教你。可以一条条删，也可以整类删；删了找不回。</p>
+  <div id="memories"></div>
+</section>
+<section>
+  <h2>导出</h2>
+  <p class="meta">把本机所有学习数据存成一个 JSON 文件。另外每次有改动，数据目录里的 profile.json 会更新成最新的画像。</p>
+  <p><a href="/api/me/export" download>导出全部数据 →</a></p>
+</section>
+</main>
+<script src="/wb/me.js"></script>
+</body>
+</html>

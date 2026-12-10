@@ -114,3 +114,35 @@ def test_generate_all_done_is_noop(course_root: Path, monkeypatch, capsys):
     rc = new_course.cmd_generate(_args(root=course_root, session="S02", kp="KP-DEMO-404"))
     assert rc == 1  # 不属于该节
     assert "不属于课节" in capsys.readouterr().err
+
+
+def test_prepare_uses_full_extractor_without_quantity_limits(monkeypatch):
+    calls = []
+    monkeypatch.setattr(new_course, "run_tool", lambda script, argv, what: calls.append((script, argv)))
+    rc = new_course.main([
+        "prepare", "--source", "教材.pdf", "--course-name", "新课",
+        "--kp-prefix", "NEW", "--task", "TASK-2099-001", "--dry-run",
+    ])
+    assert rc == 0
+    script, argv = calls[0]
+    assert script == "extract_knowledge_full.py"
+    assert argv[0] == "教材.pdf"
+    assert "--kp-min" not in argv and "--kp-max" not in argv
+    assert "--dry-run" in argv
+
+
+def test_outline_passes_audience_and_session_constraints(tmp_path: Path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(new_course, "run_tool", lambda script, argv, what: calls.append((script, argv)))
+    task = tmp_path / "task"
+    rc = new_course.main([
+        "outline", "--root", str(tmp_path), "--task-dir", str(task),
+        "--audience", "大一零基础学生", "--sessions", "10", "--target-kps", "30",
+        "--dry-run",
+    ])
+    assert rc == 0
+    script, argv = calls[0]
+    assert script == "generate_outline.py"
+    assert argv[argv.index("--audience") + 1] == "大一零基础学生"
+    assert argv[argv.index("--sessions") + 1] == "10"
+    assert argv[argv.index("--target-kps") + 1] == "30"

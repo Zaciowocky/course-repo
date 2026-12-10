@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "迁移清单 materials/migrations/<to>.yaml",
+  "description": "课程每发一个新版本附一份，写明这一版改动了哪些已有的页面、节点、知识点，学生本机已有的补充怎么处理（任务书 4.1 发布后附 CHANGELOG 与迁移清单、4.5 变更四类型与 overlay_action）。纯新增（加页、加节点、加知识点）不影响已有补充，不用写。学生端怎么按它再绑定见 overlay-rules.yaml 的 rebind 一节，画像怎么处理见 profile-rules.yaml 的 pending_when.kp_changed。",
+  "version": "0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "course_id", "from", "to", "changes"],
+  "properties": {
+    "version": {"const": "migrations.v0.1"},
+    "course_id": {"type": "string", "pattern": "^[A-Z]{3,4}$"},
+    "from": {"$ref": "#/definitions/semver", "description": "上一个发布版本。写法同 syllabus.yaml 的 course.version，tag 是前面加 v。"},
+    "to": {"$ref": "#/definitions/semver", "description": "这一版，等于发布后 syllabus.yaml 的 course.version；文件名就是它。"},
+    "changes": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/change"},
+      "description": "每处改动一条。可以为空：这一版只有纯新增，已有补充全部照常挂回。"
+    }
+  },
+  "definitions": {
+    "semver": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "page": {"type": "string", "pattern": "^PG-S[0-9]{2}-[0-9]{3}$"},
+    "node": {"type": "string", "pattern": "^NODE-S[0-9]{2}-[0-9]{3}$"},
+    "kp": {"type": "string", "pattern": "^KP-[A-Z]{3,4}-[0-9]{3}$"},
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "overlay_action", "note"],
+      "properties": {
+        "type": {
+          "enum": ["layout", "restructure", "conclusion", "kp_change"],
+          "description": "layout 排版变化（样式、顺序、措辞微调，说法不变）；restructure 节点调整（拆页、并页、挪节点、删节点）；conclusion 结论修订（说法、例子、结论改了）；kp_change 知识点替换（目标改了，或停用旧知识点换新的）。"
+        },
+        "overlay_action": {
+          "enum": ["keep", "review", "disable"],
+          "description": "命中的补充怎么处理：keep 挂回（改动不影响补充，指纹变了也挂回）；review 复核（先不展示，学伴按新内容重写）；disable 停用。常见搭配：layout→keep，restructure 挪节点→keep、删节点→disable，conclusion→review，kp_change→review 或 disable。"
+        },
+        "pages": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/definitions/page"}, "description": "改动的页面：挂在这些页上的补充都算命中。"},
+        "nodes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/definitions/node"}, "description": "改动的节点：挂在这些节点后面的补充算命中。"},
+        "kps": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/definitions/kp"}, "description": "改动的知识点：讲这些知识点的补充算命中（补先修的补充看它讲的先修知识点）；处理不是 keep 时学生画像里这些知识点标待复核。"},
+        "moves": {
+          "type": "array", "minItems": 1,
+          "description": "只用于 restructure：节点挪到了别的页，挂在它后面的补充跟着挂过去。",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["node", "to_page"],
+            "properties": {"node": {"$ref": "#/definitions/node"}, "to_page": {"$ref": "#/definitions/page"}}
+          }
+        },
+        "note": {"type": "string", "minLength": 1, "maxLength": 200, "description": "改了什么，一句话，与 CHANGELOG 对应。"}
+      },
+      "anyOf": [{"required": ["pages"]}, {"required": ["nodes"]}, {"required": ["kps"]}, {"required": ["moves"]}],
+      "if": {"properties": {"type": {"const": "restructure"}}},
+      "else": {"not": {"required": ["moves"]}}
+    }
+  }
+}

@@ -8,7 +8,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; background: #f0f4fb; color: #1e293b; }
   header { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; padding: 18px 28px;
-           display: flex; align-items: baseline; gap: 16px; }
+           display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
   header h1 { font-size: 20px; }
   header span { font-size: 13px; opacity: .85; }
   nav { display: flex; gap: 8px; padding: 14px 28px 0; }
@@ -19,50 +19,88 @@
   section.tab { display: none; background: #fff; border-radius: 0 12px 12px 12px; padding: 24px; min-height: 60vh; }
   section.tab.active { display: block; }
   h2 { font-size: 17px; margin-bottom: 14px; }
+  h3 { font-size: 15px; margin: 14px 0 8px; }
+  h4 { font-size: 14px; margin: 10px 0 6px; }
   .card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+  .card.tight { padding: 10px 14px; }
   .muted { color: #64748b; font-size: 13px; }
   .btn { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 9px 18px;
          font-size: 14px; cursor: pointer; }
   .btn:disabled { background: #94a3b8; cursor: not-allowed; }
   .btn.ghost { background: #e2e8f0; color: #334155; }
   .btn.danger { background: #dc2626; }
-  input[type=text], input[type=file] { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
-         font-size: 14px; width: 100%; }
+  .btn.sm { padding: 4px 12px; font-size: 12px; }
+  input[type=text], input[type=number], select, input[type=file] { padding: 8px 10px; border: 1px solid #cbd5e1;
+         border-radius: 8px; font-size: 14px; width: 100%; background: #fff; }
+  select.mini, input.mini { width: auto; padding: 4px 8px; font-size: 13px; }
   textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
              font-size: 13px; font-family: inherit; }
   label { font-size: 13px; color: #475569; display: block; margin: 10px 0 4px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 14px; }
   .log { background: #0f172a; color: #a5f3fc; font-family: Consolas, monospace; font-size: 12px;
          border-radius: 10px; padding: 14px; white-space: pre-wrap; max-height: 320px; overflow: auto; margin-top: 12px; }
   .kp { border: 1px solid #e2e8f0; border-left: 4px solid #2563eb; border-radius: 10px;
-        padding: 14px 16px; margin-bottom: 12px; }
+        padding: 12px 14px; margin-bottom: 10px; }
   .kp.rejected { opacity: .45; border-left-color: #dc2626; }
   .kp h3 { font-size: 15px; margin-bottom: 6px; }
-  .kp .code { font-size: 12px; color: #2563eb; font-weight: 600; }
+  .kp .code { font-size: 12px; color: #2563eb; font-weight: 600; font-family: Consolas, monospace; }
   .tag { display: inline-block; background: #eff6ff; color: #2563eb; border-radius: 6px;
-         font-size: 12px; padding: 2px 8px; margin: 2px 4px 2px 0; }
+         font-size: 12px; padding: 2px 8px; margin: 2px 4px 2px 0; cursor: pointer; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; background: #f1f5f9; color: #334155;
+          border-radius: 999px; font-size: 12px; padding: 2px 8px; margin: 2px 4px 2px 0; }
+  .chip a { color: #dc2626; text-decoration: none; font-weight: 700; }
   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .row.space { justify-content: space-between; }
+  .stack { display: flex; flex-direction: column; gap: 2px; }
   iframe { width: 100%; height: 70vh; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
-  .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+  .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
   .pill.ok { background: #dcfce7; color: #15803d; }
   .pill.warn { background: #fef9c3; color: #a16207; }
   .pill.err { background: #fee2e2; color: #b91c1c; }
+  .pill.info { background: #e0e7ff; color: #4338ca; }
   .step { display: none; }
   .step.active { display: block; }
-  .breadcrumbs { font-size: 13px; color: #64748b; margin-bottom: 16px; }
+  .breadcrumbs { font-size: 13px; color: #64748b; margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
   .breadcrumbs b { color: #2563eb; }
+  .breadcrumbs .bc { padding: 2px 8px; border-radius: 6px; }
+  .breadcrumbs .bc.cur { background: #eff6ff; color: #2563eb; font-weight: 600; }
+  table.md { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  table.md th, table.md td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.md th { background: #f8fafc; }
+  table.md tr:nth-child(even) td { background: #fbfdff; }
+  .mdwrap { max-height: 420px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; }
+  .mdwrap h1 { font-size: 16px; margin: 8px 0; }
+  .mdwrap h2 { font-size: 15px; margin: 10px 0 6px; }
+  .mdwrap h3 { font-size: 14px; margin: 8px 0 4px; }
+  .mdwrap p, .mdwrap li { font-size: 13px; line-height: 1.6; }
+  .mdwrap ul { padding-left: 20px; margin: 4px 0; }
+  details summary { cursor: pointer; font-size: 13px; color: #2563eb; margin: 6px 0; }
+  /* 任务中心：右下角常驻，刷新页面后自动恢复 */
+  #taskCenter { position: fixed; right: 18px; bottom: 18px; width: 340px; z-index: 50;
+                background: #fff; border: 1px solid #cbd5e1; border-radius: 12px;
+                box-shadow: 0 8px 30px rgba(15,23,42,.18); overflow: hidden; }
+  #taskCenter .tc-head { background: #1e293b; color: #fff; padding: 10px 14px; font-size: 13px;
+                cursor: pointer; display: flex; justify-content: space-between; }
+  #taskCenter .tc-body { max-height: 300px; overflow: auto; display: none; }
+  #taskCenter.open .tc-body { display: block; }
+  .tc-item { padding: 10px 14px; border-top: 1px solid #e2e8f0; font-size: 13px; }
+  .tc-item .row { justify-content: space-between; }
+  .tc-item pre { background: #0f172a; color: #a5f3fc; font-size: 11px; padding: 8px;
+                border-radius: 8px; margin-top: 8px; max-height: 180px; overflow: auto; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 <header>
   <h1>课程流水线 · 教师端</h1>
-  <span>教材进，课件出；你只在两道红线处点头。</span>
+  <span>教材进，课件出；你只在两道红线处点头：知识点、课程大纲。</span>
 </header>
 
 <nav>
   <button class="active" onclick="showTab(0)">📚 课程总览</button>
-  <button onclick="showTab(1)">🌱 开新课</button>
-  <button onclick="showTab(2)">🛠 生成课件</button>
+  <button onclick="showTab(1)">🌱 开新课（①—④）</button>
+  <button onclick="showTab(2)">🛠 生成材料（⑤）</button>
+  <button onclick="showTab(3)">🏫 班级</button>
 </nav>
 
 <main>
@@ -70,88 +108,350 @@
 <section class="tab active" id="tab0">
   <h2>课程总览</h2>
   <div id="courseList" class="muted">加载中……</div>
+  <div id="publishBox" style="display:none" class="card">
+    <h2>审核与发布 <span class="muted" id="publishTitle"></span></h2>
+    <div class="muted">只发布这门课程；自动校验后推送独立分支，不会直接改 main，也不会夹带其他本地改动。</div>
+    <div id="publishSetup" style="display:none;margin-top:12px">
+      <div class="row">
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="pubHub" style="width:auto"> 同时登记到中枢版本</label>
+        <span style="font-size:13px">版本号</span><input type="text" id="pubTag" class="mini" style="width:110px">
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="pubMigration" style="width:auto"> 要求迁移</label>
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="pubAnnounce" checked style="width:auto"> 发公告</label>
+      </div>
+      <div class="muted" id="pubHint" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" onclick="doPublish()">✅ 确认发布</button>
+        <button class="btn ghost" onclick="cancelPublish()">取消</button>
+      </div>
+    </div>
+    <div id="publishLog"></div>
+    <div id="publishResult" style="margin-top:10px"></div>
+  </div>
   <div id="previewBox" style="display:none">
     <h2 style="margin-top:18px">页面预览 <span class="muted" id="previewTitle"></span></h2>
+    <div class="row" style="margin:8px 0">
+      <button class="btn ghost" id="reviseBtn" onclick="showRevise()">✏️ 修订此页（约 1.5 万 token，先备份后覆盖）</button>
+    </div>
+    <div id="reviseBox" style="display:none" class="card">
+      <label>修改意见（说清楚要改什么，其余部分 AI 会保持原样）</label>
+      <textarea id="reviseNote" rows="3" placeholder="如：概念部分再加一个商业领域的例子；语言再口语化一点"></textarea>
+      <div style="margin-top:10px"><button class="btn" onclick="doRevise()">确认修订</button></div>
+    </div>
+    <div id="reviseLog"></div>
     <iframe id="previewFrame"></iframe>
   </div>
 </section>
 
 <!-- ============ 开新课 ============ -->
 <section class="tab" id="tab1">
-  <div class="breadcrumbs">① 上传教材提取 → ② 审阅知识点（红线）→ ③ 签发入库</div>
+  <div class="breadcrumbs">
+    <span class="bc" data-bc="1">① 分批与提取</span>
+    <span class="bc" data-bc="2">② 知识点审核（红线）</span>
+    <span class="bc" data-bc="3">③ 签发入库</span>
+    <span class="bc" data-bc="4">④ 大纲审核（红线）</span>
+    <span class="bc" data-bc="5">⑤ 生成材料</span>
+  </div>
 
+  <!-- 步骤 1 -->
   <div class="step active" id="step1">
-    <h2>① 上传教材（带页码的思维导图 HTML）</h2>
+    <h2>① 上传教材（PDF 或带页码的思维导图 HTML）</h2>
     <div class="card">
-      <label>思维导图文件</label><input type="file" id="mmFile" accept=".html,.htm">
-      <div class="grid2">
+      <label>教材文件</label><input type="file" id="mmFile" accept=".pdf,.html,.htm">
+      <div class="muted" style="margin-top:6px">PDF 优先读取一级书签目录；没有书签时按页段分批。先分批报价，确认后才调模型。</div>
+      <div class="grid4">
         <div><label>课程名（暂称）</label><input type="text" id="courseName" placeholder="如：成功定律"></div>
         <div><label>知识点前缀（2—4 个大写字母）</label><input type="text" id="kpPrefix" placeholder="如：SUC"></div>
+        <div><label>每批字符上限</label><input type="number" id="maxChars" value="18000" min="2000" step="1000"></div>
+        <div style="align-self:end"><button class="btn" id="estimateBtn" onclick="doEstimate()">📐 分批并估算</button></div>
       </div>
-      <div style="margin-top:14px"><button class="btn" onclick="doPrepare()">开始提取（约 1 分钟，调一次模型）</button></div>
+      <div class="muted" style="margin-top:8px">分批与估算不调用模型、不产生费用。</div>
     </div>
+    <div id="estimateBox"></div>
+    <div id="extractLog"></div>
     <div id="candidateList"></div>
   </div>
 
+  <!-- 步骤 2 -->
   <div class="step" id="step2">
-    <div class="row" style="justify-content:space-between">
-      <h2>② 审阅候选知识点 <span class="pill warn">人工红线：AI 不会替你决定</span></h2>
-      <button class="btn ghost" onclick="backToUpload()">← 返回上传新教材</button>
+    <div class="row space">
+      <h2>② 审阅完整知识点 <span class="pill warn">红线 1：AI 不会替你签发</span></h2>
+      <button class="btn ghost" onclick="showStep(1)">← 返回批次列表</button>
     </div>
-    <div id="kpList"></div>
-    <div class="row" style="margin-top:10px">
-      <button class="btn ghost" onclick="saveDraft()">💾 保存修改</button>
-      <span class="muted">点"驳回"的条目保存时会从草稿里移除；文字可直接改。</span>
+    <div class="muted" id="reviewTaskLabel" style="margin-bottom:10px"></div>
+    <div class="card tight">
+      <div class="row" style="margin-bottom:6px">
+        <b>来源覆盖表</b><span class="muted">用于发现漏章、空批次和疑似重复；不等于自动证明 100% 完整。</span>
+      </div>
+      <div id="coverageBox"></div>
+      <div id="dupBox"></div>
+      <details id="reviewCardDetails"><summary>查看审阅卡全文</summary><div id="reviewCardBox"></div></details>
+    </div>
+
+    <div class="card">
+      <div class="row space">
+        <b>逐条审阅并修改</b>
+        <span class="muted" id="kpCount"></span>
+      </div>
+      <div class="row" style="margin:8px 0">
+        <input type="text" id="kpSearch" class="mini" style="width:260px" placeholder="搜索 ID / 标题 / 页码"
+               oninput="KP_LIMIT=120; renderKps()">
+        <select id="kpDiff" class="mini" onchange="KP_LIMIT=120; renderKps()">
+          <option value="">全部难度</option><option>入门</option><option>进阶</option><option>挑战</option>
+        </select>
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="kpHideRejected" checked
+               onchange="renderKps()" style="width:auto"> 隐藏已驳回</label>
+      </div>
+      <div id="kpList"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" onclick="saveDraft()">💾 保存修改</button>
+        <button class="btn" onclick="gotoStep3()">知识点确认完毕，进入签发 →</button>
+        <span class="muted">点"驳回"的条目保存时会从草稿里移除；文字可直接改。</span>
+      </div>
     </div>
   </div>
 
+  <!-- 步骤 3 -->
   <div class="step" id="step3">
-    <h2>③ 签发入库</h2>
+    <h2>③ 签发知识点入库 <span class="muted">（只入完整知识点，不排课）</span></h2>
     <div class="card">
       <div class="grid2">
-        <div><label>课程目录名（courses/ 下，小写字母连字符）</label><input type="text" id="rootSlug" placeholder="如：success-law"></div>
-        <div><label>课程 ID（同知识点前缀）</label><input type="text" id="courseId" placeholder="如：SUC"></div>
+        <div><label>课程目录名（courses/ 下，小写字母/数字/连字符）</label><input type="text" id="rootSlug" placeholder="如：success-law"></div>
+        <div><label>课程 ID（建议同知识点前缀）</label><input type="text" id="courseId" placeholder="如：SUC"></div>
         <div><label>正式课程名</label><input type="text" id="finalName" placeholder="如：成功的科学"></div>
         <div><label>教材名（登记为来源）</label><input type="text" id="srcTitle" placeholder="如：巴拉巴西成功定律"></div>
+        <div><label>出版方（可留空）</label><input type="text" id="srcPublisher" placeholder="如：教材"></div>
       </div>
-      <div style="margin-top:14px"><button class="btn" onclick="doApprove()">✅ 签发并入库</button></div>
+      <div style="margin-top:14px"><button class="btn" id="approveBtn" onclick="doApprove()">✅ 签发并入库</button></div>
+    </div>
+    <div id="approveLog"></div>
+
+    <div id="outlineParams" style="display:none">
+      <h2 style="margin-top:18px">按授课对象生成大纲候选</h2>
+      <div class="card">
+        <div class="grid2">
+          <div><label>授课对象</label><input type="text" id="audience" placeholder="如：大一零基础学生"></div>
+          <div><label>课程目标（分号分隔）</label><input type="text" id="objectives" value="完成本课程核心知识的理解、应用与迁移"></div>
+          <div><label>课节数</label><input type="number" id="sessionCount" value="6" min="1"></div>
+          <div><label>每课时长（分钟）</label><input type="number" id="minutes" value="45" min="10"></div>
+          <div><label>规划知识点数（软目标）</label><input type="number" id="targetKps" value="30" min="1"></div>
+        </div>
+        <div class="muted" style="margin-top:8px">知识点总数不设上限；约 30 条是课程规划软目标，不为凑数破坏先修关系。</div>
+        <div style="margin-top:12px"><button class="btn ghost" onclick="doOutlineEstimate()">📐 估算大纲（不调模型）</button></div>
+      </div>
+      <div id="outlineEstimateBox"></div>
+      <div id="outlineLog"></div>
     </div>
   </div>
-  <div id="newCourseLog"></div>
+
+  <!-- 步骤 4 -->
+  <div class="step" id="step4">
+    <div class="row space">
+      <h2>④ 审核课程大纲 <span class="pill warn">红线 2：模型不能自行签发</span></h2>
+      <button class="btn ghost" onclick="showStep(3)">← 返回上一步</button>
+    </div>
+    <div class="card tight">
+      <div class="row" style="margin-bottom:6px"><b>大纲审阅卡</b><span class="muted" id="outlineSummary"></span></div>
+      <div id="outlineReviewBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="row space"><b>调整大纲</b><span class="muted">可以改课节标题/目标/时长，也可以在课节与未选之间挪动知识点。</span></div>
+      <div class="grid2" style="margin-top:8px">
+        <div><label>课程名</label><input type="text" id="outlineCourseTitle" onchange="OUTLINE.draft.course=OUTLINE.draft.course||{}; OUTLINE.draft.course.title=this.value"></div>
+        <div><label>授课对象</label><input type="text" id="outlineAudience" onchange="OUTLINE.request.audience=this.value"></div>
+      </div>
+      <label>课程目标（分号分隔）</label>
+      <input type="text" id="outlineObjectives" onchange="OUTLINE.request.objectives=this.value">
+      <div id="outlineEditor" style="margin-top:12px"></div>
+      <div class="card tight" style="background:#f8fafc;margin-top:10px">
+        <b>未选知识点（保留在总库，可供拓展或其他课程使用）</b>
+        <div id="outlineUnassigned" class="row" style="margin-top:6px"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost" onclick="saveOutline()">💾 保存调整</button>
+        <button class="btn ghost" onclick="doOutlineCheck()">🔍 签发前自检</button>
+        <button class="btn" id="approveOutlineBtn" onclick="doApproveOutline()">✅ 签发大纲</button>
+      </div>
+    </div>
+    <div id="outlineCheckBox"></div>
+    <div id="outlineLog"></div>
+    <div id="outlineDone" style="display:none" class="card">
+      <b>✅ 大纲已签发</b>
+      <span class="muted">每节课的知识点子集已确定，未选知识点保留在总库。</span>
+      <div style="margin-top:10px"><button class="btn" onclick="goGenerate()">去生成课件 / 作业 / 考卷 →</button></div>
+    </div>
+  </div>
 </section>
 
-<!-- ============ 生成课件 ============ -->
+<!-- ============ 生成材料 ============ -->
 <section class="tab" id="tab2">
-  <h2>生成课件 <span class="muted">先看计划与花费估算，确认后才调模型</span></h2>
+  <h2>⑤ 生成材料 <span class="muted">先看计划与花费估算，确认后才调模型</span></h2>
   <div class="card">
     <div class="row">
       <div><label>课程</label><select id="genCourse" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></select></div>
       <div><label>课节</label><select id="genSession" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></select></div>
+      <div><label>类型</label><select id="genKind" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px">
+        <option value="page">📖 课件页（逐页）</option>
+        <option value="homework">✏️ 课后作业（4—6 题）</option>
+        <option value="exam">📝 测验考卷（8—12 题）</option>
+      </select></div>
       <div style="align-self:end"><button class="btn ghost" onclick="showPlan()">📋 查看计划与估算</button></div>
     </div>
   </div>
+  <div id="sessionInfo"></div>
   <div id="planBox"></div>
   <div id="genLog"></div>
 </section>
+
+<!-- ============ 班级 ============ -->
+<section class="tab" id="tab3">
+  <div class="row space">
+    <h2>班级与中枢 <span class="muted">花名册、班级视图、求助回复、版本发布</span></h2>
+    <button class="btn ghost" onclick="loadClassPage()">重新连接</button>
+  </div>
+  <div id="hubStatus"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="row space"><b>花名册</b><span class="muted" id="rosterSummary"></span></div>
+      <label>粘贴 CSV（学号,姓名,班级），或选择文件</label>
+      <textarea id="rosterCsv" rows="3" placeholder="学号,姓名,班级&#10;2026010,张三,01班"></textarea>
+      <div class="row" style="margin-top:8px">
+        <input type="file" id="rosterFile" accept=".csv,.txt" style="width:auto">
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="rosterReset" style="width:auto"> 重置已存在学生的密码</label>
+        <button class="btn" onclick="importRoster()">导入花名册</button>
+      </div>
+      <div id="rosterResult"></div>
+      <div id="rosterTable" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="row space"><b>版本</b><span class="muted" id="versionSummary"></span></div>
+      <div id="versionList"></div>
+      <div class="grid2" style="margin-top:10px">
+        <div><label>版本号</label><input type="text" id="newVersionTag" placeholder="v0.2.1"></div>
+        <div><label>变更说明</label><input type="text" id="newVersionChangelog" placeholder="第 3 页补充了……"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="newVersionMigration" style="width:auto"> 要求迁移（旧版上报被拒）</label>
+        <label class="row" style="margin:0;font-size:13px"><input type="checkbox" id="newVersionAnnounce" checked style="width:auto"> 同时发公告</label>
+        <button class="btn" onclick="publishVersion()">发布版本</button>
+      </div>
+      <div id="versionResult"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row space"><b>班级视图</b><span class="muted">上报人数少于 5 的知识点被抑制；标记来自中枢聚合</span></div>
+    <div id="classView"></div>
+  </div>
+
+  <div class="card">
+    <div class="row space">
+      <b>学生求助</b>
+      <select id="issueStatus" class="mini" onchange="loadIssues()">
+        <option value="pending">待处理</option><option value="resolved">已解决</option>
+      </select>
+    </div>
+    <div id="issueList"></div>
+  </div>
+</section>
 </main>
+
+<div id="taskCenter">
+  <div class="tc-head" onclick="document.getElementById('taskCenter').classList.toggle('open')">
+    <span>📋 任务中心</span><span id="tcCount"></span>
+  </div>
+  <div class="tc-body" id="tcBody"><div class="tc-item muted">暂无任务</div></div>
+</div>
 
 <script>
 let COURSES = [], DRAFT = null, DRAFT_TASK = null, REJECTED = new Set();
+let KP_LIMIT = 120, LAST_PLAN = null, LAST_OUTLINE_ESTIMATE = 0;
+let OUTLINE = null, OUTLINE_TASK = null, OUTLINE_ROOT = '';
+let OUTLINE_KP = {}, KNOWLEDGE_CACHE = {}, REVIEW_TASK = null;
 
-function showTab(i) {
+/* ---------- 基础工具 ---------- */
+async function showTab(i) {
   document.querySelectorAll('nav button').forEach((b, j) => b.classList.toggle('active', i === j));
   document.querySelectorAll('section.tab').forEach((s, j) => s.classList.toggle('active', i === j));
   if (i === 0) loadCourses();
-  if (i === 1) loadCandidates();
-  if (i === 2) fillGenForm();
+  if (i === 1) { showStep(1); loadCandidates(); }
+  if (i === 2) { await ensureCourses(); fillGenForm(); }
+  if (i === 3) { await loadClassPage(); }
 }
-
+function showStep(n) {
+  [1, 2, 3, 4].forEach(i => document.getElementById('step' + i).classList.toggle('active', i === n));
+  document.querySelectorAll('.breadcrumbs .bc').forEach(b => {
+    const k = Number(b.dataset.bc);
+    b.classList.toggle('cur', k === n || (n === 5 && k === 5));
+  });
+  if (n >= 3) document.getElementById('tab1').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function goGenerate() {
+  await showTab(2);
+  const sel = document.getElementById('genCourse');
+  if (OUTLINE_ROOT) { sel.value = OUTLINE_ROOT; await fillSessions(); }
+}
 async function api(url, opts) {
   const r = await fetch(url, opts);
-  if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
-  return r.json();
+  if (!r.ok) {
+    let msg = r.statusText;
+    try { const j = await r.json(); msg = j.detail || msg; } catch (e) { /* 非 JSON */ }
+    throw new Error(msg);
+  }
+  const ct = r.headers.get('content-type') || '';
+  return ct.includes('application/json') ? r.json() : r.text();
 }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const escAttr = esc;
+function num(n) { return Number(n || 0).toLocaleString('en-US'); }
 
+/* 极简 Markdown → HTML：标题、表格、列表、粗体、行内代码。先转义再加标签。 */
+function mdToHtml(md) {
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+                              .replace(/`([^`]+)`/g, '<code>$1</code>');
+  const lines = String(md || '').split(/\r?\n/);
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    let m;
+    if ((m = line.match(/^(#{1,4})\s+(.*)$/))) {
+      const tag = 'h' + Math.min(4, m[1].length + 1);
+      out.push(`<${tag}>${inline(m[2])}</${tag}>`); i++; continue;
+    }
+    if (line.startsWith('|')) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith('|')) { rows.push(lines[i]); i++; }
+      const cells = rows.map(r => r.replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
+      const head = cells[0] || [], body = cells.slice(2);
+      out.push('<table class="md"><thead><tr>' + head.map(h => `<th>${inline(h)}</th>`).join('') +
+        '</tr></thead><tbody>' + body.map(r => '<tr>' + r.map(c => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') +
+        '</tbody></table>');
+      continue;
+    }
+    if (/^[-*]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^[-*]\s+/, '')); i++;
+      }
+      out.push('<ul>' + items.map(x => `<li>${inline(x)}</li>`).join('') + '</ul>');
+      continue;
+    }
+    const para = [];
+    while (i < lines.length && lines[i].trim() &&
+           !/^(#{1,4}\s|\||[-*]\s)/.test(lines[i])) {
+      para.push(lines[i]); i++;
+    }
+    out.push('<p>' + para.map(inline).join('<br>') + '</p>');
+  }
+  return out.join('\n');
+}
 function logBox(elId, label) {
   const el = document.getElementById(elId);
   el.innerHTML = `<div class="log" id="${elId}-log">⏳ ${label}……</div>`;
@@ -166,94 +466,368 @@ async function pollTask(tid, elId, onDone) {
   if (t.status === 'running') { setTimeout(() => pollTask(tid, elId, onDone), 1500); }
   else onDone(t.status);
 }
+function busy(btnId, isBusy, label) {
+  const b = document.getElementById(btnId);
+  if (!b) return;
+  if (isBusy) { b.dataset.text = b.textContent; b.textContent = label || '处理中……'; b.disabled = true; }
+  else { b.textContent = b.dataset.text || b.textContent; b.disabled = false; }
+}
 
 /* ---------- 课程总览 ---------- */
 async function loadCourses() {
   COURSES = await api('/api/courses');
   const box = document.getElementById('courseList');
-  if (!COURSES.length) { box.innerHTML = '<span class="muted">还没有课程，去"开新课"创建第一门。</span>'; return; }
+  if (!COURSES.length) {
+    box.innerHTML = '<span class="muted">还没有课程，去"开新课"创建第一门。</span>';
+    return;
+  }
   box.innerHTML = COURSES.map(c => `
     <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <b>${c.name}</b>
-        <span class="muted">${c.kps} 个知识点 · ${c.sessions.length} 个课节 · ${c.pages.length} 个页面</span>
+      <div class="row space">
+        <b>${esc(c.name)}</b>
+        <span class="muted">${c.kps} 个知识点（未选 ${c.unassigned || 0}） · ${c.sessions.length} 个课节 · ${c.pages.length} 个页面</span>
       </div>
       <div style="margin-top:8px">
-        ${c.pages.map(p => `<span class="tag" style="cursor:pointer"
+        ${c.pages.map(p => `<span class="tag"
            onclick="preview('${c.slug === 'main' ? '' : 'courses/' + c.slug + '/'}${p.file}', '${p.id}')">${p.id}</span>`).join('')}
+        ${(c.assignments || []).map(a => `<span class="tag" style="background:#fef3c7;color:#92400e"
+           onclick="preview('${c.slug === 'main' ? '' : 'courses/' + c.slug + '/'}${a.file}', '${a.id}')">${a.id}</span>`).join('')}
       </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost" onclick="toggleKnowledge('${c.slug}')">📚 知识总库与未选知识点</button>
+        <button class="btn" onclick="publishCourse('${c.slug}')">✅ 审核通过并发布</button>
+      </div>
+      <div id="kpPanel-${c.slug}" style="display:none;margin-top:10px"></div>
     </div>`).join('');
 }
+async function toggleKnowledge(slug) {
+  const panel = document.getElementById('kpPanel-' + slug);
+  if (panel.style.display !== 'none') { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  panel.innerHTML = '<span class="muted">加载中……</span>';
+  try {
+    const k = await api('/api/knowledge?root=' + encodeURIComponent(slug));
+    const chips = list => list.map(x =>
+      `<span class="chip" title="${escAttr(x.difficulty || '')}">${esc(x.id)} ${esc(x.title)}</span>`).join('');
+    panel.innerHTML = `
+      <div class="muted">总库 ${k.total} 条 · 未选 ${k.unassigned.length} 条（保留，不属于本课程）</div>
+      ${k.sessions.map(s => `
+        <div style="margin-top:8px">
+          <b>${esc(s.id)} ${esc(s.title)}</b>
+          <span class="muted">（${s.knowledge_points.length} 条）</span>
+          <div style="margin-top:4px">${chips(s.knowledge_points)}</div>
+        </div>`).join('')}
+      <div style="margin-top:10px"><b>未选知识点</b><div style="margin-top:4px">${chips(k.unassigned) || '<span class="muted">无</span>'}</div></div>`;
+  } catch (e) {
+    panel.innerHTML = `<span class="pill err">读取失败：${esc(e.message)}</span>`;
+  }
+}
+let PUBLISHING = false, PENDING_PUBLISH = null;
+let HUB_INFO = { reachable: false, url: "", latest_tag: "", course_id: "RAG", error: "" };
+
+async function refreshHubInfo() {
+  try {
+    HUB_INFO = await api('/api/hub/status');
+  } catch (e) {
+    HUB_INFO = { reachable: false, url: "", latest_tag: "", course_id: "RAG", error: e.message };
+  }
+  return HUB_INFO;
+}
+function suggestTag(version, latest) {
+  const base = 'v' + String(version || '0.1.0');
+  const cur = base.match(/^v(\d+)\.(\d+)\.(\d+)$/);
+  const top = String(latest || '').match(/^v(\d+)\.(\d+)\.(\d+)$/);
+  if (!cur || !top) return base;
+  const cmp = (a, b) => Number(a[1]) - Number(b[1]) || Number(a[2]) - Number(b[2])
+    || Number(a[3]) - Number(b[3]);
+  if (cmp(cur, top) > 0) return base;
+  return `v${top[1]}.${top[2]}.${Number(top[3]) + 1}`;
+}
+async function publishCourse(slug) {
+  if (PUBLISHING) { alert('已有一门课程正在发布，请等当前任务结束。'); return; }
+  const course = COURSES.find(c => c.slug === slug);
+  PENDING_PUBLISH = course;
+  await refreshHubInfo();
+  const courseId = course.id || course.slug;
+  const hubCourseOk = HUB_INFO.reachable && HUB_INFO.authenticated
+    && courseId === HUB_INFO.course_id;
+  document.getElementById('publishBox').style.display = 'block';
+  document.getElementById('publishTitle').textContent = course.name;
+  document.getElementById('publishResult').innerHTML = '';
+  document.getElementById('publishLog').innerHTML = '';
+  document.getElementById('publishSetup').style.display = 'block';
+  document.getElementById('pubTag').value = suggestTag(course.version, HUB_INFO.latest_tag);
+  document.getElementById('pubHub').checked = hubCourseOk;
+  document.getElementById('pubHub').disabled = !hubCourseOk;
+  document.getElementById('pubHint').textContent = !HUB_INFO.reachable
+    ? `中枢未连接（${HUB_INFO.url || '未配置'}）：只发布 Git 分支。`
+    : !hubCourseOk
+      ? `该课程（${courseId}）不属于中枢课程 ${HUB_INFO.course_id}：只发布 Git 分支。`
+      : `中枢 ${HUB_INFO.url}（当前最新 ${HUB_INFO.latest_tag || '未知'}）；登记失败不会回滚 Git 发布。`;
+}
+function cancelPublish() {
+  PENDING_PUBLISH = null;
+  document.getElementById('publishSetup').style.display = 'none';
+  document.getElementById('publishBox').style.display = 'none';
+}
+async function doPublish() {
+  const course = PENDING_PUBLISH;
+  if (!course || PUBLISHING) return;
+  const publishVersion = document.getElementById('pubHub').checked;
+  const tag = document.getElementById('pubTag').value.trim();
+  if (publishVersion && !tag) { alert('要登记中枢就填版本号'); return; }
+  if (!confirm(`请确认已逐页审阅《${course.name}》的当前课件、作业和考卷。\n\n`
+      + `确认后系统会自动校验、提交并推送独立发布分支；不会直接修改 main。\n`
+      + (publishVersion ? `同时把版本 ${tag} 登记到中枢。` : ''))) return;
+  PUBLISHING = true;
+  document.getElementById('publishSetup').style.display = 'none';
+  logBox('publishLog', '正在隔离校验并发布课程');
+  let task;
+  try {
+    ({ task } = await api('/api/publish', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        root: course.slug, publish_version: publishVersion, tag,
+        course_id: course.id || '',
+        migration_required: document.getElementById('pubMigration').checked,
+        announce: document.getElementById('pubAnnounce').checked,
+      }) }));
+  } catch (error) {
+    PUBLISHING = false;
+    throw error;
+  }
+  watchTask(task);
+  pollTask(task, 'publishLog', async st => {
+    PUBLISHING = false;
+    if (st !== 'done') {
+      document.getElementById('publishResult').innerHTML =
+        '<span class="pill err">发布失败</span> <span class="muted">校验或推送未完成，main 未被修改，详情见日志。</span>';
+      return;
+    }
+    const t = await api('/api/tasks/' + task);
+    const pr = t.log.match(/^PR_URL=(.+)$/m);
+    const hub = t.log.match(/^HUB_VERSION=(.+)$/m);
+    document.getElementById('publishResult').innerHTML =
+      (pr ? `<span class="pill ok">已推送</span> <a href="${pr[1].trim()}" target="_blank" rel="noopener">打开预填 PR 页面 →</a>`
+          : '<span class="pill ok">已完成</span> <span class="muted">远程已经是最新版本，无需新 PR。</span>')
+      + (hub ? ` <span class="pill ok">中枢版本 ${esc(hub[1].trim())}</span>` : '');
+  });
+}
+let CURRENT = null;
 function preview(file, title) {
+  CURRENT = { file, id: title,
+              root: file.startsWith('courses/') ? file.split('/')[1] : 'main' };
   document.getElementById('previewBox').style.display = 'block';
   document.getElementById('previewTitle').textContent = title;
   document.getElementById('previewFrame').src = '/api/file?path=' + encodeURIComponent(file);
+  document.getElementById('reviseBox').style.display = 'none';
+  document.getElementById('reviseBtn').style.display = title.startsWith('PG-') ? '' : 'none';
 }
-
-/* ---------- 开新课 ---------- */
-async function doPrepare() {
-  const f = document.getElementById('mmFile').files[0];
-  const name = document.getElementById('courseName').value.trim();
-  const prefix = document.getElementById('kpPrefix').value.trim().toUpperCase();
-  if (!f || !name || !prefix) { alert('文件、课程名、前缀都要填'); return; }
-  const fd = new FormData();
-  fd.append('mindmap', f); fd.append('course_name', name); fd.append('kp_prefix', prefix);
-  logBox('newCourseLog', '模型正在读教材提取知识点');
-  const { task } = await api('/api/prepare', { method: 'POST', body: fd });
-  pollTask(task, 'newCourseLog', async st => {
+function showRevise() {
+  document.getElementById('reviseBox').style.display = 'block';
+}
+async function doRevise() {
+  const note = document.getElementById('reviseNote').value.trim();
+  if (!note) { alert('先写修改意见'); return; }
+  logBox('reviseLog', `正在修订 ${CURRENT.id}（原版自动备份，质检不过自动回滚）`);
+  const { task } = await api('/api/revise', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ root: CURRENT.root, page_id: CURRENT.id, note }) });
+  watchTask(task);
+  pollTask(task, 'reviseLog', st => {
     if (st === 'done') {
-      const list = await api('/api/candidates');
-      alert('提取完成，进入审阅');
-      if (list.length) openCandidate(list[list.length - 1].task);
+      alert('修订完成！预览已刷新。');
+      document.getElementById('previewFrame').src =
+        '/api/file?path=' + encodeURIComponent(CURRENT.file) + '&t=' + Date.now();
     }
   });
 }
 
+/* ---------- 步骤 1：分批与提取 ---------- */
+async function doEstimate() {
+  const f = document.getElementById('mmFile').files[0];
+  const name = document.getElementById('courseName').value.trim();
+  const prefix = document.getElementById('kpPrefix').value.trim().toUpperCase();
+  const maxChars = Number(document.getElementById('maxChars').value) || 18000;
+  if (!f || !name || !prefix) { alert('文件、课程名、前缀都要填'); return; }
+  const fd = new FormData();
+  fd.append('source', f); fd.append('course_name', name);
+  fd.append('kp_prefix', prefix); fd.append('max_chars', String(maxChars));
+  busy('estimateBtn', true, '分批中……');
+  try {
+    const r = await api('/api/extract/estimate', { method: 'POST', body: fd });
+    LAST_PLAN = r;
+    document.getElementById('estimateBox').innerHTML = `
+      <div class="card">
+        <div class="row space">
+          <b>共 ${r.batch_count} 批 · 估算 ~${num(r.estimated_tokens)} tokens</b>
+          <span class="pill warn">粗略估算，不是账单</span>
+        </div>
+        <div class="muted">任务号 ${esc(r.task)}；确认后才会调用模型。</div>
+        <div class="mdwrap" style="max-height:300px;margin-top:8px">
+          <table class="md"><thead><tr><th>批次</th><th>章节</th><th>页码</th><th>字符</th></tr></thead><tbody>
+          ${(r.batches || []).map(b => `<tr><td>${esc(b.id)}</td><td>${esc(b.section)}</td>
+             <td>${esc(b.pages)}</td><td>${b.chars}</td></tr>`).join('')}
+          </tbody></table>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" onclick="doExtract()">🚀 确认开始提取（~${num(r.estimated_tokens)} tokens）</button>
+          <span class="muted">提取中断后再次提取会自动续跑已完成批次。</span>
+        </div>
+      </div>`;
+  } catch (e) {
+    alert('分批失败：' + e.message);
+  } finally {
+    busy('estimateBtn', false);
+  }
+}
+async function doExtract() {
+  if (!LAST_PLAN) { alert('先分批估算'); return; }
+  const p = LAST_PLAN;
+  if (!confirm(`将调用模型分 ${p.batch_count} 批提取，估算 ~${num(p.estimated_tokens)} tokens。\n实际消耗以账单为准。确认开始？`)) return;
+  logBox('extractLog', '模型正在分批提取完整知识点');
+  try {
+    const { task } = await api('/api/extract/run', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ task: p.task, resume: true }) });
+    watchTask(task);
+    pollTask(task, 'extractLog', async st => {
+      if (st === 'done') {
+        alert('提取完成，进入知识点审阅');
+        try { await openCandidate(p.task); }
+        catch (e) { alert('打开候选失败：' + e.message); }
+      }
+    });
+  } catch (e) {
+    alert('启动提取失败：' + e.message);
+  }
+}
+
+/* ---------- 步骤 2：知识点审阅 ---------- */
 async function loadCandidates() {
   const list = await api('/api/candidates');
   const box = document.getElementById('candidateList');
   if (!list.length) { box.innerHTML = ''; return; }
+  const stageText = { planned: '待提取', draft: '待审知识点', outline: '待审大纲' };
+  const cls = { planned: 'warn', draft: 'warn', outline: 'info' };
   box.innerHTML = `
-    <h2 style="margin-top:18px">待审阅的候选批次</h2>
+    <h2 style="margin-top:18px">已建立的候选任务</h2>
+    <div class="muted" style="margin-bottom:8px">刷新页面后可从这里接着上次的进度。</div>
     ${list.map(c => `
-      <div class="card row" style="justify-content:space-between">
-        <span><b>${c.task}</b> <span class="muted">（${c.files.join('、')}）</span></span>
-        <button class="btn ghost" onclick="openCandidate('${c.task}')">审阅这批 →</button>
+      <div class="card row space" style="margin-bottom:8px">
+        <span class="stack">
+          <b>${esc(c.task)} ${c.course_name ? '· ' + esc(c.course_name) : ''}</b>
+          <span class="muted">${c.kp_count} 条候选 · ${c.batch_count} 批 · 估算 ${num(c.estimated_tokens)} tokens${c.root ? ' · 已入库 ' + esc(c.root) : ''}</span>
+        </span>
+        <span class="row">
+          <span class="pill ${cls[c.stage] || 'warn'}">${stageText[c.stage] || c.stage}</span>
+          <button class="btn ghost" onclick="resumeTask('${c.task}')">继续处理 →</button>
+        </span>
       </div>`).join('')}`;
 }
-async function openCandidate(task) {
+async function resumeTask(task) {
   DRAFT_TASK = task;
+  const meta = await api(`/api/candidates/${task}/meta`);
+  if (meta.approve && meta.approve.root) OUTLINE_ROOT = meta.approve.root;
+  if (meta.extract && meta.extract.course_name) {
+    document.getElementById('courseName').value = meta.extract.course_name;
+    document.getElementById('kpPrefix').value = meta.extract.kp_prefix || '';
+  }
+  if (meta.approve) {
+    document.getElementById('rootSlug').value = meta.approve.root || '';
+    document.getElementById('courseId').value = meta.approve.course_id || '';
+    document.getElementById('finalName').value = meta.approve.course_name || '';
+    document.getElementById('srcTitle').value = meta.approve.src_title || '';
+    document.getElementById('outlineParams').style.display = 'block';
+  }
+  const outline = await fetch(`/api/candidates/${task}/outline`);
+  if (outline.ok) { await openOutline(task); return; }
+  const draft = await fetch(`/api/candidates/${task}/draft`);
+  if (draft.ok) { await openCandidate(task); return; }
+  alert('该任务的提取还没有产出知识点，请回到步骤 1 重新提取或续跑。');
+  showStep(1);
+}
+async function openCandidate(task) {
+  DRAFT_TASK = task; REJECTED = new Set(); KP_LIMIT = 120;
   DRAFT = await api(`/api/candidates/${task}/draft`);
-  REJECTED = new Set();
+  const cov = await api(`/api/candidates/${task}/coverage`);
+  REVIEW_TASK = task;
+  document.getElementById('reviewTaskLabel').textContent =
+    `任务 ${task} · 共 ${(DRAFT.knowledge_points || []).length} 条候选 · ${cov.batch_count} 批 · 提取估算 ${num(cov.estimated_tokens)} tokens`;
+  renderCoverage(cov);
   renderKps();
-  setStep(2);
+  showStep(2);
 }
-function backToUpload() {
-  [1, 2, 3].forEach(i => document.getElementById('step' + i).classList.toggle('active', i === 1));
+function renderCoverage(cov) {
+  document.getElementById('coverageBox').innerHTML = cov.coverage
+    ? `<div class="mdwrap">${mdToHtml(cov.coverage)}</div>`
+    : '<div class="muted">还没有覆盖表（提取可能尚未完成）。</div>';
+  const dups = cov.duplicates || [];
+  document.getElementById('dupBox').innerHTML = dups.length ? `
+    <details style="margin-top:8px" open><summary>疑似语义重复 ${dups.length} 对（仅提示，不自动删除）</summary>
+      <div class="mdwrap">${dups.map(d => `<p>${esc(d.left)}《${esc(d.left_title)}》 ↔
+        ${esc(d.right)}《${esc(d.right_title)}》（相似度 ${d.similarity}）</p>`).join('')}</div>
+    </details>` : '';
+  document.getElementById('reviewCardBox').innerHTML = cov.review_card
+    ? `<div class="mdwrap">${mdToHtml(cov.review_card)}</div>` : '<div class="muted">暂无审阅卡</div>';
+  document.getElementById('reviewCardDetails').open = false;
 }
-function setStep(n) {
-  [1, 2, 3].forEach(i => document.getElementById('step' + i).classList.toggle('active', i === n));
-  if (n === 2) document.getElementById('step3').classList.add('active');
+function kpMatches(k, q, diff) {
+  if (diff && k.difficulty !== diff) return false;
+  if (!q) return true;
+  return (k.id + ' ' + (k.title || '') + ' ' + (k.source_pages || '')).toLowerCase().includes(q);
 }
 function renderKps() {
-  const kps = (DRAFT.knowledge_points || []).filter(k => !REJECTED.has(k.id));
-  document.getElementById('kpList').innerHTML = (DRAFT.knowledge_points || []).map((k, i) => `
-    <div class="kp ${REJECTED.has(k.id) ? 'rejected' : ''}" id="kp-${i}">
-      <div class="row" style="justify-content:space-between">
-        <span class="code">${k.id} · ${k.difficulty || ''}</span>
-        <button class="btn ${REJECTED.has(k.id) ? 'ghost' : 'danger'}" style="padding:4px 12px;font-size:12px"
-           onclick="toggleReject(${i}, '${k.id}')">${REJECTED.has(k.id) ? '恢复' : '驳回'}</button>
-      </div>
-      <label>标题</label>
-      <input type="text" value="${(k.title || '').replace(/"/g, '&quot;')}" onchange="DRAFT.knowledge_points[${i}].title=this.value">
-      <label>教学目标（每行一条）</label>
-      <textarea rows="${(k.objectives || []).length + 1}"
-        onchange="DRAFT.knowledge_points[${i}].objectives=this.value.split('\\n').filter(x=>x.trim())">${(k.objectives || []).join('\n')}</textarea>
-      <div class="muted" style="margin-top:6px">误区：${(k.misconceptions || []).map(m => m.code).join('、') || '无'}</div>
-    </div>`).join('');
-  if (kps.length === 0) document.getElementById('kpList').innerHTML += '<div class="muted">全部驳回了——要不恢复几条？</div>';
+  const all = DRAFT.knowledge_points || [];
+  const q = (document.getElementById('kpSearch').value || '').trim().toLowerCase();
+  const diff = document.getElementById('kpDiff').value;
+  const hideRejected = document.getElementById('kpHideRejected').checked;
+  const matched = all.map((k, i) => ({ k, i })).filter(({ k }) =>
+    kpMatches(k, q, diff) && !(hideRejected && REJECTED.has(k.id)));
+  const shown = matched.slice(0, KP_LIMIT);
+  const rejected = all.filter(k => REJECTED.has(k.id)).length;
+  document.getElementById('kpCount').textContent =
+    `显示 ${shown.length} / 匹配 ${matched.length} / 共 ${all.length} 条` +
+    (rejected ? `，已驳回 ${rejected}` : '');
+  document.getElementById('kpList').innerHTML = shown.map(({ k, i }) => {
+    const isRejected = REJECTED.has(k.id);
+    const difficulty = ['入门', '进阶', '挑战'];
+    return `
+      <div class="kp ${isRejected ? 'rejected' : ''}">
+        <div class="row space">
+          <span><span class="code">${esc(k.id)}</span>
+            <span class="muted">${esc(k.source_pages || '')}</span></span>
+          <span class="row">
+            <select class="mini" onchange="DRAFT.knowledge_points[${i}].difficulty=this.value">
+              ${difficulty.map(d => `<option ${k.difficulty === d ? 'selected' : ''}>${d}</option>`).join('')}
+            </select>
+            <button class="btn ${isRejected ? 'ghost' : 'danger'} sm"
+              onclick="toggleReject('${escAttr(k.id)}')">${isRejected ? '恢复' : '驳回'}</button>
+          </span>
+        </div>
+        <label>标题</label>
+        <input type="text" value="${escAttr(k.title)}"
+          onchange="DRAFT.knowledge_points[${i}].title=this.value">
+        <div class="grid2">
+          <div>
+            <label>教学目标（每行一条）</label>
+            <textarea rows="2" onchange="DRAFT.knowledge_points[${i}].objectives=this.value.split('\\n').filter(x=>x.trim())">${esc((k.objectives || []).join('\n'))}</textarea>
+          </div>
+          <div>
+            <label>检测方式</label>
+            <textarea rows="2" onchange="DRAFT.knowledge_points[${i}].assessment=this.value">${esc(k.assessment || '')}</textarea>
+            <label>先修（逗号分隔）</label>
+            <input type="text" value="${escAttr((k.prerequisites || []).join(', '))}"
+              onchange="DRAFT.knowledge_points[${i}].prerequisites=this.value.split(',').map(s=>s.trim()).filter(Boolean)">
+          </div>
+        </div>
+        <div class="muted" style="margin-top:6px">误区：${(k.misconceptions || []).map(m => esc(m.code)).join('、') || '无'}</div>
+      </div>`;
+  }).join('') + (shown.length < matched.length
+    ? `<div style="text-align:center"><button class="btn ghost" onclick="KP_LIMIT+=120; renderKps()">再显示 120 条</button></div>`
+    : '') + (matched.length === 0 ? '<div class="muted">没有匹配的条目。</div>' : '');
 }
-function toggleReject(i, id) {
+function toggleReject(id) {
   REJECTED.has(id) ? REJECTED.delete(id) : REJECTED.add(id);
   renderKps();
 }
@@ -264,8 +838,20 @@ async function saveDraft() {
     body: JSON.stringify({ data: DRAFT }) });
   REJECTED = new Set();
   renderKps();
-  alert('已保存。确认无误后，到下面 ③ 签发入库。');
+  alert('已保存。确认无误后进入签发入库。');
 }
+function gotoStep3() {
+  if (!DRAFT) { alert('先提取并打开一批候选知识点'); return; }
+  if ((DRAFT.knowledge_points || []).length === 0) { alert('候选知识点为空，无法签发'); return; }
+  const finalName = document.getElementById('finalName');
+  if (!finalName.value) finalName.value = document.getElementById('courseName').value.trim();
+  const cid = document.getElementById('courseId');
+  if (!cid.value) cid.value = document.getElementById('kpPrefix').value.trim().toUpperCase();
+  if (!OUTLINE_ROOT) OUTLINE_ROOT = document.getElementById('rootSlug').value.trim();
+  showStep(3);
+}
+
+/* ---------- 步骤 3：入库 → 大纲候选 ---------- */
 async function doApprove() {
   const b = {
     task_dir: DRAFT_TASK,
@@ -273,49 +859,517 @@ async function doApprove() {
     course_id: document.getElementById('courseId').value.trim(),
     course_name: document.getElementById('finalName').value.trim(),
     src_title: document.getElementById('srcTitle').value.trim(),
+    src_publisher: document.getElementById('srcPublisher').value.trim() || '教材',
   };
-  if (Object.values(b).some(v => !v)) { alert('四个字段都要填'); return; }
-  logBox('newCourseLog', '正在合并入库并校验');
-  const { task } = await api('/api/approve', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
-  pollTask(task, 'newCourseLog', st => {
-    if (st === 'done') { alert('入库成功！去"生成课件"继续。'); loadCourses(); }
-  });
+  if (!b.task_dir || Object.entries(b).some(([k, v]) => k !== 'src_publisher' && !v)) {
+    alert('任务、课程目录、课程 ID、课程名、教材名都要填'); return;
+  }
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(b.root)) {
+    alert('课程目录名只能用小写字母、数字和连字符（如 success-law）'); return;
+  }
+  busy('approveBtn', true, '入库中……');
+  logBox('approveLog', '正在合并入库并校验');
+  try {
+    const { task } = await api('/api/approve', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+    watchTask(task);
+    pollTask(task, 'approveLog', st => {
+      busy('approveBtn', false);
+      if (st === 'done') {
+        OUTLINE_ROOT = b.root;
+        document.getElementById('outlineParams').style.display = 'block';
+        alert('知识点已入库。接下来填写授课对象与课时，生成大纲候选。');
+        loadCourses();
+      }
+    });
+  } catch (e) {
+    busy('approveBtn', false);
+    alert('入库失败：' + e.message);
+  }
+}
+function outlineParams() {
+  return {
+    root: OUTLINE_ROOT || document.getElementById('rootSlug').value.trim(),
+    task_dir: DRAFT_TASK || OUTLINE_TASK,
+    audience: document.getElementById('audience').value.trim(),
+    sessions: Number(document.getElementById('sessionCount').value),
+    minutes: Number(document.getElementById('minutes').value),
+    target_kps: Number(document.getElementById('targetKps').value),
+    objectives: document.getElementById('objectives').value.trim() || '完成本课程核心知识的理解、应用与迁移',
+  };
+}
+async function doOutlineEstimate() {
+  const p = outlineParams();
+  if (!p.root) { alert('先完成知识点入库'); return; }
+  if (!p.audience || !p.sessions) { alert('授课对象和课节数要填'); return; }
+  try {
+    const r = await api('/api/outline/estimate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
+    LAST_OUTLINE_ESTIMATE = r.estimated_tokens || 0;
+    document.getElementById('outlineEstimateBox').innerHTML = `
+      <div class="card">
+        <div class="row space"><b>大纲候选：1 次模型调用</b>
+          <span class="pill ${r.ok ? 'warn' : 'err'}">估算 ~${num(r.estimated_tokens)} tokens</span></div>
+        <div class="log">${esc(r.text)}</div>
+        ${r.ok ? '<div class="row" style="margin-top:10px"><button class="btn" onclick="doOutlineRun()">🚀 确认生成大纲候选</button></div>' : ''}
+      </div>`;
+  } catch (e) {
+    alert('大纲估算失败：' + e.message);
+  }
+}
+async function doOutlineRun() {
+  const p = outlineParams();
+  const price = LAST_OUTLINE_ESTIMATE ? `，估算 ~${num(LAST_OUTLINE_ESTIMATE)} tokens` : '';
+  if (!confirm(`将调用模型生成大纲候选（1 次调用${price}）。\n实际消耗以账单为准。确认开始？`)) return;
+  logBox('outlineLog', '模型正在生成大纲候选');
+  try {
+    const { task } = await api('/api/outline/run', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
+    watchTask(task);
+    pollTask(task, 'outlineLog', async st => {
+      if (st === 'done') {
+        alert('大纲候选已生成，进入红线 2 审核');
+        await openOutline(p.task_dir);
+      }
+    });
+  } catch (e) {
+    alert('启动大纲生成失败：' + e.message);
+  }
 }
 
-/* ---------- 生成课件 ---------- */
+/* ---------- 步骤 4：大纲审核 ---------- */
+async function openOutline(task) {
+  OUTLINE_TASK = task;
+  OUTLINE = await api(`/api/candidates/${task}/outline`);
+  const meta = await api(`/api/candidates/${task}/meta`);
+  OUTLINE_ROOT = (meta.approve && meta.approve.root) || OUTLINE_ROOT;
+  if (OUTLINE_ROOT) {
+    const kn = await api('/api/knowledge?root=' + encodeURIComponent(OUTLINE_ROOT));
+    KNOWLEDGE_CACHE[OUTLINE_ROOT] = kn;
+    OUTLINE_KP = {};
+    kn.sessions.forEach(s => s.knowledge_points.forEach(k => { OUTLINE_KP[k.id] = k; }));
+    kn.unassigned.forEach(k => { OUTLINE_KP[k.id] = k; });
+  }
+  OUTLINE.draft.unassigned_knowledge_points = OUTLINE.draft.unassigned_knowledge_points || [];
+  OUTLINE.request = OUTLINE.request || {};
+  document.getElementById('outlineCourseTitle').value =
+    (OUTLINE.draft.course && OUTLINE.draft.course.title) || '';
+  document.getElementById('outlineAudience').value = OUTLINE.request.audience || '';
+  document.getElementById('outlineObjectives').value = OUTLINE.request.objectives || '';
+  document.getElementById('outlineReviewBox').innerHTML = OUTLINE.review_card
+    ? `<div class="mdwrap">${mdToHtml(OUTLINE.review_card)}</div>` : '<div class="muted">暂无审阅卡</div>';
+  const selected = OUTLINE.draft.sessions.reduce((n, s) => n + (s.knowledge_points || []).length, 0);
+  document.getElementById('outlineSummary').textContent =
+    `共 ${OUTLINE.draft.sessions.length} 节，已选 ${selected} 条，未选 ${OUTLINE.draft.unassigned_knowledge_points.length} 条`;
+  document.getElementById('outlineDone').style.display = 'none';
+  renderOutlineEditor();
+  showStep(4);
+}
+function kpTitle(id) {
+  const k = OUTLINE_KP[id];
+  return k ? k.title : '';
+}
+function renderOutlineEditor() {
+  const draft = OUTLINE.draft;
+  const unassigned = draft.unassigned_knowledge_points || [];
+  document.getElementById('outlineEditor').innerHTML = draft.sessions.map((s, j) => {
+    const members = s.knowledge_points || [];
+    return `
+      <div class="card" style="border-left:4px solid #2563eb">
+        <div class="row space">
+          <b>${esc(s.id)}</b>
+          <input type="text" class="mini" style="flex:1" value="${escAttr(s.title || '')}"
+            onchange="OUTLINE.draft.sessions[${j}].title=this.value">
+          <input type="number" class="mini" style="width:80px" value="${s.duration_minutes || 45}" min="10"
+            onchange="OUTLINE.draft.sessions[${j}].duration_minutes=Number(this.value)">
+          <span class="muted">分钟</span>
+        </div>
+        <label>本课目标（每行一条）</label>
+        <textarea rows="2" onchange="OUTLINE.draft.sessions[${j}].objectives=this.value.split('\\n').filter(x=>x.trim())">${esc((s.objectives || []).join('\n'))}</textarea>
+        <label>知识点（${members.length} 条）</label>
+        <div>${members.map(kid => `<span class="chip">${esc(kid)} ${esc(kpTitle(kid))}
+          <a href="javascript:void(0)" title="移回未选" onclick="removeKp(${j},'${escAttr(kid)}')">✕</a></span>`).join('')}</div>
+        <select class="mini" style="margin-top:6px;width:auto" onchange="addKp(${j}, this.value); this.value=''">
+          <option value="">+ 从未选知识点加入…</option>
+          ${unassigned.map(kid => `<option value="${escAttr(kid)}">${esc(kid)} ${esc(kpTitle(kid))}</option>`).join('')}
+        </select>
+      </div>`;
+  }).join('');
+  document.getElementById('outlineUnassigned').innerHTML = unassigned.length
+    ? unassigned.map(kid => `<span class="chip">${esc(kid)} ${esc(kpTitle(kid))}</span>`).join('')
+    : '<span class="muted">无（全部知识点都选了）</span>';
+}
+function removeKp(j, kid) {
+  const s = OUTLINE.draft.sessions[j];
+  s.knowledge_points = (s.knowledge_points || []).filter(x => x !== kid);
+  if (!OUTLINE.draft.unassigned_knowledge_points.includes(kid)) {
+    OUTLINE.draft.unassigned_knowledge_points.push(kid);
+  }
+  renderOutlineEditor();
+}
+function addKp(j, kid) {
+  if (!kid) return;
+  OUTLINE.draft.unassigned_knowledge_points =
+    (OUTLINE.draft.unassigned_knowledge_points || []).filter(x => x !== kid);
+  const s = OUTLINE.draft.sessions[j];
+  s.knowledge_points = s.knowledge_points || [];
+  if (!s.knowledge_points.includes(kid)) s.knowledge_points.push(kid);
+  renderOutlineEditor();
+}
+async function saveOutline() {
+  try {
+    await api(`/api/candidates/${OUTLINE_TASK}/outline`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ draft: OUTLINE.draft, request: OUTLINE.request }) });
+    alert('大纲调整已保存。');
+  } catch (e) {
+    alert('保存失败：' + e.message);
+  }
+}
+async function doOutlineCheck() {
+  try {
+    const r = await api('/api/outline/check', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ root: OUTLINE_ROOT, task_dir: OUTLINE_TASK }) });
+    document.getElementById('outlineCheckBox').innerHTML = `
+      <div class="card">
+        <span class="pill ${r.ok ? 'ok' : 'err'}">${r.ok ? '自检通过' : '自检未通过'}</span>
+        <span class="muted">只做签发前检查，没有修改任何课程文件。</span>
+        <div class="log">${esc(r.text)}</div>
+      </div>`;
+  } catch (e) {
+    alert('自检失败：' + e.message);
+  }
+}
+async function doApproveOutline() {
+  if (!confirm('签发后会把大纲写入正式课程文件并分配每节课的知识点。\n未选知识点保留在总库。确认签发？')) return;
+  busy('approveOutlineBtn', true, '签发中……');
+  logBox('outlineLog', '正在正式分配课节与必修范围');
+  try {
+    const { task } = await api('/api/approve-outline', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ root: OUTLINE_ROOT, task_dir: OUTLINE_TASK }) });
+    watchTask(task);
+    pollTask(task, 'outlineLog', st => {
+      busy('approveOutlineBtn', false);
+      if (st === 'done') {
+        document.getElementById('outlineDone').style.display = 'block';
+        delete KNOWLEDGE_CACHE[OUTLINE_ROOT];
+        loadCourses();
+      }
+    });
+  } catch (e) {
+    busy('approveOutlineBtn', false);
+    alert('签发失败：' + e.message);
+  }
+}
+
+/* ---------- 步骤 5：生成材料 ---------- */
 function fillGenForm() {
   const sel = document.getElementById('genCourse');
   sel.innerHTML = COURSES.map(c => `<option value="${c.slug}">${c.name}</option>`).join('');
   fillSessions();
   sel.onchange = fillSessions;
 }
-function fillSessions() {
+async function ensureCourses() {
+  if (!COURSES.length) await loadCourses();
+}
+async function fillSessions() {
   const c = COURSES.find(x => x.slug === document.getElementById('genCourse').value);
   document.getElementById('genSession').innerHTML =
     (c ? c.sessions : []).map(s => `<option>${s}</option>`).join('');
+  document.getElementById('genSession').onchange = showSessionInfo;
+  await showSessionInfo();
+}
+async function showSessionInfo() {
+  const root = document.getElementById('genCourse').value;
+  const session = document.getElementById('genSession').value;
+  const box = document.getElementById('sessionInfo');
+  if (!root || !session) { box.innerHTML = ''; return; }
+  try {
+    let kn = KNOWLEDGE_CACHE[root];
+    if (!kn) {
+      kn = await api('/api/knowledge?root=' + encodeURIComponent(root));
+      KNOWLEDGE_CACHE[root] = kn;
+    }
+    const s = kn.sessions.find(x => x.id === session);
+    box.innerHTML = s ? `
+      <div class="card tight">
+        <b>${esc(s.id)} ${esc(s.title)}</b>
+        <span class="muted">本节 ${s.knowledge_points.length} 个知识点；全库未选 ${kn.unassigned.length} 条保留，不参与本节生成。</span>
+        <div style="margin-top:6px">${s.knowledge_points.map(k =>
+          `<span class="chip">${esc(k.id)} ${esc(k.title)}</span>`).join('')}</div>
+      </div>` : '';
+  } catch (e) {
+    box.innerHTML = `<div class="muted">读取课节知识点失败：${esc(e.message)}</div>`;
+  }
 }
 async function showPlan() {
   const root = document.getElementById('genCourse').value;
   const session = document.getElementById('genSession').value;
-  const r = await api(`/api/plan?root=${encodeURIComponent(root)}&session=${session}`);
+  const kind = document.getElementById('genKind').value;
+  if (!root || !session) { alert('先选课程和课节'); return; }
+  const url = kind === 'page'
+    ? `/api/plan?root=${encodeURIComponent(root)}&session=${session}`
+    : `/api/assignment/plan?root=${encodeURIComponent(root)}&session=${session}&kind=${kind}`;
+  const r = await api(url);
   document.getElementById('planBox').innerHTML = `
-    <div class="card"><pre style="white-space:pre-wrap;font-size:13px">${r.text}</pre>
+    <div class="card"><pre style="white-space:pre-wrap;font-size:13px">${esc(r.text)}</pre>
     ${r.ok && !r.text.includes('无事可做') ? '<button class="btn" onclick="doGenerate()">🚀 确认生成（开始消耗 token）</button>' : ''}
     </div>`;
 }
 async function doGenerate() {
+  const kind = document.getElementById('genKind').value;
   const b = { root: document.getElementById('genCourse').value,
               session: document.getElementById('genSession').value };
-  logBox('genLog', '正在逐页生成（每页约 1 分钟）');
-  const { task } = await api('/api/generate', {
+  const url = kind === 'page' ? '/api/generate' : '/api/assignment/generate';
+  if (kind !== 'page') b.kind = kind;
+  logBox('genLog', '正在生成（每页约 1 分钟，可切别的页签，进度在右下角任务中心）');
+  const { task } = await api(url, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+  watchTask(task);
   pollTask(task, 'genLog', st => {
     if (st === 'done') { alert('生成完毕！去"课程总览"看新页面。'); loadCourses(); }
   });
 }
 
+/* ---------- 班级与中枢 ---------- */
+const STATE_LABEL = { gap: '未掌握', partial: '部分掌握', transfer: '可迁移', unseen: '未测' };
+const MARK_LABEL = { unmastered_high: '未掌握偏多', hint_dependent: '依赖提示', misconception_common: '共性误区' };
+
+async function loadClassPage() {
+  const box = document.getElementById('hubStatus');
+  box.innerHTML = '<div class="muted">正在连接中枢……</div>';
+  await refreshHubInfo();
+  if (!HUB_INFO.reachable) {
+    box.innerHTML = `<div class="card"><span class="pill err">中枢不可达</span>
+      <span class="muted">${esc(HUB_INFO.url || '未配置 COURSE_MCP_URL')} ${esc(HUB_INFO.error || '')}</span>
+      <div class="muted" style="margin-top:6px">备课、生成材料不受影响；启动 demo/run_demo.py 或配置 COURSE_MCP_URL 后点“重新连接”。</div></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="card tight row space">
+    <span><span class="pill ok">已连接</span>
+      <span class="muted">${esc(HUB_INFO.url)} · 课程 ${esc(HUB_INFO.course_id)} · 最新版本 ${esc(HUB_INFO.latest_tag || '—')}</span></span>
+  </div>`;
+  loadRoster(); loadClassView(); loadIssues(); loadVersions();
+}
+
+async function loadRoster() {
+  const box = document.getElementById('rosterTable');
+  box.innerHTML = '<div class="muted">加载花名册……</div>';
+  try {
+    const r = await api('/api/hub/roster');
+    const students = r.students || [];
+    document.getElementById('rosterSummary').textContent = `共 ${r.total ?? students.length} 人`;
+    box.innerHTML = `<div class="mdwrap"><table class="md"><thead><tr>
+      <th>学号</th><th>姓名</th><th>班级</th><th>状态</th><th>最近登录</th></tr></thead><tbody>
+      ${students.map(s => `<tr><td>${esc(s.student_id)}</td><td>${esc(s.name || '')}</td>
+        <td>${esc(s.class_name || '')}</td>
+        <td>${s.must_change_password ? '<span class="pill warn">待改密</span>' : '<span class="pill ok">已激活</span>'}</td>
+        <td class="muted">${esc(s.last_login_at || '从未')}</td></tr>`).join('')
+        || '<tr><td colspan="5" class="muted">还没有学生，先导入花名册</td></tr>'}
+      </tbody></table></div>`;
+  } catch (e) {
+    box.innerHTML = `<span class="pill err">${esc(e.message)}</span>`;
+  }
+}
+
+async function importRoster() {
+  const file = document.getElementById('rosterFile').files[0];
+  let text = document.getElementById('rosterCsv').value;
+  if (file) text = await file.text();
+  if (!text.trim()) { alert('先粘贴 CSV 或选择文件'); return; }
+  const reset = document.getElementById('rosterReset').checked;
+  try {
+    const r = await api('/api/hub/roster', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ csv: text, reset_existing: reset }) });
+    renderRosterResult(r);
+    loadRoster();
+  } catch (e) {
+    document.getElementById('rosterResult').innerHTML =
+      `<div class="card tight"><span class="pill err">导入失败：${esc(e.message)}</span></div>`;
+  }
+}
+function renderRosterResult(r) {
+  const created = r.created || [], reset = r.reset || [], skipped = r.skipped || [];
+  const fresh = [...created, ...reset];
+  document.getElementById('rosterResult').innerHTML = `<div class="card tight" style="margin-top:8px">
+    <b>导入结果</b>
+    <span class="muted">新建 ${created.length} · 重置 ${reset.length} · 跳过 ${skipped.length}</span>
+    ${fresh.length ? `<div class="mdwrap"><table class="md"><thead><tr>
+        <th>学号</th><th>姓名</th><th>初始密码（只显示这一次）</th></tr></thead><tbody>
+        ${fresh.map(s => `<tr><td>${esc(s.student_id)}</td><td>${esc(s.name || '')}</td>
+          <td><code>${esc(s.initial_password)}</code></td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="muted">离开本页后密码不可再查；请现在发给学生。学生首次登录必须改密。</div>` : ''}
+    ${skipped.length ? `<div class="muted">跳过：${skipped.map(s => esc(s.student_id) + '（' + esc(s.reason) + '）').join('、')}</div>` : ''}
+  </div>`;
+}
+
+async function loadClassView() {
+  const box = document.getElementById('classView');
+  box.innerHTML = '<div class="muted">加载班级视图……</div>';
+  try {
+    const r = await api('/api/hub/class-view');
+    const cards = (r.kp_stats || []).map(k => {
+      if (k.suppressed) {
+        return `<div class="card tight"><b>${esc(k.kp_id)}</b>
+          <span class="pill warn">上报 ${k.students} 人，少于 ${r.min_sample} 人已抑制</span></div>`;
+      }
+      const dist = k.distribution || {};
+      const tags = ['gap', 'partial', 'transfer', 'unseen']
+        .map(s => `<span class="tag">${STATE_LABEL[s]} ${dist[s] || 0}</span>`).join('');
+      const mis = (k.misconceptions || []).map(m =>
+        `<span class="chip">${esc(m.code)} ×${m.students}（${Math.round((m.share || 0) * 100)}%）</span>`).join('');
+      const marks = (k.markers || []).map(m =>
+        `<span class="pill ${m === 'unmastered_high' ? 'err' : 'warn'}">${MARK_LABEL[m] || esc(m)}</span>`).join(' ');
+      return `<div class="card tight">
+        <div class="row space"><b>${esc(k.kp_id)}</b><span>${marks}</span></div>
+        <div class="muted">${k.students} 名学生 · 未掌握比例 ${Math.round((k.unmastered_ratio || 0) * 100)}%</div>
+        <div style="margin-top:6px">${tags}</div>
+        <div style="margin-top:6px">${mis}</div></div>`;
+    }).join('') || '<div class="muted">还没有上报数据</div>';
+    const gaps = (r.content_gaps || []).map(g =>
+      `<span class="chip">${esc(g.page_id || g.kp_id || '')} · ${g.students} 人${g.mentions ? ' · 提及 ' + g.mentions : ''}</span>`).join('');
+    box.innerHTML = cards + (gaps
+      ? `<div class="card tight"><b>内容缺口（≥3 人）</b><div style="margin-top:6px">${gaps}</div></div>` : '');
+  } catch (e) {
+    box.innerHTML = `<span class="pill err">${esc(e.message)}</span>`;
+  }
+}
+
+async function loadIssues() {
+  const status = document.getElementById('issueStatus').value;
+  const box = document.getElementById('issueList');
+  box.innerHTML = '<div class="muted">加载求助……</div>';
+  try {
+    const r = await api('/api/hub/issues?status=' + encodeURIComponent(status));
+    const issues = r.issues || [];
+    box.innerHTML = issues.map((it, idx) => `<div class="card tight">
+      <div class="row space"><b>${esc(it.kp_id || '—')}</b>
+        <span class="muted">${esc(it.student_id || '')} · ${esc(it.created_at || '')}</span></div>
+      <div style="margin:6px 0">${esc(it.question || '')}</div>
+      ${it.reply ? `<div class="muted">已回复（${esc(it.replied_by || '')}）：${esc(it.reply)}</div>` : ''}
+      ${status === 'pending' ? `<textarea id="issueReply-${idx}" rows="2" placeholder="回复学生（可留空，只改状态）"></textarea>
+        <div class="row" style="margin-top:6px">
+          <button class="btn sm" onclick="replyIssue('${escAttr(it.issue_id)}', ${idx}, true)">回复并结案</button>
+          <button class="btn ghost sm" onclick="replyIssue('${escAttr(it.issue_id)}', ${idx}, false)">只回复</button>
+        </div>` : ''}
+    </div>`).join('') || '<div class="muted">没有求助</div>';
+  } catch (e) {
+    box.innerHTML = `<span class="pill err">${esc(e.message)}</span>`;
+  }
+}
+async function replyIssue(id, idx, resolve) {
+  const el = document.getElementById('issueReply-' + idx);
+  const reply = el ? el.value.trim() : '';
+  try {
+    await api('/api/hub/issues/' + encodeURIComponent(id), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reply, status: resolve ? 'resolved' : 'pending' }) });
+    loadIssues();
+  } catch (e) {
+    alert('回复失败：' + e.message);
+  }
+}
+
+async function loadVersions() {
+  const box = document.getElementById('versionList');
+  box.innerHTML = '<div class="muted">加载版本……</div>';
+  try {
+    const r = await api('/api/hub/versions');
+    const versions = r.versions || [];
+    document.getElementById('versionSummary').textContent =
+      versions.length ? `共 ${versions.length} 个版本` : '还没有版本';
+    box.innerHTML = `<div class="mdwrap"><table class="md"><thead><tr>
+      <th>版本</th><th>说明</th><th>迁移</th><th>发布人</th><th>时间</th></tr></thead><tbody>
+      ${versions.slice().reverse().map(v => `<tr><td>${esc(v.tag)}</td><td>${esc(v.changelog)}</td>
+        <td>${v.migration_required ? '<span class="pill err">要求迁移</span>' : '—'}</td>
+        <td>${esc(v.published_by || '')}</td><td class="muted">${esc(v.published_at || '')}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    const tagInput = document.getElementById('newVersionTag');
+    if (!tagInput.value && versions.length) {
+      const m = String(versions[versions.length - 1].tag).match(/^v(\d+)\.(\d+)\.(\d+)$/);
+      if (m) tagInput.value = `v${m[1]}.${m[2]}.${Number(m[3]) + 1}`;
+    }
+  } catch (e) {
+    box.innerHTML = `<span class="pill err">${esc(e.message)}</span>`;
+  }
+}
+async function publishVersion() {
+  const body = {
+    tag: document.getElementById('newVersionTag').value.trim(),
+    changelog: document.getElementById('newVersionChangelog').value.trim(),
+    migration_required: document.getElementById('newVersionMigration').checked,
+    announce: document.getElementById('newVersionAnnounce').checked,
+  };
+  if (!body.tag || !body.changelog) { alert('版本号和变更说明都要填'); return; }
+  if (!confirm(`发布版本 ${body.tag}？${body.migration_required ? '\n这将拒收旧版本的上报。' : ''}`)) return;
+  try {
+    const r = await api('/api/hub/versions', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    document.getElementById('versionResult').innerHTML = `<div class="card tight" style="margin-top:8px">
+      <span class="pill ok">已发布 ${esc(r.latest_tag || body.tag)}</span>
+      ${body.announce ? '<span class="muted">并已发公告</span>' : ''}</div>`;
+    loadVersions();
+    refreshHubInfo();
+  } catch (e) {
+    document.getElementById('versionResult').innerHTML =
+      `<div class="card tight" style="margin-top:8px"><span class="pill err">发布失败：${esc(e.message)}</span></div>`;
+  }
+}
+
+/* ---------- 任务中心（持久化：刷新不丢） ---------- */
+const WATCHED = new Set();
+const STATUS_TEXT = { running: '⏳ 进行中', done: '✅ 完成', failed: '❌ 失败', interrupted: '⚠️ 被中断' };
+const STATUS_CLS = { running: 'warn', done: 'ok', failed: 'err', interrupted: 'err' };
+
+async function initTasks() {
+  await refreshTasks();
+  setInterval(refreshTasks, 4000);
+}
+async function refreshTasks() {
+  const list = await api('/api/tasks');
+  const running = list.filter(t => t.status === 'running').length;
+  document.getElementById('tcCount').textContent =
+    running ? `${running} 个进行中` : (list.length ? `${list.length} 条记录` : '');
+  if (running) document.getElementById('taskCenter').classList.add('open');
+  document.getElementById('tcBody').innerHTML = list.length ? list.map(t => `
+    <div class="tc-item">
+      <div class="row">
+        <span>${esc(t.label)}</span>
+        <span class="pill ${STATUS_CLS[t.status] || 'warn'}">${STATUS_TEXT[t.status] || t.status}</span>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <span class="muted">${new Date(t.started * 1000).toLocaleTimeString()}</span>
+        <a href="javascript:void(0)" style="font-size:12px" onclick="toggleLog('${t.id}')">日志</a>
+      </div>
+      <pre id="tc-log-${t.id}" style="display:none"></pre>
+    </div>`).join('') : '<div class="tc-item muted">暂无任务</div>';
+  for (const t of list) if (t.status === 'running') watchTask(t.id);
+}
+async function toggleLog(tid) {
+  const el = document.getElementById('tc-log-' + tid);
+  if (el.style.display === 'none') {
+    const t = await api('/api/tasks/' + tid);
+    el.textContent = t.log; el.style.display = 'block';
+  } else el.style.display = 'none';
+}
+function watchTask(tid) {
+  if (WATCHED.has(tid)) return;
+  WATCHED.add(tid);
+  const timer = setInterval(async () => {
+    const t = await api('/api/tasks/' + tid);
+    const el = document.getElementById('tc-log-' + tid);
+    if (el && el.style.display !== 'none') el.textContent = t.log;
+    if (t.status !== 'running') { clearInterval(timer); WATCHED.delete(tid); refreshTasks(); loadCourses(); }
+  }, 2000);
+}
+
 loadCourses();
+refreshHubInfo();
+initTasks();
 </script>
 </body>
 </html>
