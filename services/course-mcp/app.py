@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import time
 import pathlib
 import secrets
 from collections import defaultdict
@@ -41,13 +43,12 @@ MIN_PASSWORD_LENGTH = 8
 # production：真实部署。会拒绝 SQLite、拒绝默认/过短的种子教师密码，且不在日志里打印密码
 ENV = os.environ.get("COURSE_MCP_ENV", "development")
 
-COURSE = {
-    "course_id": "RAG",
-    "latest_tag": "v0.1.0",
-    "changelog": "首版：检索增强生成基本结构",
-    "migration_required": False,
-    "report_schema_version": "report.v0.2",
-}
+COURSE_ID = "RAG"
+REPORT_SCHEMA_VERSION = "report.v0.2"
+# 库里还没有任何版本时登记的首版；之后由教师 publish_course_version 发布新版
+INITIAL_VERSION = {"tag": "v0.1.0", "changelog": "首版：检索增强生成基本结构",
+                   "migration_required": False}
+TAG_PATTERN = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 
 # 班级视图阈值（任务书 4.4，老师可改）
 MIN_SAMPLE = 5
@@ -90,6 +91,7 @@ bearer_scheme = HTTPBearer(auto_error=False, description="登录接口返回的 
 
 # ---------- 启动：种子数据 ----------
 def bootstrap() -> None:
+    _versions()
     if store.count_accounts():
         return
     password_hash, salt = hash_password(ADMIN_PASSWORD)
@@ -103,8 +105,6 @@ def bootstrap() -> None:
     else:
         print(f"[dev] 已创建教师账号 {ADMIN_USER} / {ADMIN_PASSWORD}", flush=True)
 
-
-bootstrap()
 
 
 # ---------- 入参 ----------
@@ -127,6 +127,26 @@ class RosterRow(BaseModel):
 class RosterIn(BaseModel):
     students: list[RosterRow] = Field(min_length=1)
     reset_existing: bool = False
+
+
+class PublishVersionIn(BaseModel):
+    course_id: str = "RAG"
+    tag: str
+    changelog: str
+    migration_required: bool = False
+    announce: bool = True
+
+
+class AnnouncementIn(BaseModel):
+    course_id: str = "RAG"
+    title: str
+    body: str
+    tag: str | None = None
+
+
+class IssueUpdateIn(BaseModel):
+    status: str = "resolved"
+    reply: str | None = None
 
 
 class IssueIn(BaseModel):
@@ -175,6 +195,9 @@ AUDIT_ACTIONS = (
     "student.delete_account", # 学生注销自己的账号
     "admin.delete_student",   # 教师删除学生（数据 + 账号）
     "admin.export_student",   # 教师导出某个学生的全部数据
+    "course.publish",         # 教师发布新版课件
+    "announcement.publish",   # 教师发公告
+    "issue.update",           # 教师回复 / 关闭求助
 )
 
 
@@ -345,10 +368,123 @@ def _require(user: dict, role: str) -> None:
         raise HTTPException(status_code=403, detail="AUTH-403-01 越权访问")
 
 
-def tool_get_course_version(course_id: str, user: dict) -> dict:
-    if course_id != COURSE["course_id"]:
+def _check_course(course_id: str) -> None:
+    if course_id != COURSE_ID:
         raise HTTPException(status_code=404, detail="DATA-404-01 课程不存在")
-    return dict(COURSE)
+
+
+def _versions() -> list[dict]:
+    versions = store.list_course_versions(COURSE_ID)
+    if not versions:
+        # 库被清空或是全新库：补登首版，保证「最新版本」永远存在
+        store.add_course_version(course_id=COURSE_ID, published_by="bootstrap", **INITIAL_VERSION)
+        versions = store.list_course_versions(COURSE_ID)
+    return versions
+
+
+def accepted_versions(versions: list[dict]) -> list[str]:
+    """上报能用的版本：最近一次「要求迁移」的版本及其之后发布的所有版本。
+
+    没有任何版本要求迁移时，发布过的版本都接受——老师发了小修版，
+    还没刷新课件的学生照样能上报；发了要求迁移的版本，旧版上报才被拒。
+    """
+    start = 0
+    for i, v in enumerate(versions):
+        if v["migration_required"]:
+            start = i
+    return [v["tag"] for v in versions[start:]]
+
+
+def tool_get_course_version(course_id: str, user: dict) -> dict:
+    _check_course(course_id)
+    versions = _versions()
+    latest = versions[-1]
+    return {
+        "course_id": COURSE_ID,
+        "latest_tag": latest["tag"],
+        "changelog": latest["changelog"],
+        "migration_required": latest["migration_required"],
+        "published_at": latest["published_at"],
+        "accepted_versions": accepted_versions(versions),
+        "report_schema_version": REPORT_SCHEMA_VERSION,
+    }
+
+
+def tool_list_course_versions(course_id: str, user: dict) -> dict:
+    _check_course(course_id)
+    return {"course_id": COURSE_ID, "versions": _versions()}
+
+
+def tool_publish_course_version(args: dict, user: dict) -> dict:
+    _require(user, "teacher")
+    _check_course(args.get("course_id", COURSE_ID))
+    tag = (args.get("tag") or "").strip()
+    changelog = (args.get("changelog") or "").strip()
+    migration_required = bool(args.get("migration_required", False))
+    if not TAG_PATTERN.match(tag):
+        raise HTTPException(status_code=422, detail="DATA-422-09 版本号须形如 v1.2.3")
+    if not changelog or len(changelog) > 2000:
+        raise HTTPException(status_code=422, detail="DATA-422-09 changelog 不能为空且不超过 2000 字")
+    latest = _versions()[-1]["tag"]
+    if _tag_key(tag) <= _tag_key(latest):
+        raise HTTPException(status_code=409,
+                            detail=f"DATA-409-02 新版本号须大于当前版本 {latest}")
+    if not store.add_course_version(course_id=COURSE_ID, tag=tag, changelog=changelog,
+                                    migration_required=migration_required,
+                                    published_by=user["username"]):
+        raise HTTPException(status_code=409, detail=f"DATA-409-02 版本 {tag} 已发布")
+    _audit(user, "course.publish", tag, {"from": latest,
+                                          "migration_required": migration_required})
+    announcement = None
+    if args.get("announce", True):
+        announcement = _publish_announcement(
+            user, title=f"课件已更新到 {tag}", body=changelog, tag=tag)
+    result = tool_get_course_version(COURSE_ID, user)
+    result["announcement"] = announcement
+    return result
+
+
+def _publish_announcement(user: dict, *, title: str, body: str, tag: str | None) -> dict:
+    item = {"id": f"ANN-{time.time_ns()}", "course_id": COURSE_ID, "title": title,
+            "body": body, "tag": tag, "published_at": utcnow()}
+    store.add_announcement(item)
+    _audit(user, "announcement.publish", item["id"], {"tag": tag})
+    return item
+
+
+def tool_publish_announcement(args: dict, user: dict) -> dict:
+    _require(user, "teacher")
+    _check_course(args.get("course_id", COURSE_ID))
+    title = (args.get("title") or "").strip()
+    body = (args.get("body") or "").strip()
+    if not title or len(title) > 100 or not body or len(body) > 5000:
+        raise HTTPException(status_code=422,
+                            detail="DATA-422-09 公告标题 1–100 字、正文 1–5000 字")
+    return _publish_announcement(user, title=title, body=body, tag=args.get("tag"))
+
+
+def tool_update_issue_status(args: dict, user: dict) -> dict:
+    _require(user, "teacher")
+    issue_id = args.get("issue_id") or ""
+    status = args.get("status", "resolved")
+    reply = (args.get("reply") or "").strip() or None
+    if status not in ("pending", "resolved"):
+        raise HTTPException(status_code=422, detail="DATA-422-09 status 只能是 pending 或 resolved")
+    if reply is not None and len(reply) > 5000:
+        raise HTTPException(status_code=422, detail="DATA-422-09 回复不超过 5000 字")
+    if not store.set_issue_status(issue_id, status=status, reply=reply,
+                                  replied_by=user["username"]):
+        raise HTTPException(status_code=404, detail="DATA-404-03 求助不存在")
+    _audit(user, "issue.update", issue_id, {"status": status, "replied": reply is not None})
+    return {"issue_id": issue_id, "status": status, "replied": reply is not None}
+
+
+def tool_list_my_issues(user: dict) -> dict:
+    _require(user, "student")
+    issues = store.list_student_issues(user["student_id"])
+    for item in issues:
+        item.pop("student_id", None)
+    return {"issues": issues}
 
 
 def tool_get_announcements(course_id: str, user: dict) -> dict:
@@ -362,10 +498,13 @@ def tool_report_progress(report: dict, user: dict) -> dict:
     except jsonschema.ValidationError as err:
         path = ".".join(str(p) for p in err.absolute_path) or "<root>"
         raise HTTPException(status_code=422, detail=f"DATA-422-01 {path}: {err.message}")
-    if report["course_id"] != COURSE["course_id"]:
+    if report["course_id"] != COURSE_ID:
         return {"accepted": 0, "rejected": 1, "errors": ["DATA-422-04 课程不存在"]}
-    if report["course_version"] != COURSE["latest_tag"]:
-        return {"accepted": 0, "rejected": 1, "errors": ["DATA-422-03 课程版本不匹配"]}
+    versions = _versions()
+    if report["course_version"] not in accepted_versions(versions):
+        latest = versions[-1]["tag"]
+        return {"accepted": 0, "rejected": 1,
+                "errors": [f"DATA-422-03 课程版本不匹配（当前 {latest}，请更新课件后重新上报）"]}
     if not store.add_report(report, user["student_id"], utcnow()):
         return {"accepted": 0, "rejected": 1, "errors": ["DATA-409-01 report_id 重复"]}
     return {"accepted": 1, "rejected": 0, "errors": []}
@@ -381,7 +520,7 @@ def tool_report_issue(body: dict, user: dict) -> dict:
     store.add_issue({
         "issue_id": issue_id,
         "student_id": user["student_id"],
-        "course_id": body.get("course_id", COURSE["course_id"]),
+        "course_id": body.get("course_id", COURSE_ID),
         "kp_id": body.get("kp_id", ""),
         "question": question,
         "context": body.get("context") or {},
@@ -482,6 +621,36 @@ def tool_list_roster(user: dict) -> dict:
 @app.get("/tools/get_course_version")
 def get_course_version(course_id: str = "RAG", user: dict = Depends(current_user)) -> dict:
     return tool_get_course_version(course_id, user)
+
+
+@app.get("/tools/list_course_versions")
+def list_course_versions(course_id: str = "RAG", user: dict = Depends(current_user)) -> dict:
+    return tool_list_course_versions(course_id, user)
+
+
+@app.post("/admin/course/versions")
+def publish_course_version(body: PublishVersionIn,
+                           user: dict = Depends(require_role("teacher"))) -> dict:
+    """发布新版课件：登记版本号与变更说明，默认同时发一条公告。"""
+    return tool_publish_course_version(body.model_dump(), user)
+
+
+@app.post("/admin/announcements")
+def publish_announcement(body: AnnouncementIn,
+                         user: dict = Depends(require_role("teacher"))) -> dict:
+    return tool_publish_announcement(body.model_dump(), user)
+
+
+@app.post("/admin/issues/{issue_id}")
+def update_issue_status(issue_id: str, body: IssueUpdateIn,
+                        user: dict = Depends(require_role("teacher"))) -> dict:
+    """回复并 / 或关闭一条求助。学生在 GET /me/issues 看到回复。"""
+    return tool_update_issue_status({"issue_id": issue_id, **body.model_dump()}, user)
+
+
+@app.get("/me/issues")
+def list_my_issues(user: dict = Depends(require_role("student"))) -> dict:
+    return tool_list_my_issues(user)
 
 
 @app.get("/tools/get_announcements")
@@ -603,6 +772,70 @@ TOOL_SPECS: dict[str, dict] = {
         },
         "handler": lambda args, user: tool_import_roster(
             args["students"], bool(args.get("reset_existing", False)), user),
+    },
+    "list_course_versions": {
+        "description": "列出课程已发布的全部版本（从旧到新）",
+        "roles": ("student", "teacher"),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"course_id": {"type": "string", "default": "RAG"}},
+            "additionalProperties": False,
+        },
+        "handler": lambda args, user: tool_list_course_versions(args.get("course_id", "RAG"), user),
+    },
+    "publish_course_version": {
+        "description": "发布新版课件：版本号须大于当前；migration_required=true 时旧版上报将被拒",
+        "roles": ("teacher",),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "course_id": {"type": "string", "default": "RAG"},
+                "tag": {"type": "string", "pattern": "^v\\d+\\.\\d+\\.\\d+$"},
+                "changelog": {"type": "string"},
+                "migration_required": {"type": "boolean", "default": False},
+                "announce": {"type": "boolean", "default": True},
+            },
+            "required": ["tag", "changelog"],
+            "additionalProperties": False,
+        },
+        "handler": lambda args, user: tool_publish_course_version(args, user),
+    },
+    "publish_announcement": {
+        "description": "发课程公告，学生端 get_announcements 可见",
+        "roles": ("teacher",),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "course_id": {"type": "string", "default": "RAG"},
+                "title": {"type": "string"},
+                "body": {"type": "string"},
+                "tag": {"type": "string"},
+            },
+            "required": ["title", "body"],
+            "additionalProperties": False,
+        },
+        "handler": lambda args, user: tool_publish_announcement(args, user),
+    },
+    "update_issue_status": {
+        "description": "回复并 / 或关闭一条学生求助",
+        "roles": ("teacher",),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "issue_id": {"type": "string"},
+                "status": {"type": "string", "enum": ["pending", "resolved"]},
+                "reply": {"type": "string"},
+            },
+            "required": ["issue_id"],
+            "additionalProperties": False,
+        },
+        "handler": lambda args, user: tool_update_issue_status(args, user),
+    },
+    "list_my_issues": {
+        "description": "学生查看自己的求助与教师回复",
+        "roles": ("student",),
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "handler": lambda args, user: tool_list_my_issues(user),
     },
     "list_roster": {
         "description": "列出花名册与登录状态",
@@ -767,6 +1000,11 @@ def readyz() -> dict:
 
 
 # ---------- 工具函数 ----------
+def _tag_key(tag: str) -> tuple[int, int, int]:
+    match = TAG_PATTERN.match(tag)
+    return tuple(int(x) for x in match.groups()) if match else (-1, -1, -1)
+
+
 def _rate(rows: list[dict], field: str) -> float | None:
     total = sum((r.get(field) or 0) + (r.get("wrong") or 0) for r in rows)
     if total == 0:
@@ -785,3 +1023,7 @@ def _now_epoch() -> float:
     import time
 
     return time.time()
+
+
+# 放在末尾：bootstrap 用到的函数都已定义
+bootstrap()

@@ -114,3 +114,33 @@ def test_delete_student_data_keeps_audit(store):
     store.delete_student_data("2026101")
     store.delete_account("2026101")
     assert len(store.list_audit(target="2026101")) == 1
+
+
+@pytest.mark.parametrize("store", backends(), indirect=True)
+def test_course_versions_order_and_dedupe(store):
+    for tag in ("v0.1.0", "v0.1.1", "v0.2.0"):  # 同一秒内连发，靠 ord 排序
+        assert store.add_course_version(course_id="RAG", tag=tag, changelog=tag,
+                                        migration_required=(tag == "v0.2.0"),
+                                        published_by="teacher")
+    assert not store.add_course_version(course_id="RAG", tag="v0.1.1", changelog="重复",
+                                        migration_required=False, published_by="teacher")
+    versions = store.list_course_versions("RAG")
+    assert [v["tag"] for v in versions] == ["v0.1.0", "v0.1.1", "v0.2.0"]
+    assert [v["migration_required"] for v in versions] == [False, False, True]
+    assert store.list_course_versions("OTHER") == []
+
+
+@pytest.mark.parametrize("store", backends(), indirect=True)
+def test_issue_reply_roundtrip(store):
+    store.add_issue({"issue_id": "ISS-1", "student_id": "2026101", "course_id": "RAG",
+                     "kp_id": "KP-RAG-001", "question": "q", "context": {"a": 1},
+                     "status": "pending", "created_at": "2026-12-08T00:00:00Z"})
+    assert not store.set_issue_status("ISS-x", status="resolved", reply="r", replied_by="t")
+    assert store.set_issue_status("ISS-1", status="resolved", reply="r1", replied_by="t")
+    assert store.set_issue_status("ISS-1", status="resolved", reply="r2", replied_by="t")
+    [item] = store.list_issues("resolved")
+    assert item["reply"] == "r2" and item["context"] == {"a": 1} and item["resolved_at"]
+    assert store.list_student_issues("2026101")[0]["issue_id"] == "ISS-1"
+    store.delete_student_data("2026101")
+    assert store.list_student_issues("2026101") == []
+

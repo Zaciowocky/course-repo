@@ -22,24 +22,33 @@ TEACHER_ONLY = [
     ("POST", "/admin/roster/csv", "学号,姓名\n2026199,新生\n"),
     ("GET", "/admin/students/{other}/export", None),
     ("DELETE", "/admin/students/{other}", None),
+    ("POST", "/admin/course/versions", {"tag": "v0.9.0", "changelog": "越权发布"}),
+    ("POST", "/admin/announcements", {"title": "越权", "body": "越权公告"}),
+    ("POST", "/admin/issues/ISS-any", {"reply": "越权回复"}),
 ]
 STUDENT_ONLY = [
     ("POST", "/tools/report_progress", report_fixture(90)),
     ("POST", "/tools/report_issue", ISSUE),
     ("GET", "/me/export", None),
     ("POST", "/me/delete-data", None),
+    ("GET", "/me/issues", None),
     ("DELETE", "/me", None),
 ]
 SHARED = [
     ("GET", "/tools/get_course_version", None),
     ("GET", "/tools/get_announcements", None),
+    ("GET", "/tools/list_course_versions", None),
 ]
-TEACHER_TOOLS = ["get_class_view", "list_issues", "import_roster", "list_roster"]
-STUDENT_TOOLS = ["report_progress", "report_issue"]
+TEACHER_TOOLS = ["get_class_view", "list_issues", "import_roster", "list_roster",
+                 "publish_course_version", "publish_announcement", "update_issue_status"]
+STUDENT_TOOLS = ["report_progress", "report_issue", "list_my_issues"]
 MCP_ARGS = {
     "import_roster": {"students": [{"student_id": "2026199", "name": "新生"}]},
     "report_progress": {"report": report_fixture(91)},
     "report_issue": {"kp_id": "KP-RAG-001", "question": "为什么"},
+    "publish_course_version": {"tag": "v0.9.0", "changelog": "越权发布"},
+    "publish_announcement": {"title": "越权", "body": "越权公告"},
+    "update_issue_status": {"issue_id": "ISS-any", "reply": "越权回复"},
 }
 ALL_ROUTES = TEACHER_ONLY + STUDENT_ONLY + SHARED
 

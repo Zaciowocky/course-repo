@@ -1,8 +1,11 @@
-version: 0.2.0
-frozen: 2026-12-03
+version: 0.3.0-draft
+frozen: 2026-12-03          # v0.2.0；v0.3.0 待所有者确认后冻结
 owner: 谢文博
 reviewed_by: 邢家鑫
 changelog: |
+  v0.3 草案（邢家鑫提，待谢文博确认）：为三端联通补齐「中枢 → 学生」方向——
+  教师发布课程版本、发公告、回复求助（落实原 TBD_1 / TBD_2），学生查看自己的求助；
+  get_course_version 增加 accepted_versions，版本闸从「必须等于最新版」改为「已发布且其后无迁移要求」。
   v0.2 变更：账号由教师导入花名册建立，学生用「学号 + 初始密码」登录，首次登录须改密；
   一次性邀请码注册方式取消。
 
@@ -40,7 +43,15 @@ student_tools:
   - name: get_course_version
     request:  {course_id: string}
     response: {latest_tag: string, changelog: string, migration_required: boolean,
+               published_at: string, accepted_versions: [string],
                report_schema_version: string}   # 客户端按此版本上报
+    note: >-
+      accepted_versions = 最近一次 migration_required=true 的版本及其之后的所有版本；
+      没有要求迁移的版本时，所有已发布版本都接受。上报的 course_version 不在其中返回 DATA-422-03
+  - name: list_course_versions
+    request:  {course_id: string}
+    response: {versions: [{tag: string, changelog: string, migration_required: boolean,
+                           published_at: string, published_by: string}]}   # 从旧到新
   - name: report_progress
     request:  {report: object}          # 按 report.schema.json 校验，report_id 去重
     response: {accepted: integer, rejected: integer, errors: array}
@@ -50,6 +61,11 @@ student_tools:
   - name: report_issue
     request:  {course_id: string, kp_id: string, question: string, context: object}
     response: {issue_id: string, eta: string}
+  - name: list_my_issues
+    request:  {}
+    response: {issues: [{issue_id: string, kp_id: string, question: string, status: string,
+                         created_at: string, resolved_at: string, reply: string,
+                         replied_by: string, replied_at: string}]}   # 只含本人的
 
 teacher_tools:
   - name: get_class_view
@@ -58,11 +74,18 @@ teacher_tools:
   - name: list_issues
     request:  {course_id: string, status: "pending|resolved"}
     response: {issues: array}
-  # 以下两个在阶段④前冻结
-  - name: TBD_1
-    note: 与周报需求会签后确定（候选：publish_announcement）
-  - name: TBD_2
-    note: 与周报需求会签后确定（候选：update_issue_status）
+  - name: publish_course_version
+    request:  {course_id: string, tag: string, changelog: string,
+               migration_required: boolean, announce: boolean}
+    response: {latest_tag: string, accepted_versions: [string], announcement: object}
+    note: tag 形如 v1.2.3 且须大于当前最新版；announce 默认 true，自动发一条「课件已更新到 vX」公告
+  - name: publish_announcement        # 原 TBD_1
+    request:  {course_id: string, title: string, body: string, tag: string}
+    response: {id: string, title: string, body: string, tag: string, published_at: string}
+  - name: update_issue_status         # 原 TBD_2
+    request:  {issue_id: string, status: "pending|resolved", reply: string}
+    response: {issue_id: string, status: string, replied: boolean}
+    note: status 默认 resolved；reply 可选，再次调用覆盖上一次回复
 
 errors:
   - code: AUTH-401-01
@@ -87,3 +110,9 @@ errors:
     meaning: 学生不存在
   - code: DATA-409-01
     meaning: report_id 重复
+  - code: DATA-409-02
+    meaning: 课程版本号不大于当前版本或已发布
+  - code: DATA-404-03
+    meaning: 求助不存在
+  - code: DATA-422-09
+    meaning: 发布类请求字段不合法（版本号格式、公告长度、求助状态等）

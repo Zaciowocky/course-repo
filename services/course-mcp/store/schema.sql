@@ -112,3 +112,25 @@ CREATE TABLE IF NOT EXISTS audit_log (
 
 CREATE INDEX IF NOT EXISTS idx_audit_at ON audit_log (at);
 CREATE INDEX IF NOT EXISTS idx_audit_target ON audit_log (target);
+
+-- 课程版本：教师发布新版课件时登记一条。最新一条即 get_course_version 的返回。
+-- 上报只接受「已发布、且其后没有要求迁移的版本」；ord 是纳秒时间，同一秒连发也能排对先后。
+CREATE TABLE IF NOT EXISTS course_versions (
+    course_id           TEXT NOT NULL,
+    tag                 TEXT NOT NULL,
+    changelog           TEXT NOT NULL,
+    migration_required  INTEGER NOT NULL DEFAULT 0,
+    published_at        TEXT NOT NULL,
+    published_by        TEXT NOT NULL,
+    ord                 BIGINT NOT NULL,
+    PRIMARY KEY (course_id, tag)
+);
+
+-- 求助的教师回复。单独一张表，已有库不用改 issues 表结构。
+CREATE TABLE IF NOT EXISTS issue_replies (
+    issue_id    TEXT PRIMARY KEY,
+    reply       TEXT NOT NULL,
+    replied_by  TEXT NOT NULL,
+    replied_at  TEXT NOT NULL
+);
+
