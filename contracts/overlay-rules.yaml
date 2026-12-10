@@ -49,16 +49,27 @@ fingerprints:
   item_hash:
     of: '{"options": [各选项文字], "stem": 题干} 的 canonical_json'
 
-# ---------- 课程改版后再绑定：自上而下取第一条 ----------
+# ---------- 课程改版后再绑定：自上而下取第一条（迁移清单格式见 migrations.schema.json） ----------
 rebind:
-  - {when: page_node_or_kp_missing, action: disable}   # 页面、节点、知识点不存在，或知识点 retired
-  - {when: migration_overlay_action, action: as_migration}   # 迁移清单给了 overlay_action（keep/review/disable）
-  - {when: kp_rev_or_node_rev_changed, action: review}
+  - {when: page_node_or_kp_missing, action: disable}   # 按清单挪完节点以后，页面、节点、知识点不存在，或知识点 retired
+  - {when: migration_disable, action: disable}         # 命中的变更里有 disable
+  - {when: migration_review, action: review}           # 命中的变更里有 review
+  - {when: migration_keep_and_chain_complete, action: keep}   # 命中的都是 keep、清单一份不缺：清单担保，指纹变了也挂回
+  - {when: kp_rev_or_node_rev_changed, action: review} # 没命中（清单没写到）或清单链断了：按指纹判
   - {when: otherwise, action: keep}
 rebind_status: {keep: active, review: needs_review, disable: disabled}
+rebind_scope:
+  when: 工作台启动时；处理 course_version 与当前课程版本不同、status 不是 disabled 的补充
+  lists: 课程包 materials/migrations/<to>.yaml，每发一版一份
+  chain: 从补充的 course_version 起，按清单的 from → to 一份份接到当前版本；缺一份、某份不合 schema 或 course_id 不对 = 链断了，已接上的几份照样用
+  hit: 一条变更命中补充 = 补充的 page_id 在 pages 里，或 node_id 在 nodes / moves 里，或 kp_id 在 kps 里（page_id 按挪节点前的算）
+  move: 节点挪到别的页（moves）→ 补充跟着挂到新页：page_id 改为 to_page，文件挪进新页的目录；编号在新页已被占用就顺延
 rebind_notes:
-  - keep 把 course_version、kp_rev、node_rev 更新为新值；已是 disabled 的不因改版恢复
-  - needs_review 不展示，由学伴对照新内容重新生成或停用
+  - keep 把 course_version、kp_rev、node_rev 更新为新值，再按上面的写入前检查（checks）查一遍，不过就改判 review
+  - review、disable 不改 course_version 和指纹（记的是补充依据的旧内容）；已是 disabled 的不因改版恢复，needs_review 的只会维持或改判 disable
+  - needs_review 不展示；同一页同一节点、同一种类的新补充写入后，旧的转 disabled（学伴按新内容重写 = 复核完成）
+  - 先整体备份再改，任何一步出错就还原：学生看到的要么全是改版前的，要么全是改版后的；上次没做完（断电）留下的备份，下次启动先还原再重做
+  - 课程画像同样对照迁移清单，见 profile-rules.yaml 的 pending_when.kp_changed
 
 # ---------- 对课件页面的约定（反向约束课件生成 Skill，成员 A 会签） ----------
 page_conventions:

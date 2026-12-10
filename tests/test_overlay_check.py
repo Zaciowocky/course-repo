@@ -113,6 +113,8 @@ def test_rebind(example):
     kp["objectives"] = kp["objectives"][:1]
     assert co.rebind(example, course) == "review"
     assert co.rebind(example, course, "keep") == "keep"
+    assert co.rebind(example, course, "keep", chain_complete=False) == "review"     # 清单缺了一份，keep 不算数
+    assert co.rebind(example, co.Course(), "review") == "review"                    # 内容没变，清单说复核也复核
     kp["retired"] = True
     assert co.rebind(example, course, "keep") == "disable"
     course = co.Course()

@@ -13,9 +13,36 @@ a:hover { text-decoration: underline; }
 .meta { font-size: 13px; color: #64748b; }
 .badge { font-size: 12px; font-weight: 600; color: #7a5600; background: #fbeec4; border-radius: 4px; padding: 1px 8px; }
 .demo { background: #fffdf5; border-color: #e8d9a8; }
+.course { background: #f3f8fe; border-color: #c4d9ef; }
+.course p { margin: 4px 0; }
+.course .actions { margin-top: 6px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 button { font: inherit; font-size: 14px; cursor: pointer; border-radius: 6px; padding: 6px 14px; border: 1px solid #b07d00; background: #b07d00; color: #fff; }
 button.ghost { background: #fff; color: #7a5600; }
 #out li { overflow-wrap: anywhere; }
 .ok { color: #15803d; }
 .bad { color: #b91c1c; }
+header nav { margin-top: 6px; font-size: 14px; }
+header nav a { color: #9bd3fb; }
+ul.reviews { list-style: none; margin: 0; padding: 0; }
+ul.reviews > li { padding: 10px 0; border-top: 1px solid #eef2f7; }
+.row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.row button { margin-left: auto; }
+.quiz fieldset { border: 0; margin: 8px 0; padding: 0; }
+.quiz legend { font-weight: 600; padding: 0; }
+.quiz label { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; cursor: pointer; }
+h2 a.warm { font-size: 13px; font-weight: normal; margin-left: 12px; }
+h3 { font-size: 14px; color: #334155; margin: 12px 0 4px; }
+.form { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; margin: 8px 0; }
+.form[hidden] { display: none; }
+.form p { flex-basis: 100%; margin: 0; }
+.form label, #tier label { display: flex; gap: 6px; align-items: baseline; }
+#tier label { padding: 3px 0; cursor: pointer; }
+input:not([type=radio]) { font: inherit; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+.form fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; flex-basis: 100%; }
+.form legend { font-size: 13px; color: #64748b; padding: 0; }
+select { font: inherit; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; }
+ul.mem { list-style: none; margin: 0; padding: 0; }
+ul.mem > li { padding: 6px 0; border-top: 1px solid #eef2f7; overflow-wrap: anywhere; }
+ul.mem p, ul.reviews p { margin: 2px 0; }
+button.small { font-size: 13px; padding: 2px 10px; }
