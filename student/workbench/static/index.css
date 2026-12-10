@@ -39,3 +39,10 @@ h3 { font-size: 14px; color: #334155; margin: 12px 0 4px; }
 .form label, #tier label { display: flex; gap: 6px; align-items: baseline; }
 #tier label { padding: 3px 0; cursor: pointer; }
 input:not([type=radio]) { font: inherit; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+.form fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; flex-basis: 100%; }
+.form legend { font-size: 13px; color: #64748b; padding: 0; }
+select { font: inherit; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; }
+ul.mem { list-style: none; margin: 0; padding: 0; }
+ul.mem > li { padding: 6px 0; border-top: 1px solid #eef2f7; overflow-wrap: anywhere; }
+ul.mem p, ul.reviews p { margin: 2px 0; }
+button.small { font-size: 13px; padding: 2px 10px; }

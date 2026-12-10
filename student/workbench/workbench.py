@@ -14,7 +14,7 @@
 - 课程换了版本：开工作台时按迁移清单处理本机的补充（挂回 / 复核 / 停用）和画像（标待复核），见 rebind.py；
   学伴按新内容重写的补充写入后，同一节点同一种类待复核的旧补充停用
 - 课程同步在 sync.py：查新版本、下载，没有学到一半的课节才换（或学生确认），换完再绑定
-- 我的记录在 records.py：看画像和四个记忆库、改初问卷、删记忆、导出，发起更正（“会了”要做验证题）
+- /me“我的记录”在 records.py：看画像和四个记忆库、改初问卷、删记忆、导出，发起更正（“会了”要做验证题）
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/（换版本时只用 git 切到老师发布的 tag），不执行课程包里的代码。
 """
@@ -57,7 +57,7 @@ import sync as sy  # noqa: E402
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
           '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n')
-STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js", "report.js"}
+STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js", "report.js", "me.js"}
 PAGE_OPS = {"page_enter", "page_leave", "answer"}                    # 页面能记的操作，其余由学伴记
 PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s", "overlay_id", "item_hash", "option"}
 OVERLAY_FIELDS = {"overlay_id", "item_hash", "option"}                # 补充里的练习：页面只说哪份补充、哪道题、选了第几个
@@ -349,6 +349,10 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
     @app.get("/warmup", response_class=HTMLResponse)
     def warmup_page():
         return FileResponse(HERE / "static/warmup.html")
+
+    @app.get("/me", response_class=HTMLResponse)
+    def me_page():
+        return FileResponse(HERE / "static/me.html")
 
     @app.get("/report", response_class=HTMLResponse)
     def report_page():

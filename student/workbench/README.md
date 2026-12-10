@@ -37,6 +37,7 @@ python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程�
 | `account.py`、`hub.py` | 课程服务账号（学号 + 初始密码登录、首次改密、退出吊销）与收发 |
 | `static/report.*` | 上报与我的数据页（`/report?session=S01`）：登录改密、选档位、预览确认、发件箱、导出 / 清空课程服务上的数据 |
 | `static/warmup.*` | 课前 warm-up 页（`/warmup?session=S02`，目录页每个课节旁有入口）：做诊断题 → 看分流结果，补习时列出先看哪几页 |
+| `records.py`、`static/me.*` | 我的记录（`/me`）：初问卷、学伴对各知识点的判断与更正、四类记忆的查看删除、导出 |
 
 补充的格式与检查规则见 `contracts/overlay.schema.json`、`contracts/overlay-rules.yaml`；写入前和展示前都用 `overlay/check_overlay.py` 检查，不合格不写入、不展示。
 
@@ -142,6 +143,18 @@ python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程�
 - 不动：课程包就是工作台所在的仓库（开发时的默认）、不是 git clone、里面有文件被改过；连不上、git 出错时这次不动，首页显示原因
 - 记录：`<data>/_sync/<课程>.json`，最近查到的版本、下载好待换的版本、上一次换版本
 - 接口：`GET /api/course`、`POST /api/course/check`、`POST /api/course/switch`（`{"confirm": true}` = 学到一半也换）
+
+## 我的记录
+
+任务书 2.2（学伴记忆可查看、导出、删除）、4.2（四个记忆库）、4.3（基础画像初问卷、学生更正、profile.json 快照）；契约 `learner.sql`、`profile-rules.yaml` 的 `corrections`。代码在 `records.py`，读写在 `student/learner`。
+
+- 初问卷：学习目标、想学多深、节奏、每次能学几分钟、喜欢的讲法、几门先修课学过多少（0—3）；只改填了的，给空清掉
+- 判断：每个知识点的四档、掌握度、常错的误区、待确认的原因；做题少于 3 次的写“还定不了档”
+- 更正：“我其实没懂”当场采纳，掌握度压到 0.5 以下；“我其实会了”先标待确认，学伴出 1 道验证题（优先迁移题），后端判分，做对算一条证据照常判档，做错驳回、进错题本。没有学伴时“会了”回 503，不开更正。题目和答案只在后端：`<data>/_correction/<课程>/<知识点>.json`
+- 记忆：错题本、问过的问题、讲法记录、每节课的小结，可以一条条删或整类删（点两次才删）；问过的问题可以只删原问题、留摘要
+- 导出：`GET /api/me/export`，本机全部表存成一个 JSON 文件下载
+- 快照：每次写 learner.db 后在同一目录写 `profile.json`（画像 + 各知识点状态 + 课节进度），先写临时文件再改名；写不成只记日志，不影响学习
+- 接口：`GET /api/me`、`POST /api/me/profile`、`POST /api/me/forget`（`kind`，可选 `key`、`raw_only`）、`POST /api/me/corrections`（`kp_id`、`direction`、可选 `reason`）、`POST /api/me/corrections/{kp}/probe`（上次没出成时再出）、`POST /api/me/corrections/{kp}/answer`
 
 ## 实验与报告
 

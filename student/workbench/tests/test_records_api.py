@@ -52,6 +52,7 @@ def test_view_and_profile(c):
     assert c.post("/api/me/profile", json={"report_tier": "standard"}, headers=WRITE).status_code == 422
     bad = c.post("/api/me/profile", json={"goal": "fun"}, headers=WRITE)
     assert bad.status_code == 422 and bad.json()["code"] == "LOCAL-422-01"
+    assert c.get("/me").status_code == 200 and "我的记录" in c.get("/me").text
     answer(c, "incorrect", "MIS-RAG-005-01")
     k = kp(c)
     assert k["seen"] and k["misconceptions"] == [{"code": "MIS-RAG-005-01", "name": k["misconceptions"][0]["name"], "count": 1}]
