@@ -17,7 +17,6 @@
         "required": [
           "id",
           "title",
-          "session",
           "prerequisites",
           "difficulty",
           "objectives",
