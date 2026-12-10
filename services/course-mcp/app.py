@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import secrets
 from collections import defaultdict
 
 import jsonschema
@@ -34,8 +35,11 @@ VALIDATOR = jsonschema.Draft7Validator(REPORT_SCHEMA)
 DB_PATH = os.environ.get("COURSE_MCP_DB", str(pathlib.Path(__file__).parent / "course-mcp.db"))
 TOKEN_TTL_HOURS = int(os.environ.get("COURSE_MCP_TOKEN_TTL_HOURS", "168"))
 ADMIN_USER = os.environ.get("COURSE_MCP_ADMIN_USER", "teacher")
-ADMIN_PASSWORD = os.environ.get("COURSE_MCP_ADMIN_PASSWORD", "Teacher@12345")
+DEFAULT_ADMIN_PASSWORD = "Teacher@12345"
+ADMIN_PASSWORD = os.environ.get("COURSE_MCP_ADMIN_PASSWORD", DEFAULT_ADMIN_PASSWORD)
 MIN_PASSWORD_LENGTH = 8
+# production：真实部署。会拒绝 SQLite、拒绝默认/过短的种子教师密码，且不在日志里打印密码
+ENV = os.environ.get("COURSE_MCP_ENV", "development")
 
 COURSE = {
     "course_id": "RAG",
@@ -57,6 +61,24 @@ app = FastAPI(title="课程 MCP 服务", version="0.3.0")
 
 # 有 COURSE_MCP_DSN 就用 PostgreSQL，否则用 SQLite（测试与本地开发默认）
 DSN = os.environ.get("COURSE_MCP_DSN")
+
+
+def check_production_config() -> None:
+    """生产模式的启动前检查：配置不对就直接起不来，别等上线后才发现。"""
+    if ENV != "production":
+        return
+    problems = []
+    if not DSN:
+        problems.append("生产模式必须设置 COURSE_MCP_DSN（PostgreSQL），不能用 SQLite")
+    if ADMIN_PASSWORD == DEFAULT_ADMIN_PASSWORD:
+        problems.append("COURSE_MCP_ADMIN_PASSWORD 仍是默认值，请改掉")
+    elif len(ADMIN_PASSWORD) < 12:
+        problems.append("COURSE_MCP_ADMIN_PASSWORD 至少 12 位")
+    if problems:
+        raise RuntimeError("生产配置检查未通过：\n- " + "\n- ".join(problems))
+
+
+check_production_config()
 if DSN:
     from store.pg_store import PgStore
 
@@ -76,7 +98,10 @@ def bootstrap() -> None:
         class_name=None, password_hash=password_hash, salt=salt,
         must_change=0, source="bootstrap",
     )
-    print(f"[dev] 已创建教师账号 {ADMIN_USER} / {ADMIN_PASSWORD}，首次登录需改密", flush=True)
+    if ENV == "production":
+        print(f"[course-mcp] 已创建种子教师账号 {ADMIN_USER}（密码见环境变量）", flush=True)
+    else:
+        print(f"[dev] 已创建教师账号 {ADMIN_USER} / {ADMIN_PASSWORD}", flush=True)
 
 
 bootstrap()
@@ -351,7 +376,8 @@ def tool_report_issue(body: dict, user: dict) -> dict:
     question = (body.get("question") or "").strip()
     if not question:
         raise HTTPException(status_code=422, detail="DATA-422-07 question 不能为空")
-    issue_id = f"ISS-{int(_now_epoch()):06d}"
+    # 秒级时间戳 + 随机后缀：同一秒多名学生求助也不会撞主键
+    issue_id = f"ISS-{int(_now_epoch()):06d}-{secrets.token_hex(3)}"
     store.add_issue({
         "issue_id": issue_id,
         "student_id": user["student_id"],

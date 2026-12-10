@@ -155,3 +155,18 @@ def test_teacher_sees_issue(client, teacher_token, one_student):
 
 def test_healthz(client):
     assert client.get("/healthz").json()["ok"] is True
+
+
+def test_issues_in_same_second_do_not_collide(client, teacher_token, monkeypatch):
+    """issue_id 曾经只用秒级时间戳，同一秒两人求助会撞主键报 500。"""
+    import app as svc
+
+    monkeypatch.setattr(svc, "_now_epoch", lambda: 1765180800.0)
+    ids = []
+    for created in import_students(client, teacher_token, 2):
+        token = student_token(client, created["username"], created["initial_password"])
+        r = client.post("/tools/report_issue", headers=auth(token), json={
+            "course_id": "RAG", "kp_id": "KP-RAG-001", "question": "同一秒"})
+        assert r.status_code == 200, r.text
+        ids.append(r.json()["issue_id"])
+    assert len(set(ids)) == 2

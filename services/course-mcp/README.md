@@ -197,6 +197,7 @@ curl -X POST http://127.0.0.1:8000/mcp \
 | `COURSE_MCP_TOKEN_TTL_HOURS` | `168` | 令牌有效期（小时） |
 | `COURSE_MCP_ADMIN_USER` | `teacher` | 种子教师账号 |
 | `COURSE_MCP_ADMIN_PASSWORD` | `Teacher@12345` | 种子教师密码，部署时必改 |
+| `COURSE_MCP_ENV` | `development` | 设为 `production` 时启动前自检：必须用 PostgreSQL、种子教师密码不能是默认值且 ≥12 位 |
 
 ## 班级视图的口径
 
@@ -254,3 +255,7 @@ python -m pytest -q
 ```
 
 74 条（带 PostgreSQL 再加 8 条），覆盖：花名册导入（JSON/CSV/BOM/表头错误）、登录与改密、首次登录拦截、越权矩阵、报文校验、去重、班级视图聚合与抑制、MCP 传输、导出与删除、审计日志。
+
+## 部署
+
+学校服务器上的安装、HTTPS、备份与恢复见 [`deploy/course-mcp/README.md`](../../deploy/course-mcp/README.md)，上线前先跑其中的预演脚本。

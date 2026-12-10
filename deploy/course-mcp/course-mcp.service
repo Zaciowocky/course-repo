@@ -1,0 +1,34 @@
+# systemd 服务单元：开机自启、崩溃自动重启、日志进 journald。
+#
+# 安装（假设仓库在 /opt/course-repo，运行用户 course）：
+#   sudo cp deploy/course-mcp/course-mcp.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now course-mcp
+#   journalctl -u course-mcp -f          # 看日志
+#
+# uvicorn 只监听 127.0.0.1，HTTPS 由前面的 nginx/caddy 终结（见 deploy/course-mcp/README.md）。
+
+[Unit]
+Description=课程中枢服务 course-mcp
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=course
+Group=course
+WorkingDirectory=/opt/course-repo/services/course-mcp
+EnvironmentFile=/etc/course-mcp/course-mcp.env
+ExecStart=/opt/course-repo/.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8000 --proxy-headers
+Restart=on-failure
+RestartSec=3
+
+# 最小权限
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/opt/course-repo
+
+[Install]
+WantedBy=multi-user.target
