@@ -1,7 +1,7 @@
 ---
 name: course-creator
-description: 开新课总控——把"教材 → 知识点提取 → 教师审核 → 入库 → 逐页生成课件"串成一条三阶段流水线。当教师拿来一本新教材（思维导图/PDF）要开一门新课时使用。知识点审核是教师的人工红线，智能体绝不跳过。
-version: 0.1.0
+description: 开新课五阶段总控：教材完整细粒度提取、教师审核知识点、按对象生成大纲、教师签发大纲、按课节子集生成材料。两道人工红线与付费确认均不可跳过。
+version: 0.2.0
 license: Apache-2.0
 metadata:
   owner: spongeok
@@ -13,58 +13,78 @@ metadata:
 
 ## 什么时候用
 
-教师拿来一本新教材（带页码的思维导图 HTML，或已提取的文本）说"我要开一门新课"。
-单页课件的生成用 `course-material-generator`；本技能管的是**从零到整门课**的编排。
+教师拿来 PDF 教材或带页码思维导图，要从完整知识总库开一门面向特定学生的课程。单页课件使用 `course-material-generator`；本技能负责整门课的编排和审核边界。
 
-## 流水线（三阶段，严格按序，两道停止线）
+## 五阶段流水线
 
 ```text
-教材 ──prepare──▶ 候选知识点+审阅卡 ──⏸ 红线1：教师人工审核
-                                             │ 签发
-                     入库+校验 ◀──approve──┘
-                          │
-                          ▼
-                     生成计划+token 估算 ──⏸ 红线2：教师确认花费
-                                             │ --yes
-                          ┌──────────────────┘
-                          ▼
-                     generate 逐页生成（失败即停，可续跑）
+PDF/思维导图
+   │ prepare（分批提取，不限知识点数量）
+   ▼
+完整候选知识点 + 覆盖表 ──⏸ 红线1：教师审核知识点
+   │ approve（只入库，不排课）
+   ▼
+正式完整知识库
+   │ outline（授课对象 + 课时 + 约30个知识点的规划目标）
+   ▼
+课程大纲候选 + 未选知识点清单 ──⏸ 红线2：教师审核大纲
+   │ approve-outline（分配 session/core，失败回滚）
+   ▼
+正式课节知识子集
+   │ generate（先报价，--yes 才调模型）
+   ▼
+逐课课件；作业/考卷生成器同样读取该课节子集
 ```
 
-### 阶段 1：prepare（调一次模型，随后必停）
+### 1. prepare
 
 ```bash
-python tools/new_course.py prepare --mindmap 导图.html --course-name 成功定律 --kp-prefix SUC
+python tools/new_course.py prepare --source 教材.pdf --course-name 成功定律 --kp-prefix SUC --dry-run
+# 去掉 --dry-run 才会真实调用；中断后加 --resume
 ```
 
-- 产出只写 `candidates/TASK-XXXX-NNN/`（审阅卡 + 草稿），绝不碰正式知识库。
-- 跑完把**审阅卡路径**交给教师，等待 批准/修改/驳回；不得替教师做决定。
+`--mindmap` 保留为 `--source` 的兼容别名。只写 `candidates/TASK-XXXX-NNN/`，输出覆盖表、完整草稿、重复提示和审阅卡。先展示批次与 token 估算，未经教师确认不得真实提取。
 
-### 阶段 2：approve（不调模型）
+### 2. approve
 
 ```bash
 python tools/new_course.py approve --root courses/<课程目录> \
-    --task-dir candidates/TASK-XXXX-NNN --course-id SUC \
-    --course-name 正式课程名 --src-title 教材名
+  --task-dir candidates/TASK-XXXX-NNN --course-id SUC \
+  --course-name 正式课程名 --src-title 教材名
 ```
 
-- 教师签发后才执行；自动完成 合并入库 → 清单重建 → 全量校验。
-- 打印逐页生成计划与 token 估算后停下，把花费知情权交给教师。
+教师签发完整知识点后才入库。`syllabus.yaml` 初始 `sessions: []`；不再机械生成“第 N 讲”，也不提前决定 core。
 
-### 阶段 3：generate（每页都调模型）
+### 3. outline
 
 ```bash
-python tools/new_course.py generate --root courses/<课程目录> --session S01         # 只看计划
-python tools/new_course.py generate --root courses/<课程目录> --session S01 --yes   # 真跑
+python tools/new_course.py outline --root courses/<课程目录> \
+  --task-dir candidates/TASK-XXXX-NNN \
+  --audience "大一零基础学生" --sessions 10 --minutes 45 --target-kps 30 --dry-run
 ```
 
-- 不加 `--yes` 只展示计划，绝不调模型——先用它向教师报价。
-- 已有页面的知识点自动跳过（幂等续跑）；一页失败立即停工，修好后重跑同命令。
-- 整节生成完毕自动跑全量校验。
+`--target-kps 30` 是规划目标，不是硬凑数量。去掉 `--dry-run` 才调用一次模型。候选必须登记所有未选知识点，不能漏去向、重复引用或违反先修。
+
+### 4. approve-outline
+
+```bash
+python tools/new_course.py approve-outline --root courses/<课程目录> --task-dir candidates/TASK-XXXX-NNN
+```
+
+重新校验后写正式大纲和知识点归属，再重建 manifest、运行全量校验；失败恢复原文件。未选知识点仍留在总库，可供拓展或其他课程使用。
+
+### 5. generate
+
+```bash
+python tools/new_course.py generate --root courses/<课程目录> --session S01        # 只看计划
+python tools/new_course.py generate --root courses/<课程目录> --session S01 --yes  # 真跑
+```
+
+只生成本课节知识点子集。已有页面自动跳过，一页失败立即停，修复后可续跑。作业和考卷沿用正式 syllabus 的同一子集，不回读被丢弃的候选草稿。
 
 ## 铁律
 
-1. **两道停止线不可逾越**：审阅卡未签发不进库；计划未确认不调模型。
-2. 任务号自动生成（`TASK-<年>-<序号>`）， candidates/ 下的审阅卡永久留痕。
-3. 生成失败不遮掩：报出失败的知识点与已完成的页数，等教师指示。
-4. 模型配置只走环境变量 `COURSE_GEN_*`，密钥永不进仓库、不进聊天。
+1. **两道人工审核不可合并或跳过**：先审知识正确与覆盖，再审课程选择与顺序。
+2. **先报价再花钱**：prepare、outline 和 generate 都有 dry-run/计划模式；实际用量以 API usage 为准。
+3. **总库不等于课程范围**：未选知识点保留，不伪装成已删除。
+4. **留痕与密钥安全**：任务目录保留候选和审阅卡；模型配置只走 `COURSE_GEN_*` 环境变量，密钥不进仓库或聊天。
