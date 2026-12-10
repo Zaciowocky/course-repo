@@ -9,6 +9,7 @@ cd student/workbench
 pip install -r requirements.txt
 python workbench.py            # http://127.0.0.1:18090
 python workbench.py --demo     # 多三个演示按钮：插入样例、试插不合格的、清掉样例
+python workbench.py --standin  # 用替身学伴（不连模型，只照模板出题、回答），把学伴相关的页面走一遍
 python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程并切到最新的版本，之后 --course <目录>
 ```
 
@@ -18,6 +19,7 @@ python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程�
 | `--data` | `student/workbench/data` | 学生数据目录，补充存在 `_overlay/<课程>/<页面>/<OV-id>.json`，学习记录在 `learner.db`（第一次记录时才建）；不进 git |
 | `--port` | 18090 | 只监听 127.0.0.1 |
 | `--hub` | 无 | 课程服务地址（如 `http://127.0.0.1:8000`）；不给就不能登录和上报，确认的报告先存在本机 |
+| `--standin` | 关 | 替身学伴（`standin.py`）：出 warm-up 诊断题、复习变式题、更正验证题，写补充，回答提问、给提示；题干标着“替身出题”，回答标着“替身学伴” |
 
 ## 文件
 
@@ -37,6 +39,8 @@ python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程�
 | `account.py`、`hub.py` | 课程服务账号（学号 + 初始密码登录、首次改密、退出吊销）与收发 |
 | `static/report.*` | 上报与我的数据页（`/report?session=S01`）：登录改密、选档位、预览确认、发件箱、导出 / 清空课程服务上的数据 |
 | `static/warmup.*` | 课前 warm-up 页（`/warmup?session=S02`，目录页每个课节旁有入口）：做诊断题 → 看分流结果，补习时列出先看哪几页 |
+| `ask.py`、`static/tutor.js` | 学伴问答：课件页右下角“问学伴”，提问、提示四级、请学伴补一段讲解，回答用 SSE 推过来 |
+| `standin.py` | 替身学伴（`--standin`）：不连模型，照模板写，接口同真正的学伴 |
 | `records.py`、`static/me.*` | 我的记录（`/me`）：初问卷、学伴对各知识点的判断与更正、四类记忆的查看删除、导出 |
 
 补充的格式与检查规则见 `contracts/overlay.schema.json`、`contracts/overlay-rules.yaml`；写入前和展示前都用 `overlay/check_overlay.py` 检查，不合格不写入、不展示。
@@ -156,11 +160,23 @@ python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程�
 - 快照：每次写 learner.db 后在同一目录写 `profile.json`（画像 + 各知识点状态 + 课节进度），先写临时文件再改名；写不成只记日志，不影响学习
 - 接口：`GET /api/me`、`POST /api/me/profile`、`POST /api/me/forget`（`kind`，可选 `key`、`raw_only`）、`POST /api/me/corrections`（`kp_id`、`direction`、可选 `reason`）、`POST /api/me/corrections/{kp}/probe`（上次没出成时再出）、`POST /api/me/corrections/{kp}/answer`
 
+## 学伴问答
+
+任务书 2.2（提示四级、误区假设提取；工作台与学伴之间本地 HTTP + JSON，SSE 流式回答）、4.2（问答记忆、讲法记忆）；契约 `context.schema.json`、`state-gate.yaml`、`events.schema.json` 的 hint_level。代码在 `ask.py`，面板在 `static/tutor.js`（注入每一页课件）。
+
+- 提问：学生原话和上下文包（课程版本、知识点、页面、这一页的即学即测、最近 5 次作答、提示层级）一起交给学伴，上下文包里没有原话；记一条 `ask`（纠结信号，不拉低掌握度）
+- 提示四级：1 定位、2 概念、3 步骤、4 答案讲解，每点一次升一级，记一条 `hint`；有缺口的知识点给到第 3 级后，这一页的题连续做错两次才给第 4 级
+- 做题：课件作答事件带上作答前用到的最高提示级别，做对算“提示后做对”，做对后提示层级归零
+- 回答完：学伴写问答记忆和讲法记忆，工作台把学生原话补写进 `question_raw`（只在本机）；学伴猜的误区只认这个知识点登记过的，别的记 `other`；学生可以给这次的讲法点“有用 / 没用”
+- 补一段讲解：调 `POST /api/overlays/generate`（触发原因 `ask`），照“生成补充”一节的规矩判能不能补
+- 学伴：`create_app(chat=...)`，`chat(message, context, tools, course)` 吐 `{"type": "delta", "text"}`，最后 `{"type": "done", "qa_id", "misconception", "strategy"}`；`tools` 只有本地 MCP 的 14 个工具
+- 接口：`GET /api/ask/{page}`（现在第几级）、`POST /api/ask`（`page_id` 加 `message` 或 `hint: true`，回 `text/event-stream`：start / delta / done / error）、`POST /api/ask/rate`
+
 ## 实验与报告
 
 - 实验数据与个性化对齐报告（结题材料）：`docs/personalization-alignment-report.md`——补充对不对得上、画像判得准不准、warm-up 分流对不对；`python student/acceptance/alignment.py`、`python student/acceptance/profile_trials.py` 重跑
 
 ## 还没做
 
-- 学伴未接入：页面上还没有生成补充的入口，演示用 `overlay/samples/` 代替（`--demo`）
+- 真正的学伴（Hermes）：要模型服务的 API 密钥，现在只有替身学伴（`--standin`），出的题、回答都是模板；接上后换掉 `standin.py` 的两个函数，工作台接口不变
 - 课件的作答事件：只有 PG-S02-001 判分后派发 `course:answer`（`tools/page_skeleton.md`），其余 7 页的即学即测记不下来，学过这些页的课节算不成学完，换版本只能学生确认

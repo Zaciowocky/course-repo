@@ -58,8 +58,9 @@ import sync as sy  # noqa: E402
 
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
-          '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n')
-STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js", "report.js", "me.js"}
+          '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n'
+          '<script src="/wb/tutor.js" data-wb-page="{page}" defer></script>\n')
+STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js", "report.js", "me.js", "tutor.js"}
 PAGE_OPS = {"page_enter", "page_leave", "answer"}                    # 页面能记的操作，其余由学伴记
 PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s", "overlay_id", "item_hash", "option"}
 OVERLAY_FIELDS = {"overlay_id", "item_hash", "option"}                # 补充里的练习：页面只说哪份补充、哪道题、选了第几个
@@ -657,9 +658,14 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--demo", action="store_true", help="显示演示按钮")
     parser.add_argument("--hub", help="课程服务地址，如 http://127.0.0.1:8000；不给就不能登录和上报")
+    parser.add_argument("--standin", action="store_true", help="用替身学伴（不连模型，只照模板出题、回答），在本机把学伴相关的页面走一遍")
     args = parser.parse_args()
     print(f"http://127.0.0.1:{args.port}", flush=True)
-    app = create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None)
+    if args.standin:
+        import standin as si
+        print("用的是替身学伴：不连模型，只照模板出题、回答", flush=True)
+    app = create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None,
+                     tutor=si.write if args.standin else None, chat=si.chat if args.standin else None)
     for note in (sync_note(app.state.synced), rebind_note(app.state.rebind)):
         if note:
             print(note, flush=True)
