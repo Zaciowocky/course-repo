@@ -118,8 +118,10 @@ def cmd_prepare(args: argparse.Namespace) -> int:
     out = candidates / task_id
     print(f"== 阶段 1/3：提取候选知识点（任务号 {task_id}）")
 
+    source_flag = "--pdf" if args.pdf else "--mindmap"
+    source_path = args.pdf or args.mindmap
     argv = [
-        "--mindmap", str(args.mindmap),
+        source_flag, str(source_path),
         "--course-name", args.course_name,
         "--kp-prefix", args.kp_prefix,
         "--out", str(out),
@@ -251,7 +253,9 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="stage", required=True)
 
     p1 = sub.add_parser("prepare", help="阶段 1：教材 → 候选知识点 + 审阅卡")
-    p1.add_argument("--mindmap", type=Path, required=True, help="带页码的思维导图 HTML")
+    source = p1.add_mutually_exclusive_group(required=True)
+    source.add_argument("--mindmap", type=Path, help="带页码的思维导图 HTML")
+    source.add_argument("--pdf", type=Path, help="PDF 教材（优先使用书签目录）")
     p1.add_argument("--course-name", required=True)
     p1.add_argument("--kp-prefix", required=True, help="知识点 ID 前缀，如 SUC")
     p1.add_argument("--task", default=None, help="任务号（默认按年份自动顺延）")

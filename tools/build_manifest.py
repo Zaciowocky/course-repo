@@ -33,6 +33,9 @@ def scan_pages(root=None):
     if not materials.exists():
         return pages
     for html in sorted(materials.rglob("*.html")):
+        # 修订原版备份只用于留痕/回滚，不是已发布课件，不能进入 manifest。
+        if "_history" in html.relative_to(materials).parts:
+            continue
         text = html.read_text(encoding="utf8")
         head = HEADER.search(text)
         if not head:

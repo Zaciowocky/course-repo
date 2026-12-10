@@ -51,6 +51,18 @@
   .step.active { display: block; }
   .breadcrumbs { font-size: 13px; color: #64748b; margin-bottom: 16px; }
   .breadcrumbs b { color: #2563eb; }
+  /* 任务中心：右下角常驻，刷新页面后自动恢复 */
+  #taskCenter { position: fixed; right: 18px; bottom: 18px; width: 340px; z-index: 50;
+                background: #fff; border: 1px solid #cbd5e1; border-radius: 12px;
+                box-shadow: 0 8px 30px rgba(15,23,42,.18); overflow: hidden; }
+  #taskCenter .tc-head { background: #1e293b; color: #fff; padding: 10px 14px; font-size: 13px;
+                cursor: pointer; display: flex; justify-content: space-between; }
+  #taskCenter .tc-body { max-height: 300px; overflow: auto; display: none; }
+  #taskCenter.open .tc-body { display: block; }
+  .tc-item { padding: 10px 14px; border-top: 1px solid #e2e8f0; font-size: 13px; }
+  .tc-item .row { justify-content: space-between; }
+  .tc-item pre { background: #0f172a; color: #a5f3fc; font-size: 11px; padding: 8px;
+                border-radius: 8px; margin-top: 8px; max-height: 180px; overflow: auto; white-space: pre-wrap; }
 </style>
 </head>
 <body>
@@ -62,7 +74,7 @@
 <nav>
   <button class="active" onclick="showTab(0)">📚 课程总览</button>
   <button onclick="showTab(1)">🌱 开新课</button>
-  <button onclick="showTab(2)">🛠 生成课件</button>
+  <button onclick="showTab(2)">🛠 生成材料</button>
 </nav>
 
 <main>
@@ -70,8 +82,23 @@
 <section class="tab active" id="tab0">
   <h2>课程总览</h2>
   <div id="courseList" class="muted">加载中……</div>
+  <div id="publishBox" style="display:none" class="card">
+    <h2>审核与发布 <span class="muted" id="publishTitle"></span></h2>
+    <div class="muted">只发布这门课程；自动校验后推送独立分支，不会直接改 main，也不会夹带其他本地改动。</div>
+    <div id="publishLog"></div>
+    <div id="publishResult" style="margin-top:10px"></div>
+  </div>
   <div id="previewBox" style="display:none">
     <h2 style="margin-top:18px">页面预览 <span class="muted" id="previewTitle"></span></h2>
+    <div class="row" style="margin:8px 0">
+      <button class="btn ghost" id="reviseBtn" onclick="showRevise()">✏️ 修订此页（约 1.5 万 token，先备份后覆盖）</button>
+    </div>
+    <div id="reviseBox" style="display:none" class="card">
+      <label>修改意见（说清楚要改什么，其余部分 AI 会保持原样）</label>
+      <textarea id="reviseNote" rows="3" placeholder="如：概念部分再加一个商业领域的例子；语言再口语化一点"></textarea>
+      <div style="margin-top:10px"><button class="btn" onclick="doRevise()">确认修订</button></div>
+    </div>
+    <div id="reviseLog"></div>
     <iframe id="previewFrame"></iframe>
   </div>
 </section>
@@ -81,14 +108,15 @@
   <div class="breadcrumbs">① 上传教材提取 → ② 审阅知识点（红线）→ ③ 签发入库</div>
 
   <div class="step active" id="step1">
-    <h2>① 上传教材（带页码的思维导图 HTML）</h2>
+    <h2>① 上传教材（PDF 或带页码的思维导图 HTML）</h2>
     <div class="card">
-      <label>思维导图文件</label><input type="file" id="mmFile" accept=".html,.htm">
+      <label>教材文件</label><input type="file" id="mmFile" accept=".pdf,.html,.htm">
+      <div class="muted" style="margin-top:6px">PDF 优先读取书签目录；没有书签时逐页采样，候选知识点需重点核对覆盖范围。</div>
       <div class="grid2">
         <div><label>课程名（暂称）</label><input type="text" id="courseName" placeholder="如：成功定律"></div>
         <div><label>知识点前缀（2—4 个大写字母）</label><input type="text" id="kpPrefix" placeholder="如：SUC"></div>
       </div>
-      <div style="margin-top:14px"><button class="btn" onclick="doPrepare()">开始提取（约 1 分钟，调一次模型）</button></div>
+      <div style="margin-top:14px"><button class="btn" onclick="doPrepare()">开始提取（约 1 分钟，估算 ~40,000 tokens）</button></div>
     </div>
     <div id="candidateList"></div>
   </div>
@@ -120,13 +148,18 @@
   <div id="newCourseLog"></div>
 </section>
 
-<!-- ============ 生成课件 ============ -->
+<!-- ============ 生成材料 ============ -->
 <section class="tab" id="tab2">
-  <h2>生成课件 <span class="muted">先看计划与花费估算，确认后才调模型</span></h2>
+  <h2>生成材料 <span class="muted">先看计划与花费估算，确认后才调模型</span></h2>
   <div class="card">
     <div class="row">
       <div><label>课程</label><select id="genCourse" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></select></div>
       <div><label>课节</label><select id="genSession" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></select></div>
+      <div><label>类型</label><select id="genKind" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px">
+        <option value="page">📖 课件页（逐页）</option>
+        <option value="homework">✏️ 课后作业（4—6 题）</option>
+        <option value="exam">📝 测验考卷（8—12 题）</option>
+      </select></div>
       <div style="align-self:end"><button class="btn ghost" onclick="showPlan()">📋 查看计划与估算</button></div>
     </div>
   </div>
@@ -134,6 +167,13 @@
   <div id="genLog"></div>
 </section>
 </main>
+
+<div id="taskCenter">
+  <div class="tc-head" onclick="document.getElementById('taskCenter').classList.toggle('open')">
+    <span>📋 任务中心</span><span id="tcCount"></span>
+  </div>
+  <div class="tc-body" id="tcBody"><div class="tc-item muted">暂无任务</div></div>
+</div>
 
 <script>
 let COURSES = [], DRAFT = null, DRAFT_TASK = null, REJECTED = new Set();
@@ -181,13 +221,74 @@ async function loadCourses() {
       <div style="margin-top:8px">
         ${c.pages.map(p => `<span class="tag" style="cursor:pointer"
            onclick="preview('${c.slug === 'main' ? '' : 'courses/' + c.slug + '/'}${p.file}', '${p.id}')">${p.id}</span>`).join('')}
+        ${(c.assignments || []).map(a => `<span class="tag" style="cursor:pointer;background:#fef3c7;color:#92400e"
+           onclick="preview('${c.slug === 'main' ? '' : 'courses/' + c.slug + '/'}${a.file}', '${a.id}')">${a.id}</span>`).join('')}
       </div>
+      <div style="margin-top:12px"><button class="btn" onclick="publishCourse('${c.slug}')">✅ 审核通过并发布</button></div>
     </div>`).join('');
 }
+let PUBLISHING = false;
+async function publishCourse(slug) {
+  if (PUBLISHING) { alert('已有一门课程正在发布，请等当前任务结束。'); return; }
+  const course = COURSES.find(c => c.slug === slug);
+  if (!confirm(`请确认已逐页审阅《${course.name}》的当前课件、作业和考卷。\n\n确认后系统会自动校验、提交并推送独立发布分支；不会直接修改 main。`)) return;
+  PUBLISHING = true;
+  document.getElementById('publishBox').style.display = 'block';
+  document.getElementById('publishTitle').textContent = course.name;
+  document.getElementById('publishResult').innerHTML = '';
+  logBox('publishLog', '正在隔离校验并发布课程');
+  let task;
+  try {
+    ({ task } = await api('/api/publish', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ root: slug }) }));
+  } catch (error) {
+    PUBLISHING = false;
+    throw error;
+  }
+  watchTask(task);
+  pollTask(task, 'publishLog', async st => {
+    PUBLISHING = false;
+    if (st !== 'done') {
+      document.getElementById('publishResult').innerHTML =
+        '<span class="pill err">发布失败</span> <span class="muted">校验或推送未完成，main 未被修改，详情见日志。</span>';
+      return;
+    }
+    const t = await api('/api/tasks/' + task);
+    const match = t.log.match(/^PR_URL=(.+)$/m);
+    document.getElementById('publishResult').innerHTML = match
+      ? `<span class="pill ok">已推送</span> <a href="${match[1].trim()}" target="_blank" rel="noopener">打开预填 PR 页面 →</a>`
+      : '<span class="pill ok">已完成</span> <span class="muted">远程已经是最新版本，无需新 PR。</span>';
+  });
+}
+let CURRENT = null;
 function preview(file, title) {
+  CURRENT = { file, id: title,
+              root: file.startsWith('courses/') ? file.split('/')[1] : 'main' };
   document.getElementById('previewBox').style.display = 'block';
   document.getElementById('previewTitle').textContent = title;
   document.getElementById('previewFrame').src = '/api/file?path=' + encodeURIComponent(file);
+  document.getElementById('reviseBox').style.display = 'none';
+  document.getElementById('reviseBtn').style.display = title.startsWith('PG-') ? '' : 'none';
+}
+function showRevise() {
+  document.getElementById('reviseBox').style.display = 'block';
+}
+async function doRevise() {
+  const note = document.getElementById('reviseNote').value.trim();
+  if (!note) { alert('先写修改意见'); return; }
+  logBox('reviseLog', `正在修订 ${CURRENT.id}（原版自动备份，质检不过自动回滚）`);
+  const { task } = await api('/api/revise', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ root: CURRENT.root, page_id: CURRENT.id, note }) });
+  watchTask(task);
+  pollTask(task, 'reviseLog', st => {
+    if (st === 'done') {
+      alert('修订完成！预览已刷新。');
+      document.getElementById('previewFrame').src =
+        '/api/file?path=' + encodeURIComponent(CURRENT.file) + '&t=' + Date.now();
+    }
+  });
 }
 
 /* ---------- 开新课 ---------- */
@@ -298,24 +399,80 @@ function fillSessions() {
 async function showPlan() {
   const root = document.getElementById('genCourse').value;
   const session = document.getElementById('genSession').value;
-  const r = await api(`/api/plan?root=${encodeURIComponent(root)}&session=${session}`);
+  const kind = document.getElementById('genKind').value;
+  const url = kind === 'page'
+    ? `/api/plan?root=${encodeURIComponent(root)}&session=${session}`
+    : `/api/assignment/plan?root=${encodeURIComponent(root)}&session=${session}&kind=${kind}`;
+  const r = await api(url);
   document.getElementById('planBox').innerHTML = `
     <div class="card"><pre style="white-space:pre-wrap;font-size:13px">${r.text}</pre>
     ${r.ok && !r.text.includes('无事可做') ? '<button class="btn" onclick="doGenerate()">🚀 确认生成（开始消耗 token）</button>' : ''}
     </div>`;
 }
 async function doGenerate() {
+  const kind = document.getElementById('genKind').value;
   const b = { root: document.getElementById('genCourse').value,
               session: document.getElementById('genSession').value };
-  logBox('genLog', '正在逐页生成（每页约 1 分钟）');
-  const { task } = await api('/api/generate', {
+  const url = kind === 'page' ? '/api/generate' : '/api/assignment/generate';
+  if (kind !== 'page') b.kind = kind;
+  logBox('genLog', '正在生成（每页约 1 分钟，可切别的页签，进度在右下角任务中心）');
+  const { task } = await api(url, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+  watchTask(task);
   pollTask(task, 'genLog', st => {
     if (st === 'done') { alert('生成完毕！去"课程总览"看新页面。'); loadCourses(); }
   });
 }
 
+/* ---------- 任务中心（持久化：刷新不丢） ---------- */
+const WATCHED = new Set();
+const STATUS_TEXT = { running: '⏳ 进行中', done: '✅ 完成', failed: '❌ 失败', interrupted: '⚠️ 被中断' };
+const STATUS_CLS = { running: 'warn', done: 'ok', failed: 'err', interrupted: 'err' };
+
+async function initTasks() {
+  await refreshTasks();
+  setInterval(refreshTasks, 4000);
+}
+async function refreshTasks() {
+  const list = await api('/api/tasks');
+  const running = list.filter(t => t.status === 'running').length;
+  document.getElementById('tcCount').textContent =
+    running ? `${running} 个进行中` : (list.length ? `${list.length} 条记录` : '');
+  if (running) document.getElementById('taskCenter').classList.add('open');
+  document.getElementById('tcBody').innerHTML = list.length ? list.map(t => `
+    <div class="tc-item">
+      <div class="row">
+        <span>${t.label}</span>
+        <span class="pill ${STATUS_CLS[t.status] || 'warn'}">${STATUS_TEXT[t.status] || t.status}</span>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <span class="muted">${new Date(t.started * 1000).toLocaleTimeString()}</span>
+        <a href="javascript:void(0)" style="font-size:12px" onclick="toggleLog('${t.id}')">日志</a>
+      </div>
+      <pre id="tc-log-${t.id}" style="display:none"></pre>
+    </div>`).join('') : '<div class="tc-item muted">暂无任务</div>';
+  for (const t of list) if (t.status === 'running') watchTask(t.id);
+}
+async function toggleLog(tid) {
+  const el = document.getElementById('tc-log-' + tid);
+  if (el.style.display === 'none') {
+    const t = await api('/api/tasks/' + tid);
+    el.textContent = t.log; el.style.display = 'block';
+  } else el.style.display = 'none';
+}
+function watchTask(tid) {
+  if (WATCHED.has(tid)) return;
+  WATCHED.add(tid);
+  const timer = setInterval(async () => {
+    const t = await api('/api/tasks/' + tid);
+    const el = document.getElementById('tc-log-' + tid);
+    if (el && el.style.display !== 'none') el.textContent = t.log;
+    if (t.status !== 'running') { clearInterval(timer); WATCHED.delete(tid); refreshTasks(); loadCourses(); }
+  }, 2000);
+}
+
 loadCourses();
+initTasks();
 </script>
 </body>
 </html>
