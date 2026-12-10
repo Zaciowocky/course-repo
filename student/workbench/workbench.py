@@ -15,6 +15,7 @@
   学伴按新内容重写的补充写入后，同一节点同一种类待复核的旧补充停用
 - 课程同步在 sync.py：查新版本、下载，没有学到一半的课节才换（或学生确认），换完再绑定
 - /me“我的记录”在 records.py：看画像和四个记忆库、改初问卷、删记忆、导出，发起更正（“会了”要做验证题）
+- 学伴问答在 ask.py：提问、提示四级，回答用 SSE 推给页面；课件作答带上作答前用到的提示级别
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/（换版本时只用 git 切到老师发布的 tag），不执行课程包里的代码。
 """
@@ -31,7 +32,7 @@ import tempfile
 import threading
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -52,6 +53,7 @@ import account as acct  # noqa: E402
 import hub as hb  # noqa: E402
 import outbox as ob  # noqa: E402
 import records as rc  # noqa: E402
+import ask as ak  # noqa: E402
 import sync as sy  # noqa: E402
 
 PORT = 18090
@@ -172,6 +174,7 @@ class Events:
     def __init__(self, store, data_dir):
         self.store, self.path = store, pathlib.Path(data_dir) / "learner.db"
         self.learner, self._lock = None, threading.Lock()
+        self.hints = None            # 课件作答前用到的提示级别：(课程, 页面, 活动, 对错) → 级别，由学伴问答给
 
     def open(self):
         with self._lock:
@@ -200,6 +203,9 @@ class Events:
                 raise LocalError("LOCAL-422-01", "课件作答要带活动 ID")
             event["item_kind"] = "check"                                  # 课件里的即学即测是检测题
             event["done"] = event.get("result") == "correct"              # 答对了这道题才算做完，答错还能再答
+            level = self.hints(course, page["id"], event["activity_id"], event.get("result")) if self.hints else 0
+            if level:
+                event["hint_level"] = level
             code = event.pop("misconception", None)
             if event.get("result") in ("incorrect", "partial"):          # 编码只能取知识库登记的，取不到记 other
                 known = {m["code"] for kp in course.kps.values() for m in kp.get("misconceptions", [])}
@@ -311,9 +317,10 @@ def sync_note(out):
     return "；".join(parts)
 
 
-def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, hub=None):
+def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, hub=None, chat=None):
     """tutor：学伴写东西的函数，收 brief（task 为 overlay：返回 {title, blocks, sources}；task 为 variant / diagnostic：
-    返回一道复习 / 诊断选择题）；None = 学伴还没接入。hub：课程服务的客户端（hub.Hub）；None = 没配置，不能登录和上报。"""
+    返回一道复习 / 诊断选择题）；None = 学伴还没接入。hub：课程服务的客户端（hub.Hub）；None = 没配置，不能登录和上报。
+    chat：学伴回答提问的函数（见 ask.py）；None = 学伴还没接入。"""
     store = Store(course_dir, data_dir)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store = store
@@ -321,6 +328,8 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
     app.state.reviews = reviews = rv.Reviews(data_dir)
     warmups = wu.Warmups(data_dir)
     records = rc.Records(data_dir)
+    asks = ak.Asks(data_dir, store)
+    events.hints = asks.on_answer
     app.state.account = account = acct.Account(data_dir, hub) if hub else None
     app.state.outbox = outbox = ob.Outbox(data_dir, store, account, events.open)
     app.state.sync = sync = sy.Sync(store, events, data_dir, account)
@@ -513,6 +522,35 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
         if set(body) != {"item_hash", "option"}:
             raise HTTPException(422, "只能给 item_hash 和 option")
         return await with_learner(records.answer, kp_id, body["item_hash"], body["option"])
+
+    @app.get("/api/ask/{page_id}")
+    async def ask_state(page_id: str):
+        status, out = asks.state(store.course(), page_id)
+        return JSONResponse({**out, "tutor": chat is not None, "standin": bool(getattr(chat, "standin", False))}, status_code=status)
+
+    @app.post("/api/ask")
+    async def ask_tutor(request: Request):
+        body = await json_body(request)
+        if set(body) - {"page_id", "message", "hint"} or "page_id" not in body or not isinstance(body.get("hint", False), bool):
+            raise HTTPException(422, "给 page_id，再给 message（问题）或 hint: true（要提示）")
+        if chat is None:
+            return JSONResponse({"detail": "学伴还没接入"}, status_code=503)
+        course = store.course()
+        try:
+            learner = await run_in_threadpool(events.open)
+            status, ready = await run_in_threadpool(asks.start, learner, course, body["page_id"], body.get("message"), body.get("hint", False))
+        except LocalError as e:
+            return JSONResponse({"code": e.code, "message": e.message}, status_code=503 if e.code == "LOCAL-412-01" else 422)
+        if status != 200:
+            return JSONResponse(ready, status_code=status)
+        return StreamingResponse(asks.stream(learner, course, chat, ready), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+
+    @app.post("/api/ask/rate")
+    async def ask_rate(request: Request):
+        body = await json_body(request)
+        if set(body) != {"kp_id", "kind", "rating"}:
+            raise HTTPException(422, "只能给 kp_id、kind 和 rating")
+        return await with_learner(asks.rate, body["kp_id"], body["kind"], body["rating"])
 
     async def on_hub(name, *args):
         """调账号的 name 方法（会连课程服务）：没配置 503，连不上 503，服务回的 4xx 原样转给页面（带错误码），本地检查没过 422。"""

@@ -641,6 +641,16 @@ class Learner:
                                    (self.now(), *params)).rowcount
             return con.execute(f"DELETE FROM {table} WHERE {where}", params).rowcount     # 删错题时问答里的关联置空（外键）
 
+    def recent_answers(self, kp_id, limit=5):
+        """这个知识点最近几次作答（新的在前），学伴的上下文包用；没填提示级别的按 0（profile-rules.yaml 的 hint_level_missing）。"""
+        return self._rows("SELECT event_id, kp_id, activity_id, item_hash, coalesce(result, 'none') AS result, coalesce(hint_level, 0) AS hint_level, "
+                          "misconception FROM events WHERE kp_id = ? AND op = 'answer' ORDER BY ts DESC, rowid DESC LIMIT ?", kp_id, limit)
+
+    def keep_raw(self, qa_id, text):
+        """学生这一轮问的原话补写进问答记忆（只在本机，学伴读不到；“我的记录”里能看能删）。"""
+        with self.writing() as con:
+            return con.execute("UPDATE qa_memory SET question_raw = ? WHERE id = ?", (str(text)[:2000], qa_id)).rowcount
+
     def open_corrections(self):
         """还没结束的更正（“我其实会了”在等验证题）：{知识点 ID: {id, direction, created_at}}。"""
         rows = self._rows("SELECT id, kp_id, direction, created_at FROM corrections WHERE status = 'pending' ORDER BY id")
