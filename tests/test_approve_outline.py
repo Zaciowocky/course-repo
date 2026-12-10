@@ -75,7 +75,8 @@ def test_invalid_outline_is_refused_without_writes(tmp_path: Path):
 def test_failed_validation_rolls_back_every_tracked_file(tmp_path: Path):
     root, task = prepare(tmp_path)
     paths = [root / "course" / "knowledge" / "knowledge_points.yaml",
-             root / "course" / "syllabus.yaml", root / "materials" / "manifest.yaml"]
+             root / "course" / "syllabus.yaml",
+             root / "materials" / "manifest.yaml"]
     before = {path: path.read_bytes() for path in paths}
 
     def runner(script, passed_root):
@@ -85,4 +86,18 @@ def test_failed_validation_rolls_back_every_tracked_file(tmp_path: Path):
         return 1
 
     assert approve_outline.approve(root, task, runner=runner) == 1
+    assert all(path.read_bytes() == content for path, content in before.items())
+
+
+def test_dry_run_checks_without_writing(tmp_path: Path):
+    root, task = prepare(tmp_path)
+    paths = [root / "course" / "knowledge" / "knowledge_points.yaml",
+             root / "course" / "syllabus.yaml",
+             root / "materials" / "manifest.yaml"]
+    before = {path: path.read_bytes() for path in paths}
+
+    def boom(*args):
+        raise AssertionError("dry-run 不应进入构建或校验")
+
+    assert approve_outline.approve(root, task, runner=boom, dry_run=True) == 0
     assert all(path.read_bytes() == content for path, content in before.items())

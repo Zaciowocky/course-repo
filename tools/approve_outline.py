@@ -29,7 +29,7 @@ def _default_runner(script: str, root: Path) -> int:
     return result.returncode
 
 
-def approve(root: Path, task_dir: Path, runner=None) -> int:
+def approve(root: Path, task_dir: Path, runner=None, dry_run: bool = False) -> int:
     root = root.resolve()
     knowledge_path = root / "course" / "knowledge" / "knowledge_points.yaml"
     syllabus_path = root / "course" / "syllabus.yaml"
@@ -53,6 +53,15 @@ def approve(root: Path, task_dir: Path, runner=None) -> int:
         for error in errors:
             print(f"  - {error}", file=sys.stderr)
         return 1
+
+    if dry_run:
+        selected_count = sum(len(s.get("knowledge_points") or []) for s in draft.get("sessions") or [])
+        print(f"自检通过：{len(draft['sessions'])} 个课节，{selected_count} 个已选知识点，"
+              f"{len(draft.get('unassigned_knowledge_points') or [])} 个保留未分配。")
+        for warning in warnings:
+            print(f"WARN {warning}")
+        print("dry-run：只做签发前自检，未修改 knowledge_points.yaml / syllabus.yaml / manifest。")
+        return 0
 
     selected = {}
     for session in draft["sessions"]:
@@ -113,8 +122,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="教师签发后，把大纲候选正式写入课程")
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--task-dir", type=Path, required=True)
+    parser.add_argument("--dry-run", action="store_true", help="只做签发前自检，不修改课程文件")
     args = parser.parse_args(argv)
-    return approve(args.root, args.task_dir)
+    return approve(args.root, args.task_dir, dry_run=args.dry_run)
 
 
 if __name__ == "__main__":
