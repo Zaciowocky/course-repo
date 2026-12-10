@@ -1,9 +1,12 @@
 """learner.db 的读写。函数名与 contracts/local-mcp-tools.yaml 的工具名一致，本地 MCP server 与工作台后端共用。
 
 两个进程可能同时写：写操作都在 BEGIN IMMEDIATE 事务里，SQLite 让后来的排队等。
+每次写完在 learner.db 旁边存一份画像快照 profile.json（任务书 4.3），学伴读快照即可。
 """
 import contextlib
 import json
+import logging
+import os
 import pathlib
 import re
 import sqlite3
@@ -27,6 +30,12 @@ MAX_STAY = EVENT_SCHEMA["properties"]["duration_s"]["maximum"]
 DB_VERSION = re.search(r"-- version: (\S+)", SQL).group(1)
 JSON_COLUMNS = set(re.findall(r"json_valid\((\w+)\)", SQL))     # 存 JSON 文本的列，读出时还原
 TOOLS = {t["name"]: t for t in yaml.safe_load((CONTRACTS / "local-mcp-tools.yaml").read_text(encoding="utf8"))["tools"]}
+KINDS = TOOLS["update_strategy"]["input"]["properties"]["kind"]["enum"]                  # 讲法类型
+CHOICES = {"goal": ["pass", "understand", "build"], "depth": ["overview", "standard", "deep"], "pace": ["slow", "normal", "fast"]}   # learner.sql
+BASIC = ["goal", "depth", "prior_self", "explain_pref", "pace", "minutes_per_sitting"]  # 初问卷的几项（不含上报授权）
+MEMORIES = {"mistakes": "mistakes", "qa": "qa_memory", "strategies": "strategies", "sessions": "sessions"}
+SNAPSHOT_VERSION = "profile.v0.1"
+log = logging.getLogger("learner")
 
 
 class LocalError(Exception):
@@ -70,6 +79,7 @@ class Learner:
         """tz：学生本机时区，算“今天”用；None = 跟随系统。"""
         self.con, self.kps, self.now, self.tz = connect(path), knowledge, now, tz
         self._lock = threading.RLock()      # 工作台后端会从多个线程调用
+        self.snapshot_path = None if str(path) == ":memory:" else pathlib.Path(path).with_name("profile.json")
 
     def close(self):
         self.con.close()
@@ -84,6 +94,26 @@ class Learner:
                 self.con.execute("ROLLBACK")
                 raise
             self.con.execute("COMMIT")
+            self._snapshot()
+
+    def _snapshot(self):
+        """写完存一份 profile.json，先写临时文件再改名；写不成只记日志，不影响 learner.db，下次写完再存。"""
+        if self.snapshot_path is None:
+            return
+        tmp = self.snapshot_path.with_name(f".profile-{uuid.uuid4().hex}.tmp")
+        try:
+            tmp.write_text(json.dumps(self.profile_snapshot(), ensure_ascii=False, indent=1), encoding="utf8")
+            os.replace(tmp, self.snapshot_path)
+        except Exception as e:                  # 快照只是 learner.db 的副本，出什么错都不能让已提交的写入报错
+            log.warning("profile.json 没存成（%s）", e)
+            tmp.unlink(missing_ok=True)
+
+    def profile_snapshot(self):
+        """画像快照：基础画像（初问卷）、各知识点（还没记录的也列出）、各课节。只有判断和统计，没有聊天原文和题干。"""
+        rows = {r["kp_id"]: r for r in self.get_kp_state()["items"]}
+        kps = [rows.pop(k, None) or {**self._blank(k), "misconceptions_active": []} for k in sorted(self.kps)] + list(rows.values())
+        return {"version": SNAPSHOT_VERSION, "generated_at": self.now(), "student": self.get_profile(), "kps": kps,
+                "lessons": self._rows("SELECT * FROM lesson_state ORDER BY course_id, session_id")}
 
     # ---------- record_event ----------
     def record_event(self, event):
@@ -553,6 +583,68 @@ class Learner:
         with self.writing() as con:
             con.executemany("UPDATE lesson_state SET pinned_version = ? WHERE course_id = ? AND session_id = ?",
                             [(version, course_id, s) for s in session_ids])
+
+    # ---------- 我的记录（任务书 2.2、4.2：学生查看、导出、删除；4.3：基础画像来自初问卷，学生可改） ----------
+    def get_profile(self):
+        """初问卷：学习目标、期望深度、各先修领域自述基础 0—3、讲解偏好、节奏、每次可用时间。没填过的是空值。"""
+        rows = self._rows(f"SELECT {', '.join(BASIC)}, updated_at FROM student_profile WHERE id = 1")
+        return rows[0] if rows else {**dict.fromkeys(BASIC), "prior_self": {}, "explain_pref": [], "updated_at": None}
+
+    def set_profile(self, **fields):
+        """学生填或改初问卷：只改给了的几项，给 None 清空（prior_self、explain_pref 给空的）。"""
+        def ok(k, v):
+            if k in CHOICES:
+                return v is None or v in CHOICES[k]
+            if k == "minutes_per_sitting":
+                return v is None or (type(v) is int and 1 <= v <= 600)
+            if k == "explain_pref":
+                return isinstance(v, list) and len(set(v)) == len(v) and set(v) <= set(KINDS)
+            if k == "prior_self":
+                return isinstance(v, dict) and len(v) <= 20 and all(
+                    isinstance(d, str) and 0 < len(d) <= 40 and type(n) is int and 0 <= n <= 3 for d, n in v.items())
+            return False
+        bad = [k for k, v in fields.items() if not ok(k, v)]
+        if bad:
+            raise LocalError("LOCAL-422-01", f"初问卷这几项不对：{'、'.join(bad)}")
+        now = self.now()
+        with self.writing() as con:
+            con.execute("INSERT OR IGNORE INTO student_profile (id, updated_at) VALUES (1, ?)", (now,))
+            values = [json.dumps(v, ensure_ascii=False) if k in JSON_COLUMNS else v for k, v in fields.items()]
+            con.execute(f"UPDATE student_profile SET {''.join(f'{k} = ?, ' for k in fields)}updated_at = ? WHERE id = 1", (*values, now))
+        return self.get_profile()
+
+    def memories(self):
+        """四个记忆库的全部记录（新的在前），学生翻看用。"""
+        order = {"mistakes": "updated_at DESC, id DESC", "qa": "created_at DESC, id DESC", "strategies": "updated_at DESC, kp_id, kind",
+                 "sessions": "started_at DESC, id DESC"}
+        return {kind: self._rows(f"SELECT * FROM {table} ORDER BY {order[kind]}") for kind, table in MEMORIES.items()}
+
+    def forget(self, kind, key=None, raw_only=False):
+        """学生删记忆：key 为 None 删这一类全部；问答记忆可以只删原问题、留摘要（raw_only）。
+        key：错题、问答、课节摘要用 id，讲法用 "知识点 ID/讲法类型"。返回删了（或清了原文）几条。"""
+        if kind not in MEMORIES or (raw_only and kind != "qa"):
+            raise LocalError("LOCAL-422-01", "只能删错题本（mistakes）、问答记忆（qa）、讲法记忆（strategies）、课节摘要（sessions）；只删原文只对问答记忆")
+        if kind == "strategies":
+            where, params = ("kp_id = ? AND kind = ?", str(key).split("/", 1)) if key is not None else ("1", [])
+            if key is not None and len(params) != 2:
+                raise LocalError("LOCAL-422-01", "讲法记忆用“知识点 ID/讲法类型”指明哪一条")
+        elif key is None:
+            where, params = "1", []
+        elif type(key) is int:
+            where, params = "id = ?", [key]
+        else:
+            raise LocalError("LOCAL-422-01", "错题、问答、课节摘要用数字 id 指明哪一条")
+        with self.writing() as con:
+            table = MEMORIES[kind]
+            if raw_only:
+                return con.execute(f"UPDATE qa_memory SET question_raw = NULL, updated_at = ? WHERE {where} AND question_raw IS NOT NULL",
+                                   (self.now(), *params)).rowcount
+            return con.execute(f"DELETE FROM {table} WHERE {where}", params).rowcount     # 删错题时问答里的关联置空（外键）
+
+    def export_all(self):
+        """导出本机全部学习数据：learner.db 每张表原样（JSON 列还原），学生自己下载保存。"""
+        tables = [r["name"] for r in self._rows("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+        return {"exported_at": self.now(), "db_version": DB_VERSION, "tables": {t: self._rows(f"SELECT * FROM {t}") for t in tables}}
 
     def get_report_tier(self):
         """基础画像里的上报档位与授权时间；tier 为 None = 还没授权，不上报。"""
