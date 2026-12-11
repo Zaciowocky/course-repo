@@ -392,7 +392,8 @@ def confirm_approval(approval_id: str):
     if not item:
         raise HTTPException(404, "确认单不存在或已过期")
     endpoint = ("send_issue_reply" if item.get("action") == "send_issue_reply"
-                else "publish_course")
+                else "publish_course" if item.get("action") == "publish_course"
+                else "revise_page")
     return teacher_api(f"/tools/{endpoint}", "POST", {"approval_id": approval_id})
 
 

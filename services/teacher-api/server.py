@@ -31,6 +31,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 from hub_client import Hub, HubError  # noqa: E402
 import publish_course as pub  # noqa: E402
+import revise_page as rp  # noqa: E402
 import weekly_report as wr  # noqa: E402
 
 HUB_URL = os.environ.get("COURSE_MCP_URL", "http://127.0.0.1:8000")
@@ -39,7 +40,7 @@ TEACHER_UI_BASE = os.environ.get("TEACHER_UI_BASE", "http://127.0.0.1:8788").rst
 API_TOKEN = os.environ.get("TEACHER_API_TOKEN", "")
 DB_PATH = Path(os.environ.get("TEACHER_API_DB", Path(__file__).resolve().parent / "approvals.db"))
 APPROVAL_TTL_MIN = 10
-ALLOWED_ACTIONS = {"send_issue_reply", "publish_course"}
+ALLOWED_ACTIONS = {"send_issue_reply", "publish_course", "revise_page"}
 
 app = FastAPI(title="教师副驾 API")
 
@@ -149,6 +150,48 @@ def weekly_report(period: str = Query(default=""),
     }
 
 
+@app.post("/tools/revision_draft")
+def revision_draft(body: dict, authorization: str | None = Header(default=None)):
+    """从周报/班级视图生成改课草稿：只列页面与改法，不改文件、不调模型。"""
+    require_token(authorization)
+    session = str(body.get("session") or "").strip().upper()
+    want_kps = [str(k) for k in (body.get("kp_ids") or [])]
+    try:
+        view = hub().class_view(COURSE_ID)
+    except HubError as exc:
+        fail(exc)
+    kp_meta, page_file, page_kp, course = wr.load_course_meta(REPO_ROOT)
+    rows = [r for r in view["kp_stats"]
+            if not r.get("suppressed")
+            and (r.get("markers") or (r.get("unmastered_ratio") or 0) >= 0.5)]
+    if want_kps:
+        rows = [r for r in rows if r["kp_id"] in want_kps]
+    if session:
+        rows = [r for r in rows if kp_meta.get(r["kp_id"], {}).get("session") == session]
+    items = []
+    for row in rows:
+        kp = kp_meta.get(row["kp_id"], {})
+        pages = [{"page_id": p, "file": page_file.get(p, "")} for p in (kp.get("pages") or [])]
+        items.append({
+            "kp_id": row["kp_id"],
+            "title": kp.get("title", ""),
+            "pages": pages,
+            "markers": row.get("markers") or [],
+            "unmastered_ratio": row.get("unmastered_ratio"),
+            "misconceptions": row.get("misconceptions") or [],
+            "suggestions": wr.suggest(row),
+            "estimated_tokens": 12000 * max(1, len(pages)),
+        })
+    return {
+        "course": course,
+        "session": session,
+        "items": items,
+        "total_estimated_tokens": sum(i["estimated_tokens"] for i in items),
+        "note": "只生成改课草稿；教师确认后再进入逐页生成/发布审批。",
+        "link": f"{TEACHER_UI_BASE}/?course={COURSE_ID}#approvals",
+    }
+
+
 class ApprovalIn(BaseModel):
     action: str
     summary: str
@@ -183,6 +226,11 @@ def create_approval(body: ApprovalIn, authorization: str | None = Header(default
     if body.action == "publish_course":
         if not str(body.payload.get("root") or "").strip():
             raise HTTPException(400, "publish_course 需要 payload.root")
+    if body.action == "revise_page":
+        if not str(body.payload.get("page_id") or "").strip():
+            raise HTTPException(400, "revise_page 需要 payload.page_id")
+        if not str(body.payload.get("note") or "").strip():
+            raise HTTPException(400, "revise_page 需要 payload.note")
     approval_id = f"APR-{now():%Y%m%d}-{secrets.token_hex(2).upper()}"
     expires = now() + timedelta(minutes=APPROVAL_TTL_MIN)
     conn = db()
@@ -254,6 +302,35 @@ def send_issue_reply(body: SendIssueReplyIn, authorization: str | None = Header(
     conn.close()
     return {"ok": True, "approval_id": body.approval_id, "issue_id": issue_id,
             "result": result}
+
+
+class RevisePageIn(BaseModel):
+    approval_id: str
+
+
+@app.post("/tools/revise_page")
+def revise_page(body: RevisePageIn, authorization: str | None = Header(default=None)):
+    require_token(authorization)
+    approval = _load_approval(body.approval_id)
+    if approval["action"] != "revise_page":
+        raise HTTPException(400, "确认单类型不是改页")
+    page_id = approval["payload"]["page_id"]
+    note = approval["payload"]["note"]
+    output = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            rc = rp.revise(REPO_ROOT, page_id, note)
+    except rp.ReviseError as exc:
+        raise HTTPException(422, f"{exc}\n{output.getvalue()[-3000:]}")
+    if rc != 0:
+        raise HTTPException(422, f"改页失败\n{output.getvalue()[-3000:]}")
+    conn = db()
+    conn.execute("UPDATE approvals SET used_at = ? WHERE id = ?",
+                 (now().isoformat(timespec="seconds"), body.approval_id))
+    conn.commit()
+    conn.close()
+    return {"ok": True, "approval_id": body.approval_id, "page_id": page_id,
+            "output": output.getvalue()[-4000:]}
 
 
 class PublishCourseIn(BaseModel):

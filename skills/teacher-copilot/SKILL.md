@@ -146,9 +146,31 @@ curl -s -H "Authorization: Bearer $TOKEN" "$BASE/tools/weekly_report"
    - 周报链接（返回里的 `link`）。
 
 3. 教师说“按周报改 S02”时：
-   - 从 `markdown` 的「修改建议」中挑 1–3 条，列出「页面 + 改什么 + 预计影响」；
-   - 先出改课任务草稿，**不直接生成课件、不改文件**；
-   - 教师确认后再走生成审批，生成完再走发布审批。
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"session":"S02"}' "$BASE/tools/revision_draft"
+```
+
+   - 返回 `items`：每个薄弱知识点对应页面、依据、建议、预计 tokens；
+   - 先列 1–3 条「页面 + 改什么 + 预计成本」，**不直接生成课件、不改文件**。
+
+4. 教师选中后创建改页确认单（仍不生成）：
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"action":"revise_page","summary":"改 PG-S01-003：补相似度辨析","payload":{"page_id":"PG-S01-003","note":"增加相似度高≠语义相同的辨析互动，针对 MIS-RAG-003-01"}}' \
+  "$BASE/tools/create_approval"
+```
+
+5. 教师确认后执行：
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"approval_id":"APR-..."}' "$BASE/tools/revise_page"
+```
+
+   改页成功后跑 `check_course`/`check_pages`，再走发布审批；不要自动 push。
 
 ## 语气与格式
 

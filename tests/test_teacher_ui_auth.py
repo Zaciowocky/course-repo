@@ -37,7 +37,8 @@ def test_session_token_rejects_tampering(monkeypatch):
     token = server._session_token()
     assert server._session_ok(token)
     exp, sig = token.split(".")
-    assert not server._session_ok(f"{exp}.{sig[:-1]}0")
+    flipped = ("1" if sig[0] != "1" else "2") + sig[1:]
+    assert not server._session_ok(f"{exp}.{flipped}")
     assert not server._session_ok("1.abc")
 
 
@@ -49,7 +50,8 @@ def test_approval_proxy_uses_action_endpoint(monkeypatch):
         if path == "/tools/pending_approvals":
             return {"approvals": [
                 {"approval_id": "APR-1", "action": "publish_course"},
-                {"approval_id": "APR-2", "action": "send_issue_reply"}]}
+                {"approval_id": "APR-2", "action": "send_issue_reply"},
+                {"approval_id": "APR-3", "action": "revise_page"}]}
         return {"ok": True}
 
     monkeypatch.setattr(server, "teacher_api", fake)
@@ -61,4 +63,6 @@ def test_approval_proxy_uses_action_endpoint(monkeypatch):
     assert calls[-1] == ("/tools/publish_course", "POST", {"approval_id": "APR-1"})
     assert client.post("/api/approvals/APR-2/confirm").status_code == 200
     assert calls[-1] == ("/tools/send_issue_reply", "POST", {"approval_id": "APR-2"})
+    assert client.post("/api/approvals/APR-3/confirm").status_code == 200
+    assert calls[-1] == ("/tools/revise_page", "POST", {"approval_id": "APR-3"})
     assert client.post("/api/approvals/APR-404/confirm").status_code == 404
