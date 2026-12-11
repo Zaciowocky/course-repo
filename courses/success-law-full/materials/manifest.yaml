@@ -85,3 +85,44 @@ pages:
   - id: ACT-S01-006
     kp: KP-SUC-103
     node: NODE-S01-018
+- id: PG-S02-001
+  file: materials/S02/pg-001.html
+  kp: KP-SUC-192
+  kps:
+  - KP-SUC-192
+  - KP-SUC-194
+  - KP-SUC-199
+  title: PG-S02-001 艺术价值、成功与集体反应
+  slots:
+  - NODE-S02-001
+  - NODE-S02-002
+  - NODE-S02-003
+  - NODE-S02-004
+  activities:
+  - id: ACT-S02-001
+    kp: KP-SUC-192
+    node: NODE-S02-001
+  - id: ACT-S02-002
+    kp: KP-SUC-194
+    node: NODE-S02-002
+  - id: ACT-S02-003
+    kp: KP-SUC-199
+    node: NODE-S02-003
+- id: PG-S02-002
+  file: materials/S02/pg-002.html
+  kp: KP-SUC-202
+  kps:
+  - KP-SUC-202
+  - KP-SUC-240
+  title: PG-S02-002 成功第一定律：先看表现能否衡量
+  slots:
+  - NODE-S02-005
+  - NODE-S02-006
+  - NODE-S02-007
+  activities:
+  - id: ACT-S02-004
+    kp: KP-SUC-202
+    node: NODE-S02-005
+  - id: ACT-S02-005
+    kp: KP-SUC-240
+    node: NODE-S02-007

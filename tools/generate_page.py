@@ -108,7 +108,8 @@ def extract_html(text: str) -> str:
 
 def check_html(html: str, expect_pg: str, expect_kp: str,
                expect_kps: list[str] | None = None,
-               used_nodes: set[str] | None = None) -> list[str]:
+               used_nodes: set[str] | None = None,
+               expect_acts: dict[str, str] | None = None) -> list[str]:
     """静态自检，返回问题列表（空 = 通过）。规则与 tools/page_skeleton.md 一致。"""
     expect_kps = expect_kps or [expect_kp]
     errors = []
@@ -138,6 +139,8 @@ def check_html(html: str, expect_pg: str, expect_kp: str,
             errors.append(f"小节 data-kp={kp} 不在本次范围里")
         if not ACT_RE.search(chunk):
             errors.append(f"知识点小节 {kp} 没有自己的即学即测（ACT）")
+        elif expect_acts and kp in expect_acts and expect_acts[kp] not in chunk:
+            errors.append(f"知识点小节 {kp} 没有使用分配的活动 {expect_acts[kp]}")
     nodes = NODE_RE.findall(html)
     if not nodes:
         errors.append("没有任何 data-node-id 扩展节点")
@@ -216,6 +219,8 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
     expect_kp = front.get("kp")
     expect_kps = [k.strip() for k in (front.get("kps") or "").split(",") if k.strip()] or (
         [expect_kp] if expect_kp else [])
+    expect_acts = [a.strip() for a in (front.get("acts") or "").split(",") if a.strip()]
+    act_by_kp = dict(zip(expect_kps, expect_acts))
     if not expect_pg or not expect_kp:
         print("简报缺少 front matter（page_id / kp），请先跑 tools/make_prompt.py", file=sys.stderr)
         return 1
@@ -231,9 +236,11 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
         return 1
 
     used_nodes = load_used_nodes(root)
-    problems = check_html(html, expect_pg, expect_kp, expect_kps, used_nodes)
+    problems = check_html(html, expect_pg, expect_kp, expect_kps, used_nodes, act_by_kp)
     if problems:
-        print("静态自检未通过，产出已丢弃：", file=sys.stderr)
+        debug = Path(tempfile.mkdtemp(prefix="gen-fail-")) / f"{expect_pg}.html"
+        debug.write_text(html, encoding="utf-8")
+        print(f"静态自检未通过，产出已丢弃；原始输出：{debug}", file=sys.stderr)
         for p in problems:
             print(f"  - {p}", file=sys.stderr)
         return 1
@@ -246,6 +253,10 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
         problems = run_verify(out, root)
         if problems:
             out.unlink()
+            # 产物已删除，manifest 必须同步回滚，否则下一页会被误判为“已有页面”
+            subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "build_manifest.py"),
+                            "--root", str(root)],
+                           capture_output=True, text=True, encoding="utf-8")
             print("仓库级质检未通过，产出已删除：", file=sys.stderr)
             for p in problems:
                 print(p, file=sys.stderr)
@@ -260,6 +271,8 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
         "brief_sha256": hashlib.sha256(brief.encode("utf-8")).hexdigest()[:16],
         "page": expect_pg,
         "kp": expect_kp,
+        "kps": expect_kps,
+        "acts": expect_acts,
         "dry_run": dry_run,
     }
     print("生成记录（贴进 PR 描述即完成留痕）：")

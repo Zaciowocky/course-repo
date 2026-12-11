@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PG-S02-001 艺术价值、成功与集体反应</title>
+  <style>
+    :root{
+      --ink:#20233a; --muted:#656a7f;
+      --purple:#5a4fce; --purple-dark:#4338a6; --purple-pale:#f0eefc;
+      --paper:#f6f5f0; --line:#e6e5ec; --white:#fff;
+      --green:#17684d; --green-pale:#eaf7ef;
+      --red:#a53d3d; --red-pale:#fff0ef;
+      --shadow:0 15px 40px rgba(35,36,64,.055);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+    button,a,summary{font:inherit}
+    :focus-visible{outline:3px solid #8e82ff;outline-offset:3px}
+    .site-header{height:76px;background:rgba(255,255,255,.9);border-bottom:1px solid var(--line)}
+    .header-inner,main{width:min(1120px,calc(100% - 48px));margin:0 auto}
+    .header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-mark{width:40px;height:40px;border-radius:12px;background:var(--purple);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+    .brand-copy{display:flex;flex-direction:column;line-height:1.35}
+    .brand-copy strong{font-size:14px}.brand-copy span{font-size:11px;color:var(--muted)}
+    .header-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;color:var(--muted)}
+    .header-facts{width:min(1120px,calc(100% - 48px));margin:0 auto;padding:8px 0 0;display:flex;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+    main{padding:66px 0 48px}
+    .hero{position:relative;padding:10px 250px 22px 0}
+    h1{font-size:clamp(38px,5.4vw,64px);line-height:1.12;letter-spacing:-.055em;margin:0;max-width:820px}
+    .accent{color:var(--purple)}.dot{color:#efb95e}
+    h1::after{content:"DO ↗";position:absolute;right:10px;top:10px;width:195px;height:160px;border-radius:28px;background:#eae7fb;box-shadow:12px 12px 0 #f2dca6;transform:rotate(5deg);display:grid;place-items:center;color:var(--purple-dark);font-size:54px;font-weight:800;letter-spacing:-.06em}
+    .meta{max-width:700px;color:var(--muted);font-size:15px;margin:18px 0}
+    .learning-path{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 12px}
+    .learning-path a{text-decoration:none;color:var(--purple-dark);background:var(--purple-pale);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+    .lesson-section{background:#fff;border:1px solid var(--line);border-radius:23px;padding:34px;margin-top:20px;box-shadow:var(--shadow);scroll-margin-top:20px}
+    .section-heading{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+    .section-number{width:43px;height:43px;flex:none;display:grid;place-items:center;border-radius:13px;background:var(--purple-pale);color:var(--purple-dark);font-weight:800}
+    .heading-copy{flex:1}.eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--purple);font-weight:800}
+    h2{font-size:clamp(20px,2.5vw,25px);line-height:1.35;margin:2px 0 0}
+    .source{font-size:12px;color:var(--muted);white-space:nowrap}
+    .definition{position:relative;overflow:hidden;background:#292742;color:#fff;border-radius:18px;padding:27px 30px;margin:16px 0 22px}
+    .definition::after{content:"“";position:absolute;right:18px;top:-74px;font-family:Georgia,serif;font-size:220px;line-height:1;color:rgba(255,255,255,.07)}
+    .definition-label{position:relative;z-index:1;color:#c9c3ff;font-size:11px;letter-spacing:.12em;font-weight:800}
+    .definition-main{position:relative;z-index:1;font-size:clamp(23px,3.3vw,34px);line-height:1.4;font-weight:800;margin:8px 0 10px}
+    .definition-main strong{color:#f5d485}
+    .definition p{position:relative;z-index:1;margin:0;color:#e8e7f4}
+    .contrast-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+    .contrast-card{border-radius:16px;background:#f4f2fd;padding:18px}.contrast-card:nth-child(2){background:#fcfaf5}
+    .card-label{font-size:11px;color:var(--purple-dark);font-weight:800;letter-spacing:.08em}
+    .contrast-card:nth-child(2) .card-label{color:#806337}
+    .contrast-card p{margin:7px 0 0}
+    .examples-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+    .example-card{min-height:92px;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+    .example-card strong{display:block;color:var(--purple-dark);font-size:14px}
+    .example-card span{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+    .key-note{border-left:3px solid #e2b65d;background:#fff9ec;border-radius:0 10px 10px 0;padding:13px 16px;margin:18px 0}
+    .experiment{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:17px;overflow:hidden}
+    .experiment-side{padding:22px}.experiment-side:last-child{background:#faf9ff}
+    .experiment h3{margin:0 0 9px;font-size:17px}
+    .step-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+    .step-list li{display:flex;gap:11px;align-items:flex-start}
+    .step-number{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:var(--purple-pale);color:var(--purple-dark);font-size:12px;font-weight:800}
+    .participant-bank,.relation-map{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+    .participant{border:1px solid #d9d5f4;border-radius:999px;background:#fff;padding:7px 11px;color:var(--purple-dark);font-size:13px;cursor:pointer}
+    .participant[aria-pressed="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
+    .relation-map{margin-top:14px;min-height:72px;border:1px dashed #c9c5e8;border-radius:12px;padding:12px}
+    .relation-map .participant{cursor:default}
+    .feedback{min-height:28px;margin:12px 0 0;font-size:13px}
+    .feedback.ok{color:var(--green);background:var(--green-pale);padding:8px 11px;border-radius:9px}
+    .feedback.bad{color:var(--red);background:var(--red-pale);padding:8px 11px;border-radius:9px}
+    .button-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+    .button{border:0;border-radius:10px;padding:9px 15px;background:var(--purple);color:#fff;font-weight:700;cursor:pointer}
+    .button.secondary{background:#fff;color:var(--purple-dark);border:1px solid var(--line)}
+    h3.quiz-title{font-size:18px;margin:24px 0 10px}
+    .quiz-question{font-weight:700;margin:12px 0}
+    .quiz-options{display:grid;gap:9px}
+    .quiz-option{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px;color:var(--ink);cursor:pointer}
+    .quiz-option:hover{border-color:#aaa2eb;background:#fbfaff}
+    .quiz-option:disabled{cursor:default;opacity:1}
+    .quiz-option.correct{border-color:#8bc8a8;background:var(--green-pale)}
+    .quiz-option.incorrect{border-color:#e1a3a0;background:var(--red-pale)}
+    details{margin-top:13px;border-top:1px solid var(--line);padding-top:12px}
+    summary{cursor:pointer;color:var(--purple-dark);font-weight:700}
+    details p{margin:10px 0 0;color:var(--muted)}
+    .site-footer{width:min(1120px,calc(100% - 48px));margin:0 auto;padding:0 0 28px;color:var(--muted);font-size:12px}
+    @media(max-width:720px){
+      .header-facts{gap:6px 14px}.hero{padding-right:0}h1::after{display:none}
+      .lesson-section{padding:23px 20px}.section-heading{align-items:flex-start}.source{white-space:normal;text-align:right}
+      .contrast-grid,.examples-grid,.experiment{grid-template-columns:1fr}
+      main{padding-top:44px}
+    }
+    @media(max-width:440px){.header-inner,main,.header-facts,.site-footer{width:min(100% - 32px,1120px)}.brand-copy span{display:none}.pill{padding:4px 9px}.section-heading{gap:10px}}
+  </style>
+</head>
+<body data-kp="KP-SUC-192">
+  <!-- pg: PG-S02-001 kp: KP-SUC-192 kps: KP-SUC-192, KP-SUC-194, KP-SUC-199 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">艺</div>
+        <div class="brand-copy"><strong>成功与艺术价值</strong><span>把作品放回它所在的网络</span></div>
+      </div>
+      <div class="header-pills"><span class="pill">课节 S02</span><span class="pill">PG-S02-001</span></div>
+    </div>
+  </header>
+  <div class="header-facts">
+    <span>课程：成功定律</span><span>课节：S02</span><span>知识点：KP-SUC-192 / 194 / 199</span>
+    <span>来源：SRC-001</span><span>先修：KP-SUC-194 需 KP-SUC-192</span>
+  </div>
+
+  <main>
+    <div class="hero">
+      <h1>艺术价值、成功<br>与<span class="accent">集体反应</span><span class="dot">。</span></h1>
+      <p class="meta">本页一起看三件事：艺术价值怎样由参与者网络形成，成功为什么要观察集体反应，以及成交价格为何不等于一把客观的艺术品质尺。内容依据《巴拉巴西成功定律》（SRC-001）。</p>
+      <nav class="learning-path" aria-label="页面导航">
+        <a href="#kp-192">01 网络共同形成价值</a><a href="#kp-194">02 观察集体反应</a><a href="#kp-199">03 价格与价值尺度</a>
+      </nav>
+    </div>
+
+    <section class="lesson-section" id="kp-192" data-node-id="NODE-S02-001" data-kp="KP-SUC-192">
+      <div class="section-heading">
+        <div class="section-number">01</div>
+        <div class="heading-copy"><div class="eyebrow">CONCEPT · NETWORK</div><h2>艺术价值由多类参与者组成的网络共同形成</h2></div>
+        <span class="source">来源：SRC-001</span>
+      </div>
+      <div class="definition">
+        <div class="definition-label">核心概念 · KP-SUC-192</div>
+        <div class="definition-main">艺术价值不是作者一个人说了算，<strong>它在参与者网络中形成。</strong></div>
+        <p>教材所述网络包括馆长、艺术史学家、馆主、交易商、拍卖行和收藏家。不同参与者会参与作品的展示、阐释、流通与认可，因此只盯着艺术家和最终买家，会漏掉中间整张“接力网”。（SRC-001）</p>
+      </div>
+      <div class="contrast-grid">
+        <div class="contrast-card"><div class="card-label">把网络缩成两个人</div><p>“艺术家创作，买家付款，价值就这么定了。”这会忽略其他参与者对作品如何被看见、讨论和认可的影响。（SRC-001）</p></div>
+        <div class="contrast-card"><div class="card-label">把关系图打开</div><p>艺术家与多类参与者相连；参与者也通过展览、评论、交易和收藏等活动影响作品获得的认可。（SRC-001）</p></div>
+      </div>
+      <div class="examples-grid">
+        <div class="example-card"><strong>阐释与传播</strong><span>馆长、艺术史学家参与作品进入讨论与展示。（SRC-001）</span></div>
+        <div class="example-card"><strong>流通与交易</strong><span>馆主、交易商、拍卖行参与作品进入市场的过程。（SRC-001）</span></div>
+        <div class="example-card"><strong>收藏与认可</strong><span>收藏家等参与者也在网络中回应作品。（SRC-001）</span></div>
+      </div>
+      <div class="key-note">记住：作品价值要放进多方参与的关系中理解；这不表示每位参与者的作用都相同。（SRC-001）</div>
+
+      <h3 class="quiz-title">即学即测（ACT-S02-001）</h3>
+      <p class="quiz-question">哪句话最符合教材对艺术价值网络的描述？</p>
+      <div class="quiz-options" role="group" aria-label="KP-SUC-192 测验选项" data-quiz="ACT-S02-001" data-answer="1">
+        <button class="quiz-option" type="button" data-index="0">作品价值完全由艺术家单方面决定，其他人只是旁观者。</button>
+        <button class="quiz-option" type="button" data-index="1">馆长、艺术史学家、馆主、交易商、拍卖行和收藏家等参与者共同构成影响认可的网络。</button>
+        <button class="quiz-option" type="button" data-index="2">艺术市场只包含创作者和最后付款的买家。</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+      <details><summary>答案要点与解析</summary><p>正确答案：第二项。教材强调多类参与者共同构成艺术价值网络，作品的认可不能只从艺术家与买家之间理解。（SRC-001）</p><p>易错点：MIS-SUC-192-01（把价值完全归给艺术家）；MIS-SUC-192-02（把市场缩减为创作者与最终购买者）。</p></details>
+    </section>
+
+    <section class="lesson-section" data-node-id="NODE-S02-002" data-kp="KP-SUC-194">
+      <div class="section-heading">
+        <div class="section-number">02</div>
+        <div class="heading-copy"><div class="eyebrow">CONCEPT · COLLECTIVE RESPONSE</div><h2>成功是需要观察集体反应的现象</h2></div>
+        <span class="source">来源：SRC-001</span>
+      </div>
+      <div class="definition">
+        <div class="definition-label">核心概念 · KP-SUC-194</div>
+        <div class="definition-main">能力说明一个人能做什么；成功还要看<strong>他人如何回应。</strong></div>
+        <p>分析成功，不能停在个人表现本身，还要观察表现所处的网络条件，以及集体对它作出的反应。集体反应不是片尾字幕，而是解释成功时需要看的内容。（SRC-001）</p>
+      </div>
+      <div class="contrast-grid">
+        <div class="contrast-card"><div class="card-label">个人能力</div><p>关注作品、技巧或个人表现本身。这是分析的一部分，但不自动解释社会认可。（SRC-001）</p></div>
+        <div class="contrast-card"><div class="card-label">集体反应与网络</div><p>继续问：作品被谁看见、如何进入相关网络、他人作出什么反应？这些也是成功分析的对象。（SRC-001）</p></div>
+      </div>
+      <div class="key-note">判断题里的“足以解释”常是提示词：能力重要，但若问题问的是成功与社会认可，就还要观察集体反应及网络条件。（SRC-001）</div>
+
+      <h3 class="quiz-title">即学即测（ACT-S02-002）</h3>
+      <p class="quiz-question">“只分析巴斯奎特的绘画技巧就足以解释其成功。”依据教材，哪种判断最恰当？</p>
+      <div class="quiz-options" role="group" aria-label="KP-SUC-194 测验选项" data-quiz="ACT-S02-002" data-answer="1">
+        <button class="quiz-option" type="button" data-index="0">正确；个人技巧足以完整解释所有社会认可。</button>
+        <button class="quiz-option" type="button" data-index="1">不充分；还要分析他所处的网络条件，以及他人对表现作出的集体反应。</button>
+        <button class="quiz-option" type="button" data-index="2">正确；集体反应只是在成功发生之后才出现的附带现象。</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+      <details><summary>答案要点与解析</summary><p>正确答案：第二项。技巧属于个人表现，解释成功还要观察他人反应与个人所处的网络条件。（SRC-001）</p><p>易错点：MIS-SUC-194-01（认为个人能力足以解释社会认可）；MIS-SUC-194-02（把集体反应当作成功后的附带现象）。</p></details>
+    </section>
+
+    <section class="lesson-section" data-node-id="NODE-S02-003" data-kp="KP-SUC-199">
+      <div class="section-heading">
+        <div class="section-number">03</div>
+        <div class="heading-copy"><div class="eyebrow">CONCEPT · MEASUREMENT</div><h2>艺术缺少可客观计量价值的统一尺度</h2></div>
+        <span class="source">来源：SRC-001</span>
+      </div>
+      <div class="definition">
+        <div class="definition-label">核心概念 · KP-SUC-199</div>
+        <div class="definition-main">艺术有价格，不代表有一把<strong>统一的客观品质尺。</strong></div>
+        <p>“难以客观衡量”说的是缺少能统一量出艺术价值的尺度，并不是说作品没有意义、没有市场，或不能出现明确成交价。价格是成交结果；它不能单独证明存在统一的客观艺术品质计量标准。（SRC-001）</p>
+      </div>
+      <div class="contrast-grid">
+        <div class="contrast-card"><div class="card-label">成交价格</div><p>某件作品可以在某次交易中有明确价格。这说明交易发生并形成了价格。（SRC-001）</p></div>
+        <div class="contrast-card"><div class="card-label">统一客观尺度</div><p>这是能对艺术价值作统一、客观计量的标准。作品有成交价，不等于这种标准已经存在。（SRC-001）</p></div>
+      </div>
+      <div class="key-note">成交价是“这次交易是多少”；统一尺度是“是否有公认的客观尺能量出艺术价值”。别把两把尺叠成一把。（SRC-001）</div>
+
+      <h3 class="quiz-title">即学即测（ACT-S02-003）</h3>
+      <p class="quiz-question">一件艺术品有明确成交价，为什么仍可以说艺术价值难以客观衡量？</p>
+      <div class="quiz-options" role="group" aria-label="KP-SUC-199 测验选项" data-quiz="ACT-S02-003" data-answer="1">
+        <button class="quiz-option" type="button" data-index="0">成交价已经证明存在统一的客观品质尺度。</button>
+        <button class="quiz-option" type="button" data-index="1">成交价说明有一次具体交易，但不等于存在统一客观尺度来计量艺术价值。</button>
+        <button class="quiz-option" type="button" data-index="2">既然价值难以客观计量，艺术就没有意义，也不可能有价格。</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+      <details><summary>答案要点与解析</summary><p>正确答案：第二项。具体成交价格与统一的客观艺术价值尺度是不同概念；有价格和难以客观计量可以同时成立。（SRC-001）</p><p>易错点：MIS-SUC-199-01（把成交价格当成客观品质尺度）；MIS-SUC-199-02（把难以客观计量误解为没有意义或没有价格）。</p></details>
+    </section>
+
+    <section class="lesson-section" data-node-id="NODE-S02-004">
+      <div class="section-heading">
+        <div class="section-number">↗</div>
+        <div class="heading-copy"><div class="eyebrow">INTERACTIVE · NETWORK MAP</div><h2>搭一张艺术价值关系图</h2></div>
+        <span class="source">依据：SRC-001</span>
+      </div>
+      <p>判断任务：检验你是否把艺术价值放进多方网络中理解。你可以选择参与者并加入关系图，观察名单是否覆盖教材所述主要参与者；完成后按“独立验证”核对人数与名称，按重置可重新开始。（SRC-001）</p>
+      <div class="experiment">
+        <div class="experiment-side">
+          <h3>选择参与者加入关系图</h3>
+          <p>点击名称即可加入或移除。把六位“网络成员”都请到场，关系图才算点名齐全。</p>
+          <div class="participant-bank" id="participant-bank" aria-label="参与者选择区"></div>
+          <div class="button-row"><button class="button" id="check-map" type="button">检查关系图</button><button class="button secondary" id="reset-map" type="button">重置</button></div>
+          <p class="feedback" id="map-feedback" aria-live="polite"></p>
+        </div>
+        <div class="experiment-side">
+          <h3>当前关系图</h3>
+          <p>参与者之间不是一条“作者 → 买家”的独木桥；作品认可要放到多方参与的网络里观察。（SRC-001）</p>
+          <div class="relation-map" id="relation-map" aria-label="已加入的参与者"></div>
+          <p class="feedback" id="map-count" aria-live="polite">已加入 0 / 6 位参与者。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">来源：SRC-001《巴拉巴西成功定律》（教材） · PG-S02-001 · KP-SUC-192 / KP-SUC-194 / KP-SUC-199</footer>
+
+  <script>
+    (function(){
+      const participants=['馆长','艺术史学家','馆主','交易商','拍卖行','收藏家'];
+      const selected=new Set();
+      const bank=document.getElementById('participant-bank');
+      const map=document.getElementById('relation-map');
+      const mapFeedback=document.getElementById('map-feedback');
+      const mapCount=document.getElementById('map-count');
+
+      function renderMap(){
+        bank.replaceChildren();
+        map.replaceChildren();
+        participants.forEach(function(name){
+          const button=document.createElement('button');
+          button.type='button';
+          button.className='participant';
+          button.textContent=name;
+          button.setAttribute('aria-pressed',selected.has(name)?'true':'false');
+          button.addEventListener('click',function(){
+            if(selected.has(name)){selected.delete(name)}else{selected.add(name)}
+            mapFeedback.className='feedback';
+            mapFeedback.textContent='';
+            renderMap();
+          });
+          bank.appendChild(button);
+          if(selected.has(name)){
+            const chip=document.createElement('span');
+            chip.className='participant';
+            chip.textContent=name;
+            map.appendChild(chip);
+          }
+        });
+        mapCount.textContent='已加入 '+selected.size+' / 6 位参与者。';
+      }
+
+      document.getElementById('check-map').addEventListener('click',function(){
+        const complete=selected.size===participants.length;
+        mapFeedback.className='feedback '+(complete?'ok':'bad');
+        mapFeedback.textContent=complete
+          ?'核对通过：六类参与者都在图中。作品认可应放进多方网络理解。（SRC-001）'
+          :'还差 '+(participants.length-selected.size)+' 位。逐项核对馆长、艺术史学家、馆主、交易商、拍卖行、收藏家。（SRC-001）';
+      });
+      document.getElementById('reset-map').addEventListener('click',function(){
+        selected.clear();
+        mapFeedback.className='feedback';
+        mapFeedback.textContent='';
+        renderMap();
+      });
+      renderMap();
+
+      const quizMis={
+        'ACT-S02-001':{0:'MIS-SUC-192-01',2:'MIS-SUC-192-02'},
+        'ACT-S02-002':{0:'MIS-SUC-194-01',2:'MIS-SUC-194-02'},
+        'ACT-S02-003':{0:'MIS-SUC-199-01',2:'MIS-SUC-199-02'}
+      };
+      document.querySelectorAll('.quiz-options').forEach(function(group){
+        const activityId=group.dataset.quiz;
+        const answer=Number(group.dataset.answer);
+        const feedback=group.parentElement.querySelector('.feedback');
+        group.querySelectorAll('.quiz-option').forEach(function(button){
+          button.addEventListener('click',function(){
+            if(group.dataset.answered==='true') return;
+            group.dataset.answered='true';
+            const choice=Number(button.dataset.index);
+            const ok=choice===answer;
+            group.querySelectorAll('.quiz-option').forEach(function(option){
+              option.disabled=true;
+              if(Number(option.dataset.index)===answer) option.classList.add('correct');
+            });
+            if(!ok) button.classList.add('incorrect');
+            feedback.className='feedback '+(ok?'ok':'bad');
+            feedback.textContent=ok?'答对了！思路抓得很稳。':'再核对一下解析，看看是哪一步把概念混在一起了。';
+            document.dispatchEvent(new CustomEvent('course:answer',{detail:{
+              activity_id:activityId,
+              result:ok,
+              misconception:ok?null:(quizMis[activityId][choice]||'other')
+            }}));
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

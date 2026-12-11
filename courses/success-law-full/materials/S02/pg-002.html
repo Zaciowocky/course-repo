@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PG-S02-002 成功第一定律：先看表现能否衡量</title>
+<style>
+:root{
+  --ink:#20233a; --muted:#656a7f;
+  --purple:#5a4fce; --purple-dark:#4338a6; --purple-pale:#f0eefc;
+  --paper:#f6f5f0; --line:#e6e5ec; --white:#fff;
+  --green:#17684d; --green-pale:#eaf7ef;
+  --red:#a53d3d; --red-pale:#fff0ef;
+  --shadow:0 15px 40px rgba(35,36,64,.055);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+button,select{font:inherit}
+button,a,select,summary{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #8e82ff;outline-offset:4px}
+.site-header{background:rgba(255,255,255,.9);border-bottom:1px solid var(--line)}
+.header-inner,main{width:min(1120px, calc(100% - 48px));margin:0 auto}
+.header-top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:40px;height:40px;display:grid;place-items:center;background:var(--purple);color:white;border-radius:12px;font-weight:800}
+.brand-title{font-size:15px;font-weight:800}
+.brand-sub{font-size:12px;color:var(--muted)}
+.header-tags{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-block;padding:5px 12px;border:1px solid var(--line);border-radius:99px;font-size:12px;background:var(--white)}
+.header-facts{padding:10px 0 13px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+main{padding-top:66px;padding-bottom:30px}
+.hero{margin-bottom:30px}
+h1{position:relative;margin:0 0 20px;padding-right:250px;font-size:clamp(38px,5.4vw,64px);line-height:1.18;letter-spacing:-.055em}
+.accent{color:var(--purple)}
+.dot{color:#efb95e}
+h1::after{content:"DO ↗";position:absolute;right:12px;top:0;width:195px;height:160px;display:grid;place-items:center;background:#eae7fb;border-radius:28px;box-shadow:12px 12px 0 #f2dca6;transform:rotate(5deg);font-size:54px;font-weight:800;letter-spacing:-.04em;color:var(--purple)}
+.meta{font-size:15px;color:var(--muted);max-width:700px}
+.learning-path{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.learning-path a{padding:8px 15px;border:1px solid var(--line);border-radius:99px;text-decoration:none;background:var(--white);color:var(--ink);font-size:13px}
+.learning-path b{color:var(--purple);margin-right:7px}
+.lesson-section{background:var(--white);border-radius:23px;padding:34px;border:1px solid var(--line);box-shadow:var(--shadow);margin-top:20px;scroll-margin-top:20px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.heading-left{display:flex;align-items:center;gap:14px;min-width:0}
+.section-number{flex:0 0 43px;height:43px;border-radius:12px;display:grid;place-items:center;background:var(--purple-pale);color:var(--purple);font-weight:800}
+.eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--purple);font-weight:800}
+h2{font-size:clamp(20px,2.5vw,25px);line-height:1.4;margin:3px 0 0}
+h3{font-size:18px;margin:25px 0 12px}
+p{margin:10px 0}
+.source{font-size:12px;color:var(--muted)}
+.section-heading>.source{flex-shrink:0}
+.definition{position:relative;overflow:hidden;background:#292742;border-radius:18px;padding:27px 30px;color:var(--white)}
+.definition::after{content:"“";position:absolute;right:14px;top:-64px;font:220px Georgia,serif;color:rgba(255,255,255,.08);pointer-events:none}
+.definition-label{font-size:11px;color:#d9d3ff;letter-spacing:.1em}
+.definition-main{position:relative;z-index:1;font-size:clamp(23px,3.3vw,34px);font-weight:800;line-height:1.5;margin:10px 0}
+.definition-main strong{color:#f5d485}
+.definition .source{color:#d2cce7}
+.contrast-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.contrast-card{background:#f7f6fe;padding:21px;border-radius:16px}
+.contrast-card:nth-child(2){background:#fcfaf5}
+.card-label{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--purple)}
+.contrast-card:nth-child(2) .card-label{color:#8b642f}
+.contrast-card h3{margin:8px 0;font-size:18px}
+.examples-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.example-card{min-height:92px;border:1px solid var(--line);border-radius:14px;padding:17px}
+.example-card b{display:block;color:var(--purple);margin-bottom:5px}
+.key-note{border-left:3px solid #e2b65d;background:#fff9ec;border-radius:0 10px 10px 0;padding:13px 17px;margin-top:18px}
+.quiz{display:grid;gap:10px}
+.quiz-question{margin:0 0 6px;font-weight:700}
+.option{width:100%;text-align:left;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:13px 16px;color:var(--ink);cursor:pointer}
+.option:hover:not(:disabled){border-color:var(--purple);background:var(--purple-pale)}
+.option:disabled{cursor:default;opacity:1;color:var(--muted)}
+.option.selected.ok{border-color:var(--green);color:var(--green);background:var(--green-pale)}
+.option.selected.bad{border-color:var(--red);color:var(--red);background:var(--red-pale)}
+.feedback{border-radius:12px;padding:13px 16px;margin-top:13px}
+.feedback:empty{display:none}
+.ok{color:var(--green);background:var(--green-pale)}
+.bad{color:var(--red);background:var(--red-pale)}
+details{margin-top:15px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14px}
+summary{cursor:pointer;font-weight:700}
+.details-content{padding-top:8px}
+.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
+.button-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border:1px solid var(--line);background:var(--white);color:var(--ink);padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn.primary{background:var(--purple);border-color:var(--purple);color:white}
+.btn.primary:hover{background:var(--purple-dark)}
+.experiment{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:17px;overflow:hidden;margin-top:18px}
+.experiment-controls,.experiment-output{padding:24px}
+.experiment-output{background:#faf9ff;border-left:1px solid var(--line)}
+.step-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:0 0 10px}
+.step-number{width:22px;height:22px;display:inline-grid;place-items:center;border-radius:6px;background:var(--purple-pale);color:var(--purple);font-size:12px}
+select{display:block;width:100%;border:1px solid #cbc8da;border-radius:10px;padding:11px 10px;background:white;color:var(--ink);margin-bottom:20px}
+.output-title{font-size:21px;margin:0 0 10px}
+.indicator{display:flex;gap:7px;margin:14px 0}
+.indicator span{height:9px;flex:1;border-radius:99px;background:#e4e0f3}
+.indicator span.on{background:var(--purple)}
+.small{font-size:13px;color:var(--muted)}
+footer{font-size:12px;color:var(--muted);padding:26px 3px 5px}
+[hidden]{display:none!important}
+@media(max-width:720px){
+  main{padding-top:36px}
+  h1{padding-right:0}
+  h1::after{display:none}
+  .contrast-grid,.examples-grid,.experiment{grid-template-columns:1fr}
+  .lesson-section{padding:23px 19px}
+  .section-heading{align-items:flex-start;flex-direction:column;gap:8px}
+  .experiment-output{border-left:0;border-top:1px solid var(--line)}
+  .header-top{padding:12px 0;align-items:flex-start}
+  .header-tags{justify-content:flex-end}
+  .header-facts{line-height:1.9}
+  .definition{padding:23px}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body data-kp="KP-SUC-202">
+<!-- pg: PG-S02-002 kp: KP-SUC-202 kps: KP-SUC-202, KP-SUC-240 -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">S.</div>
+        <div>
+          <div class="brand-title">成功定律 · 学习课件</div>
+          <div class="brand-sub">读懂表现、认可与成功的关系</div>
+        </div>
+      </div>
+      <div class="header-tags">
+        <span class="pill">课节 S02</span>
+        <span class="pill">PG-S02-002</span>
+      </div>
+    </div>
+    <div class="header-facts">
+      课节：S02 成功第一定律 ｜ 知识点：KP-SUC-202 / KP-SUC-240 ｜ 来源：SRC-001《巴拉巴西成功定律》（教材） ｜ 先修：KP-SUC-194、KP-SUC-199；KP-SUC-240 先修 KP-SUC-202 ｜ 进阶 · 必修
+    </div>
+  </div>
+</header>
+<main>
+  <div class="hero">
+    <h1>理解成功，先问<br><span class="accent">表现能否衡量</span><span class="dot">.</span></h1>
+    <p class="meta">用网球成绩与艺术作品认可，理解成功第一定律的适用条件；再比较测量难度，判断什么时候更需要考察网络和社会评价。依据：SRC-001。</p>
+    <nav class="learning-path" aria-label="本页学习路径">
+      <a href="#concept"><b>01</b>概念与情境判断</a>
+      <a href="#experiment"><b>02</b>切换情境做验证</a>
+      <a href="#transfer"><b>03</b>方向关系与即测</a>
+    </nav>
+  </div>
+
+  <section class="lesson-section" id="concept" data-node-id="NODE-S02-005" data-kp="KP-SUC-202">
+    <div class="section-heading">
+      <div class="heading-left">
+        <div class="section-number" aria-hidden="true">01</div>
+        <div>
+          <div class="eyebrow">Concept · KP-SUC-202</div>
+          <h2>一、概念讲解：第一定律有条件</h2>
+        </div>
+      </div>
+      <span class="source">依据：SRC-001 · 教材意译</span>
+    </div>
+    <div class="definition">
+      <div class="definition-label">成功第一定律 · 条件性表述</div>
+      <p class="definition-main">当能力表现<strong>可以衡量</strong>，表现驱动成功；当表现<strong>难以衡量</strong>，网络驱动成功。</p>
+      <p>先看有没有明确、可比较的表现指标，再判断应重点考察什么。这里的“网络”指人与人、机构之间的联系及其带来的评价与认可，不只是上网。</p>
+      <div class="source">来源：SRC-001《巴拉巴西成功定律》（教材）；以上为教学转述。</div>
+    </div>
+    <div class="contrast-grid">
+      <div class="contrast-card">
+        <div class="card-label">表现较易衡量</div>
+        <h3>网球成绩：先看赛场表现</h3>
+        <p>以比赛成绩为讨论对象时，胜负、比分、排名等指标便于比较。应用第一定律，应重点考察竞技表现如何驱动成绩。</p>
+        <p class="source">依据：SRC-001；情境为教学示例。</p>
+      </div>
+      <div class="contrast-card">
+        <div class="card-label">表现较难衡量</div>
+        <h3>艺术作品认可：还要看谁在评价</h3>
+        <p>当作品缺少统一的优劣尺度，解释其获得认可时，就更需要考察同行、策展人、机构之间的网络，以及由此形成的社会评价。</p>
+        <p class="source">依据：SRC-001；情境为教学示例。</p>
+      </div>
+    </div>
+    <div class="key-note">判断小口诀：先找“尺子”，再看认可怎样形成。缺少统一尺子，不代表没有人评价；第一定律也没有说任何领域都只靠关系。<span class="source">〔SRC-001〕</span></div>
+
+    <h3 id="q202-title">即学即测（ACT-S02-004）</h3>
+    <div class="quiz" data-activity="ACT-S02-004" role="group" aria-labelledby="q202-title">
+      <p class="quiz-question">比较“网球比赛成绩”与“艺术作品获得认可”，哪种分析符合第一定律？</p>
+      <button type="button" class="option" data-index="0">A．两种情境都只由关系决定，表现是否可衡量不影响判断。</button>
+      <button type="button" class="option" data-index="1">B．网球成绩应重点看可比较的竞技表现；艺术作品缺少统一尺度时，应重点考察网络与社会评价如何形成认可。</button>
+      <button type="button" class="option" data-index="2">C．网球成绩可以比较；艺术作品难以衡量，所以不会再有社会评价。</button>
+    </div>
+    <div class="feedback" id="feedback202" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="button-row"><button type="button" class="btn" data-reset-quiz="ACT-S02-004">重置本题</button></div>
+    <details>
+      <summary>答案要点与解析</summary>
+      <div class="details-content">
+        <p><strong>答案：B。</strong>网球比赛成绩具有明确的比较依据，应重点分析表现；艺术作品认可缺少统一尺度时，更需要分析网络与社会评价。两者差异来自衡量条件，而不是“一律靠关系”。〔SRC-001〕</p>
+        <p>A 对应 <span class="code">MIS-SUC-202-01</span>：把第一定律误读为任何领域都只靠关系。</p>
+        <p>C 对应 <span class="code">MIS-SUC-202-02</span>：把难以衡量误读为社会评价自动消失。恰恰还需要解释认可由谁、通过什么联系形成。〔SRC-001〕</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="lesson-section" id="experiment" data-node-id="NODE-S02-006">
+    <div class="section-heading">
+      <div class="heading-left">
+        <div class="section-number" aria-hidden="true">02</div>
+        <div>
+          <div class="eyebrow">Interaction · Shared lab</div>
+          <h2>二、交互实验：换一把“评价尺子”</h2>
+        </div>
+      </div>
+      <span class="source">原理依据：SRC-001</span>
+    </div>
+    <p><strong>判断</strong>应重点考察哪类因素；<strong>能改</strong>情境与自己的预测；<strong>观察</strong>测量条件及判断反馈；<strong>独立验证</strong>时，先只读情境找出评价指标，再对照第一定律检查理由。</p>
+    <p class="small">以下情境条件由本练习设定；等级仅用于比较测量难度，不是教材统计数据，也不表示各因素的数值权重。</p>
+    <div class="experiment">
+      <div class="experiment-controls">
+        <label class="step-label" for="scene"><span class="step-number">1</span>选择情境，先读条件</label>
+        <select id="scene">
+          <option value="tennis">A · 用正式比赛胜负比较网球成绩</option>
+          <option value="rubric">B · 按共同评分表评选艺术作品</option>
+          <option value="recognition">C · 无统一尺度的艺术作品认可</option>
+        </select>
+        <p id="scene-description"></p>
+        <label class="step-label" for="prediction"><span class="step-number">2</span>选择你会优先考察的因素</label>
+        <select id="prediction">
+          <option value="">请选择你的判断</option>
+          <option value="performance">可比较的能力表现</option>
+          <option value="both">评分表现与评价形成过程</option>
+          <option value="network">网络与社会评价</option>
+        </select>
+        <div class="button-row">
+          <button type="button" class="btn primary" id="check-experiment">验证判断</button>
+          <button type="button" class="btn" id="reset-experiment">重置实验</button>
+        </div>
+      </div>
+      <div class="experiment-output">
+        <div class="eyebrow">Observe · 测量条件</div>
+        <h3 class="output-title" id="difficulty-title"></h3>
+        <div class="indicator" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p id="measurement-note"></p>
+        <div class="key-note">验证顺序：指标是否明确 → 不同评价者能否一致比较 → 决定分析重点。<span class="source">〔据 SRC-001 设计〕</span></div>
+        <div id="experiment-feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+        <p class="small">本实验只作练习，不计入两道即学即测。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-section" id="transfer" data-node-id="NODE-S02-007" data-kp="KP-SUC-240">
+    <div class="section-heading">
+      <div class="heading-left">
+        <div class="section-number" aria-hidden="true">03</div>
+        <div>
+          <div class="eyebrow">Transfer &amp; Check · KP-SUC-240</div>
+          <h2>三、即学即测：把握相对解释力的方向</h2>
+        </div>
+      </div>
+      <span class="source">依据：SRC-001 · 教材意译</span>
+    </div>
+    <div class="definition">
+      <div class="definition-label">先修：KP-SUC-202 · 从条件推进到程度</div>
+      <p class="definition-main">能力表现越<strong>难以测量</strong>，它对成功的<strong>相对解释力越低</strong>。</p>
+      <p>这意味着，仅凭表现越难充分解释谁获得认可，就越需要考察网络与社会评价；不意味着能力变成零作用。</p>
+      <div class="source">来源：SRC-001《巴拉巴西成功定律》（教材）；以上为教学转述。</div>
+    </div>
+    <div class="examples-grid">
+      <div class="example-card">
+        <b>① 较易衡量</b>
+        用正式比赛胜负比较网球成绩：指标清楚，结果可比较。
+      </div>
+      <div class="example-card">
+        <b>② 中间情境</b>
+        艺术作品有共同评分表，但标准仍需解释、评价可能有分歧。
+      </div>
+      <div class="example-card">
+        <b>③ 较难衡量</b>
+        艺术作品的广泛认可，没有统一评分表或共同优劣尺度。
+      </div>
+    </div>
+    <p class="source">上述排序依据本页设定的条件，是应用 SRC-001 的教学示例，不是对所有体育、艺术活动的固定排名。</p>
+    <div class="key-note">方向记牢：测量难度上升 → 能力表现的相对解释力下降 → 更需要考察网络与社会评价。“相对下降”不能偷换成“完全无用”。〔SRC-001〕</div>
+
+    <h3 id="q240-title">即学即测（ACT-S02-005）</h3>
+    <div class="quiz" data-activity="ACT-S02-005" role="group" aria-labelledby="q240-title">
+      <p class="quiz-question">根据上面三个情境的设定，哪一项同时给出了合理排序和正确推论？</p>
+      <button type="button" class="option" data-index="0">A．测量由易到难为①→②→③；因此③中的能力表现更能单独决定成功。</button>
+      <button type="button" class="option" data-index="1">B．测量由易到难为①→②→③；因此③中的能力表现没有任何作用。</button>
+      <button type="button" class="option" data-index="2">C．测量由易到难为①→②→③；解释③中的认可更需要考察网络和社会评价，但能力并非无用。</button>
+    </div>
+    <div class="feedback" id="feedback240" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="button-row"><button type="button" class="btn" data-reset-quiz="ACT-S02-005">重置本题</button></div>
+    <details>
+      <summary>答案要点与解析</summary>
+      <div class="details-content">
+        <p><strong>答案：C。</strong>按题设，①有明确比赛结果，②有评分表但仍存在解释空间，③没有统一尺度。因此测量难度依次上升，解释成功时更需要考察网络与社会评价。〔SRC-001；排序为题设应用〕</p>
+        <p>A 对应 <span class="code">MIS-SUC-240-01</span>：把方向说反了，误以为越难衡量，能力表现越能单独决定成功。</p>
+        <p>B 对应 <span class="code">MIS-SUC-240-02</span>：把相对重要性降低误读为能力没有任何作用。教材讨论的是解释成功时的相对影响，而不是取消能力的作用。〔SRC-001〕</p>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <div>来源依据：SRC-001《巴拉巴西成功定律》（教材）。本页概念为教学转述；情境、选项与实验为据此设计的学习活动。</div>
+    <div>PG-S02-002 / KP-SUC-202、KP-SUC-240 ｜ ACT-S02-004、ACT-S02-005</div>
+  </footer>
+</main>
+<script>
+(function(){
+  "use strict";
+
+  const quizMis = {
+    "ACT-S02-004": {
+      0: "MIS-SUC-202-01",
+      2: "MIS-SUC-202-02"
+    },
+    "ACT-S02-005": {
+      0: "MIS-SUC-240-01",
+      1: "MIS-SUC-240-02"
+    }
+  };
+
+  const quizConfig = {
+    "ACT-S02-004": {
+      correct: 1,
+      feedback: "feedback202",
+      success: "答对了！先看衡量条件：网球比赛成绩重点看竞技表现；无统一尺度的艺术认可，更需要考察网络和社会评价。〔SRC-001〕",
+      errors: {
+        0: "再想一想：第一定律有条件，并未认为任何领域都只靠关系。网球比赛成绩有明确的表现指标。〔SRC-001〕",
+        2: "再想一想：难以统一衡量，不会让社会评价消失；艺术认可仍会通过人与机构的评价形成。〔SRC-001〕"
+      }
+    },
+    "ACT-S02-005": {
+      correct: 2,
+      feedback: "feedback240",
+      success: "答对了！按题设，测量难度是①→②→③。越难衡量，表现的相对解释力越低，越需要分析网络与社会评价；能力仍有作用。〔SRC-001〕",
+      errors: {
+        0: "排序合理，但推论方向反了：表现越难衡量，其对成功的相对解释力越低。〔SRC-001〕",
+        1: "排序合理，但“相对解释力下降”不等于“能力完全无用”。〔SRC-001〕"
+      }
+    }
+  };
+
+  document.querySelectorAll(".quiz").forEach(function(quiz){
+    const activity_id = quiz.dataset.activity;
+    const config = quizConfig[activity_id];
+    const feedback = document.getElementById(config.feedback);
+    const buttons = Array.from(quiz.querySelectorAll(".option"));
+    let answered = false;
+
+    buttons.forEach(function(button){
+      button.addEventListener("click", function(){
+        if(answered) return;
+        answered = true;
+        const index = Number(button.dataset.index);
+        const result = index === config.correct;
+        const misconception = result ? null : (quizMis[activity_id][index] || "other");
+        buttons.forEach(function(item){
+          item.disabled = true;
+          item.setAttribute("aria-pressed", item === button ? "true" : "false");
+        });
+        button.classList.add("selected", result ? "ok" : "bad");
+        feedback.className = "feedback " + (result ? "ok" : "bad");
+        feedback.textContent = result
+          ? config.success
+          : config.errors[index] + " 对应误区：" + misconception + "。可展开解析，或重置后再试。";
+        document.dispatchEvent(new CustomEvent("course:answer", {
+          detail: {activity_id, result, misconception}
+        }));
+      });
+    });
+
+    document.querySelector('[data-reset-quiz="' + activity_id + '"]').addEventListener("click", function(){
+      answered = false;
+      buttons.forEach(function(button){
+        button.disabled = false;
+        button.classList.remove("selected", "ok", "bad");
+        button.removeAttribute("aria-pressed");
+      });
+      feedback.textContent = "";
+      feedback.className = "feedback";
+      quiz.closest("section").querySelector("details").open = false;
+      buttons[0].focus();
+    });
+  });
+
+  const scenes = {
+    tennis: {
+      level: 1,
+      title: "测量难度：较低",
+      description: "条件：只讨论正式网球比赛成绩，用胜负及相应成绩记录比较表现；不把商业知名度混进同一个问题。",
+      note: "有明确、可比较的比赛结果，能够据此判断竞技表现。〔情境设定；原理依据 SRC-001〕",
+      answer: "performance",
+      explanation: "这里应优先考察可比较的竞技表现。讨论对象是比赛成绩，衡量条件比较明确。〔SRC-001〕"
+    },
+    rubric: {
+      level: 2,
+      title: "测量难度：中等",
+      description: "条件：艺术评选使用共同评分表，但部分标准需要评委解释，不同评委仍可能作出不同判断。",
+      note: "存在共同参照，但评价并非完全一致；本练习把它设为两端之间的情境。〔情境设定〕",
+      answer: "both",
+      explanation: "按题设，可同时考察评分反映的表现，以及评分解释、评委评价怎样形成。不要仅凭“有评分表”就认定测量完全客观。〔据 SRC-001 作情境应用〕"
+    },
+    recognition: {
+      level: 3,
+      title: "测量难度：较高",
+      description: "条件：讨论艺术作品能否获得广泛认可，没有统一评分表，也没有共同接受的优劣尺度。",
+      note: "缺少统一、可比较的表现指标，但人们仍会评价作品、形成认可。〔情境设定；原理依据 SRC-001〕",
+      answer: "network",
+      explanation: "这里更需要考察同行、策展人和机构之间的网络，以及社会评价如何形成认可；这并不表示作品能力毫无作用。〔SRC-001〕"
+    }
+  };
+
+  const scene = document.getElementById("scene");
+  const prediction = document.getElementById("prediction");
+  const feedback = document.getElementById("experiment-feedback");
+
+  function clearExperimentFeedback(){
+    feedback.textContent = "";
+    feedback.className = "feedback";
+  }
+
+  function renderScene(){
+    const current = scenes[scene.value];
+    document.getElementById("scene-description").textContent = current.description;
+    document.getElementById("difficulty-title").textContent = current.title;
+    document.getElementById("measurement-note").textContent = current.note;
+    document.querySelectorAll(".indicator span").forEach(function(bar, index){
+      bar.classList.toggle("on", index < current.level);
+    });
+    prediction.value = "";
+    clearExperimentFeedback();
+  }
+
+  scene.addEventListener("change", renderScene);
+  prediction.addEventListener("change", clearExperimentFeedback);
+
+  document.getElementById("check-experiment").addEventListener("click", function(){
+    if(!prediction.value){
+      feedback.className = "feedback bad";
+      feedback.textContent = "先选一个分析重点，再点击验证。提示：找找情境里有哪些比较依据。";
+      return;
+    }
+    const current = scenes[scene.value];
+    const correct = prediction.value === current.answer;
+    feedback.className = "feedback " + (correct ? "ok" : "bad");
+    feedback.textContent = (correct ? "判断合理！" : "再核对一下衡量条件。") + current.explanation;
+  });
+
+  document.getElementById("reset-experiment").addEventListener("click", function(){
+    scene.value = "tennis";
+    renderScene();
+    scene.focus();
+  });
+
+  renderScene();
+})();
+</script>
+</body>
+</html>

@@ -125,6 +125,16 @@ def test_check_html_rejects_multi_kp_without_own_act():
     assert any("KP-RAG-002" in e and "即学即测" in e for e in errors), errors
 
 
+def test_check_html_requires_assigned_act():
+    acts = {"KP-RAG-001": "ACT-S01-004", "KP-RAG-002": "ACT-S01-005"}
+    assert gp.check_html(MULTI_PAGE, "PG-S01-005", "KP-RAG-001",
+                         ["KP-RAG-001", "KP-RAG-002"], None, acts) == []
+    bad = MULTI_PAGE.replace("ACT-S01-005", "ACT-S01-009")
+    errors = gp.check_html(bad, "PG-S01-005", "KP-RAG-001",
+                           ["KP-RAG-001", "KP-RAG-002"], None, acts)
+    assert any("没有使用分配的活动" in e for e in errors), errors
+
+
 def test_check_html_rejects_kps_declaration_mismatch():
     broken = MULTI_PAGE.replace("kps: KP-RAG-001, KP-RAG-002", "kps: KP-RAG-001")
     errors = gp.check_html(broken, "PG-S01-005", "KP-RAG-001",

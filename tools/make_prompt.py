@@ -86,10 +86,20 @@ def build_brief(task: dict, repo: Path = REPO_ROOT) -> tuple[str, dict]:
     groups = [kps[i:i + per_page] for i in range(0, len(kps), per_page)]
 
     src_all = {s["id"]: s for s in src_yaml.get("sources", [])}
+    used_acts = []
+    for page in manifest.get("pages", []):
+        for act in page.get("activities") or []:
+            used_acts.append(act["id"])
+    numbers = [int(a.rsplit("-", 1)[1]) for a in used_acts
+               if re.fullmatch(rf"ACT-S{session}-\d{{3}}", a)]
+    next_act = (max(numbers) + 1) if numbers else 1
+
     pages = []
     for group in groups:
         page_id = next_page_id(session, manifest)
-        pages.append((page_id, group))
+        acts = [f"ACT-S{session}-{next_act + i:03d}" for i in range(len(group))]
+        next_act += len(group)
+        pages.append((page_id, group, acts))
         manifest["pages"].append({"id": page_id})  # 占位，保证后续页面顺延不重号
 
     used_nodes = sorted({
@@ -98,12 +108,13 @@ def build_brief(task: dict, repo: Path = REPO_ROOT) -> tuple[str, dict]:
         if slot.startswith(f"NODE-S{session}-")
     })
 
-    first_page, first_group = pages[0]
+    first_page, first_group, first_acts = pages[0]
     front = {
         "task_id": task.get("task_id", "TASK-unknown"),
         "page_id": first_page,
         "kp": first_group[0]["id"],
         "kps": ", ".join(kp["id"] for kp in first_group),
+        "acts": ", ".join(first_acts),
         "file": f"materials/S{session}/pg-{first_page.rsplit('-', 1)[1]}.html",
     }
 
@@ -122,16 +133,32 @@ def build_brief(task: dict, repo: Path = REPO_ROOT) -> tuple[str, dict]:
         f"- 本课节已占用的节点编号（禁止使用）：{', '.join(used_nodes) or '无'}",
         "",
     ]
-    for page_id, group in pages:
+    for page_id, group, acts in pages:
         title = " / ".join(kp["title"] for kp in group)
         lines += [f"## 页面 {page_id}：{title}", ""]
         if len(group) > 1:
-            lines += [f"本页覆盖 {len(group)} 个知识点，每个知识点一个 "
-                      f"`<section data-kp=\"KP-...\">` 小节，各自带即学即测与解析。", ""]
-        for kp in group:
+            lines += [
+                f"本页覆盖 {len(group)} 个知识点。**每个知识点一个大节**，"
+                "大节必须带 `data-kp`，且**即学即测必须写在该大节内部**：",
+                "",
+                "```html",
+                f'<section class="lesson-section" data-node-id="NODE-S{session}-XXX" data-kp="KP-...">',
+                "  <h2>一、<知识点标题></h2>",
+                "  <div class='definition'>概念讲解……</div>",
+                "  <h3>即学即测（ACT-Sxx-xxx）</h3>",
+                "  <div class='quiz'>……选项按钮……</div>",
+                "  <details><summary>答案要点与解析</summary>……误区 MIS-...</details>",
+                "</section>",
+                "```",
+                "",
+                "不要把多个知识点的测验合并到最后一个公共小节；也不要让某个知识点小节只有概念、没有 ACT。",
+                "",
+            ]
+        for kp, act in zip(group, acts):
             lines += [
                 f"### {kp['id']} {kp['title']}",
                 "",
+                f"- 本知识点的 ACT：`{act}`（必须写在这个知识点小节内，不得复用其他编号）",
                 f"- 难度：{kp.get('difficulty', '未标注')}；必修：{'是' if kp.get('core') else '否（增强）'}",
                 f"- 先修：{', '.join(kp.get('prerequisites', [])) or '无'}",
                 "- 教学目标：",
@@ -151,9 +178,9 @@ def build_brief(task: dict, repo: Path = REPO_ROOT) -> tuple[str, dict]:
         "",
         "## 输出要求",
         "",
-        f"1. 依次输出 {len(pages)} 个完整 HTML 页面，页面 ID 分别为：{', '.join(p for p, _ in pages)}。",
+        f"1. 依次输出 {len(pages)} 个完整 HTML 页面，页面 ID 分别为：{', '.join(p for p, _, _ in pages)}。",
         "2. 页面头注释写 `<!-- pg: <页面ID> kp: <主知识点> kps: <全部知识点, 逗号分隔> -->`；正文 `<body data-kp>` 用主知识点。",
-        "3. 每个知识点一个 `<section ... data-kp=\"KP-...\">` 小节，小节内必须有自己的 `ACT-S<课节>-<序号>` 并派发 `course:answer`。",
+        "3. 每个知识点一个 `<section ... data-kp=\"KP-...\">` 小节；小节内必须使用上面为它分配的 ACT 编号，并派发 `course:answer`。",
         "4. 交互可重置、零外部依赖；语言口语化、幽默友好；每条结论标注来源编号。",
     ]
     return "\n".join(lines), front
