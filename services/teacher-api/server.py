@@ -20,7 +20,7 @@ import os
 import secrets
 import sqlite3
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import yaml
@@ -31,6 +31,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 from hub_client import Hub, HubError  # noqa: E402
 import publish_course as pub  # noqa: E402
+import weekly_report as wr  # noqa: E402
 
 HUB_URL = os.environ.get("COURSE_MCP_URL", "http://127.0.0.1:8000")
 COURSE_ID = os.environ.get("COURSE_MCP_COURSE_ID", "RAG")
@@ -125,6 +126,29 @@ def course_status(root: str = Query(default=""), authorization: str | None = Hea
 
 
 # ---------------------------------------------------------------- 审批
+@app.get("/tools/weekly_report")
+def weekly_report(period: str = Query(default=""),
+                  authorization: str | None = Header(default=None)):
+    require_token(authorization)
+    try:
+        view = hub().class_view(COURSE_ID)
+        issues = hub().issues("pending")
+        issues["issues"] += hub().issues("resolved").get("issues") or []
+        students_total = hub().roster().get("total")
+    except HubError as exc:
+        fail(exc)
+    label = period.strip() or f"{date.today().isoformat()} 当周"
+    markdown = wr.render(view, issues, wr.load_course_meta(REPO_ROOT), label,
+                         HUB_URL, students_total=students_total)
+    return {
+        "period": label,
+        "markdown": markdown,
+        "stats": {"kps": len(view["kp_stats"]), "issues": len(issues["issues"]),
+                  "content_gaps": len(view["content_gaps"])},
+        "link": f"{TEACHER_UI_BASE}/?course={COURSE_ID}#class",
+    }
+
+
 class ApprovalIn(BaseModel):
     action: str
     summary: str

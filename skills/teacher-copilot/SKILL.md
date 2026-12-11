@@ -133,9 +133,22 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
 
 ## 工作流 D：周报与改课
 
-1. `teacher.weekly_report` 生成本周报告；
-2. 回复摘要（薄弱知识点、求助数、内容缺口）+ 周报链接；
-3. 教师说“按周报改 S02”时，调 `teacher.prepare_weekly_task` 生成任务草稿，不直接改课件。
+1. 生成本周报告（真实中枢数据）：
+
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" "$BASE/tools/weekly_report"
+```
+
+2. 回复摘要，不贴整份 markdown：
+   - 最弱 1–2 个知识点及未掌握率；
+   - 待处理/已解决求助数；
+   - 内容缺口 1–2 条；
+   - 周报链接（返回里的 `link`）。
+
+3. 教师说“按周报改 S02”时：
+   - 从 `markdown` 的「修改建议」中挑 1–3 条，列出「页面 + 改什么 + 预计影响」；
+   - 先出改课任务草稿，**不直接生成课件、不改文件**；
+   - 教师确认后再走生成审批，生成完再走发布审批。
 
 ## 语气与格式
 
