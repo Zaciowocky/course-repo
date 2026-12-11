@@ -27,6 +27,20 @@ metadata:
 2. **签发与合并归教师。** 知识点/大纲签发、main 合并、打 tag 一律不做；发布只到“准备分支 + PR 链接”。
 3. **聊天不搬大数据。** 班级视图只回 3–5 条结论 + 深链；表格、diff、页面预览放教师端网页。
 
+## 本机 teacher-api（只读）
+
+地址从工作区 `.teacher-api.json` 的 `base` 读取（例如 `http://10.136.181.129:8790`）。
+用 exec 调用，只读接口：
+
+```bash
+BASE=$(python3 -c 'import json;print(json.load(open(".teacher-api.json"))["base"])')
+curl -s "$BASE/tools/class_view?course_id=RAG"
+curl -s "$BASE/tools/list_issues?status=pending"
+curl -s "$BASE/tools/course_status"
+```
+
+返回 JSON；只提炼 3–5 条结论，不把原始表格贴进聊天。链接用返回值里的 `link`。
+
 ## 工作流 A：查班级
 
 1. 调 `teacher.class_view`；必要时 `teacher.list_issues`。
