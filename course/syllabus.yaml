@@ -2,7 +2,7 @@ version: 0.2.0
 course:
   id: RAG
   title: 检索增强生成入门
-  version: 0.2.1
+  version: 0.2.0
   semester: 2026-autumn
   objectives:
     - 能说明检索与生成各自负责什么
