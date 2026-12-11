@@ -44,15 +44,23 @@ def find_page(root: Path, page_id: str) -> dict:
 
 def build_brief(page: dict, original: str, note: str) -> str:
     slots = ", ".join(page.get("slots", [])) or "无"
+    kps = page.get("kps") or [page["kp"]]
+    acts = page.get("activities") or []
+    act_lines = "\n".join(f"- {a['kp']}：{a['id']}" for a in acts) or "（无活动，保持原样）"
     return f"""# 课件修订任务
 
 请按教师意见修订下面这份课件页面，只输出修订后的完整 HTML 文件本身，不要任何解释。
 
 ## 不可变项（学生端挂载依赖，违反即作废）
 
-- 页面 ID 保持 {page['id']}；知识点保持 {page['kp']}；body 的 data-kp 不变。
+- 页面 ID 保持 {page['id']}；body 的 data-kp 保持 {page['kp']}。
+- 头注释写 `<!-- pg: {page['id']} kp: {page['kp']} kps: {', '.join(kps)} -->`。
+- 本页覆盖 {len(kps)} 个知识点：{', '.join(kps)}。每个知识点必须保留自己的
+  `<section data-kp="KP-...">` 小节，不要把多个知识点合并到一个 section。
+- 每个知识点小节内的 ACT 编号必须保持：
+{act_lines}
 - 现有节点 {slots} 必须全部保留且 data-node-id 不变；可在其后追加新节点（课节号须一致）。
-- 即学即测的 ACT 编号不变；判分后仍须按骨架规范派发 course:answer 事件。
+- 判分后仍须按骨架规范派发 course:answer 事件。
 
 ## 教师修改意见（本次修订的唯一目的）
 
@@ -60,7 +68,7 @@ def build_brief(page: dict, original: str, note: str) -> str:
 
 ## 页面骨架规范（修订后仍须逐条满足）
 
-{SKELETON.read_text(encoding="utf-8")}
+{SKELETON.read_text(encoding='utf-8')}
 
 ## 原页面全文
 
@@ -84,7 +92,9 @@ def revise(root: Path, page_id: str, note: str, caller=call_model) -> int:
 
     original = out.read_text(encoding="utf-8")
     own_slots = set(page.get("slots", []))
-    print(f"准备修订 {page_id}（{page['kp']}），教师意见：{note[:50]}{'…' if len(note) > 50 else ''}")
+    page_kps = page.get("kps") or [page["kp"]]
+    act_by_kp = {a["kp"]: a["id"] for a in page.get("activities") or []}
+    print(f"准备修订 {page_id}（{' / '.join(page_kps)}），教师意见：{note[:50]}{'…' if len(note) > 50 else ''}")
 
     raw, info = caller(build_brief(page, original, note), system=SYSTEM_PROMPT)
     try:
@@ -94,7 +104,8 @@ def revise(root: Path, page_id: str, note: str, caller=call_model) -> int:
         return 1
 
     # 静态自检：撞号检查排除本页自己的节点；原节点与 ACT 编号一个都不能少
-    problems = check_html(html, page_id, page["kp"], load_used_nodes(root) - own_slots)
+    problems = check_html(html, page_id, page["kp"], page_kps,
+                          load_used_nodes(root) - own_slots, act_by_kp)
     for slot in own_slots:
         if f'data-node-id="{slot}"' not in html:
             problems.append(f"原有节点 {slot} 在修订版中丢失（学生端挂载依赖，不允许）")
