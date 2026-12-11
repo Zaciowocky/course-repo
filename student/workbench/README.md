@@ -10,6 +10,7 @@ pip install -r requirements.txt
 python workbench.py            # http://127.0.0.1:18090
 python workbench.py --demo     # 多三个演示按钮：插入样例、试插不合格的、清掉样例
 python workbench.py --standin  # 用替身学伴（不连模型，只照模板出题、回答），把学伴相关的页面走一遍
+python workbench.py --hermes D:/conda-envs/hermes/python.exe   # 用 Hermes 学伴（要先设环境变量 DEEPSEEK_API_KEY，见“学伴问答”）
 python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程并切到最新的版本，之后 --course <目录>
 ```
 
@@ -20,6 +21,8 @@ python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程�
 | `--port` | 18090 | 只监听 127.0.0.1 |
 | `--hub` | 无 | 课程服务地址（如 `http://127.0.0.1:8000`）；不给就不能登录和上报，确认的报告先存在本机 |
 | `--standin` | 关 | 替身学伴（`standin.py`）：出 warm-up 诊断题、复习变式题、更正验证题，写补充，回答提问、给提示；题干标着“替身出题”，回答标着“替身学伴” |
+| `--hermes` | 无 | Hermes 环境的 python（装了 Hermes Agent v0.23.4 的那个）：工作台起学伴服务（`student/tutor/hermes_tutor.py`，127.0.0.1:18100），关工作台时一起关；学伴服务的输出在 `<data>/_hermes/tutor.log` |
+| `--tutor` | 无 | 连已经起好的学伴服务（如 `http://127.0.0.1:18100`），不另起 |
 
 ## 文件
 
@@ -41,6 +44,7 @@ python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程�
 | `static/warmup.*` | 课前 warm-up 页（`/warmup?session=S02`，目录页每个课节旁有入口）：做诊断题 → 看分流结果，补习时列出先看哪几页 |
 | `ask.py`、`static/tutor.js` | 学伴问答：课件页右下角“问学伴”，提问、提示四级、请学伴补一段讲解，回答用 SSE 推过来 |
 | `standin.py` | 替身学伴（`--standin`）：不连模型，照模板写，接口同真正的学伴 |
+| `hermes.py` | Hermes 学伴（`--hermes`、`--tutor`）：把提问、提示、出题、写补充转发给学伴服务，回答一段段转给页面，学伴给的摘要写进问答记忆 |
 | `records.py`、`static/me.*` | 我的记录（`/me`）：初问卷、学伴对各知识点的判断与更正、四类记忆的查看删除、导出 |
 
 补充的格式与检查规则见 `contracts/overlay.schema.json`、`contracts/overlay-rules.yaml`；写入前和展示前都用 `overlay/check_overlay.py` 检查，不合格不写入、不展示。
@@ -172,11 +176,24 @@ python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程�
 - 学伴：`create_app(chat=...)`，`chat(message, context, tools, course)` 吐 `{"type": "delta", "text"}`，最后 `{"type": "done", "qa_id", "misconception", "strategy"}`；`tools` 只有本地 MCP 的 14 个工具
 - 接口：`GET /api/ask/{page}`（现在第几级）、`POST /api/ask`（`page_id` 加 `message` 或 `hint: true`，回 `text/event-stream`：start / delta / done / error）、`POST /api/ask/rate`
 
+### 接 Hermes 学伴
+
+Hermes 要 Python 3.14，和工作台不在一个环境，所以按技术规格的备选办法：学伴服务（`student/tutor/hermes_tutor.py`）在 Hermes 环境里常驻，工作台用本地 HTTP 转发、SSE 收回答，接口不变。
+
+1. 密钥：DeepSeek 平台建一个 API 密钥，设成当前 Windows 账号的环境变量（不写进任何文件；设完要新开 PowerShell 窗口才读得到）：
+   `[Environment]::SetEnvironmentVariable("DEEPSEEK_API_KEY", "<密钥>", "User")`
+2. 启动：`python workbench.py --hermes D:/conda-envs/hermes/python.exe`；第一次回答要等 Hermes 加载（十秒左右）
+3. 换模型：学伴服务的 `--model`、`--base-url`、`--key-env`（默认 `deepseek-chat`、`https://api.deepseek.com/v1`、`DEEPSEEK_API_KEY`），这时手动起学伴服务再用 `--tutor` 连
+4. 自检（不要密钥，假模型）：`D:/conda-envs/hermes/python.exe student/tutor/check_tutor.py`——流式回答、摘要和误区假设、提示带级别、出题、发给模型的内容里没有本机用户名和路径
+
+学伴服务只监听 127.0.0.1；Hermes 不给任何工具、不用它自带的长期记忆和工作目录文件，学伴记忆都在 learner.db，由工作台用本地 MCP 的工具写；Hermes 附进系统提示的本机信息（用户名、目录、Python 版本）在学伴服务里换成空；日志只记 WARNING 以上。
+发给模型的：学生原话、上下文包、这个知识点的标题、教学目标、登记的误区、这一页即学即测的题目和答案要点（学伴按提示级别把关，没到答案讲解不说答案）。
+
 ## 实验与报告
 
 - 实验数据与个性化对齐报告（结题材料）：`docs/personalization-alignment-report.md`——补充对不对得上、画像判得准不准、warm-up 分流对不对；`python student/acceptance/alignment.py`、`python student/acceptance/profile_trials.py` 重跑
 
 ## 还没做
 
-- 真正的学伴（Hermes）：要模型服务的 API 密钥，现在只有替身学伴（`--standin`），出的题、回答都是模板；接上后换掉 `standin.py` 的两个函数，工作台接口不变
+- Hermes 学伴的回答质量：提示有没有越级、误区猜得准不准，要用真模型多问几轮看；现在只用假模型测了链路
 - 课件的作答事件：只有 PG-S02-001 判分后派发 `course:answer`（`tools/page_skeleton.md`），其余 7 页的即学即测记不下来，学过这些页的课节算不成学完，换版本只能学生确认
