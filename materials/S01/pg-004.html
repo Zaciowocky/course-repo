@@ -107,10 +107,12 @@ const quiz={opts:[
  'B. 生成侧 / 组装侧：文档已在上下文里却没用上，先查组装位置与生成环节',
  'C. 编码器：一定是向量算错了',
  'D. 不用调：这是模型能力问题，系统没毛病'],ans:1};
+const quizMis={0:'MIS-RAG-004-01',3:'MIS-RAG-004-02'};
 const qz=document.getElementById('quiz'),qfb=document.getElementById('quizFb');
 quiz.opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;
-  b.onclick=()=>{qfb.className='feedback '+(i===quiz.ans?'ok':'bad');
-    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想：先分清失败在“检索不到”还是“检索到没用上”';};
+  b.onclick=()=>{const ok=i===quiz.ans;qfb.className='feedback '+(ok?'ok':'bad');
+    qfb.textContent=ok?'✓ 回答正确':'✗ 再想想：先分清失败在“检索不到”还是“检索到没用上”';
+    document.dispatchEvent(new CustomEvent('course:answer',{detail:{activity_id:'ACT-S01-004',result:ok,misconception:ok?null:(quizMis[i]||'other')}}));};
   qz.appendChild(b);});
 </script>
 </body>

@@ -117,11 +117,13 @@ const quiz={q:'',opts:[
  'B. 文档库在模型参数之外，检索是运行时独立的一步，模型并不知道库里有什么',
  'C. 错在顺序：应该是先生成再检索',
  'D. 检索到的内容会被模型逐字使用'],ans:1};
+const quizMis={0:'MIS-RAG-001-01',2:'MIS-RAG-001-02'};
 const qz=document.getElementById('quiz'),qfb=document.getElementById('quizFb');
 quiz.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='ghost';
   b.style.display='block';b.style.margin='6px 0';b.style.textAlign='left';b.textContent=o;
-  b.onclick=()=>{qfb.className='feedback '+(i===quiz.ans?'ok':'bad');
-    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想，可点开下方解析对照误区编码';};
+  b.onclick=()=>{const ok=i===quiz.ans;qfb.className='feedback '+(ok?'ok':'bad');
+    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想，可点开下方解析对照误区编码';
+    document.dispatchEvent(new CustomEvent('course:answer',{detail:{activity_id:'ACT-S01-001',result:ok,misconception:ok?null:(quizMis[i]||'other')}}));};
   qz.appendChild(b);});
 </script>
 </body>

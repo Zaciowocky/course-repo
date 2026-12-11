@@ -139,10 +139,12 @@ const quiz={opts:[
  'B. 用模型乙把文档库全部重新编码、重建索引',
  'C. 只需要把 top-k 调大',
  'D. 把旧索引里的向量取绝对值即可复用'],ans:1};
+const quizMis={0:'MIS-RAG-008-01'};
 const qz=document.getElementById('quiz'),qfb=document.getElementById('quizFb');
 quiz.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='ghost';b.textContent=o;
-  b.onclick=()=>{qfb.className='feedback '+(i===quiz.ans?'ok':'bad');
-    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想：向量只有在同一个编码器下才可比较';};
+  b.onclick=()=>{const ok=i===quiz.ans;qfb.className='feedback '+(ok?'ok':'bad');
+    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想：向量只有在同一个编码器下才可比较';
+    document.dispatchEvent(new CustomEvent('course:answer',{detail:{activity_id:'ACT-S02-004',result:ok,misconception:ok?null:(quizMis[i]||'other')}}));};
   qz.appendChild(b);});
 </script>
 </body>
