@@ -69,17 +69,38 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 
 把 `class-view.json`、`issues.json` 发给教师。
 
+也可以一键导出：
+
+```bash
+python demo/export_class.py --hub http://127.0.0.1:8010 \
+  --course-id SUC --out tmp/suc-export
+```
+
+会生成 `class-view.json`、`issues.json`、`summary.txt`。
+
 ### 方式 B：直接发中枢数据库
 
 把 `services/course-mcp/suc-hub.db` 发给教师；教师用同一门课起中枢即可看到完整班级视图和求助。
 
 ## 6. 教师侧
 
-教师用 SUC 中枢起教师端（本机示例）：
+教师为 SUC 另起一个 teacher-api（不要用 RAG 那个）：
 
 ```bash
 COURSE_MCP_URL=http://127.0.0.1:8010 \
 COURSE_MCP_COURSE_ID=SUC \
+TEACHER_COURSE_ROOT=$PWD/courses/success-law-full \
+TEACHER_API_DB=$PWD/tmp/suc-approvals.db \
+TEACHER_API_TOKEN=<教师 API token> \
+python services/teacher-api/server.py --port 8793
+```
+
+再起教师端：
+
+```bash
+COURSE_MCP_URL=http://127.0.0.1:8010 \
+COURSE_MCP_COURSE_ID=SUC \
+TEACHER_API_BASE=http://127.0.0.1:8793 \
 TEACHER_UI_PORT=8792 \
 TEACHER_UI_PASSWORD='<教师密码>' \
 python teacher-ui/server.py
