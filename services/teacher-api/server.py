@@ -28,6 +28,7 @@ from fastapi import FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+COURSE_ROOT = Path(os.environ.get("TEACHER_COURSE_ROOT", str(REPO_ROOT))).resolve()
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 from hub_client import Hub, HubError  # noqa: E402
 import publish_course as pub  # noqa: E402
@@ -76,6 +77,7 @@ def fail(exc: HubError):
 @app.get("/healthz")
 def healthz():
     return {"ok": True, "hub": HUB_URL, "course_id": COURSE_ID,
+            "course_root": str(COURSE_ROOT),
             "readonly": False, "teacher_ui": TEACHER_UI_BASE}
 
 
@@ -108,7 +110,7 @@ def list_issues(status: str = Query(default="pending"),
 @app.get("/tools/course_status")
 def course_status(root: str = Query(default=""), authorization: str | None = Header(default=None)):
     require_token(authorization)
-    course_root = (REPO_ROOT / root).resolve() if root else REPO_ROOT
+    course_root = (REPO_ROOT / root).resolve() if root else COURSE_ROOT
     syllabus = yaml.safe_load((course_root / "course/syllabus.yaml").read_text("utf8")) or {}
     manifest = yaml.safe_load((course_root / "materials/manifest.yaml").read_text("utf8")) or {}
     course = syllabus.get("course") or {}
@@ -139,7 +141,7 @@ def weekly_report(period: str = Query(default=""),
     except HubError as exc:
         fail(exc)
     label = period.strip() or f"{date.today().isoformat()} 当周"
-    markdown = wr.render(view, issues, wr.load_course_meta(REPO_ROOT), label,
+    markdown = wr.render(view, issues, wr.load_course_meta(COURSE_ROOT), label,
                          HUB_URL, students_total=students_total)
     return {
         "period": label,
@@ -160,7 +162,7 @@ def revision_draft(body: dict, authorization: str | None = Header(default=None))
         view = hub().class_view(COURSE_ID)
     except HubError as exc:
         fail(exc)
-    kp_meta, page_file, page_kp, course = wr.load_course_meta(REPO_ROOT)
+    kp_meta, page_file, page_kp, course = wr.load_course_meta(COURSE_ROOT)
     rows = [r for r in view["kp_stats"]
             if not r.get("suppressed")
             and (r.get("markers") or (r.get("unmastered_ratio") or 0) >= 0.5)]
@@ -202,9 +204,11 @@ class ApprovalIn(BaseModel):
 def prepare_publish(body: dict, authorization: str | None = Header(default=None)):
     """只做准备：fetch/复制/校验/统计变更，不 commit、不 push。"""
     require_token(authorization)
-    root = str(body.get("root") or ".").strip()
+    root = str(body.get("root") or "").strip()
+    root_path = ((REPO_ROOT / root).resolve()
+                 if root and root != "." else COURSE_ROOT)
     try:
-        result = pub.prepare((REPO_ROOT / root).resolve(), repo=REPO_ROOT)
+        result = pub.prepare(root_path, repo=REPO_ROOT)
     except pub.PublishError as exc:
         raise HTTPException(422, f"发布准备失败：{exc}")
     result["link"] = f"{TEACHER_UI_BASE}/?course={COURSE_ID}#publish"
@@ -329,7 +333,7 @@ def revise_page(body: RevisePageIn, authorization: str | None = Header(default=N
     output = io.StringIO()
     try:
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-            rc = rp.revise(REPO_ROOT, page_id, note)
+            rc = rp.revise(COURSE_ROOT, page_id, note)
     except rp.ReviseError as exc:
         raise HTTPException(422, f"{exc}\n{output.getvalue()[-3000:]}")
     if rc != 0:
