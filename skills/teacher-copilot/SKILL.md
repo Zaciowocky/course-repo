@@ -42,6 +42,18 @@ curl -s -H "Authorization: Bearer $TOKEN" "$BASE/tools/course_status"
 写操作只有两类：`create_approval`（起草确认单）和 `send_issue_reply`（凭确认单发送）。
 返回 JSON；只提炼 3–5 条结论，不把原始表格贴进聊天。链接用返回值里的 `link`。
 
+## 教师确认（重要）
+
+教师回复「确认」但**没有带编号**时：
+
+1. 调 `GET /tools/pending_approvals` 取当前未使用、未过期的确认单；
+2. 只有 1 条 → 直接用它的 `approval_id` 执行；
+3. 多条 → 列出 1/2/3（动作 + 摘要 + 到期时间），让教师回「确认 1」；
+4. 0 条 → 告诉教师“没有待确认单，可能已过期”，重新准备；
+5. 不要猜、不要复用已过期的确认单。
+
+随机编码只用于审计和兜底；教师不需要记住它。
+
 ## 工作流 A：查班级
 
 1. 调 `teacher.class_view`；必要时 `teacher.list_issues`。
@@ -70,8 +82,8 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
 
 4. 把返回的 `card_text` 原样发给教师，并列出草稿与依据。等教师回复：
 
-- `确认 APR-xxxx`：执行发送；
-- `改 APR-xxxx：<意见>`：重写后重新创建确认单；
+- `确认`：按上面「教师确认」规则执行；
+- `改：<意见>`：重写后重新创建确认单；
 - `取消`：作废，不发送。
 
 5. 教师确认后执行（一次性、10 分钟有效）：
@@ -105,7 +117,7 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
 
 3. 把 `card_text` 发给教师，并列出：变更文件数、版本、检查结果、预览链接。等教师回复：
 
-- `确认 APR-xxxx`：执行发布；
+- `确认`：按上面「教师确认」规则执行；
 - `取消`：作废。
 
 4. 教师确认后执行（只 push 独立分支，不合并）：

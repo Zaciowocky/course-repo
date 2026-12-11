@@ -169,11 +169,27 @@ def create_approval(body: ApprovalIn, authorization: str | None = Header(default
                   expires.isoformat(timespec="seconds"), None))
     conn.commit()
     conn.close()
+    section = "publish" if body.action == "publish_course" else "issues"
     card = (f"【待确认 {approval_id}】{body.summary}\n"
-            f"- 回复「确认 {approval_id}」执行；{APPROVAL_TTL_MIN} 分钟内有效\n"
-            f"- 详情：{TEACHER_UI_BASE}/?course={COURSE_ID}#publish")
+            f"- 直接回复「确认」执行；多条待确认时回复「确认 {approval_id}」\n"
+            f"- {APPROVAL_TTL_MIN} 分钟内有效；详情：{TEACHER_UI_BASE}/?course={COURSE_ID}#{section}")
     return {"approval_id": approval_id, "expires_at": expires.isoformat(timespec="seconds"),
             "card_text": card}
+
+
+@app.get("/tools/pending_approvals")
+def pending_approvals(authorization: str | None = Header(default=None)):
+    """教师回「确认」时用：列出当前未使用、未过期的确认单（新的在前）。"""
+    require_token(authorization)
+    conn = db()
+    rows = conn.execute(
+        "SELECT id, action, summary, created_at, expires_at FROM approvals "
+        "WHERE used_at IS NULL AND expires_at > ? ORDER BY created_at DESC",
+        (now().isoformat(timespec="seconds"),)).fetchall()
+    conn.close()
+    return {"approvals": [
+        {"approval_id": r[0], "action": r[1], "summary": r[2],
+         "created_at": r[3], "expires_at": r[4]} for r in rows]}
 
 
 def _load_approval(approval_id: str) -> dict:
