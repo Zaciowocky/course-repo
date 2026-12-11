@@ -51,6 +51,20 @@ SYSTEM_PROMPT = (
     "只输出 HTML 本身，不要任何解释、不要 Markdown 代码围栏。"
 )
 
+STYLE_SPEC_PATH = REPO_ROOT / "skills" / "courseware-style" / "style-spec.md"
+
+
+def _system_prompt() -> str:
+    """把 courseware-style 的机器可读规范拼进系统提示词；缺文件时退回基础提示。"""
+    try:
+        style = STYLE_SPEC_PATH.read_text(encoding="utf-8").strip()
+    except OSError:
+        return SYSTEM_PROMPT
+    return SYSTEM_PROMPT + "\n\n以下是必须遵守的视觉规范：\n\n" + style
+
+
+SYSTEM_PROMPT = _system_prompt()
+
 
 def load_used_nodes(repo: Path = REPO_ROOT) -> set[str]:
     """从 manifest 收集已占用的节点编号，防止新页面撞号。"""
