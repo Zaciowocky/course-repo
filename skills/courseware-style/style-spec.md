@@ -5,8 +5,10 @@
 ## 硬约束
 
 - 单个完整 HTML 文件，`<style>` 内联，零外部依赖（不引字体/图片/脚本/iframe，不发 fetch）。
-- 结构：`header.site-header` + `main`（hero + 三个 `section.lesson-section`，顺序：概念 / 交互 / 即学即测）。
-- 每个 section 有 `data-node-id="NODE-S<课节>-<序号>"`；`<body data-kp="KP-...">`；顶部注释 `<!-- pg: ... kp: ... -->`。
+- 结构：`header.site-header` + `main`（hero + 知识点区块）。
+- 单知识点页：三个 `section.lesson-section`，顺序：概念 / 交互 / 即学即测。
+- 一页多知识点（2–3 个）：每个知识点一个 `<section class="lesson-section" data-kp="KP-...">`，小节内包含概念讲解与该知识点的即学即测；交互实验可共用一节（不带 `data-kp`）。每个知识点小节都要有自己的 `ACT` 与 `course:answer`。
+- 每个 section 有 `data-node-id="NODE-S<课节>-<序号>"`；`<body data-kp="KP-...">` 用主知识点；顶部注释 `<!-- pg: ... kp: ... kps: ... -->`。
 - 只输出 HTML，不解释、不加 Markdown 围栏。
 
 ## 设计令牌（必须原样使用这些变量名与色值）

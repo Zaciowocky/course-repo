@@ -163,7 +163,11 @@ def check(ov, course):
     say("kp", kp and not kp.get("retired"), "知识点不存在或已停用")
     if found:
         return found
-    allowed = course.prerequisites(page["kp"]) if ov["kind"] == "prerequisite_patch" else {page["kp"]}
+    page_kps = set(page.get("kps") or [page["kp"]])
+    if ov["kind"] == "prerequisite_patch":
+        allowed = set().union(*(course.prerequisites(kp) for kp in page_kps))
+    else:
+        allowed = page_kps
     say("kp", ov["kp_id"] in allowed, "补先修要讲页面知识点的先修，其余种类要讲页面知识点")
     say("rev", (ov["kp_rev"], ov["node_rev"]) == (kp_rev(kp), node["rev"]), "kp_rev 或 node_rev 不是当前内容")
     say("sources", set(ov["sources"]) <= course.sources, "来源未登记")

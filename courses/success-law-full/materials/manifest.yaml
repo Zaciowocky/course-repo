@@ -4,48 +4,84 @@ pages:
 - id: PG-S01-001
   file: materials/S01/pg-001.html
   kp: KP-SUC-086
+  kps:
+  - KP-SUC-086
   title: PG-S01-001 能力表现是个人做了什么
   slots:
   - NODE-S01-001
   - NODE-S01-002
   - NODE-S01-003
+  activities:
+  - id: ACT-S01-001
+    kp: KP-SUC-086
+    node: NODE-S01-003
 - id: PG-S01-002
   file: materials/S01/pg-002.html
   kp: KP-SUC-089
+  kps:
+  - KP-SUC-089
   title: PG-S01-002 成功是社会对个人表现的集体反应
   slots:
   - NODE-S01-004
   - NODE-S01-005
   - NODE-S01-006
+  activities:
+  - id: ACT-S01-002
+    kp: KP-SUC-089
+    node: NODE-S01-006
 - id: PG-S01-003
   file: materials/S01/pg-003.html
   kp: KP-SUC-091
+  kps:
+  - KP-SUC-091
   title: PG-S01-003 成就被知晓是获得社会认可的前提
   slots:
   - NODE-S01-007
   - NODE-S01-008
   - NODE-S01-009
+  activities:
+  - id: ACT-S01-003
+    kp: KP-SUC-091
+    node: NODE-S01-009
 - id: PG-S01-004
   file: materials/S01/pg-004.html
   kp: KP-SUC-092
+  kps:
+  - KP-SUC-092
   title: PG-S01-004 他人对贡献价值的判断影响成功
   slots:
   - NODE-S01-010
   - NODE-S01-011
   - NODE-S01-012
+  activities:
+  - id: ACT-S01-004
+    kp: KP-SUC-092
+    node: NODE-S01-012
 - id: PG-S01-005
   file: materials/S01/pg-005.html
   kp: KP-SUC-093
+  kps:
+  - KP-SUC-093
   title: PG-S01-005 以社会和职业网络作为成功分析单位
   slots:
   - NODE-S01-013
   - NODE-S01-014
   - NODE-S01-015
+  activities:
+  - id: ACT-S01-005
+    kp: KP-SUC-093
+    node: NODE-S01-015
 - id: PG-S01-006
   file: materials/S01/pg-006.html
   kp: KP-SUC-103
+  kps:
+  - KP-SUC-103
   title: PG-S01-006 网络通过发现、认可和传播连接表现与成功
   slots:
   - NODE-S01-016
   - NODE-S01-017
   - NODE-S01-018
+  activities:
+  - id: ACT-S01-006
+    kp: KP-SUC-103
+    node: NODE-S01-018

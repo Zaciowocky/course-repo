@@ -169,6 +169,18 @@ class Store:
         return existed
 
 
+def kp_for_event(page: dict, body: dict) -> str:
+    """一页多知识点时按活动归因；单知识点页/页面级事件仍归主知识点。"""
+    if body.get("op") == "answer" and body.get("activity_id"):
+        activity = next((a for a in page.get("activities") or []
+                         if a["id"] == body["activity_id"]), None)
+        if activity:
+            return activity["kp"]
+        if page.get("activities"):
+            raise LocalError("LOCAL-422-01", "活动不属于这一页")
+    return page["kp"]
+
+
 class Events:
     """把页面上的操作记进 <data>/learner.db。第一次记的时候才打开；打不开只影响记录，课件和补充照常。"""
 
@@ -193,7 +205,8 @@ class Events:
             raise LookupError("没有这一页")
         if body.get("op") not in PAGE_OPS or set(body) - PAGE_FIELDS:
             raise LocalError("LOCAL-422-01", f"页面只能记 {sorted(PAGE_OPS)}，字段只能有 {sorted(PAGE_FIELDS)}")
-        event = {**body, "course_id": course.id, "version": course.version, "kp_id": page["kp"], "session_id": page["id"][3:6]}
+        kp_id = kp_for_event(page, body)
+        event = {**body, "course_id": course.id, "version": course.version, "kp_id": kp_id, "session_id": page["id"][3:6]}
         mistake = None
         if event["op"] == "answer" and OVERLAY_FIELDS & set(body):
             mistake = self._overlay_answer(course, page, event)

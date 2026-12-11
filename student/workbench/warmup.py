@@ -82,7 +82,8 @@ class Warmups:
     @staticmethod
     def _page(course, kp_id=None, session_id=None):
         """知识点所在的页（补习看这一页），或课节的第一页（核心从这里开始）。"""
-        ids = sorted(p for p, page in course.pages.items() if page["kp"] == kp_id or p.split("-")[1] == session_id)
+        ids = sorted(p for p, page in course.pages.items()
+                     if kp_id in (page.get("kps") or [page["kp"]]) or p.split("-")[1] == session_id)
         return {"page_id": ids[0], "url": "/" + course.pages[ids[0]]["file"]} if ids else None
 
     def _view(self, course, session_id, w):

@@ -32,7 +32,12 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 FRONT_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
-PG_COMMENT_RE = re.compile(r"<!--\s*pg:\s*(PG-S\d{2}-\d{3})\s+kp:\s*(KP-[\w-]+)\s*-->")
+PG_COMMENT_RE = re.compile(
+    r"<!--\s*pg:\s*(PG-S\d{2}-\d{3})\s+kp:\s*(KP-[\w-]+)(.*?)-->", re.S)
+KPS_DECL = re.compile(
+    r"kps:\s*((?:KP-[A-Z]{3,4}-\d{3})(?:\s*,\s*KP-[A-Z]{3,4}-\d{3})*)", re.I)
+SECTION_RE = re.compile(r"<section\b([^>]*)>(.*?)</section>", re.S | re.I)
+KP_ATTR = re.compile(r'data-kp="(KP-[A-Z]{3,4}-\d{3})"')
 NODE_RE = re.compile(r'data-node-id="(NODE-S(\d{2})-\d{3})"')
 ACT_RE = re.compile(r"ACT-S\d{2}-\d{3}")
 FORBIDDEN = [
@@ -101,8 +106,11 @@ def extract_html(text: str) -> str:
     return text[start : end + len("</html>")].strip() + "\n"
 
 
-def check_html(html: str, expect_pg: str, expect_kp: str, used_nodes: set[str] | None = None) -> list[str]:
+def check_html(html: str, expect_pg: str, expect_kp: str,
+               expect_kps: list[str] | None = None,
+               used_nodes: set[str] | None = None) -> list[str]:
     """静态自检，返回问题列表（空 = 通过）。规则与 tools/page_skeleton.md 一致。"""
+    expect_kps = expect_kps or [expect_kp]
     errors = []
     m = PG_COMMENT_RE.search(html)
     if not m:
@@ -112,8 +120,24 @@ def check_html(html: str, expect_pg: str, expect_kp: str, used_nodes: set[str] |
             errors.append(f"页面 ID 不符：期望 {expect_pg}，实际 {m.group(1)}")
         if m.group(2) != expect_kp:
             errors.append(f"知识点不符：期望 {expect_kp}，实际 {m.group(2)}")
+        declared = KPS_DECL.search(m.group(3) or "")
+        declared_kps = [k.strip() for k in declared.group(1).split(",")] if declared else [expect_kp]
+        if declared_kps != expect_kps:
+            errors.append(f"头注释 kps 不符：期望 {expect_kps}，实际 {declared_kps}")
     if f'data-kp="{expect_kp}"' not in html:
         errors.append(f"body 缺少 data-kp=\"{expect_kp}\"")
+    for kp in expect_kps:
+        if f'data-kp="{kp}"' not in html:
+            errors.append(f"缺少知识点小节 data-kp=\"{kp}\"")
+    for attrs, chunk in SECTION_RE.findall(html):
+        kp_match = KP_ATTR.search(attrs)
+        if not kp_match:
+            continue
+        kp = kp_match.group(1)
+        if kp not in expect_kps:
+            errors.append(f"小节 data-kp={kp} 不在本次范围里")
+        if not ACT_RE.search(chunk):
+            errors.append(f"知识点小节 {kp} 没有自己的即学即测（ACT）")
     nodes = NODE_RE.findall(html)
     if not nodes:
         errors.append("没有任何 data-node-id 扩展节点")
@@ -190,6 +214,8 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
     front = parse_front_matter(brief)
     expect_pg = front.get("page_id")
     expect_kp = front.get("kp")
+    expect_kps = [k.strip() for k in (front.get("kps") or "").split(",") if k.strip()] or (
+        [expect_kp] if expect_kp else [])
     if not expect_pg or not expect_kp:
         print("简报缺少 front matter（page_id / kp），请先跑 tools/make_prompt.py", file=sys.stderr)
         return 1
@@ -205,7 +231,7 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
         return 1
 
     used_nodes = load_used_nodes(root)
-    problems = check_html(html, expect_pg, expect_kp, used_nodes)
+    problems = check_html(html, expect_pg, expect_kp, expect_kps, used_nodes)
     if problems:
         print("静态自检未通过，产出已丢弃：", file=sys.stderr)
         for p in problems:

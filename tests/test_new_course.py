@@ -70,7 +70,8 @@ def test_done_kps_from_manifest(course_root: Path):
 
 def _args(**kw):
     import argparse
-    base = dict(root=None, session="S01", kp=None, task=None, note="", yes=False)
+    base = dict(root=None, session="S01", kp=None, kps_per_page=1,
+                task=None, note="", yes=False)
     base.update(kw)
     return argparse.Namespace(**base)
 
@@ -92,8 +93,22 @@ def test_generate_skips_kp_with_existing_page(course_root: Path, monkeypatch, ca
     monkeypatch.setattr(new_course, "run_tool", lambda *a, **kw: None)
     rc = new_course.cmd_generate(_args(root=course_root, yes=True))
     assert rc == 0
-    assert len(made) == 1  # KP-DEMO-001 已有页面被跳过，只生成 002
-    assert "跳过已有页面" in capsys.readouterr().out
+    assert len(made) == 1  # KP-DEMO-001 已有页面，只生成 002
+    assert "1 页待生成" in capsys.readouterr().out
+
+
+def test_generate_groups_multiple_kps_per_page(course_root: Path, monkeypatch):
+    made = []
+    monkeypatch.setattr(new_course, "generate_page",
+                        lambda brief, root: made.append(brief.read_text(encoding="utf-8")) or 0)
+    monkeypatch.setattr(new_course, "run_tool", lambda *a, **kw: None)
+    rc = new_course.cmd_generate(_args(root=course_root, yes=True, kps_per_page=2,
+                                        session=None))
+    assert rc == 0
+    # S01 有 2 个 KP：一页放下；S02 的 1 个 KP 单独一页
+    assert len(made) == 2
+    assert "kps: KP-DEMO-001, KP-DEMO-002" in made[0]
+    assert "kps: KP-DEMO-003" in made[1]
 
 
 def test_generate_stops_on_first_failure(course_root: Path, monkeypatch, capsys):
