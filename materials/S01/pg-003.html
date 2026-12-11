@@ -103,6 +103,7 @@ details{background:#f1f5f9;border-radius:6px;padding:8px 12px;margin-top:10px}
   <p>班级数据显示，不少同学踩中误区 <code>MIS-RAG-003-01</code>：把“向量相似度高”直接等同于“两句话是同一个意思”。这一节专门把这个坑填平。</p>
   <p><strong>反例</strong>：“猫追老鼠”和“老鼠追猫”用词几乎一样，词向量拼出来的方向可能非常接近，余弦相似度很高——但意思完全相反。向量捕捉的是“语义空间的接近程度”，不是“逻辑等价”。</p>
   <p><strong>对 RAG 的意义</strong>：检索阶段靠相似度把关，只能保证“找回来的文档和问题相关”，不能保证“每句话都能逐字对得上”。所以生成器仍然需要判断检索内容里哪些结论真正支持回答。</p>
+  <p class="meta">复盘口诀：相似度看方向，等价看逻辑；高相似只说明「值得参考」，不等于「可以照抄」。</p>
   <p><strong>辨析题</strong>：查询 q 与文档 d 的余弦相似度为 0.93，下列哪个推断是<strong>稳妥</strong>的？</p>
   <div id="misQuiz"></div>
   <div class="feedback" id="misFb"></div>
@@ -152,11 +153,13 @@ const quiz={opts:[
  'B. 0 和 −1',
  'C. 1 和 0',
  'D. 0.5 和 −0.5'],ans:1};
+const quizMis={0:'MIS-RAG-003-02'};
 const qz=document.getElementById('quiz'),qfb=document.getElementById('quizFb');
 quiz.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='ghost';
   b.style.display='block';b.style.margin='6px 0';b.style.textAlign='left';b.textContent=o;
-  b.onclick=()=>{qfb.className='feedback '+(i===quiz.ans?'ok':'bad');
-    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想：代入公式 cos(q,d)=(q·d)/(|q||d|) 手算一遍';};
+  b.onclick=()=>{const ok=i===quiz.ans;qfb.className='feedback '+(ok?'ok':'bad');
+    qfb.textContent=ok?'✓ 回答正确':'✗ 再想想：代入公式 cos(q,d)=(q·d)/(|q||d|) 手算一遍';
+    document.dispatchEvent(new CustomEvent('course:answer',{detail:{activity_id:'ACT-S01-003',result:ok,misconception:ok?null:(quizMis[i]||'other')}}));};
   qz.appendChild(b);});
 const misQuiz={opts:[
  'A. d 与 q 表达的意思完全相同，可以直接照抄进回答',
