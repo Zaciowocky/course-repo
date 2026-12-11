@@ -1,48 +1,101 @@
+/* 学生工作台样式（学习平台风，2026-12 重设计）
+   设计稿：教学智能体页面重设计（Design 画布）。只改样式，类名与页面结构不变。
+   色板与教师端共用：主色 #1B5FD1；四档掌握度 未学 #B4BDCB 框 / 有缺口 #F2B27A / 初步掌握 #8DB2F2 / 可迁移 #1F4FBF */
+:root {
+  --ink: #1B2333; --ink-2: #3A4556; --muted: #5A6577; --line: #E1E6EF; --line-2: #D5DCE7;
+  --bg: #F4F6FA; --card: #FFFFFF; --brand: #1B5FD1; --brand-ink: #123F8C; --brand-soft: #EAF1FD;
+  --ok: #1E6B49; --ok-soft: #E7F5EE; --warn: #9A3D0B; --warn-soft: #FDEBDC; --bad: #B42318;
+  --radius: 14px;
+}
 * { box-sizing: border-box; }
-body { margin: 0; font: 15px/1.7 "Segoe UI", "Microsoft YaHei", sans-serif; color: #1f2933; background: #f8fafc; }
-header { background: #0f2740; color: #dbe7f3; padding: 18px 22px; }
-header h1 { margin: 0; font-size: 22px; }
-header p { margin: 2px 0 0; font-size: 13px; color: #9fb6cc; }
-main { max-width: 860px; margin: 0 auto; padding: 16px; }
-section { background: #fff; border: 1px solid #d7dee6; border-radius: 10px; padding: 14px 22px; margin: 16px 0; }
-h2 { font-size: 16px; color: #0f2740; margin: 12px 0 6px; }
-ul.pages { list-style: none; margin: 0; padding: 0; }
-ul.pages li { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid #eef2f7; }
-a { color: #2563eb; text-decoration: none; }
-a:hover { text-decoration: underline; }
-.meta { font-size: 13px; color: #64748b; }
-.badge { font-size: 12px; font-weight: 600; color: #7a5600; background: #fbeec4; border-radius: 4px; padding: 1px 8px; }
-.demo { background: #fffdf5; border-color: #e8d9a8; }
-.course { background: #f3f8fe; border-color: #c4d9ef; }
+body { margin: 0; font: 15px/1.7 "Noto Sans SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+       color: var(--ink); background: var(--bg); }
+
+/* 顶栏：白底，标题 + 版本 + 页面导航 */
+header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 24px;
+         display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+header h1 { margin: 0; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+header h1::before { content: "学"; width: 30px; height: 30px; border-radius: 8px; background: var(--brand);
+         color: #fff; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+header p { margin: 0; font-size: 12px; color: var(--muted); background: #EEF2F8; border-radius: 999px; padding: 2px 10px; }
+header nav { margin: 0 0 0 auto; display: flex; flex-wrap: wrap; gap: 4px; font-size: 0; }  /* 0：藏掉链接间的 · 分隔符 */
+header nav a { color: #4A5568; padding: 7px 12px; border-radius: 8px; font-size: 14px; }
+header nav a:hover { background: var(--brand-soft); color: var(--brand); text-decoration: none; }
+
+main { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+          padding: 18px 24px; margin: 0 0 18px; }
+h2 { font-size: 16px; color: var(--ink); margin: 14px 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+section > h2:first-child { margin-top: 2px; }
+h3 { font-size: 14px; color: var(--ink-2); margin: 14px 0 6px; }
+
+a { color: var(--brand); text-decoration: none; }
+a:hover { color: var(--brand-ink); text-decoration: underline; }
+
+/* 课程目录：每页一行，像学习平台的单元列表 */
+ul.pages { list-style: none; margin: 0 0 6px; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+ul.pages li { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+ul.pages li:first-child { border-top: 0; }
+ul.pages li:hover { background: #F7F9FC; }
+ul.pages li > a { font-weight: 500; color: var(--ink); }
+ul.pages li > a:hover { color: var(--brand); }
+h2 a.warm { font-size: 13px; font-weight: 500; margin-left: 0; padding: 3px 10px; border-radius: 999px; background: var(--brand-soft); }
+h2 a.warm:first-of-type { margin-left: auto; }
+h2 a.warm:hover { text-decoration: none; background: #DCE7FB; }
+
+.meta { font-size: 13px; color: var(--muted); }
+.badge { font-size: 12px; font-weight: 500; color: var(--brand); background: var(--brand-soft); border-radius: 999px; padding: 2px 10px; }
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+
+/* 提示条：演示区、课程版本 */
+.demo { background: #FFFBF3; border-color: #F1DDB4; }
+.course { background: var(--brand-soft); border-color: #CFDCF5; }
 .course p { margin: 4px 0; }
-.course .actions { margin-top: 6px; }
+.course .actions { margin-top: 8px; }
+
+/* 按钮：主按钮实心蓝，ghost 描边；点按区域不小于 40px */
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-button { font: inherit; font-size: 14px; cursor: pointer; border-radius: 6px; padding: 6px 14px; border: 1px solid #b07d00; background: #b07d00; color: #fff; }
-button.ghost { background: #fff; color: #7a5600; }
+button { font: inherit; font-size: 14px; cursor: pointer; border-radius: 9px; padding: 8px 16px; min-height: 40px;
+         border: 1px solid var(--brand); background: var(--brand); color: #fff; }
+button:hover { background: var(--brand-ink); border-color: var(--brand-ink); }
+button:disabled { background: #A7B3C6; border-color: #A7B3C6; cursor: not-allowed; }
+button.ghost { background: var(--card); color: var(--brand); }
+button.ghost:hover { background: var(--brand-soft); }
+button.small { font-size: 13px; padding: 4px 12px; min-height: 32px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #9DBDF5; outline-offset: 2px; }
 #out li { overflow-wrap: anywhere; }
-.ok { color: #15803d; }
-.bad { color: #b91c1c; }
-header nav { margin-top: 6px; font-size: 14px; }
-header nav a { color: #9bd3fb; }
-ul.reviews { list-style: none; margin: 0; padding: 0; }
-ul.reviews > li { padding: 10px 0; border-top: 1px solid #eef2f7; }
+
+/* 复习、记忆等列表 */
+ul.reviews, ul.mem { list-style: none; margin: 0; padding: 0; }
+ul.reviews > li { padding: 14px 0; border-top: 1px solid var(--line); }
+ul.mem > li { padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+ul.mem p, ul.reviews p { margin: 2px 0; }
 .row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
 .row button { margin-left: auto; }
-.quiz fieldset { border: 0; margin: 8px 0; padding: 0; }
-.quiz legend { font-weight: 600; padding: 0; }
-.quiz label { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; cursor: pointer; }
-h2 a.warm { font-size: 13px; font-weight: normal; margin-left: 12px; }
-h3 { font-size: 14px; color: #334155; margin: 12px 0 4px; }
-.form { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; margin: 8px 0; }
+
+/* 题目：选项做成可点的卡片 */
+.quiz fieldset { border: 0; margin: 10px 0; padding: 0; }
+.quiz legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
+.quiz label { display: flex; gap: 10px; align-items: baseline; padding: 10px 14px; margin: 6px 0; cursor: pointer;
+              border: 1px solid var(--line-2); border-radius: 10px; background: var(--card); }
+.quiz label:hover { border-color: var(--brand); }
+.quiz label:has(input:checked) { border: 2px solid var(--brand); background: var(--brand-soft); padding: 9px 13px; }
+
+/* 表单 */
+.form { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin: 10px 0; }
 .form[hidden] { display: none; }
 .form p { flex-basis: 100%; margin: 0; }
 .form label, #tier label { display: flex; gap: 6px; align-items: baseline; }
-#tier label { padding: 3px 0; cursor: pointer; }
-input:not([type=radio]) { font: inherit; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+#tier label { padding: 8px 12px; margin: 4px 0; cursor: pointer; border: 1px solid var(--line-2); border-radius: 10px; }
+#tier label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+input:not([type=radio]):not([type=checkbox]), select { font: inherit; padding: 8px 10px; border: 1px solid var(--line-2);
+         border-radius: 9px; background: var(--card); color: var(--ink); }
 .form fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; flex-basis: 100%; }
-.form legend { font-size: 13px; color: #64748b; padding: 0; }
-select { font: inherit; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; }
-ul.mem { list-style: none; margin: 0; padding: 0; }
-ul.mem > li { padding: 6px 0; border-top: 1px solid #eef2f7; overflow-wrap: anywhere; }
-ul.mem p, ul.reviews p { margin: 2px 0; }
-button.small { font-size: 13px; padding: 2px 10px; }
+.form legend { font-size: 13px; color: var(--muted); padding: 0; }
+
+@media (max-width: 640px) {
+  header nav { margin-left: 0; }
+  main { padding: 16px 12px 40px; }
+  section { padding: 14px 16px; }
+}
