@@ -381,6 +381,14 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
     def report_page():
         return FileResponse(HERE / "static/report.html")
 
+    @app.get("/issues", response_class=HTMLResponse)
+    def issues_page():
+        return FileResponse(HERE / "static/issues.html")
+
+    @app.get("/api/me/issues")
+    async def my_issues():
+        return await on_hub("my_issues")
+
     @app.get("/materials/{name:path}")
     def material(name: str):
         base = store.course_dir / "materials"

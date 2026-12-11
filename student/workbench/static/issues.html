@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的求助</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;background:#f7f4ee;color:#1f2430;font-family:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+header{background:#1f2430;color:#fff;padding:18px 22px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c9cbd6;font-size:13px}
+header nav{margin-top:8px;font-size:13px}header nav a{color:#ffd88a;text-decoration:none;margin-right:12px}
+main{max-width:860px;margin:24px auto;padding:0 16px}
+.card{background:#fff;border:1px solid #e6dfd3;border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.q{font-weight:600;margin:0 0 8px}.meta{color:#6b6f82;font-size:12px;margin-bottom:10px}
+.reply{background:#f4f1ff;border-left:4px solid #6c5ce7;padding:10px 12px;border-radius:8px;white-space:pre-wrap;line-height:1.7}
+.empty{color:#6b6f82;padding:20px}.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px}
+.ok{background:#e7f7ee;color:#137a43}.pending{background:#fff4d8;color:#8a6100}
+</style>
+</head>
+<body>
+<header>
+  <h1>我的求助</h1><p>这里显示老师对求助的回复</p>
+  <nav><a href="/">课程目录</a><a href="/review">今日复习</a><a href="/me">我的记录</a><a href="/report">上报与我的数据</a></nav>
+</header>
+<main id="list"><div class="card empty">加载中……</div></main>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load() {
+  const box = document.getElementById('list');
+  try {
+    const r = await fetch('/api/me/issues');
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.message || data.detail || '读取失败');
+    const items = data.issues || [];
+    if (!items.length) { box.innerHTML = '<div class="card empty">还没有求助记录。</div>'; return; }
+    box.innerHTML = items.map(it => `<div class="card">
+      <div class="q">${esc(it.question)}</div>
+      <div class="meta">${esc(it.kp_id || '')} · ${esc(it.created_at || '')}
+        <span class="pill ${it.status === 'resolved' ? 'ok' : 'pending'}">${it.status === 'resolved' ? '已解决' : '待处理'}</span></div>
+      ${it.reply ? `<div class="reply">${esc(it.reply)}</div>` : '<div class="meta">老师还没有回复。</div>'}
+    </div>`).join('');
+  } catch (e) {
+    box.innerHTML = `<div class="card empty">读取失败：${esc(e.message)}<br>请先在“上报与我的数据”里登录。</div>`;
+  }
+}
+load();
+</script>
+</body>
+</html>
