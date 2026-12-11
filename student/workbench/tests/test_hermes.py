@@ -93,7 +93,9 @@ def test_ask_goes_to_hermes_and_is_remembered(c):
     path, body = Fake.seen[0]
     assert path == "/chat" and body["message"] == "上下文是不是越长越好？" and body["context"]["kp_id"] == KP
     assert body["kp"]["misconceptions"]["MIS-RAG-005-01"] == "认为上下文塞得越长越好" and body["kp"]["objectives"]
-    assert "ACT-S02-001" in body["page"]["activity"] and "答案" in body["page"]["activity"]   # 本页题目和答案要点带给学伴，由它按级别把关
+    activity = body["page"]["activity"]
+    assert "ACT-S02-001" in activity and "最合理的做法" in activity          # 本页题目带给学伴
+    assert "答案" not in activity and "按相关性" not in activity              # 答案要点没到第 4 级不给
     qa = c.learner.memories()["qa"][0]
     assert qa["id"] == done["qa_id"] and qa["question_summary"] == "问上下文怎么组装" and qa["answer_summary"] == "讲了首尾放关键片段"
     assert qa["question_raw"] == "上下文是不是越长越好？"
@@ -104,6 +106,16 @@ def test_hint_is_not_a_question(c):
     assert events[-1][0] == "done" and events[-1][1]["hint_level"] == 1 and events[-1][1]["qa_id"] is None
     assert Fake.seen[0][1]["context"]["trigger"] == "hint" and Fake.seen[0][1]["context"]["hint_level"] == 1
     assert c.learner.memories()["qa"] == []
+
+
+def test_answer_key_only_at_level_four(c):
+    for _ in range(4):
+        events_of(c.post("/api/ask", json={"page_id": PAGE, "hint": True}, headers=WRITE))
+    levels = [body["context"]["hint_level"] for _, body in Fake.seen]
+    keyed = ["按相关性" in body["page"]["activity"] for _, body in Fake.seen]
+    assert levels == [1, 2, 3, 4] and keyed == [False, False, False, True]
+    events_of(c.post("/api/ask", json={"page_id": PAGE, "message": "为什么选它？"}, headers=WRITE))   # 给过答案讲解后再问，照样带
+    assert "答案" in Fake.seen[-1][1]["page"]["activity"]
 
 
 def test_unknown_misconception_and_strategy_are_dropped(c):
@@ -122,6 +134,19 @@ def test_write_adds_item_hash(tutor):
     block = tutor.write({"task": "diagnostic", "kp": {}, "write": {}})
     assert block["item_hash"] == co.item_hash(CHOICE)
     assert Fake.seen[0][0] == "/write"
+
+
+def test_write_drops_made_up_misconceptions(tutor):
+    made_up = {**CHOICE, "options": [{**CHOICE["options"][0], "misconception": ""}, CHOICE["options"][1],
+                                     {"text": "随机选 2 段", "correct": False, "misconception": "MIS-RAG-002-01"}]}
+    Fake.blocks = [json.loads(json.dumps(made_up))]
+    block = tutor.write({"task": "variant", "mistake": {"misconceptions": {"MIS-RAG-005-01": "认为上下文塞得越长越好"}}, "write": {}})
+    assert [o.get("misconception") for o in block["options"]] == [None, "MIS-RAG-005-01", None]
+    Fake.blocks = [{"title": "补一段", "sources": ["SRC-005"], "blocks": [json.loads(json.dumps(made_up))]}]
+    block = tutor.write({"task": "overlay", "write": {"fields": ["title", "sources", "blocks"], "misconceptions": {}}})
+    assert [o.get("misconception") for o in block["blocks"][0]["options"]] == [None, None, None]
+    Fake.blocks = [{**CHOICE, "options": [*CHOICE["options"], made_up["options"][2]]}]
+    assert tutor.write({"task": "variant", "write": {}})["options"][2]["misconception"] == "MIS-RAG-002-01"   # 没带登记表：不动
 
 
 def test_bad_shape_is_sent_back_once(tutor):
