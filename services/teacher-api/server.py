@@ -14,6 +14,8 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import os
 import secrets
 import sqlite3
@@ -28,6 +30,7 @@ from pydantic import BaseModel
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 from hub_client import Hub, HubError  # noqa: E402
+import publish_course as pub  # noqa: E402
 
 HUB_URL = os.environ.get("COURSE_MCP_URL", "http://127.0.0.1:8000")
 COURSE_ID = os.environ.get("COURSE_MCP_COURSE_ID", "RAG")
@@ -35,7 +38,7 @@ TEACHER_UI_BASE = os.environ.get("TEACHER_UI_BASE", "http://127.0.0.1:8788").rst
 API_TOKEN = os.environ.get("TEACHER_API_TOKEN", "")
 DB_PATH = Path(os.environ.get("TEACHER_API_DB", Path(__file__).resolve().parent / "approvals.db"))
 APPROVAL_TTL_MIN = 10
-ALLOWED_ACTIONS = {"send_issue_reply"}
+ALLOWED_ACTIONS = {"send_issue_reply", "publish_course"}
 
 app = FastAPI(title="教师副驾 API")
 
@@ -128,6 +131,19 @@ class ApprovalIn(BaseModel):
     payload: dict
 
 
+@app.post("/tools/prepare_publish")
+def prepare_publish(body: dict, authorization: str | None = Header(default=None)):
+    """只做准备：fetch/复制/校验/统计变更，不 commit、不 push。"""
+    require_token(authorization)
+    root = str(body.get("root") or ".").strip()
+    try:
+        result = pub.prepare((REPO_ROOT / root).resolve(), repo=REPO_ROOT)
+    except pub.PublishError as exc:
+        raise HTTPException(422, f"发布准备失败：{exc}")
+    result["link"] = f"{TEACHER_UI_BASE}/?course={COURSE_ID}#publish"
+    return result
+
+
 @app.post("/tools/create_approval")
 def create_approval(body: ApprovalIn, authorization: str | None = Header(default=None)):
     require_token(authorization)
@@ -140,6 +156,9 @@ def create_approval(body: ApprovalIn, authorization: str | None = Header(default
             raise HTTPException(400, "send_issue_reply 需要 payload.issue_id 与 payload.reply")
         if len(reply) > 5000:
             raise HTTPException(400, "回复不超过 5000 字")
+    if body.action == "publish_course":
+        if not str(body.payload.get("root") or "").strip():
+            raise HTTPException(400, "publish_course 需要 payload.root")
     approval_id = f"APR-{now():%Y%m%d}-{secrets.token_hex(2).upper()}"
     expires = now() + timedelta(minutes=APPROVAL_TTL_MIN)
     conn = db()
@@ -152,7 +171,7 @@ def create_approval(body: ApprovalIn, authorization: str | None = Header(default
     conn.close()
     card = (f"【待确认 {approval_id}】{body.summary}\n"
             f"- 回复「确认 {approval_id}」执行；{APPROVAL_TTL_MIN} 分钟内有效\n"
-            f"- 详情：{TEACHER_UI_BASE}/?course={COURSE_ID}#issues")
+            f"- 详情：{TEACHER_UI_BASE}/?course={COURSE_ID}#publish")
     return {"approval_id": approval_id, "expires_at": expires.isoformat(timespec="seconds"),
             "card_text": card}
 
@@ -195,6 +214,52 @@ def send_issue_reply(body: SendIssueReplyIn, authorization: str | None = Header(
     conn.close()
     return {"ok": True, "approval_id": body.approval_id, "issue_id": issue_id,
             "result": result}
+
+
+class PublishCourseIn(BaseModel):
+    approval_id: str
+
+
+@app.post("/tools/publish_course")
+def publish_course(body: PublishCourseIn, authorization: str | None = Header(default=None)):
+    require_token(authorization)
+    approval = _load_approval(body.approval_id)
+    if approval["action"] != "publish_course":
+        raise HTTPException(400, "确认单类型不是发布课程")
+    payload = approval["payload"]
+    root = (REPO_ROOT / str(payload["root"])).resolve()
+    output = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            rc = pub.publish(
+                root, repo=REPO_ROOT, yes=True,
+                hub_url=HUB_URL if payload.get("publish_version") else None,
+                publish_version=bool(payload.get("publish_version")),
+                tag=payload.get("tag"),
+                migration_required=bool(payload.get("migration_required")),
+                announce=bool(payload.get("announce", True)),
+                course_id=COURSE_ID,
+            )
+    except pub.PublishError as exc:
+        raise HTTPException(422, f"{exc}\n{output.getvalue()[-3000:]}")
+    text = output.getvalue()
+
+    def pick(prefix: str) -> str | None:
+        for line in text.splitlines():
+            if line.startswith(prefix):
+                return line.split("=", 1)[1].strip()
+        return None
+
+    if rc != 0:
+        raise HTTPException(422, f"发布失败\n{text[-3000:]}")
+    conn = db()
+    conn.execute("UPDATE approvals SET used_at = ? WHERE id = ?",
+                 (now().isoformat(timespec="seconds"), body.approval_id))
+    conn.commit()
+    conn.close()
+    return {"ok": True, "approval_id": body.approval_id,
+            "branch": pick("PUBLISH_BRANCH="), "pr_url": pick("PR_URL="),
+            "hub_version": pick("HUB_VERSION="), "output": text[-4000:]}
 
 
 @app.get("/tools/approvals/{approval_id}")

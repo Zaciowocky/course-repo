@@ -85,20 +85,37 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
 
 ## 工作流 C：准备发布
 
-1. `teacher.course_status` 看版本、页面、检查状态。
-2. `teacher.prepare_publish` 建隔离工作区、跑 `check_course`/`check_pages`，**不 push**。
-3. 发卡片：
+1. 准备（只 fetch/复制/校验/统计，**不 commit、不 push**）：
 
-```text
-【待确认】发布 v0.2.1
-- 变更：S02 新增 2 页（PG-S02-001/002）
-- 检查：通过
-- 预览：<教师端链接>
-- 回复「确认 APR-xxxx」执行；10 分钟内有效
+```bash
+curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"root":"."}' "$BASE/tools/prepare_publish"
 ```
 
-4. 教师确认后调 `teacher.publish_course`；只 push 独立分支，回 PR 链接。
-5. 明确告诉教师：**合并和 tag 需要你本人在 GitHub 完成**。
+   - `root:"."` 是主课程；独立课程用 `"courses/success-law-full"`。
+   - 返回 `changed_count`、`changed`、`diff_stat`、`version`、`link`。
+
+2. 创建发布确认单（**这一步也不 push**）：
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"action":"publish_course","summary":"发布 RAG 课程 v0.2.0","payload":{"root":".","tag":"v0.2.0","changelog":"课件补充作答事件","publish_version":false}}' \
+  "$BASE/tools/create_approval"
+```
+
+3. 把 `card_text` 发给教师，并列出：变更文件数、版本、检查结果、预览链接。等教师回复：
+
+- `确认 APR-xxxx`：执行发布；
+- `取消`：作废。
+
+4. 教师确认后执行（只 push 独立分支，不合并）：
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"approval_id":"APR-..."}' "$BASE/tools/publish_course"
+```
+
+5. 把返回的 `branch`、`pr_url` 发给教师，并明确：**合并和 tag 需要你本人在 GitHub 完成**。
 
 ## 工作流 D：周报与改课
 
