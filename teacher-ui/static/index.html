@@ -1185,16 +1185,17 @@ async function loadApprovals() {
 }
 
 async function confirmApproval(id) {
-  if (!confirm('确认执行 ' + id + '？')) return;
+  const sum = document.getElementById('approvalSummary');
+  if (sum) sum.textContent = '正在执行 ' + id + '……';
   try {
     const r = await api('/api/approvals/' + encodeURIComponent(id) + '/confirm',
                         { method: 'POST' });
-    alert(r.pr_url ? ('发布完成：' + r.pr_url) : '已执行');
-    loadApprovals();
+    if (sum) sum.textContent = r.pr_url ? '发布完成' : '已执行 ' + id;
+    await loadApprovals();
     loadIssues();
     loadVersions();
   } catch (e) {
-    alert('执行失败：' + e.message);
+    if (sum) sum.textContent = '执行失败：' + e.message;
   }
 }
 
