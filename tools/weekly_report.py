@@ -32,9 +32,18 @@ def load_course_meta(root: Path) -> tuple[dict, dict, dict, dict]:
     kps = yaml.safe_load((root / "course/knowledge/knowledge_points.yaml").read_text("utf8"))["knowledge_points"]
     syllabus = yaml.safe_load((root / "course/syllabus.yaml").read_text("utf8")) or {}
     manifest = yaml.safe_load((root / "materials/manifest.yaml").read_text("utf8")) or {}
+    pages = manifest.get("pages") or []
+    page_kps: dict[str, list[str]] = {}
+    for page in pages:
+        ids = page.get("kps") or ([page["kp"]] if page.get("kp") else [])
+        for kp_id in ids:
+            page_kps.setdefault(kp_id, []).append(page["id"])
+    for kp in kps:
+        if not kp.get("pages"):
+            kp["pages"] = page_kps.get(kp["id"], [])
     return ({k["id"]: k for k in kps},
-            {p["id"]: p["file"] for p in manifest.get("pages") or []},
-            {p["id"]: p.get("kp", "") for p in manifest.get("pages") or []},
+            {p["id"]: p["file"] for p in pages},
+            {p["id"]: p.get("kp", "") for p in pages},
             syllabus.get("course") or {})
 
 
