@@ -1176,7 +1176,7 @@ async function loadApprovals() {
         <span class="muted">到期 ${esc(a.expires_at || '')}</span></div>
       <div class="muted">${esc(a.action)} · ${esc(a.approval_id)}</div>
       <div class="row" style="margin-top:8px">
-        <button class="btn" onclick="confirmApproval('${esc(a.approval_id)}')">确认执行</button>
+        <button class="btn" onclick="confirmApproval('${esc(a.approval_id)}', this)">确认执行</button>
       </div></div>`).join('');
   } catch (e) {
     sum.textContent = '读取失败';
@@ -1184,18 +1184,22 @@ async function loadApprovals() {
   }
 }
 
-async function confirmApproval(id) {
+async function confirmApproval(id, btn) {
   const sum = document.getElementById('approvalSummary');
+  const card = btn && btn.closest ? btn.closest('.card.tight') : null;
+  if (card) card.style.opacity = '.5';
   if (sum) sum.textContent = '正在执行 ' + id + '……';
   try {
     const r = await api('/api/approvals/' + encodeURIComponent(id) + '/confirm',
                         { method: 'POST' });
     if (sum) sum.textContent = r.pr_url ? '发布完成' : '已执行 ' + id;
+  } catch (e) {
+    if (sum) sum.textContent = '执行失败：' + e.message;
+  } finally {
+    // 无论成功、失败还是确认单已过期，都重新拉列表，避免旧按钮残留
     await loadApprovals();
     loadIssues();
     loadVersions();
-  } catch (e) {
-    if (sum) sum.textContent = '执行失败：' + e.message;
   }
 }
 
@@ -1427,6 +1431,12 @@ initTasks();
     if (hash === 'approvals') document.getElementById('approvalCard')?.scrollIntoView({ block: 'start' });
   }
 })();
+
+/* 其他窗口/自动化执行后，当前页面也能在 15 秒内同步掉旧确认单 */
+setInterval(() => {
+  const tab = document.getElementById('tab3');
+  if (tab && tab.classList.contains('active')) loadApprovals();
+}, 15000);
 </script>
 </body>
 </html>
