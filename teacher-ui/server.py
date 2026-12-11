@@ -25,6 +25,8 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
+import urllib.request
 import uuid
 from pathlib import Path
 
@@ -50,6 +52,25 @@ HUB_PASSWORD = os.environ.get("COURSE_MCP_ADMIN_PASSWORD", "Teacher@12345")
 HUB_COURSE_ID = os.environ.get("COURSE_MCP_COURSE_ID", "RAG")
 _HUB: Hub | None = None
 _HUB_LOCK = threading.Lock()
+
+TEACHER_API_BASE = os.environ.get("TEACHER_API_BASE", "http://127.0.0.1:8790").rstrip("/")
+TEACHER_API_TOKEN = os.environ.get("TEACHER_API_TOKEN", "")
+
+
+def teacher_api(path: str, method: str = "GET", body: dict | None = None):
+    """调用教师副驾 API；审批执行走这里，不经过大模型。"""
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {"Content-Type": "application/json"}
+    if TEACHER_API_TOKEN:
+        headers["Authorization"] = f"Bearer {TEACHER_API_TOKEN}"
+    req = urllib.request.Request(f"{TEACHER_API_BASE}{path}", data=data, method=method,
+                                 headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")
+        raise HTTPException(exc.code, detail)
 
 
 def get_hub() -> Hub:
@@ -355,6 +376,24 @@ def knowledge(root: str):
 
 def _hub_course(course_id: str = "") -> str:
     return course_id or HUB_COURSE_ID
+
+
+@app.get("/api/approvals")
+def list_approvals():
+    """待确认单；教师点按钮直接执行，不经过大模型。"""
+    return teacher_api("/tools/pending_approvals")
+
+
+@app.post("/api/approvals/{approval_id}/confirm")
+def confirm_approval(approval_id: str):
+    data = teacher_api("/tools/pending_approvals")
+    item = next((a for a in data.get("approvals", [])
+                 if a.get("approval_id") == approval_id), None)
+    if not item:
+        raise HTTPException(404, "确认单不存在或已过期")
+    endpoint = ("send_issue_reply" if item.get("action") == "send_issue_reply"
+                else "publish_course")
+    return teacher_api(f"/tools/{endpoint}", "POST", {"approval_id": approval_id})
 
 
 @app.get("/api/hub/status")

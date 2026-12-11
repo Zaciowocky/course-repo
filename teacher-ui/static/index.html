@@ -311,6 +311,11 @@
   </div>
   <div id="hubStatus"></div>
 
+  <div class="card" id="approvalCard">
+    <div class="row space"><b>待确认</b><span class="muted" id="approvalSummary">加载中……</span></div>
+    <div id="approvalList"></div>
+  </div>
+
   <div class="grid2">
     <div class="card">
       <div class="row space"><b>花名册</b><span class="muted" id="rosterSummary"></span></div>
@@ -1151,7 +1156,46 @@ async function loadClassPage() {
     <span><span class="pill ok">已连接</span>
       <span class="muted">${esc(HUB_INFO.url)} · 课程 ${esc(HUB_INFO.course_id)} · 最新版本 ${esc(HUB_INFO.latest_tag || '—')}</span></span>
   </div>`;
-  loadRoster(); loadClassView(); loadIssues(); loadVersions();
+  loadRoster(); loadClassView(); loadIssues(); loadVersions(); loadApprovals();
+}
+
+async function loadApprovals() {
+  const box = document.getElementById('approvalList');
+  const sum = document.getElementById('approvalSummary');
+  if (!box) return;
+  try {
+    const data = await api('/api/approvals');
+    const items = data.approvals || [];
+    sum.textContent = items.length ? `${items.length} 条待确认` : '没有待确认项';
+    if (!items.length) {
+      box.innerHTML = '<div class="muted">暂时没有待确认的操作。</div>';
+      return;
+    }
+    box.innerHTML = items.map(a => `<div class="card tight" style="margin-top:8px">
+      <div class="row space"><b>${esc(a.summary || a.action)}</b>
+        <span class="muted">到期 ${esc(a.expires_at || '')}</span></div>
+      <div class="muted">${esc(a.action)} · ${esc(a.approval_id)}</div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" onclick="confirmApproval('${esc(a.approval_id)}')">确认执行</button>
+      </div></div>`).join('');
+  } catch (e) {
+    sum.textContent = '读取失败';
+    box.innerHTML = `<div class="pill err">${esc(e.message)}</div>`;
+  }
+}
+
+async function confirmApproval(id) {
+  if (!confirm('确认执行 ' + id + '？')) return;
+  try {
+    const r = await api('/api/approvals/' + encodeURIComponent(id) + '/confirm',
+                        { method: 'POST' });
+    alert(r.pr_url ? ('发布完成：' + r.pr_url) : '已执行');
+    loadApprovals();
+    loadIssues();
+    loadVersions();
+  } catch (e) {
+    alert('执行失败：' + e.message);
+  }
 }
 
 async function loadRoster() {
@@ -1375,10 +1419,11 @@ initTasks();
 (async () => {
   await loadCourses();
   const hash = (location.hash || '').replace('#', '');
-  if (hash === 'class' || hash === 'issues' || hash === 'publish') {
+  if (hash === 'class' || hash === 'issues' || hash === 'publish' || hash === 'approvals') {
     await showTab(3);
     if (hash === 'issues') document.getElementById('issueList')?.scrollIntoView({ block: 'start' });
     if (hash === 'publish') document.getElementById('newVersionTag')?.scrollIntoView({ block: 'start' });
+    if (hash === 'approvals') document.getElementById('approvalCard')?.scrollIntoView({ block: 'start' });
   }
 })();
 </script>

@@ -193,7 +193,7 @@ def create_approval(body: ApprovalIn, authorization: str | None = Header(default
                   expires.isoformat(timespec="seconds"), None))
     conn.commit()
     conn.close()
-    section = "publish" if body.action == "publish_course" else "issues"
+    section = "approvals"
     card = (f"【待确认 {approval_id}】{body.summary}\n"
             f"- 直接回复「确认」执行；多条待确认时回复「确认 {approval_id}」\n"
             f"- {APPROVAL_TTL_MIN} 分钟内有效；详情：{TEACHER_UI_BASE}/?course={COURSE_ID}#{section}")
