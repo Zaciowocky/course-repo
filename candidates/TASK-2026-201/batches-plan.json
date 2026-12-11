@@ -1,0 +1,100 @@
+{
+  "source": "《巴拉巴西成功定律》思维导图_带页码.html",
+  "sha256": "046157d12a5e117771c0bb9760dde631cc2f2f456125593a5aa9553bd9e108ab",
+  "max_chars": 18000,
+  "batch_count": 13,
+  "estimated_tokens": 91775,
+  "batches": [
+    {
+      "id": "B001",
+      "section": "译者序",
+      "pages": "P004-P014",
+      "chars": 2883,
+      "prompt": "prompts/B001.md"
+    },
+    {
+      "id": "B002",
+      "section": "引言 成功与\"你\"无关，与\"我们\"有关",
+      "pages": "P016-P027",
+      "chars": 3255,
+      "prompt": "prompts/B002.md"
+    },
+    {
+      "id": "B003",
+      "section": "01 红色男爵与被遗忘的王牌",
+      "pages": "P031-P044",
+      "chars": 6028,
+      "prompt": "prompts/B003.md"
+    },
+    {
+      "id": "B004",
+      "section": "02 大满贯和大学文凭",
+      "pages": "P033-P059",
+      "chars": 4910,
+      "prompt": "prompts/B004.md"
+    },
+    {
+      "id": "B005",
+      "section": "03 200万美元的小便斗",
+      "pages": "P061-P096",
+      "chars": 3750,
+      "prompt": "prompts/B005.md"
+    },
+    {
+      "id": "B006",
+      "section": "04 一瓶葡萄酒价值几何",
+      "pages": "P080-P096",
+      "chars": 3255,
+      "prompt": "prompts/B006.md"
+    },
+    {
+      "id": "B007",
+      "section": "05 超级明星和幂律",
+      "pages": "P028-P253",
+      "chars": 4482,
+      "prompt": "prompts/B007.md"
+    },
+    {
+      "id": "B008",
+      "section": "06 爆炸猫和马甲",
+      "pages": "P119-P138",
+      "chars": 5594,
+      "prompt": "prompts/B008.md"
+    },
+    {
+      "id": "B009",
+      "section": "07 旁观者的耳朵",
+      "pages": "P028-P159",
+      "chars": 2869,
+      "prompt": "prompts/B009.md"
+    },
+    {
+      "id": "B010",
+      "section": "08 有点传统,有点创新,有点蓝调",
+      "pages": "P162-P177",
+      "chars": 2639,
+      "prompt": "prompts/B010.md"
+    },
+    {
+      "id": "B011",
+      "section": "09 用算法找到被忽略的科学家",
+      "pages": "P181-P199",
+      "chars": 3232,
+      "prompt": "prompts/B011.md"
+    },
+    {
+      "id": "B012",
+      "section": "10 爱因斯坦的错误",
+      "pages": "P202-P218",
+      "chars": 2087,
+      "prompt": "prompts/B012.md"
+    },
+    {
+      "id": "B013",
+      "section": "结语 人人都可以如天才般成功",
+      "pages": "P219-P230",
+      "chars": 2760,
+      "prompt": "prompts/B013.md"
+    }
+  ]
+}

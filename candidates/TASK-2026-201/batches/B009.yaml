@@ -1,0 +1,632 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 作者身份与声誉对作品市场表现的影响
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 对比《布谷鸟的呼唤》作者身份公开前后的销量表现。
+  - 说明作品的市场表现为何不能直接等同于作品本身的品质。
+  assessment: 《布谷鸟的呼唤》署名身份改变后成为畅销书，这能否证明作品品质突然提高？用教材案例说明。
+  source_pages: P140-141
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 销量变化必然意味着作品品质发生变化
+- id: KP-SUC-002
+  title: 匿名写作作为检验作品独立吸引力的方法
+  prerequisites:
+  - KP-SUC-001
+  difficulty: 进阶
+  objectives:
+  - 说明罗琳使用笔名所要排除的炒作与预期因素。
+  - 用史蒂芬·金的笔名实验说明作者声誉与作品吸引力需要区分。
+  assessment: 罗琳和史蒂芬·金为什么要用笔名出版？指出这种做法试图隔离的影响因素。
+  source_pages: P140-141
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 笔名实验只是改变名字而没有检验目的
+  - code: MIS-SUC-002-02
+    name: 笔名作品的销量可以完全排除一切非品质因素
+- id: KP-SUC-003
+  title: 作品筛选中专家直觉的局限
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 从编辑判断与作品后续命运的差异中识别筛选误判。
+  - 说明海量作品中判断潜在成功者的困难。
+  assessment: 结合米尔斯的评价和罗琳曾被多家出版商拒绝的经历，说明为何不能把专家初评视为市场命运的定论。
+  source_pages: P140-142
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 专家能够稳定识别所有未来畅销作品
+  - code: MIS-SUC-003-02
+    name: 作品遭拒就能证明其缺乏吸引力
+- id: KP-SUC-004
+  title: 选择过剩条件下的从众判断
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 识别根据朋友推荐、差评或畅销榜进行选择的从众行为。
+  - 解释选择过多时人们为何借助他人意见。
+  assessment: 一位读者面对上万本书，只购买朋友推荐的畅销书。指出其判断依据，并解释这种依据为何会被采用。
+  source_pages: P142
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 消费者总能仅凭产品本身的价值作出选择
+  - code: MIS-SUC-004-02
+    name: 从众选择完全没有降低筛选负担的作用
+- id: KP-SUC-005
+  title: 群体认可作为安全选择信号
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 入门
+  objectives:
+  - 说明畅销标签为何会被视为群体检验的结果。
+  - 区分感知上的安全选择与已经证实的最佳品质。
+  assessment: “畅销书经过很多人选择，所以一定是最好的一本。”这句话把哪两种判断混为一谈？
+  source_pages: P142
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 群体认可可以直接证明产品品质最优
+- id: KP-SUC-006
+  title: 音乐实验室中社会影响的对照设计
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 描述音乐实验室的对照组与八个实验组的区别。
+  - 指出实时下载榜是实验中引入社会影响的方式。
+  assessment: 设计一个与教材同构的歌曲选择实验，交代哪些参与者能看到他人的下载信息，哪些不能。
+  source_pages: P143
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 所有实验房间都看到同一份总下载榜
+  - code: MIS-SUC-006-02
+    name: 实验组与对照组的关键区别是歌曲品质不同
+- id: KP-SUC-007
+  title: 用下载次数测量歌曲选择结果
+  prerequisites:
+  - KP-SUC-006
+  difficulty: 进阶
+  objectives:
+  - 指出音乐实验室以下载次数作为歌曲受欢迎程度的观察指标。
+  - 区分下载结果指标与独立于社会影响的品质判断。
+  assessment: 为什么看到一首歌下载量最高，还不能断言它具有最高的独立吸引力？
+  source_pages: P143-145
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 下载次数是完全不受社会环境影响的品质测量
+- id: KP-SUC-008
+  title: 社会影响造成组内趋同与组间分化
+  prerequisites:
+  - KP-SUC-006
+  difficulty: 进阶
+  objectives:
+  - 描述音乐实验室中同一房间与不同房间的排名差异。
+  - 用同一歌曲在不同房间的表现说明集体选择的分化。
+  assessment: 为什么八个房间内部都能形成热门歌曲，却不一定选出同一首冠军歌曲？
+  source_pages: P143-145
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 组内意见一致意味着不同群体也必然一致
+- id: KP-SUC-009
+  title: 社会影响强度与成功结果的不可预测性
+  prerequisites:
+  - KP-SUC-008
+  difficulty: 进阶
+  objectives:
+  - 陈述教材中社会影响越强、结果越不可预测的关系。
+  - 区分形成明确排名与能够事先预测排名。
+  assessment: 有人认为“大家越参考排行榜，最终冠军就越容易预测”。依据音乐实验室结果评析这一判断。
+  source_pages: P145
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 越多人参考他人选择，最终结果就越可预测
+- id: KP-SUC-010
+  title: 自我应验预言的含义
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 解释自我应验预言中预期促成结果的含义。
+  - 区分自我应验预言与单纯准确预测。
+  assessment: “老师事先预测学生进步”和“老师的预期促使学生进步”有何区别？哪一种体现自我应验预言？
+  source_pages: P145
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 任何事后得到验证的预测都是自我应验预言
+- id: KP-SUC-011
+  title: 随机聪慧标签实验对预期效应的检验
+  prerequisites:
+  - KP-SUC-010
+  difficulty: 进阶
+  objectives:
+  - 描述奥克学校实验中随机名单与虚构测验的作用。
+  - 说明被标记学生的进步为何不能归因于名单预先识别了高能力者。
+  assessment: 如果“聪慧学生”名单完全随机，实验结果为何仍能用于讨论教师预期的影响？
+  source_pages: P145
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 实验名单中的学生是经过真实测验筛选出的最聪明者
+- id: KP-SUC-012
+  title: 预期通过鼓励转化为表现的机制
+  prerequisites:
+  - KP-SUC-010
+  - KP-SUC-011
+  difficulty: 进阶
+  objectives:
+  - 按顺序复述假期待、鼓励与结果改善的关系。
+  - 在教学情境中识别连接预期与结果的行为环节。
+  assessment: 用“教师获得标签—教师行为变化—学生表现变化”补全教材所述的自我应验链条。
+  source_pages: P145
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 预期无需改变任何行为就会自动改变结果
+- id: KP-SUC-013
+  title: 颠倒排行榜实验对声誉信号的检验
+  prerequisites:
+  - KP-SUC-006
+  difficulty: 进阶
+  objectives:
+  - 描述把冷门歌曲置顶的实验操纵。
+  - 说明这种操纵如何检验排行榜对选择的影响。
+  assessment: 为什么故意把冷门歌曲放在榜首，比仅观察现有榜单更能揭示榜单信息的影响？
+  source_pages: P145-147
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 榜首位置只会反映既有偏好，不会影响后续偏好
+- id: KP-SUC-014
+  title: 声誉信号对注意与自我判断的影响
+  prerequisites:
+  - KP-SUC-013
+  difficulty: 入门
+  objectives:
+  - 说明知名度如何影响人们是否认真关注一个对象。
+  - 识别榜单信息使个人怀疑自身判断的情形。
+  assessment: 听众不喜欢一首榜首歌曲，却认为可能是自己没听懂。指出其中发挥作用的信号及其影响。
+  source_pages: P145-147
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 声誉只影响购买数量，不影响注意分配和自我判断
+- id: KP-SUC-015
+  title: 地位信号对定价与机会分配的影响
+  prerequisites:
+  - KP-SUC-014
+  difficulty: 入门
+  objectives:
+  - 分别举出地位影响收费、邀请或审核结果的教材案例。
+  - 区分地位信号与对象当下的实际表现。
+  assessment: 从酒庄、投行、橄榄球队和学者署名中任选两例，说明地位信号影响了何种结果。
+  source_pages: P147
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 高收费或持续获得邀请必然由当下表现优异所致
+- id: KP-SUC-016
+  title: 社会影响的信息利用与避险价值
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 入门
+  objectives:
+  - 用毒蘑菇或老虎的例子说明借助他人经验的价值。
+  - 区分社会影响的适应价值与其可能造成的判断偏差。
+  assessment: 为什么教材没有把依赖他人意见一概视为错误？用一个教材中的生存情境解释。
+  source_pages: P147
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: 社会影响只有误导作用，没有生存价值
+- id: KP-SUC-017
+  title: 声望与成功的自我强化循环
+  prerequisites:
+  - KP-SUC-005
+  - KP-SUC-014
+  difficulty: 进阶
+  objectives:
+  - 解释已有声望如何引来更多关注并强化声望。
+  - 在案例中标出已有成功与新增成功之间的反馈关系。
+  assessment: 将“受到关注、被认为优质、已有较高人气、获得更多选择”排列成一个自我强化循环。
+  source_pages: P147-148
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 每一次市场选择都独立于对象此前获得的成功
+- id: KP-SUC-018
+  title: 能力表现对不利初始排名的逆转
+  prerequisites:
+  - KP-SUC-013
+  - KP-SUC-017
+  difficulty: 进阶
+  objectives:
+  - 描述《她说》从颠倒榜单底部重新上升的过程。
+  - 用该案例反驳初始排名完全决定最终结果的判断。
+  assessment: 《她说》的逆转说明了初始排名影响的什么边界？为什么不能据此说排行榜毫无作用？
+  source_pages: P148
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: 一旦被排在底部，作品就永远不可能成功
+  - code: MIS-SUC-018-02
+    name: 优质作品能够逆转就说明社会影响不存在
+- id: KP-SUC-019
+  title: 成功第三定律的乘法关系
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 准确写出初始成功乘以社会适应度等于未来成功的关系式。
+  - 区分关系式中的初始成功、社会适应度与未来成功。
+  assessment: 写出教材的第三定律，并分别指出起点条件、放大因素和结果对应哪一项。
+  source_pages: P028、P148
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: 第三定律把初始成功与社会适应度表述为简单相加
+- id: KP-SUC-020
+  title: 能力与优先连接的协同放大
+  prerequisites:
+  - KP-SUC-017
+  - KP-SUC-018
+  - KP-SUC-019
+  difficulty: 进阶
+  objectives:
+  - 解释作品吸引力与优先连接如何共同推动成功。
+  - 区分能力促成选择与既有选择吸引更多选择的作用。
+  assessment: 用《她说》的上升过程分别标出作品自身表现和优先连接发挥作用的环节。
+  source_pages: P148
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 能力与社会影响只能相互排斥，不能共同推动成功
+- id: KP-SUC-021
+  title: 优先连接带来的先发优势及其解释边界
+  prerequisites:
+  - KP-SUC-017
+  difficulty: 进阶
+  objectives:
+  - 说明优先连接为何使较早进入者看似更有积累优势。
+  - 用谷歌超越先行者的案例指出单靠先发优势解释成功的不足。
+  assessment: 如果网页链接只按既有链接数量积累，老网站应有何优势？谷歌的经历提出了什么需要进一步解释的问题？
+  source_pages: P149
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 进入时间越早就必然一直占据领先位置
+- id: KP-SUC-022
+  title: 社会适应度与品质的区别
+  prerequisites:
+  - KP-SUC-019
+  difficulty: 进阶
+  objectives:
+  - 陈述社会适应度不等同于品质但依靠品质的关系。
+  - 解释为何不能只凭对品质的评价推断受欢迎程度。
+  assessment: 教材借《五十度灰》提示了社会适应度与品质的什么区别？避免把两者解释成同义词。
+  source_pages: P149-150
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 社会适应度就是品质的另一种叫法
+  - code: MIS-SUC-022-02
+    name: 社会适应度与品质完全无关
+- id: KP-SUC-023
+  title: 同等可视度下适应度差异的竞争作用
+  prerequisites:
+  - KP-SUC-022
+  difficulty: 进阶
+  objectives:
+  - 指出比较适应度作用时同等可视度这一条件。
+  - 说明微小适应度差异在该条件下可能决定竞争结果。
+  assessment: 两首歌获得相同展示机会但被下载的倾向不同。依据教材，应关注哪个因素？为什么必须交代展示条件？
+  source_pages: P150
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 无论展示机会是否相同，都能直接由销量比较适应度
+- id: KP-SUC-024
+  title: 流行度排行榜不等于适应度排行榜
+  prerequisites:
+  - KP-SUC-007
+  - KP-SUC-022
+  difficulty: 进阶
+  objectives:
+  - 区分已经积累的流行度与作品自身的社会适应度。
+  - 说明品质差异受限时从众为何使排行榜难以直接反映适应度。
+  assessment: 《与伯爵同行》在不同排名口径下位置不同，这说明读取排行榜时应区分哪两种指标？
+  source_pages: P150-152
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 当前排行榜已经直接给出了作品的适应度顺序
+- id: KP-SUC-025
+  title: 根据不同排名位置的选择行为估计适应度
+  prerequisites:
+  - KP-SUC-023
+  - KP-SUC-024
+  difficulty: 挑战
+  objectives:
+  - 描述监控歌曲在不同排名位置的下载行为这一估计思路。
+  - 解释为何需要分离展示位置影响与作品吸引力。
+  assessment: 仅收集歌曲总下载数是否足以实现教材所述的适应度估计？说明还需要观察什么。
+  source_pages: P151-152
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: 只要按累计下载量排序，就完成了适应度估计
+- id: KP-SUC-026
+  title: 适应度数值的比较解读
+  prerequisites:
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 根据0.33、0.43和0.54比较教材中三类歌曲的估计适应度。
+  - 区分适应度数值与现有榜单名次。
+  assessment: 最差歌曲、《与伯爵同行》和《她说》的适应度分别为0.33、0.43和0.54。按适应度排序，并说明这一顺序为何不必等于原下载榜。
+  source_pages: P152
+  misconceptions:
+  - code: MIS-SUC-026-01
+    name: 适应度数值只是当前榜单名次的改写
+- id: KP-SUC-027
+  title: 用适应度排序改善推荐结果
+  prerequisites:
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 对比按适应度与按流行度排序的实验下载结果。
+  - 说明适应度算法在歌曲推荐和潜力预测中的用途。
+  assessment: 教材报告按适应度排序获得约7000次下载、比按流行度多40%。这一结果支持怎样的排序改进方向？
+  source_pages: P153
+  misconceptions:
+  - code: MIS-SUC-027-01
+    name: 让当前最流行的作品始终优先展示必然获得最多下载
+  - code: MIS-SUC-027-02
+    name: 推荐成功只能依赖编辑直觉，无法借助行为数据
+- id: KP-SUC-028
+  title: 在线评价中的集群效应
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 入门
+  objectives:
+  - 识别评价者参照已有评分而调整自身评分的行为。
+  - 解释前人五星评价如何使原本三星的判断变成四星。
+  assessment: 一位用户本想给三星，看到此前全是五星后改给四星。指出其评分中混入了哪种影响。
+  source_pages: P153
+  misconceptions:
+  - code: MIS-SUC-028-01
+    name: 每条在线评分都是评价者完全独立作出的判断
+- id: KP-SUC-029
+  title: 评价累积数量与判断偏差的关系
+  prerequisites:
+  - KP-SUC-028
+  difficulty: 进阶
+  objectives:
+  - 陈述教材研究中评价越多、偏差越大的发现。
+  - 说明最初评价为何较少受到已有评分的影响。
+  assessment: “评论越多，平均星级就一定越接近独立判断。”根据教材研究指出该推论忽略了什么。
+  source_pages: P153
+  misconceptions:
+  - code: MIS-SUC-029-01
+    name: 评论数量增加必然消除所有评分偏差
+  - code: MIS-SUC-029-02
+    name: 最初评价较真实意味着第一条评价必然绝对正确
+- id: KP-SUC-030
+  title: 从在线评价中分离社会影响
+  prerequisites:
+  - KP-SUC-028
+  - KP-SUC-029
+  difficulty: 挑战
+  objectives:
+  - 说明王大顺研究试图从评价中分离的集群效应。
+  - 区分还原评分与直接采用现有平均星级。
+  assessment: 王大顺研究亚马逊17年、2800万条评价时，为何不直接把观察到的星级当作真实评分？
+  source_pages: P153
+  misconceptions:
+  - code: MIS-SUC-030-01
+    name: 评分校正就是对所有现有星级直接取平均
+- id: KP-SUC-031
+  title: 去除集群效应方法的应用方向
+  prerequisites:
+  - KP-SUC-030
+  difficulty: 进阶
+  objectives:
+  - 指出教材提出的优质产品识别、筹款和选举应用方向。
+  - 说明这些应用共同需要区分自身吸引力与他人选择带来的影响。
+  assessment: 将评价分析的方法迁移到筹款情境时，需要区分哪两类因素？只依据教材给出方法目标，不补造算法。
+  source_pages: P153-156
+  misconceptions:
+  - code: MIS-SUC-031-01
+    name: 分离社会影响的方法只能用于商品星级评价
+- id: KP-SUC-032
+  title: 用独立匿名表达减少决策从众
+  prerequisites:
+  - KP-SUC-028
+  difficulty: 进阶
+  objectives:
+  - 将公开举手表决改写为匿名邮件投票方案。
+  - 解释独立表达如何减少对先前表态的依赖。
+  assessment: 一个小组要作重大选择，后发言者不断跟随前人。依据教材提出一种表决方式改进，并说明目的。
+  source_pages: P153-156
+  misconceptions:
+  - code: MIS-SUC-032-01
+    name: 公开看到他人表态总能提高个人判断的独立性
+- id: KP-SUC-033
+  title: 偶然成功论与长期适应度论的分歧
+  prerequisites:
+  - KP-SUC-009
+  - KP-SUC-022
+  difficulty: 挑战
+  objectives:
+  - 分别复述瓦茨关于平行世界销量的判断与作者的反驳。
+  - 区分社会影响实验的不可预测性结论与作者关于长期结果的主张。
+  assessment: 瓦茨与作者如何看待哈利·波特在另一种市场历程中的命运？说明双方分歧，不能将其中一方观点写成另一方观点。
+  source_pages: P156
+  misconceptions:
+  - code: MIS-SUC-033-01
+    name: 教材中的研究者一致认为成功完全由偶然决定
+  - code: MIS-SUC-033-02
+    name: 短期排名不可预测直接证明适应度长期毫无作用
+- id: KP-SUC-034
+  title: 能力可见时对成功的驱动作用
+  prerequisites:
+  - KP-SUC-019
+  - KP-SUC-022
+  difficulty: 进阶
+  objectives:
+  - 指出教材将能力驱动成功与能力可见这一条件联系起来。
+  - 说明第三定律与第一定律在这一条件下的关联。
+  assessment: “只要有能力，就会立即成功”遗漏了教材强调的什么条件？说明其与适应度作用的联系。
+  source_pages: P156
+  misconceptions:
+  - code: MIS-SUC-034-01
+    name: 能力是否被看见不影响其对成功的作用
+- id: KP-SUC-035
+  title: 适应度发挥作用的现实时间窗口
+  prerequisites:
+  - KP-SUC-033
+  - KP-SUC-034
+  difficulty: 进阶
+  objectives:
+  - 列出教材中新书与新公司的时间窗口例子。
+  - 解释长期适应度优势为何不等于现实中可以无限等待。
+  assessment: 作者主张适应度决定长期成功，却又强调新书最初几周和新公司约半年的窗口。这两种表述为何不能被理解为可以忽略早期表现？
+  source_pages: P156
+  misconceptions:
+  - code: MIS-SUC-035-01
+    name: 只要长期适应度高，早期时间窗口就无关紧要
+- id: KP-SUC-036
+  title: 高适应度与低初始可见度可以并存
+  prerequisites:
+  - KP-SUC-022
+  - KP-SUC-034
+  difficulty: 入门
+  objectives:
+  - 用哈利·波特首印与早期媒体反应说明低可见度。
+  - 区分初期受关注程度与作品适应度。
+  assessment: 哈利·波特首印仅500册、美国版初期也未得到多数媒体关注，这是否足以判定其适应度低？依据教材说明。
+  source_pages: P157
+  misconceptions:
+  - code: MIS-SUC-036-01
+    name: 首印少或媒体冷淡就表明作品适应度低
+- id: KP-SUC-037
+  title: 读者逐步累积推动作品成功
+  prerequisites:
+  - KP-SUC-017
+  - KP-SUC-036
+  difficulty: 进阶
+  objectives:
+  - 描述哈利·波特从读者逐个累积到登顶榜单的过程。
+  - 用第三定律解释高适应度作品如何在较低起点上增长。
+  assessment: 用“初始成功—适应度—读者累积—未来成功”分析哈利·波特从1997年出版到1999年登顶的历程。
+  source_pages: P157
+  misconceptions:
+  - code: MIS-SUC-037-01
+    name: 后来成为畅销书的作品在出版时必然已经获得广泛关注
+- id: KP-SUC-038
+  title: 榜单分类规则对排名呈现的影响
+  prerequisites:
+  - KP-SUC-024
+  difficulty: 进阶
+  objectives:
+  - 指出哈利·波特让出原榜单位置与儿童、成人榜单拆分的关系。
+  - 区分规则变化造成的位置变化与受欢迎程度下降。
+  assessment: 哈利·波特因榜单拆分而让位，能否据此断言其市场吸引力下降？说明原因。
+  source_pages: P157
+  misconceptions:
+  - code: MIS-SUC-038-01
+    name: 离开原榜首只能由销量或吸引力下降解释
+- id: KP-SUC-039
+  title: 通过差异化产品形成竞争吸引力
+  prerequisites:
+  - KP-SUC-022
+  difficulty: 进阶
+  objectives:
+  - 对比Ben & Jerry与当时批量生产冰激凌的产品特征。
+  - 识别优质配料、独特风味与手工定位所形成的差异。
+  assessment: Ben & Jerry进入口味单调的冰激凌市场时，采用了哪些产品层面的差异化做法？说明这些做法与适应度的联系。
+  source_pages: P158
+  misconceptions:
+  - code: MIS-SUC-039-01
+    name: 后进入市场的企业只能复制既有产品并争取更多曝光
+- id: KP-SUC-040
+  title: 用推广活动启动优先连接
+  prerequisites:
+  - KP-SUC-017
+  - KP-SUC-039
+  difficulty: 进阶
+  objectives:
+  - 指出周年免费冰激凌活动在教材中承担的启动作用。
+  - 区分改善产品吸引力与增加初始接触机会的措施。
+  assessment: 将“采用优质配料”和“周年免费赠送冰激凌”分别对应到产品适应度与启动优先连接，并说明理由。
+  source_pages: P158
+  misconceptions:
+  - code: MIS-SUC-040-01
+    name: 免费推广本身就等于产品品质的提升
+- id: KP-SUC-041
+  title: 适应度与优先连接缺一不可的创业分析
+  prerequisites:
+  - KP-SUC-020
+  - KP-SUC-039
+  - KP-SUC-040
+  difficulty: 进阶
+  objectives:
+  - 分别识别Ben & Jerry成长案例中的适应度因素与优先连接因素。
+  - 说明仅用好产品或仅用宣传解释其成长为何不完整。
+  assessment: 依据Ben & Jerry从加油站门店成长的案例，构建一个同时包含产品吸引力和社会传播的解释。
+  source_pages: P158-159
+  misconceptions:
+  - code: MIS-SUC-041-01
+    name: Ben & Jerry的成功可以完全归结为宣传，与产品无关
+  - code: MIS-SUC-041-02
+    name: 产品有吸引力就不需要任何初始传播与连接
+- id: KP-SUC-042
+  title: 成功第四定律中的团队多样性
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 指出多样性是教材列出的成功团队条件之一。
+  - 识别只强调成员同质性而遗漏多样性的团队解释。
+  assessment: 复述第四定律中关于团队成员构成的要求，并指出“成员越相似越好”的判断遗漏了什么。
+  source_pages: P029
+  misconceptions:
+  - code: MIS-SUC-042-01
+    name: 成功团队只需成员高度相似，不需要多样性
+- id: KP-SUC-043
+  title: 成功第四定律中的团队平衡性
+  prerequisites:
+  - KP-SUC-042
+  difficulty: 入门
+  objectives:
+  - 指出平衡性是与多样性并列的团队条件。
+  - 识别把多样性单独视为充分条件的表述。
+  assessment: “只要团队成员足够多样，团队就一定成功。”这句话没有完整体现第四定律的哪项要求？
+  source_pages: P029
+  misconceptions:
+  - code: MIS-SUC-043-01
+    name: 多样性可以替代团队平衡性
+- id: KP-SUC-044
+  title: 团队创造成功与个人获得功劳的区别
+  prerequisites:
+  - KP-SUC-042
+  - KP-SUC-043
+  difficulty: 进阶
+  objectives:
+  - 区分团队共同创造结果与功劳集中归于个人。
+  - 指出英文表述强调功劳归属，而不只是超级领导者的出现。
+  assessment: 为什么“功劳往往归于一个人”不能改写成“成功往往由一个人独立完成”？结合第四定律说明。
+  source_pages: P029
+  misconceptions:
+  - code: MIS-SUC-044-01
+    name: 功劳归于一个人就证明该人独自创造了成功
+  - code: MIS-SUC-044-02
+    name: 第四定律只是在提倡依靠超级领导者
+- id: KP-SUC-045
+  title: 从团队行为而非单个明星解释成功
+  prerequisites:
+  - KP-SUC-044
+  difficulty: 进阶
+  objectives:
+  - 说明教材为何把审视团队行为列为解释成功的关键。
+  - 在个人英雄式叙述中指出被遗漏的团队贡献。
+  assessment: 一篇创业报道把全部成果归于一位创始人。依据教材，分析时还应考察什么层面的行为？
+  source_pages: P159
+  misconceptions:
+  - code: MIS-SUC-045-01
+    name: 找到最著名的个人就完成了对成功原因的解释
+- id: KP-SUC-046
+  title: 人才搭配与具体任务的适配
+  prerequisites:
+  - KP-SUC-045
+  difficulty: 进阶
+  objectives:
+  - 用Cherry Garcia说明产品品质与特定人才搭配的关系。
+  - 区分适合具体任务的团队组合与脱离任务谈成员优秀。
+  assessment: 教材为什么将Cherry Garcia的品质归于适应任务的特定人才搭配，而不只归于一个抽象的优秀团队？
+  source_pages: P159
+  misconceptions:
+  - code: MIS-SUC-046-01
+    name: 只要每个成员都优秀，任何搭配都适合任何任务

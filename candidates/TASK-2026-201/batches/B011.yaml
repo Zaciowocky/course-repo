@@ -1,0 +1,670 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 现代科学发现由个人研究转向团队协作
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 对比独行天才叙事与现代团队科学的组织方式。
+  - 解释诺贝尔奖最多授予三人与大型科研团队之间的张力。
+  assessment: 为什么一项发现有上百位作者，而最多三人的奖励规则可能无法覆盖全部贡献？
+  source_pages: P181-182
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 重大发现通常可以完整归功于一个独立工作的天才。
+  - code: MIS-SUC-001-02
+    name: 获奖人数可以直接反映实际贡献者人数。
+- id: KP-SUC-002
+  title: 团队成员的可见度不等于实际贡献
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 区分团队成员获得的公众关注与其实际贡献。
+  - 用伴奏乐手或巴蒂尔的案例说明低可见度贡献。
+  assessment: 观众只记住歌星，能否据此判断伴奏乐手对演出不重要？说明理由。
+  source_pages: P181-182
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 不被观众记住的成员对团队没有重要贡献。
+- id: KP-SUC-003
+  title: 个人统计表现可能遗漏成员对团队的作用
+  prerequisites:
+  - KP-SUC-002
+  difficulty: 进阶
+  objectives:
+  - 用巴蒂尔案例说明个人数据与团队获胜表现可能不一致。
+  - 指出评价成员时只看个人统计的局限。
+  assessment: 巴蒂尔个人数据平庸，但有他时球队更常获胜。这对评价成员贡献有什么启示？
+  source_pages: P181-182
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 个人统计平庸就意味着对团队胜利贡献很小。
+- id: KP-SUC-004
+  title: 功劳算法的任务是从多人合作中定位荣誉获得者
+  prerequisites:
+  - KP-SUC-001
+  difficulty: 入门
+  objectives:
+  - 说明沈华伟算法要解决的多人论文功劳分配问题。
+  - 区分预测荣誉归属与识别实际工作量这两种任务。
+  assessment: 在137位作者的W和Z粒子论文中，算法试图预测什么，而不是直接测量什么？
+  source_pages: P181-182
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 功劳算法直接统计每位作者做了多少实验。
+- id: KP-SUC-005
+  title: 作者署名顺序不能直接决定荣誉归属
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 入门
+  objectives:
+  - 用卢比亚和范德梅尔的署名位置反驳按作者排序判断获奖者的做法。
+  assessment: 两名获奖者在137人作者名单中分别排第105位和第126位。这说明署名顺序不能替代什么判断？
+  source_pages: P181-182
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 多人论文中最靠前的作者必然获得最高荣誉。
+- id: KP-SUC-006
+  title: 历史预测命中不等于功劳算法永不失效
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 区分教材报告的历史预测表现与算法对未来的保证。
+  - 指出教材同时报告了预测吻合与功劳争议中的不一致。
+  assessment: 教材报告算法具有很高的历史预测准确性，又叙述了2008年化学奖预测不一致。能否据此宣称算法永远正确？
+  source_pages: P181-182
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 历史样本中的高命中率证明算法不会出现例外。
+  - code: MIS-SUC-006-02
+    name: 只要存在一个不一致案例，算法就完全没有分析价值。
+- id: KP-SUC-007
+  title: 算法预测的功劳归属可以与正式获奖结果不同
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 入门
+  objectives:
+  - 复述算法对普拉舍的判断与2008年实际授奖之间的差异。
+  - 区分算法识别的荣誉候选人与正式获奖者。
+  assessment: 普拉舍被算法选中是否意味着他实际获得了2008年诺贝尔化学奖？说明两者的区别。
+  source_pages: P182
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 算法选中的人就是正式获奖者。
+- id: KP-SUC-008
+  title: 当前职业身份不能替代对历史科学贡献的判断
+  prerequisites:
+  - KP-SUC-007
+  difficulty: 入门
+  objectives:
+  - 用普拉舍离开科研岗位后的处境说明职业身份与既有贡献可以分离。
+  assessment: 普拉舍近十年未发论文、在汽车专卖店开接送车，是否足以否定他早先的科学贡献？
+  source_pages: P182-183
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 没有大学或业界科研职位的人不可能留下重大科学贡献。
+- id: KP-SUC-009
+  title: 绿色荧光蛋白的发光性质与标记用途
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明GFP是教材所述使水母发光的蛋白质。
+  - 解释将GFP比作依附于蛋白质的微小手电筒所表达的用途。
+  assessment: 教材为什么把GFP称为微小手电筒和生物化学的导航星？
+  source_pages: P182-183
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: GFP的价值只在于解释水母为何发光，与生物研究无关。
+- id: KP-SUC-010
+  title: 普拉舍在GFP研究中的开创性贡献
+  prerequisites:
+  - KP-SUC-009
+  difficulty: 入门
+  objectives:
+  - 列出普拉舍识别GFP应用潜力、克隆GFP及发现其基因编码的贡献。
+  - 区分这些开创性工作与后来研究者的应用开发。
+  assessment: 根据教材指出两项属于普拉舍而非后来获奖者的GFP研究贡献。
+  source_pages: P182-183
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 普拉舍只是提供了水母样本，没有完成开创性研究。
+- id: KP-SUC-011
+  title: 引用行为为功劳分配留下群体认知痕迹
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 解释论文引用方式为何能为分析影响力和功劳归属提供线索。
+  - 说明算法测绘的是同行群体的认知。
+  assessment: 功劳算法为什么分析引用痕迹，而不必直接观察每位作者的实验过程？
+  source_pages: P186-187
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 引用痕迹直接、完整地记录了每位作者的真实劳动量。
+  - code: MIS-SUC-011-02
+    name: 功劳分配只取决于论文内部的作者名单。
+- id: KP-SUC-012
+  title: 同行的关注与忽略塑造功劳归属
+  prerequisites:
+  - KP-SUC-011
+  difficulty: 进阶
+  objectives:
+  - 区分能力表现、实际工作与他人认定的功劳。
+  - 解释同行关注不同合作者如何影响荣誉分配。
+  assessment: 两个人共同完成工作，为什么同行可能把主要功劳归给其中一人？
+  source_pages: P187
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 社会认定的功劳必然按实际工作量分配。
+  - code: MIS-SUC-012-02
+    name: 功劳受他人看法影响就意味着实际工作毫无价值。
+- id: KP-SUC-013
+  title: 声誉对功劳归属的作用具有领域相关性
+  prerequisites:
+  - KP-SUC-012
+  difficulty: 进阶
+  objectives:
+  - 用与教皇合写论文的思想实验说明领域声誉的作用。
+  - 判断同一合作者在不同研究主题下可能获得的功劳差异。
+  assessment: 按教材的思想实验，与教皇合写神学论文和网络科学论文，功劳归属为什么可能相反？
+  source_pages: P186-187
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 一个人的总体名气越大，在任何领域都会拿走全部功劳。
+  - code: MIS-SUC-013-02
+    name: 调换署名顺序就必然能调换同行的功劳判断。
+- id: KP-SUC-014
+  title: 持续深耕同一领域有助于建立成果归属
+  prerequisites:
+  - KP-SUC-011
+  - KP-SUC-013
+  difficulty: 进阶
+  objectives:
+  - 解释持续留在某领域为何有利于获得该领域成果的功劳。
+  - 识别职业轨迹与成果主题一致所产生的归属优势。
+  assessment: 两名合作者中，一人持续研究该主题，另一人长期离开。根据教材，前者为何更可能获得同行归功？
+  source_pages: P186-187
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 一篇论文发表后，作者后续的研究轨迹不会影响功劳归属。
+  - code: MIS-SUC-014-02
+    name: 持续深耕可以保证取得全部荣誉。
+- id: KP-SUC-015
+  title: 成功第四定律中的团队多样性要求
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 指出多样性是教材提出的团队成功条件之一。
+  - 区分团队多样性与个人明星化。
+  assessment: 根据第四定律，团队建设是否只需集中资源于一位明星？指出被这种做法忽略的条件。
+  source_pages: P187
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 团队成员越同质，越符合第四定律的要求。
+- id: KP-SUC-016
+  title: 成功第四定律中的团队平衡性要求
+  prerequisites:
+  - KP-SUC-015
+  difficulty: 入门
+  objectives:
+  - 指出平衡性是与多样性并列的团队成功条件。
+  - 识别仅强调多样性而遗漏平衡性的表述。
+  assessment: “只要团队足够多样，就完整满足了第四定律的团队条件。”这句话遗漏了什么？
+  source_pages: P187
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: 多样性足以替代平衡性。
+- id: KP-SUC-017
+  title: 团队共同成功与功劳集中于一人可以并存
+  prerequisites:
+  - KP-SUC-012
+  - KP-SUC-015
+  - KP-SUC-016
+  difficulty: 进阶
+  objectives:
+  - 完整表述第四定律中团队成功条件与功劳集中之间的反差。
+  - 区分创造团队成果与分配个人荣誉两个问题。
+  assessment: “团队成功需要多人协作，因此荣誉必然平均分配”为什么不符合第四定律？
+  source_pages: P187
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 团队的成功条件决定了每位成员必然平分荣誉。
+  - code: MIS-SUC-017-02
+    name: 功劳集中于一人说明团队多样性不重要。
+- id: KP-SUC-018
+  title: 具体个人形象比抽象数据更容易引发关注
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 用叙利亚幼童照片引发捐款增长的案例说明个人形象的动员作用。
+  - 对比具体个体与抽象数据在吸引注意方面的差异。
+  assessment: 教材中的幼童照片案例如何解释人们更容易注意一个具体的人，而非大量数据点？
+  source_pages: P188
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: 人们的关注程度总是与统计数据所示规模成正比。
+- id: KP-SUC-019
+  title: 对具体对象的注意倾向是明星聚焦的认知解释
+  prerequisites:
+  - KP-SUC-018
+  difficulty: 进阶
+  objectives:
+  - 复述教材用猛兽、浆果等具体对象解释注意倾向的思路。
+  - 将这一倾向与人们聚焦个别明星联系起来。
+  assessment: 教材如何从人对具体对象的注意倾向，解释复杂团队容易被一个人的形象替代？
+  source_pages: P188
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: 公众总能同等关注团队中的所有成员和抽象贡献数据。
+- id: KP-SUC-020
+  title: 英雄崇拜文化强化个人化的功劳叙事
+  prerequisites:
+  - KP-SUC-017
+  difficulty: 入门
+  objectives:
+  - 解释崇拜单独面孔或英雄的文化如何强化功劳集中。
+  - 识别将集体成果完全归于著名人物的叙事方式。
+  assessment: 把复杂成果全部讲成某位英雄的个人创造，会遮蔽哪一类信息？
+  source_pages: P188-189
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 英雄叙事完整反映了团队内部的贡献结构。
+- id: KP-SUC-021
+  title: 优先连接使既有声誉继续吸引功劳
+  prerequisites:
+  - KP-SUC-012
+  difficulty: 进阶
+  objectives:
+  - 解释功劳分配中的锦上添花机制。
+  - 用只贷款给已有贷款者的银行比喻说明声誉的累积优势。
+  assessment: 一位已有声誉的研究者为什么更容易被认定为新合作成果的主要贡献者？
+  source_pages: P189
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 每次合作开始时，所有成员都从相同的声誉起点参与功劳分配。
+  - code: MIS-SUC-021-02
+    name: 优先获得功劳必然证明本次实际贡献最多。
+- id: KP-SUC-022
+  title: 与名人合作可能发生功劳虹吸
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 说明名人名字如何使他人的贡献被误归于名人。
+  - 用大顺与巴拉巴西的案例识别功劳虹吸。
+  assessment: 他人把大顺投入心血的工作归给巴拉巴西，这体现了什么合作风险？
+  source_pages: P189-190
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 与名人合作一定会使每位参与者获得同等关注。
+- id: KP-SUC-023
+  title: 学徒制能够提供职业资源与信誉支持
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 列出与权威合作可获得的人脉、履历和推荐信支持。
+  - 说明这些资源为何构成学徒制的吸引力。
+  assessment: 根据教材，年轻研究者选择与权威合作，可能获得哪三类直接职业资源？
+  source_pages: P190
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 学徒制只有功劳受损的风险，没有实际收益。
+- id: KP-SUC-024
+  title: 长期依附权威可能妨碍独立声誉形成
+  prerequisites:
+  - KP-SUC-022
+  - KP-SUC-023
+  difficulty: 进阶
+  objectives:
+  - 区分学徒制的近期资源收益与长期声誉风险。
+  - 解释为什么长期停留在伴奏角色可能不利于成为主角。
+  assessment: 一名研究者不断获得导师提供的机会，却始终不被独立识别。教材会如何解释其长期风险？
+  source_pages: P190-191
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 学徒期越长，独立声誉必然越强。
+  - code: MIS-SUC-024-02
+    name: 教材主张任何阶段都不应与权威合作。
+- id: KP-SUC-025
+  title: 同一项成果的功劳分配会随时间改变
+  prerequisites:
+  - KP-SUC-014
+  difficulty: 进阶
+  objectives:
+  - 用阿什金与朱棣文案例说明功劳归属并非发表时固定。
+  - 解释初始功劳比例与最终获奖结果可能不同。
+  assessment: 阿什金最初获得79%的功劳、朱棣文仅5%，为什么这些比例不能直接决定后来的获奖归属？
+  source_pages: P190-191
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: 论文发表时形成的功劳比例以后不会变化。
+  - code: MIS-SUC-025-02
+    name: 教材中的初始功劳比例就是作者实际劳动量的精确比例。
+- id: KP-SUC-026
+  title: 后续持续产出能够重塑早期成果的功劳归属
+  prerequisites:
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 描述朱棣文持续高产与功劳逐渐转移之间的关系。
+  - 将后续研究轨迹与同行对早期成果的重新归功联系起来。
+  assessment: 朱棣文案例如何说明后续产出不仅影响新成果的声誉，也可能影响旧成果的归属？
+  source_pages: P190-191
+  misconceptions:
+  - code: MIS-SUC-026-01
+    name: 后续研究只能影响后续论文，不可能影响对早期工作的评价。
+- id: KP-SUC-027
+  title: 开拓独立研究领域有助于摆脱导师阴影
+  prerequisites:
+  - KP-SUC-024
+  - KP-SUC-014
+  difficulty: 进阶
+  objectives:
+  - 说明在无人涉足领域建立研究方向的声誉策略。
+  - 用冈萨雷斯深耕人类流动性的案例解释独立方向与持续投入的结合。
+  assessment: 根据教材，为一位长期被导师声誉遮蔽的研究者提出一项建立独立识别度的策略，并说明理由。
+  source_pages: P191
+  misconceptions:
+  - code: MIS-SUC-027-01
+    name: 只要离开导师，不建立持续研究方向也必然能形成独立声誉。
+  - code: MIS-SUC-027-02
+    name: 圈定独立领域只是改变机构或职位名称。
+- id: KP-SUC-028
+  title: 缺乏成果控制权可能导致贡献者与署名者分离
+  prerequisites:
+  - KP-SUC-002
+  difficulty: 进阶
+  objectives:
+  - 用达琳·洛夫的录音被挪给其他乐队的案例说明成果控制权的重要性。
+  - 区分实际演唱者、公众识别的表演者与成果控制者。
+  assessment: 洛夫实际演唱的歌曲却被安排由其他乐队假唱，这如何造成贡献与公众归功的分离？
+  source_pages: P192
+  misconceptions:
+  - code: MIS-SUC-028-01
+    name: 只要实际完成作品，就自然拥有对外署名与呈现的控制权。
+- id: KP-SUC-029
+  title: 公开且持续地呈现本人作品有助于重建成果关联
+  prerequisites:
+  - KP-SUC-028
+  difficulty: 进阶
+  objectives:
+  - 说明洛夫反复在电视节目演唱《圣诞节》如何帮助她重新获得关注。
+  - 识别使本人身份与作品持续共同出现的策略。
+  assessment: 与长期只在幕后演唱相比，洛夫每年公开演唱自己的代表歌曲，在声誉形成上有什么不同？
+  source_pages: P192-193
+  misconceptions:
+  - code: MIS-SUC-029-01
+    name: 优秀作品即使长期与作者身份分离，也一定会自动为作者带来声誉。
+- id: KP-SUC-030
+  title: 与明星共同工作不同于永远为明星伴奏
+  prerequisites:
+  - KP-SUC-024
+  - KP-SUC-029
+  difficulty: 进阶
+  objectives:
+  - 区分具有独立身份的合作角色与被明星身份覆盖的辅助角色。
+  - 用洛夫后期合作与早期伴唱的差异说明角色转换。
+  assessment: 教材提出“同明星工作，而非为其伴唱”，其重点是拒绝明星合作，还是改变合作中的身份与成果归属？
+  source_pages: P192-193
+  misconceptions:
+  - code: MIS-SUC-030-01
+    name: 想获得自己的功劳就必须拒绝一切与明星的合作。
+  - code: MIS-SUC-030-02
+    name: 合作者越有名，自己的独立身份就越不重要。
+- id: KP-SUC-031
+  title: 功劳与职业回报分配存在性别差异
+  prerequisites:
+  - KP-SUC-012
+  difficulty: 入门
+  objectives:
+  - 复述教材给出的收入差距与经济学女教授终身教职被拒率差距。
+  - 区分收入指标与终身教职结果指标。
+  assessment: 教材用哪两类职业回报指标呈现性别差异？为什么不能把它们当成同一个指标？
+  source_pages: P194-195
+  misconceptions:
+  - code: MIS-SUC-031-01
+    name: 收入差距与终身教职被拒率差距是同一个统计指标。
+  - code: MIS-SUC-031-02
+    name: 教材所述比例可不加限定地适用于所有职业和所有个人。
+- id: KP-SUC-032
+  title: 判断性别回报差异需要排除替代解释
+  prerequisites:
+  - KP-SUC-031
+  difficulty: 进阶
+  objectives:
+  - 列出教材讨论中排除的效率、质量、自信与竞争力差异。
+  - 解释为什么不能直接用能力或表现差异解释所述聘任差距。
+  assessment: 有人把教材中的女性终身教职劣势解释为研究质量较低，这与教材报告的哪些排除结果冲突？
+  source_pages: P194
+  misconceptions:
+  - code: MIS-SUC-032-01
+    name: 只要存在职业回报差距，就可以直接断定某一性别能力较低。
+- id: KP-SUC-033
+  title: 独作条件下女性经济学者的成果更容易获得明确归属
+  prerequisites:
+  - KP-SUC-031
+  - KP-SUC-032
+  difficulty: 进阶
+  objectives:
+  - 指出教材所述独作条件下女性获聘率与男性相同。
+  - 复述每篇独作对应获聘率增加8%至9%的研究结果。
+  assessment: 女性独作时获聘率与男性相同，这一结果如何帮助区分性别本身与合作成果归属问题？
+  source_pages: P194-195
+  misconceptions:
+  - code: MIS-SUC-033-01
+    name: 教材中的女性经济学者无论独作还是合作都表现出同样的获聘劣势。
+  - code: MIS-SUC-033-02
+    name: 每篇独作的统计收益意味着任何个人都能保证获聘。
+- id: KP-SUC-034
+  title: 女性经济学者的合作成果可能得不到相应聘任回报
+  prerequisites:
+  - KP-SUC-033
+  difficulty: 进阶
+  objectives:
+  - 对比教材中女性独作与合作对应的获聘结果。
+  - 指出与男性合作在所述研究中几乎不带来相应获聘收益。
+  assessment: 同样增加一篇论文，为什么不能根据教材假定女性的独作与男女合作论文具有相同的聘任回报？
+  source_pages: P194-195
+  misconceptions:
+  - code: MIS-SUC-034-01
+    name: 只要论文数量相同，独作与合作对女性的职业回报必然相同。
+  - code: MIS-SUC-034-02
+    name: 所述聘任回报不足证明女性在合作中实际贡献更少。
+- id: KP-SUC-035
+  title: 合作形式对职业回报的影响具有性别不对称性
+  prerequisites:
+  - KP-SUC-034
+  difficulty: 进阶
+  objectives:
+  - 对比教材中男性与女性在独作、合作条件下的聘任表现。
+  - 识别把女性合作惩罚视为所有人共同经历的错误。
+  assessment: 教材称男性无论独作还是合作，聘用率不因该形式改变。这与女性结果形成了什么对照？
+  source_pages: P194-195
+  misconceptions:
+  - code: MIS-SUC-035-01
+    name: 教材中的合作惩罚对男性和女性完全相同。
+- id: KP-SUC-036
+  title: 团队表现更好不保证女性成员获得相应功劳
+  prerequisites:
+  - KP-SUC-017
+  - KP-SUC-034
+  difficulty: 进阶
+  objectives:
+  - 解释含女性团队表现更佳与女性合作回报不足为何能够并存。
+  - 区分团队绩效优势与成员奖励公平性。
+  assessment: 含女性的团队表现更好，是否足以证明女性成员能获得公平的职业回报？
+  source_pages: P195
+  misconceptions:
+  - code: MIS-SUC-036-01
+    name: 只要团队绩效提高，内部功劳与回报分配就必然公平。
+- id: KP-SUC-037
+  title: 科研成果不会自动转化为稳定的职业地位
+  prerequisites:
+  - KP-SUC-010
+  difficulty: 入门
+  objectives:
+  - 用普拉舍终身教职申请失败并离任的经历说明科研贡献与职业延续的区别。
+  - 识别职业评审与研究发现之间并非自动对应的关系。
+  assessment: 普拉舍已有GFP开创性工作却仍离开研究岗位，这反驳了哪一种关于科研贡献与职业保障的简单假设？
+  source_pages: P196
+  misconceptions:
+  - code: MIS-SUC-037-01
+    name: 只要做出重要发现，科研职业就一定能顺利延续。
+- id: KP-SUC-038
+  title: 分享关键研究材料能够使他人延续研究路线
+  prerequisites:
+  - KP-SUC-010
+  difficulty: 入门
+  objectives:
+  - 描述普拉舍离开前寄出克隆GFP基因与后续研究之间的联系。
+  - 区分材料共享对科学进展的作用与共享者个人是否获奖。
+  assessment: 普拉舍寄出克隆的GFP基因如何使其研究方向在他离开后仍得以发展？
+  source_pages: P196-197
+  misconceptions:
+  - code: MIS-SUC-038-01
+    name: 研究者退出领域后，其共享材料就不再可能产生科学影响。
+  - code: MIS-SUC-038-02
+    name: 提供关键材料就能自动确保日后获得最高荣誉。
+- id: KP-SUC-039
+  title: 将GFP植入线虫验证了其应用愿景
+  prerequisites:
+  - KP-SUC-009
+  - KP-SUC-038
+  difficulty: 入门
+  objectives:
+  - 指出查尔菲通过将GFP植入线虫验证应用愿景的贡献。
+  - 区分基因克隆与应用验证两个研究环节。
+  assessment: 普拉舍克隆GFP与查尔菲将其植入线虫，分别对应哪一种研究贡献？
+  source_pages: P196-197
+  misconceptions:
+  - code: MIS-SUC-039-01
+    name: GFP基因的克隆与在线虫中验证其应用是同一项工作。
+- id: KP-SUC-040
+  title: GFP基因变异扩展了荧光颜色品系
+  prerequisites:
+  - KP-SUC-009
+  - KP-SUC-038
+  difficulty: 入门
+  objectives:
+  - 指出钱永健通过基因变异培育多彩GFP品系的贡献。
+  - 区分工具扩展与最初发现基因编码的工作。
+  assessment: 教材中钱永健对GFP工具作出了什么扩展？这与普拉舍的开创性工作有何不同？
+  source_pages: P196-197
+  misconceptions:
+  - code: MIS-SUC-040-01
+    name: 多彩GFP品系与最初克隆的GFP没有任何研究环节上的区别。
+- id: KP-SUC-041
+  title: 后续开发者可能成为公众认知中的发现者
+  prerequisites:
+  - KP-SUC-014
+  - KP-SUC-039
+  - KP-SUC-040
+  difficulty: 进阶
+  objectives:
+  - 说明GFP继承者如何逐渐成为该成果的代表人物。
+  - 区分科学工作的先后链条与社会认知中的发现者标签。
+  assessment: 为什么不能仅凭公众最熟悉的GFP代表人物，反推出谁最先完成了全部关键工作？
+  source_pages: P197
+  misconceptions:
+  - code: MIS-SUC-041-01
+    name: 最终代表某项成果的人必然最早完成了所有关键发现。
+- id: KP-SUC-042
+  title: 轨迹一致与广受认可有利于获归功但也可能造成错判
+  prerequisites:
+  - KP-SUC-012
+  - KP-SUC-014
+  - KP-SUC-041
+  difficulty: 进阶
+  objectives:
+  - 概括教材所述功劳偏向职业轨迹一致者或广受认可者的规律。
+  - 解释这一分配方式为何可能遗漏早期贡献者。
+  assessment: 根据普拉舍案例，同行依赖职业轨迹和既有认可来归功，可能出现什么误判？
+  source_pages: P197-198
+  misconceptions:
+  - code: MIS-SUC-042-01
+    name: 广受认可者必然就是每个研究环节中贡献最大的人。
+  - code: MIS-SUC-042-02
+    name: 职业轨迹与成果一致能够保证功劳分配绝对准确。
+- id: KP-SUC-043
+  title: 功劳由无形社会网络而非单一仲裁者分配
+  prerequisites:
+  - KP-SUC-011
+  - KP-SUC-012
+  difficulty: 进阶
+  objectives:
+  - 区分正式授奖机构与长期塑造功劳认知的社会网络。
+  - 解释为何不能把功劳归属完全归因于某个评委或仲裁人。
+  assessment: 即使某个委员会负责颁奖，为什么教材仍强调功劳由无形网络分配？
+  source_pages: P198
+  misconceptions:
+  - code: MIS-SUC-043-01
+    name: 只要说服一名仲裁者，就能完全决定整个领域的功劳归属。
+  - code: MIS-SUC-043-02
+    name: 正式获奖名单形成之前不存在社会性的功劳分配。
+- id: KP-SUC-044
+  title: 成功的集体性既涉及成果创造也涉及社会认可
+  prerequisites:
+  - KP-SUC-001
+  - KP-SUC-043
+  difficulty: 进阶
+  objectives:
+  - 说明教材所说成功是集体行为，不仅指共同完成工作。
+  - 将团队协作与社会网络认可联系起来解释成功。
+  assessment: 一个人独立完成作品后仍需要他人的关注和认可，这是否与成功是集体行为相符？说明理由。
+  source_pages: P198
+  misconceptions:
+  - code: MIS-SUC-044-01
+    name: 成功是集体行为只适用于多人共同署名的项目。
+  - code: MIS-SUC-044-02
+    name: 个人努力充分就不再需要社会认可。
+- id: KP-SUC-045
+  title: 争取应得功劳需要主动建立个人声誉
+  prerequisites:
+  - KP-SUC-027
+  - KP-SUC-030
+  - KP-SUC-043
+  difficulty: 进阶
+  objectives:
+  - 从教材案例中选择建立独立方向或公开关联本人作品的做法。
+  - 说明争取应得功劳与占有他人功劳的区别。
+  assessment: 为一名成果经常被归给合作者的人，提出一项教材支持的声誉行动，并解释它如何改善本人和成果的关联。
+  source_pages: P195-198
+  misconceptions:
+  - code: MIS-SUC-045-01
+    name: 只需完成工作，应得功劳一定会自动到来。
+  - code: MIS-SUC-045-02
+    name: 主动争取功劳就是抢占他人的贡献。
+- id: KP-SUC-046
+  title: 第四定律可同时指导协作增效与个人功劳保护
+  prerequisites:
+  - KP-SUC-017
+  - KP-SUC-045
+  difficulty: 挑战
+  objectives:
+  - 在合作方案中分别指出促进团队成功与维护个人识别度的措施。
+  - 避免把团队合作和个人声誉视为只能二选一的目标。
+  assessment: 设计一个简要合作方案，分别交代如何重视多样性与平衡性，以及如何避免本人贡献长期不可见。
+  source_pages: P187-198
+  misconceptions:
+  - code: MIS-SUC-046-01
+    name: 争取个人功劳必然损害团队合作。
+  - code: MIS-SUC-046-02
+    name: 维护团队成功就必须放弃任何个人声誉目标。
+- id: KP-SUC-047
+  title: 面对挫折持续行动可能带来迟来的认可
+  prerequisites:
+  - KP-SUC-029
+  - KP-SUC-037
+  difficulty: 进阶
+  objectives:
+  - 对比洛夫与普拉舍面对职业挫折后的行动及其声誉结果。
+  - 用洛夫晚年获得认可的经历说明当前处境并非最终结局。
+  assessment: 教材以洛夫与普拉舍作对照，强调了什么行动差异？为什么这一对照不能被理解为坚持就保证获奖？
+  source_pages: P193-199
+  misconceptions:
+  - code: MIS-SUC-047-01
+    name: 早期未被认可就意味着此后不可能再获得认可。
+  - code: MIS-SUC-047-02
+    name: 只要坚持，任何人都必然获得预期荣誉。
+  - code: MIS-SUC-047-03
+    name: 个人坚持足以消除合同控制、偏见和社会网络带来的全部限制。

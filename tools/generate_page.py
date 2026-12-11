@@ -5,6 +5,7 @@
   COURSE_GEN_BASE_URL   OpenAI 兼容地址，如 https://api.deepseek.com 或中转站
   COURSE_GEN_API_KEY    API Key（必填）
   COURSE_GEN_MODEL      模型名，如 deepseek-chat / gpt-6-astra
+  COURSE_GEN_TIMEOUT    单次调用读超时秒数，默认 300；长教材可调到 900
   COURSE_GEN_PROXY      可选，如 http://127.0.0.1:7897
 
 用法：
@@ -129,6 +130,7 @@ def call_model(brief: str, system: str = SYSTEM_PROMPT) -> tuple[str, dict]:
     api_key = os.environ.get("COURSE_GEN_API_KEY")
     model = os.environ.get("COURSE_GEN_MODEL", "deepseek-chat")
     proxy = os.environ.get("COURSE_GEN_PROXY")
+    timeout = float(os.environ.get("COURSE_GEN_TIMEOUT", "300"))
     if not api_key:
         raise RuntimeError("缺少环境变量 COURSE_GEN_API_KEY（key 只从环境变量读，不写进任何文件）")
 
@@ -149,7 +151,7 @@ def call_model(brief: str, system: str = SYSTEM_PROMPT) -> tuple[str, dict]:
     opener = urllib.request.build_opener(
         urllib.request.ProxyHandler({"http": proxy, "https": proxy}) if proxy else urllib.request.ProxyHandler({})
     )
-    with opener.open(req, timeout=300) as resp:
+    with opener.open(req, timeout=timeout) as resp:
         data = json.loads(resp.read())
     info = {"model": model, "base_url": base_url, "usage": data.get("usage", {})}
     return data["choices"][0]["message"]["content"], info

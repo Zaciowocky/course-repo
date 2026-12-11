@@ -1,0 +1,930 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 用相近起点的对照案例识别成功差异
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 列出SAMO两位创作者在起步时间、地点和早期作品上的相似条件。
+  - 区分案例中的艺术造诣差异与社会网络差异。
+  assessment: 根据迪亚兹与巴斯奎特的经历，指出教材用哪些相似条件构成对照，以及用什么因素解释两人的成功分化。
+  source_pages: P061-063
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 成功差距必然对应同等程度的才能差距。
+  - code: MIS-SUC-001-02
+    name: 两人起点相似就意味着其后接触的机会也相同。
+- id: KP-SUC-002
+  title: 将已有作品转化为建立关系的接触点
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 解释巴斯奎特兜售手绘明信片如何成为接触沃霍尔的机会。
+  - 为给定创作情境设计一个以作品开启交往的行动。
+  assessment: 说明手绘明信片交易在案例中除了带来销售收入，还发挥了什么作用，并提出一个同类行动。
+  source_pages: P063
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 一次作品交易的价值仅在于当次收入。
+  - code: MIS-SUC-002-02
+    name: 只有先获得广泛认可才可能与重要人物建立联系。
+- id: KP-SUC-003
+  title: 持续维护关系使初次接触形成长期联系
+  prerequisites:
+  - KP-SUC-002
+  difficulty: 入门
+  objectives:
+  - 区分初次接触与持续关系。
+  - 指出巴斯奎特与沃霍尔的案例中关系延续的教学意义。
+  assessment: 比较“完成一次交易后不再联系”与“交易后持续保持联系”，说明两者在网络建设上的区别。
+  source_pages: P063
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 与重要人物见过一次面就等于拥有稳定关系。
+- id: KP-SUC-004
+  title: 进入相关活动场域以拓展关系
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明巴斯奎特如何在并非艺术学校学生的情况下结识艺术圈人物。
+  - 从给定情境中识别能够增加相关接触的活动场域。
+  assessment: 根据巴斯奎特在艺术学校周边活动并结识凯斯·哈林的经历，提出一种不依赖正式成员身份的接触途径。
+  source_pages: P063
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 不具备某机构的正式身份就无法接触其相关人群。
+- id: KP-SUC-005
+  title: 媒体曝光可以由人际关系引入
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 复述巴斯奎特通过电视制作人获得露面机会的过程。
+  - 解释关系如何把作品带给更广泛的受众。
+  assessment: 画出“结识制作人—获得电视露面—提升知名度”的过程，并说明其中关系发挥的作用。
+  source_pages: P063
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 作品只要足够好就会自动获得媒体曝光。
+  - code: MIS-SUC-005-02
+    name: 媒体曝光与艺术家的关系网络无关。
+- id: KP-SUC-006
+  title: 人脉广泛的中介可以连接高价值展示机会
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 识别科尔特斯在巴斯奎特成功过程中的连接作用。
+  - 解释中介如何把艺术家带入原本难以进入的展示场合。
+  assessment: 根据科尔特斯帮助巴斯奎特上电视、与沃霍尔同展的经历，指出他连接了哪些参与者和机会。
+  source_pages: P063
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 人脉中介的作用只是增加认识的人数。
+  - code: MIS-SUC-006-02
+    name: 艺术家进入重要展览完全是孤立的个人行为。
+- id: KP-SUC-007
+  title: 艺术价值由多类参与者组成的网络共同形成
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 列出教材所述艺术价值网络中的主要参与者。
+  - 说明这些参与者如何共同影响作品的认可。
+  assessment: 将馆长、艺术史学家、馆主、交易商、拍卖行和收藏家放入一张关系图，说明作品价值为何不能只从作者与买家之间理解。
+  source_pages: P064
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 艺术品价值完全由艺术家单方面决定。
+  - code: MIS-SUC-007-02
+    name: 艺术市场只包含创作者和最终购买者。
+- id: KP-SUC-008
+  title: 艺术网络同时影响收藏准入、价格与公众注意
+  prerequisites:
+  - KP-SUC-007
+  difficulty: 入门
+  objectives:
+  - 区分进入博物馆、获得价格与吸引观众三类结果。
+  - 说明同一艺术网络如何影响这些结果。
+  assessment: 对“进入馆藏”“愿意支付的金额”“排队观看的对象”分别说明其与艺术网络的关系。
+  source_pages: P064
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 艺术网络只影响售价，不影响公众观看什么。
+  - code: MIS-SUC-008-02
+    name: 进入博物馆与作品获得社会认可相互独立。
+- id: KP-SUC-009
+  title: 成功是需要观察集体反应的现象
+  prerequisites:
+  - KP-SUC-007
+  difficulty: 进阶
+  objectives:
+  - 区分个人能力表现与他人对表现作出的反应。
+  - 在成功分析中补充个人所处的网络条件。
+  assessment: 对“只分析巴斯奎特的绘画技巧就足以解释其成功”的说法作出判断，并依据教材补充必要的分析对象。
+  source_pages: P064
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 分析个人能力就足以完整解释社会认可。
+  - code: MIS-SUC-009-02
+    name: 集体反应只是成功后的附带现象。
+- id: KP-SUC-010
+  title: 现成物可以通过观念性处理成为艺术表达
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 描述杜尚对小便斗实施的倒置、签名和命名处理。
+  - 解释教材为何将《喷泉》的价值与其表达的思想联系起来。
+  assessment: 根据《喷泉》的制作过程，说明它的艺术主张为何不能仅用手工制作难度解释。
+  source_pages: P064-066
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 艺术价值只能来自艺术家亲手制作物件的技术。
+  - code: MIS-SUC-010-02
+    name: 日常物品无法承载艺术思想。
+- id: KP-SUC-011
+  title: 标签、署名与展示环境改变物品的意义
+  prerequisites:
+  - KP-SUC-010
+  difficulty: 入门
+  objectives:
+  - 指出《喷泉》案例中改变物品意义的背景条件。
+  - 比较同一物品在日常环境与美术馆环境中的解释差异。
+  assessment: 将同一件普通物品分别置于日常使用场景和署名展陈场景，说明教材认为哪些条件会改变人们对它的理解。
+  source_pages: P064-066
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 物品的意义完全由物理形态决定。
+  - code: MIS-SUC-011-02
+    name: 展示环境只影响摆放方式，不影响价值判断。
+- id: KP-SUC-012
+  title: 初次遭到机构拒绝不等于永久缺乏认可
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 对照《喷泉》最初遭拒展与后来受到推崇的结果。
+  - 区分一次准入判断与长期历史评价。
+  assessment: 用《喷泉》的经历评析“一次被展览机构拒绝就足以证明作品没有长期价值”的说法。
+  source_pages: P064-065
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 机构首次拒绝就是作品最终价值的确定结论。
+  - code: MIS-SUC-012-02
+    name: 后来的高度认可意味着作品最初必然受到欢迎。
+- id: KP-SUC-013
+  title: 复制品的高价可以体现对思想与历史意义的认可
+  prerequisites:
+  - KP-SUC-010
+  difficulty: 进阶
+  objectives:
+  - 识别约200万美元成交的《喷泉》是复制品这一事实。
+  - 解释该成交为何不能仅归因于原件的物质独特性。
+  assessment: 结合《喷泉》原件遗失、复制品成交及收藏家的解释，说明交易认可的价值对象是什么。
+  source_pages: P065-066
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 教材所述约200万美元成交的是1917年的原件。
+  - code: MIS-SUC-013-02
+    name: 复制品售价只能取决于复制材料和制作成本。
+- id: KP-SUC-014
+  title: 艺术缺少可客观计量价值的统一尺度
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明教材所说艺术价值难以客观衡量的含义。
+  - 区分缺少统一计量尺度与没有市场价格。
+  assessment: 解释为什么艺术品能够有明确成交价，同时仍被教材归入价值难以客观衡量的领域。
+  source_pages: P066-067
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 有成交价格就意味着存在客观品质尺度。
+  - code: MIS-SUC-014-02
+    name: 艺术价值不可客观计量意味着艺术没有意义或没有价格。
+- id: KP-SUC-015
+  title: 作者归属改变可以在作品不变时改变价值
+  prerequisites:
+  - KP-SUC-014
+  difficulty: 入门
+  objectives:
+  - 比较《戴金盔的男子》归属变化前后的认可差异。
+  - 用达·芬奇耶稣像案例说明作者归属作为背景线索的作用。
+  assessment: 对照两幅画的归属变化，指出保持不变的对象与发生变化的信息，并解释价值变化与哪一项相关。
+  source_pages: P066-067
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 画作价值剧变必然意味着画面被重新绘制。
+  - code: MIS-SUC-015-02
+    name: 作者身份只是无关紧要的附注。
+- id: KP-SUC-016
+  title: 事件引发的公众关注可以改变作品地位
+  prerequisites:
+  - KP-SUC-014
+  difficulty: 入门
+  objectives:
+  - 描述《蒙娜丽莎》失窃前后公众关注的变化。
+  - 解释事件传播如何成为作品价值的背景条件。
+  assessment: 根据1911年失窃及两年追寻的案例，说明画作本身不变时，哪些社会过程改变了它的地位。
+  source_pages: P066-067
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: 《蒙娜丽莎》在所有历史时期都具有同样的公众地位。
+  - code: MIS-SUC-016-02
+    name: 作品声望变化只能由作品本身变化引起。
+- id: KP-SUC-017
+  title: 成功第一定律的条件性表述
+  prerequisites:
+  - KP-SUC-009
+  - KP-SUC-014
+  difficulty: 进阶
+  objectives:
+  - 表述能力表现可衡量与难以衡量时成功驱动因素的差异。
+  - 根据是否存在明确指标判断应重点考察哪类因素。
+  assessment: 分别分析网球成绩与艺术作品认可，说明教材第一定律在两种情境下如何应用。
+  source_pages: P067
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 第一定律认为任何领域都只靠关系取得成功。
+  - code: MIS-SUC-017-02
+    name: 能力表现无法衡量时，社会评价也会自动消失。
+- id: KP-SUC-018
+  title: 背景线索塑造感知并参与价格形成
+  prerequisites:
+  - KP-SUC-011
+  - KP-SUC-014
+  difficulty: 进阶
+  objectives:
+  - 识别展示地点、机构声望和标价等背景线索。
+  - 解释这些线索为何会影响对同一作品的感知。
+  assessment: 比较冰箱与美术馆、小镇馆与纽约现代艺术博物馆、50美元与500万美元三组线索，说明它们可能如何影响判断。
+  source_pages: P067
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: 观看者对作品的感知不受展示地点影响。
+  - code: MIS-SUC-018-02
+    name: 标价只是评价结果，不会成为后续评价的线索。
+- id: KP-SUC-019
+  title: 背景线索本身也由社会网络塑造
+  prerequisites:
+  - KP-SUC-007
+  - KP-SUC-018
+  difficulty: 进阶
+  objectives:
+  - 解释作品进入何种机构并非脱离网络的独立事件。
+  - 将背景线索追溯到相关参与者的选择。
+  assessment: 对一件在知名美术馆标高价展出的作品，说明哪些网络参与者的行动可能构成这些背景线索。
+  source_pages: P064-067
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: 展示机构与价格等线索天然存在，与社会选择无关。
+  - code: MIS-SUC-019-02
+    name: 承认背景线索有效就不必研究线索如何形成。
+- id: KP-SUC-020
+  title: 展览履历数据可以支持艺术职业轨迹研究
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 识别研究所用展览数据的时间跨度和主要覆盖对象。
+  - 说明连续展览记录可以用于观察什么变化。
+  assessment: 根据1980至2016年约50万名艺术家、14000多家美术馆和近8000家博物馆的数据，提出一个可由展览履历回答的问题。
+  source_pages: P068-069
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 艺术职业研究只能依赖少数名人的传记。
+  - code: MIS-SUC-020-02
+    name: 单次展览记录已经等同于完整职业轨迹。
+- id: KP-SUC-021
+  title: 拍卖交易数据提供艺术市场结果的观察入口
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 指出研究还使用了同期近300万件艺术品的拍卖信息。
+  - 区分展览记录与拍卖记录所呈现的信息。
+  assessment: 将“某艺术家在哪些机构展出”与“某件作品以何价成交”分别匹配到相应数据类型。
+  source_pages: P069
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 展览记录与拍卖记录提供完全相同的信息。
+  - code: MIS-SUC-021-02
+    name: 只有作品图像才是艺术研究的数据。
+- id: KP-SUC-022
+  title: 从隐蔽交易研究转向利用可获得的大规模记录
+  prerequisites:
+  - KP-SUC-020
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 说明艺术市场信息不透明给研究带来的限制。
+  - 解释Magnus所提供的数据为何使大规模网络分析成为可能。
+  assessment: 对照依赖零散见闻与使用长期展览、拍卖记录两种研究方式，说明数据开放增加了什么分析可能。
+  source_pages: P068-070
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 市场交易隐蔽意味着无法从其他记录研究其结构。
+  - code: MIS-SUC-022-02
+    name: 获得大规模记录就等于获得了艺术品质的客观尺度。
+- id: KP-SUC-023
+  title: 艺术家与展览机构相互提供声望
+  prerequisites:
+  - KP-SUC-007
+  difficulty: 入门
+  objectives:
+  - 分别说明艺术家和机构从展览合作中获得什么。
+  - 指出相互信任在合作中的作用。
+  assessment: 分别从艺术家与美术馆角度解释同一次展览的声望收益，并说明合作为何需要信任。
+  source_pages: P070
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 展览合作中只有艺术家受益。
+  - code: MIS-SUC-023-02
+    name: 机构的声望与其展示的艺术家无关。
+- id: KP-SUC-024
+  title: 用艺术家流动关系构建机构网络
+  prerequisites:
+  - KP-SUC-020
+  difficulty: 进阶
+  objectives:
+  - 将展览机构识别为网络中的节点。
+  - 按艺术家从馆A到馆B的经历建立机构之间的连边。
+  assessment: 给出三位艺术家的展览顺序，要求据此画出机构关系图，并解释每条连边的记录依据。
+  source_pages: P070-071
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 机构网络的连边表示两馆地理相邻。
+  - code: MIS-SUC-024-02
+    name: 没有公开合作协议就不能识别机构之间的联系。
+- id: KP-SUC-025
+  title: 既往展览机构记录是后续接纳的判断线索
+  prerequisites:
+  - KP-SUC-018
+  - KP-SUC-024
+  difficulty: 进阶
+  objectives:
+  - 说明交易商如何使用既往收展记录评估艺术家。
+  - 解释展览履历如何影响下一次展示机会。
+  assessment: 根据两位艺术家的不同机构履历，说明交易商可能比较哪些信息，以及这种比较如何连接前后两次机会。
+  source_pages: P070-071
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: 每次接纳作品的判断都完全独立于既往展览。
+  - code: MIS-SUC-025-02
+    name: 展览履历只具有个人纪念价值。
+- id: KP-SUC-026
+  title: 网络枢纽是艺术流动中的关键连接位置
+  prerequisites:
+  - KP-SUC-024
+  difficulty: 入门
+  objectives:
+  - 识别教材列举的主要枢纽机构。
+  - 根据连接关系区分枢纽与边缘机构。
+  assessment: 在包含纽约现代艺术博物馆、古根海姆、高古轩及若干边缘馆所的示意图中，按连接结构识别枢纽并说明理由。
+  source_pages: P071
+  misconceptions:
+  - code: MIS-SUC-026-01
+    name: 机构规模大就必然在所研究网络中处于枢纽位置。
+  - code: MIS-SUC-026-02
+    name: 枢纽只是知名机构的称呼，与连接结构无关。
+- id: KP-SUC-027
+  title: 核心艺术机构通过跨地区连接形成网络
+  prerequisites:
+  - KP-SUC-026
+  difficulty: 入门
+  objectives:
+  - 指出教材中美国与欧洲重要艺术机构的连接。
+  - 说明艺术核心圈并非单一城市内部的结构。
+  assessment: 用泰特、蓬皮杜、索菲亚王后艺术馆与美国机构的联系，说明艺术网络如何跨越地区边界。
+  source_pages: P071
+  misconceptions:
+  - code: MIS-SUC-027-01
+    name: 艺术机构网络严格按国家或城市分割。
+  - code: MIS-SUC-027-02
+    name: 研究艺术家机会只需观察其居住地附近的机构。
+- id: KP-SUC-028
+  title: 进入枢纽可以打开后续重要展示通道
+  prerequisites:
+  - KP-SUC-025
+  - KP-SUC-026
+  difficulty: 进阶
+  objectives:
+  - 解释一次枢纽展示如何连接后续名馆展览。
+  - 将展示通道扩大与作品价格上升联系起来。
+  assessment: 根据教材的“成功旋转木马”描述，画出进入枢纽后机会扩展的过程，并指出其中的网络作用。
+  source_pages: P071
+  misconceptions:
+  - code: MIS-SUC-028-01
+    name: 所有展览机会对后续职业轨迹的影响都相同。
+  - code: MIS-SUC-028-02
+    name: 进入重要机构只影响当次展览，不影响后续路径。
+- id: KP-SUC-029
+  title: 内部紧密而对外稀疏的机构群构成网络孤岛
+  prerequisites:
+  - KP-SUC-024
+  difficulty: 进阶
+  objectives:
+  - 描述网络孤岛的内部与外部联系特征。
+  - 解释内部往来频繁为何仍可能缺少向外发展的通道。
+  assessment: 在两个内部同样紧密、但外部连边数量不同的机构群中，判断哪一个更符合教材所说的孤岛并说明原因。
+  source_pages: P071
+  misconceptions:
+  - code: MIS-SUC-029-01
+    name: 只要圈内活动频繁就意味着具有广泛外部机会。
+  - code: MIS-SUC-029-02
+    name: 网络孤岛内部必然也缺少联系。
+- id: KP-SUC-030
+  title: 边缘圈内循环可能限制职业发展范围
+  prerequisites:
+  - KP-SUC-029
+  difficulty: 进阶
+  objectives:
+  - 识别在同一边缘机构群反复展出的轨迹。
+  - 解释这种循环为何未必能带来向核心网络的迁移。
+  assessment: 对一份多年在少数地方馆之间循环的展览履历，指出其网络限制，并区分展览次数增加与路径扩展。
+  source_pages: P071-073
+  misconceptions:
+  - code: MIS-SUC-030-01
+    name: 展览次数持续增加就一定会进入核心圈。
+  - code: MIS-SUC-030-02
+    name: 职业停留在本地只能归因于缺少才华。
+- id: KP-SUC-031
+  title: 地理邻近不等于网络接近
+  prerequisites:
+  - KP-SUC-026
+  - KP-SUC-029
+  difficulty: 入门
+  objectives:
+  - 区分物理距离与机构连接关系。
+  - 用毗邻纽约现代艺术博物馆的小馆案例解释二者差异。
+  assessment: 比较“距离名馆很近但没有往来”与“距离较远但有稳定流动联系”两种情况，指出哪一项更能反映教材中的网络接近。
+  source_pages: P071-072
+  misconceptions:
+  - code: MIS-SUC-031-01
+    name: 搬到著名机构附近就等于进入其关系圈。
+  - code: MIS-SUC-031-02
+    name: 网络边缘必然指地理偏远。
+- id: KP-SUC-032
+  title: 展示渠道本身传递作品定位
+  prerequisites:
+  - KP-SUC-018
+  - KP-SUC-026
+  difficulty: 入门
+  objectives:
+  - 解释沃霍尔以迪奥销售渠道作比喻的含义。
+  - 说明选择展示机构如何成为作品地位的信号。
+  assessment: 根据“迪奥从不在伍尔沃斯卖正品”的比喻，解释艺术家为何需要关注作品进入什么展示渠道。
+  source_pages: P072
+  misconceptions:
+  - code: MIS-SUC-032-01
+    name: 只要作品相同，在哪个渠道展示就没有区别。
+  - code: MIS-SUC-032-02
+    name: 渠道只负责运输和陈列，不参与价值判断。
+- id: KP-SUC-033
+  title: 名家与名馆之间存在相互增强的声望回馈环
+  prerequisites:
+  - KP-SUC-023
+  difficulty: 进阶
+  objectives:
+  - 分别指出名家提高名馆声望与名馆提高名家声望的方向。
+  - 将两种作用连接成回馈环。
+  assessment: 画出“名家作品—机构声望—艺术家名望”的循环，并解释为什么它能支持既有成功延续。
+  source_pages: P072
+  misconceptions:
+  - code: MIS-SUC-033-01
+    name: 声望只由机构单向授予艺术家。
+  - code: MIS-SUC-033-02
+    name: 名家与名馆的相互选择不会影响后续声望。
+- id: KP-SUC-034
+  title: 既有利益使市场参与者有动力维护成功
+  prerequisites:
+  - KP-SUC-007
+  - KP-SUC-033
+  difficulty: 进阶
+  objectives:
+  - 识别高价购入作品后持有者的保值动机。
+  - 解释个人作品的持续成功如何与多方利益绑定。
+  assessment: 以100万美元购入一件作品为情境，分别说明持有者及相关机构为何希望该艺术家的地位持续上升。
+  source_pages: P072
+  misconceptions:
+  - code: MIS-SUC-034-01
+    name: 作品售出后，买方就不再关心艺术家的市场地位。
+  - code: MIS-SUC-034-02
+    name: 既有成功的延续完全独立于相关方的经济利益。
+- id: KP-SUC-035
+  title: 收藏与机构治理角色重叠可能影响市场行为
+  prerequisites:
+  - KP-SUC-034
+  difficulty: 进阶
+  objectives:
+  - 识别收藏家同时担任机构董事的角色重叠。
+  - 说明教材所述买回作品或参与竞价的保价动机。
+  assessment: 分析一名收藏家兼董事在作品可能流拍时参与竞价的情境，指出其行动可能维护哪些既有利益。
+  source_pages: P072-073
+  misconceptions:
+  - code: MIS-SUC-035-01
+    name: 每次竞价都只表达竞买人独立的审美偏好。
+  - code: MIS-SUC-035-02
+    name: 收藏身份与机构治理身份不会相互影响。
+- id: KP-SUC-036
+  title: 缺少品质计量工具时价格可以被用来维持价值判断
+  prerequisites:
+  - KP-SUC-014
+  - KP-SUC-018
+  - KP-SUC-034
+  difficulty: 进阶
+  objectives:
+  - 解释教材所述艺术市场坚持高标价的动机。
+  - 区分标价、成交与客观品质证明。
+  assessment: 对一件长期未售出却不降价的作品，依据教材解释保持标价的理由，并说明该标价能否单独证明品质。
+  source_pages: P073
+  misconceptions:
+  - code: MIS-SUC-036-01
+    name: 高标价本身就是高品质的客观证据。
+  - code: MIS-SUC-036-02
+    name: 未售出作品必然会像普通清仓商品一样降价。
+- id: KP-SUC-037
+  title: 艺术市场价值依赖作品所嵌入的网络背景
+  prerequisites:
+  - KP-SUC-007
+  - KP-SUC-019
+  difficulty: 进阶
+  objectives:
+  - 解释教材把名作脱离网络后比作旧货的用意。
+  - 区分物质对象仍然存在与社会价值背景仍然存在。
+  assessment: 说明“离开网络，名作如旧货售卖品”这一表述强调了什么依赖关系，并避免将其解释为画面或材料实际发生改变。
+  source_pages: P073
+  misconceptions:
+  - code: MIS-SUC-037-01
+    name: 名作市场价值完全封存在材料之中。
+  - code: MIS-SUC-037-02
+    name: 网络依赖意味着作品的物理存在也依赖公众认可。
+- id: KP-SUC-038
+  title: 缺少客观价值尺度不等于市场没有秩序
+  prerequisites:
+  - KP-SUC-014
+  - KP-SUC-024
+  difficulty: 进阶
+  objectives:
+  - 区分品质不可客观计量与职业轨迹不可研究。
+  - 解释网络结构如何提供可观察的规律。
+  assessment: 评析“艺术没有统一品质指标，所以艺术家的职业轨迹必然完全随机”这一说法。
+  source_pages: P073-074
+  misconceptions:
+  - code: MIS-SUC-038-01
+    name: 无法客观评定品质就意味着任何结果都不可预测。
+  - code: MIS-SUC-038-02
+    name: 能发现市场秩序就证明存在客观的艺术品质分数。
+- id: KP-SUC-039
+  title: 早期展览履历可以用于预测长期职业轨迹
+  prerequisites:
+  - KP-SUC-020
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 指出教材研究使用最早五件展品相关记录作为预测输入。
+  - 区分输入的早期履历与预测的长期展览轨迹。
+  assessment: 为教材所述预测任务分别填写输入信息和输出对象，并说明为什么不能把它描述为仅凭五幅画的画面评定未来。
+  source_pages: P073-074
+  misconceptions:
+  - code: MIS-SUC-039-01
+    name: 研究只观看五幅作品的图像就预测了成功。
+  - code: MIS-SUC-039-02
+    name: 早期机构履历与长期发展没有关系。
+- id: KP-SUC-040
+  title: 网络起点与后续展览层级存在持续关联
+  prerequisites:
+  - KP-SUC-028
+  - KP-SUC-030
+  - KP-SUC-039
+  difficulty: 进阶
+  objectives:
+  - 对照显赫机构起步与边缘机构起步的典型轨迹。
+  - 区分研究中的常见模式与没有例外的命运断言。
+  assessment: 根据两份不同起点的履历描述教材发现的典型后续路径，并说明为何仍需保留边缘突破的可能。
+  source_pages: P073-075
+  misconceptions:
+  - code: MIS-SUC-040-01
+    name: 边缘起步与核心起步在后续机会结构上完全相同。
+  - code: MIS-SUC-040-02
+    name: 研究能够预测轨迹就意味着任何人都不能改变路径。
+- id: KP-SUC-041
+  title: 价值由网络确立有助于解释轨迹的可预测性
+  prerequisites:
+  - KP-SUC-019
+  - KP-SUC-038
+  - KP-SUC-039
+  difficulty: 挑战
+  objectives:
+  - 连接价值形成机制与职业轨迹预测。
+  - 解释教材为何认为价值难测反而凸显网络信息的预测作用。
+  assessment: 用“缺少客观价值尺度—依赖网络认可—早期网络位置影响后续机会”的链条解释研究结果。
+  source_pages: P073-074
+  misconceptions:
+  - code: MIS-SUC-041-01
+    name: 艺术轨迹可预测是因为研究找到了统一的审美评分。
+  - code: MIS-SUC-041-02
+    name: 价值难测必然削弱所有类型信息的预测作用。
+- id: KP-SUC-042
+  title: 网络是传递集体反应的载体
+  prerequisites:
+  - KP-SUC-009
+  - KP-SUC-024
+  difficulty: 进阶
+  objectives:
+  - 解释认可如何通过展览、交易和机构选择传递。
+  - 将“我们”的集体反应与个人表现区分开。
+  assessment: 以一位艺术家从首次展出到被其他机构接纳为例，指出哪些行动体现集体反应，以及网络如何传递这些反应。
+  source_pages: P074
+  misconceptions:
+  - code: MIS-SUC-042-01
+    name: 网络只是联系人名单，不传递评价。
+  - code: MIS-SUC-042-02
+    name: 成功的集体性意味着个人作品不需要存在。
+- id: KP-SUC-043
+  title: 识别稀少突破案例时需要同时观察总体规模
+  prerequisites:
+  - KP-SUC-040
+  difficulty: 进阶
+  objectives:
+  - 同时陈述约50万名艺术家与227位边缘突破者两个数量。
+  - 区分存在突破案例与突破普遍容易。
+  assessment: 根据教材给出的总体和突破人数，解释为什么既不能断言边缘者绝无机会，也不能把少数突破视为普遍路径。
+  source_pages: P075
+  misconceptions:
+  - code: MIS-SUC-043-01
+    name: 找到少数成功者就足以证明边缘突破很常见。
+  - code: MIS-SUC-043-02
+    name: 突破者数量少就意味着不存在可研究的突破行动。
+- id: KP-SUC-044
+  title: 边缘突破者的上升可能集中在职业早期
+  prerequisites:
+  - KP-SUC-043
+  difficulty: 入门
+  objectives:
+  - 指出教材所述突破者在头十年迅速上位的时间特征。
+  - 说明教材用网球选手早期巡回赛作比较的共同点。
+  assessment: 比较艺术突破者的头十年与网球高手的前20场巡回赛，指出教材强调的共同时间特征，而不把两者成功机制视为完全相同。
+  source_pages: P075
+  misconceptions:
+  - code: MIS-SUC-044-01
+    name: 艺术家只要等待足够久就一定会逐级上升。
+  - code: MIS-SUC-044-02
+    name: 早期上升相似意味着体育和艺术依靠完全相同的评价机制。
+- id: KP-SUC-045
+  title: 广泛送展可以增加接触不同机会的路径
+  prerequisites:
+  - KP-SUC-030
+  - KP-SUC-043
+  difficulty: 进阶
+  objectives:
+  - 描述教材所说“遍地撒网”送展的行动特征。
+  - 区分扩大送展范围与在少数熟悉机构内重复尝试。
+  assessment: 比较只向两家熟悉馆所反复投稿与向多个不同关系圈的机构送展，说明哪种方式更符合教材总结的突破策略。
+  source_pages: P075
+  misconceptions:
+  - code: MIS-SUC-045-01
+    name: 坚持只意味着在同一条熟悉路径上重复尝试。
+  - code: MIS-SUC-045-02
+    name: 广泛送展能够保证任何艺术家成功。
+- id: KP-SUC-046
+  title: 改变舒适路径以避免固守局部网络
+  prerequisites:
+  - KP-SUC-029
+  - KP-SUC-045
+  difficulty: 进阶
+  objectives:
+  - 识别只在少数熟悉馆所活动的路径依赖。
+  - 提出一个扩大外部联系的具体调整。
+  assessment: 给出一位只与固定地方馆合作的艺术家情境，要求指出其舒适路径，并提出符合教材的替代行动。
+  source_pages: P075
+  misconceptions:
+  - code: MIS-SUC-046-01
+    name: 只要保持勤奋，交往范围是否变化并不重要。
+  - code: MIS-SUC-046-02
+    name: 离开舒适路径只是增加工作量，不涉及改变接触对象。
+- id: KP-SUC-047
+  title: 自建非营利艺术平台可以创造交往机会
+  prerequisites:
+  - KP-SUC-006
+  difficulty: 进阶
+  objectives:
+  - 说明里斯泽开办非营利美术馆与结交名家、馆长之间的联系。
+  - 识别由组织活动创造的关系机会。
+  assessment: 根据里斯泽案例，解释经营非营利美术馆如何成为拓展艺术网络的行动，而不只是一项展示自己作品的安排。
+  source_pages: P075
+  misconceptions:
+  - code: MIS-SUC-047-01
+    name: 建立关系只能被动等待他人邀请。
+  - code: MIS-SUC-047-02
+    name: 艺术家组织展示活动只能获得场地收益。
+- id: KP-SUC-048
+  title: 主动接触掌握机会入口的看门人
+  prerequisites:
+  - KP-SUC-006
+  - KP-SUC-026
+  difficulty: 进阶
+  objectives:
+  - 识别名家、馆长等人物所掌握的机会入口。
+  - 根据里斯泽的旅行和拜访行动提出可观察的接触计划。
+  assessment: 从一份艺术圈人物名单中选出与展示机会入口相关的对象，并说明主动拜访这些人的网络意义。
+  source_pages: P075
+  misconceptions:
+  - code: MIS-SUC-048-01
+    name: 所有联系人都能提供完全相同的机会入口。
+  - code: MIS-SUC-048-02
+    name: 掌握入口的人会自动发现所有尚未被看见的创作者。
+- id: KP-SUC-049
+  title: 创作地点与作品所处的展示网络可以不同
+  prerequisites:
+  - KP-SUC-031
+  - KP-SUC-048
+  difficulty: 入门
+  objectives:
+  - 对照里斯泽在村庄创作与在纽约展出的情况。
+  - 区分居住地点偏远与网络联系封闭。
+  assessment: 用里斯泽的经历评析“必须把创作地点迁到艺术中心，作品才可能进入重要展示网络”的说法。
+  source_pages: P074-075
+  misconceptions:
+  - code: MIS-SUC-049-01
+    name: 在村庄创作必然只能在村庄展出。
+  - code: MIS-SUC-049-02
+    name: 能在远处创作就意味着无需建立对外联系。
+- id: KP-SUC-050
+  title: 作品是敲门砖而网络交往是机会通道
+  prerequisites:
+  - KP-SUC-017
+  - KP-SUC-045
+  - KP-SUC-048
+  difficulty: 进阶
+  objectives:
+  - 区分创作作品与使作品进入认可网络的功能。
+  - 为给定艺术发展计划同时识别作品准备与交往行动。
+  assessment: 评估一个只安排创作、不安排展示和交往的计划，说明依据教材还缺少哪类行动。
+  source_pages: P075-076
+  misconceptions:
+  - code: MIS-SUC-050-01
+    name: 只要精心完成作品就已完成通向成功的全部工作。
+  - code: MIS-SUC-050-02
+    name: 网络是机会通道就意味着作品本身没有作用。
+- id: KP-SUC-051
+  title: 与善于建立关系的人联系可以扩大机会接触
+  prerequisites:
+  - KP-SUC-006
+  - KP-SUC-026
+  difficulty: 入门
+  objectives:
+  - 识别善于发现机会和连接他人的人物。
+  - 解释与这类人物建立联系的教材依据。
+  assessment: 在若干联系人描述中选择更符合教材建议的对象，并以其连接和发现机会的能力说明理由。
+  source_pages: P076
+  misconceptions:
+  - code: MIS-SUC-051-01
+    name: 选择联系人只需看其头衔，不必看其连接能力。
+  - code: MIS-SUC-051-02
+    name: 关系数量相同的人能够带来的机会也必然相同。
+- id: KP-SUC-052
+  title: 能力表现需要通过机会被看见和激活
+  prerequisites:
+  - KP-SUC-050
+  difficulty: 进阶
+  objectives:
+  - 解释教材中“能力表现要靠机遇激活”的含义。
+  - 区分具备能力与获得展示能力的机会。
+  assessment: 分析两位能力相近但展示机会不同的创作者，指出为什么仅比较能力不足以解释其认可差异。
+  source_pages: P076
+  misconceptions:
+  - code: MIS-SUC-052-01
+    name: 只要具备能力，获得认可的机会就会自动出现。
+  - code: MIS-SUC-052-02
+    name: 强调机会的作用就意味着不需要能力准备。
+- id: KP-SUC-053
+  title: 不可测领域未必存在逐级晋升的稳定阶梯
+  prerequisites:
+  - KP-SUC-017
+  - KP-SUC-030
+  difficulty: 进阶
+  objectives:
+  - 解释教材为何质疑在不可测领域从山脚逐步攀登的策略。
+  - 区分局部级别上升与进入关键机会网络。
+  assessment: 对“先在边缘圈逐年增加展览，最终自然进入顶级馆”的计划作出评析，并指出教材提出的路径问题。
+  source_pages: P076
+  misconceptions:
+  - code: MIS-SUC-053-01
+    name: 所有行业都存在按年资或局部成绩自动上升的阶梯。
+  - code: MIS-SUC-053-02
+    name: 每一次小幅进展都会等比例缩短到核心网络的距离。
+- id: KP-SUC-054
+  title: 用社会连接建立通向目标机会的桥梁
+  prerequisites:
+  - KP-SUC-031
+  - KP-SUC-048
+  - KP-SUC-053
+  difficulty: 进阶
+  objectives:
+  - 将“社交之桥”解释为通往目标人物或机构的关系路径。
+  - 为给定目标设计一条可执行的接触路径。
+  assessment: 以进入知名美术馆或获得期盼中的面试为目标，提出一个通过联系相关人物接近机会的方案，并说明其区别于单纯等待晋级之处。
+  source_pages: P076
+  misconceptions:
+  - code: MIS-SUC-054-01
+    name: 社交之桥只是搬到目标办公室或机构附近。
+  - code: MIS-SUC-054-02
+    name: 教材建议以社交连接替代所有能力准备。
+- id: KP-SUC-055
+  title: 能力表现越难测量其对成功的相对解释力越低
+  prerequisites:
+  - KP-SUC-017
+  difficulty: 进阶
+  objectives:
+  - 复述教材关于测量难度与能力表现重要性的方向关系。
+  - 区分对成功的相对影响降低与能力完全无用。
+  assessment: 将若干情境按能力表现的测量难度排序，并依据教材判断何种情境更需要考察网络和社会评价。
+  source_pages: P077
+  misconceptions:
+  - code: MIS-SUC-055-01
+    name: 能力越难衡量就越能单独决定成功。
+  - code: MIS-SUC-055-02
+    name: 相对重要性降低意味着能力没有任何作用。
+- id: KP-SUC-056
+  title: 多数职业同时依赖能力表现与社会网络
+  prerequisites:
+  - KP-SUC-017
+  - KP-SUC-055
+  difficulty: 入门
+  objectives:
+  - 将体育与艺术识别为教材用于比较的两端。
+  - 说明律师、推销员、教师和投资银行家为何被放在中间地带。
+  assessment: 用“表现可衡量程度”的连续范围解释教材为何没有把所有职业简单分成只靠能力或只靠网络两类。
+  source_pages: P077
+  misconceptions:
+  - code: MIS-SUC-056-01
+    name: 每一种职业都能明确归为纯能力型或纯网络型。
+  - code: MIS-SUC-056-02
+    name: 艺术与体育两端的差异可以不加调整地套用到所有职业。
+- id: KP-SUC-057
+  title: 中间地带的评价需要结合定量与定性信息
+  prerequisites:
+  - KP-SUC-056
+  difficulty: 入门
+  objectives:
+  - 区分定量信息与定性信息。
+  - 说明教材所说“最佳判断”为何需要综合多种信息。
+  assessment: 给出一份包含数字记录与文字评价的职业评估材料，要求分类这些信息并说明为何不能只保留其中一类。
+  source_pages: P077
+  misconceptions:
+  - code: MIS-SUC-057-01
+    name: 只要出现数字，职业评价就已经完全客观。
+  - code: MIS-SUC-057-02
+    name: 定性信息在中间地带没有评价作用。
+- id: KP-SUC-058
+  title: 最佳判断仍然可能出错
+  prerequisites:
+  - KP-SUC-057
+  difficulty: 入门
+  objectives:
+  - 区分经过综合判断与保证判断正确。
+  - 指出教材对职业评价可靠性的限制。
+  assessment: 评析“评估者已综合所有可得的定量与定性信息，因此结果不可能出错”的结论。
+  source_pages: P077
+  misconceptions:
+  - code: MIS-SUC-058-01
+    name: 最佳判断等于绝对正确的判断。
+  - code: MIS-SUC-058-02
+    name: 判断可能出错就意味着无需收集和综合信息。
+- id: KP-SUC-059
+  title: 区分能力表现的边界与成功的边界
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 表述本批片段列出的第二定律：能力表现有界，成功无界。
+  - 区分个人表现水平与获得的成功规模。
+  assessment: 解释第二定律中的两个比较对象，并判断“成功规模的巨大差距必然等于能力表现的巨大差距”是否符合该定律。
+  source_pages: P096
+  misconceptions:
+  - code: MIS-SUC-059-01
+    name: 能力表现与成功是同一个变量。
+  - code: MIS-SUC-059-02
+    name: 成功无界意味着个人能力也能无限增长。
+- id: KP-SUC-060
+  title: 顶尖能力表现之间的差距可能细微难辨
+  prerequisites:
+  - KP-SUC-059
+  difficulty: 进阶
+  objectives:
+  - 描述片段以钟形曲线和能力上界说明表现差异的方式。
+  - 解释为何顶尖者之间的表现差距未必足以对应成功差距。
+  assessment: 依据片段关于能力上界与顶尖者差距的表述，说明为什么不能仅按成功规模反推顶尖者能力的悬殊程度。
+  source_pages: P096
+  misconceptions:
+  - code: MIS-SUC-060-01
+    name: 顶尖者成功相差巨大就证明能力也相差巨大。
+  - code: MIS-SUC-060-02
+    name: 能力存在上界意味着所有人的能力完全相同。
+- id: KP-SUC-061
+  title: 既有成功可以促进后续成功
+  prerequisites:
+  - KP-SUC-059
+  difficulty: 进阶
+  objectives:
+  - 解释片段所说成功能够自我繁殖的含义。
+  - 区分连续成功的促进关系与每次成功彼此完全独立。
+  assessment: 用“第一次获胜后又出现第二次、第三次成功”的表述说明本批提出的累积现象，并指出它不等于每位初次成功者都必然一直成功。
+  source_pages: P096
+  misconceptions:
+  - code: MIS-SUC-061-01
+    name: 每一次成功都与此前的成功完全无关。
+  - code: MIS-SUC-061-02
+    name: 一旦成功一次就必然永远成功。

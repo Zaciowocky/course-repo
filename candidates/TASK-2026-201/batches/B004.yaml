@@ -1,0 +1,933 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 罗马尼亚式精英教育以考试分数作为主要筛选标准
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 能说明罗马尼亚式精英教育中入学筛选主要依据哪些成绩。
+  - 能判断课外活动、平时成绩和论文在该类录取中的相对重要性。
+  assessment: 给出一个包含考试分数、课外活动和论文经历的申请案例，判断哪些信息会直接决定录取，并说明理由。
+  source_pages: P47
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 罗马尼亚式精英教育会综合评价申请人的全部经历
+  - code: MIS-SUC-001-02
+    name: 课外活动和论文一定比考试分数更重要
+- id: KP-SUC-002
+  title: 高选择性学校通过入学考试形成学生梯队
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 能解释通过率较低的入学考试如何形成学校之间的学生层级。
+  - 能根据录取线判断学生进入不同学校梯队的可能结果。
+  assessment: 给出三所学校及其录取条件，要求学生按筛选严格程度排列学校梯队。
+  source_pages: P47,P54
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 学校梯队主要由学校名称本身决定
+  - code: MIS-SUC-002-02
+    name: 学生进入高梯队学校后才获得主要能力
+- id: KP-SUC-003
+  title: 美国大学录取同时考察多种申请材料
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 能列举美国大学录取中涉及的生活经历文章、教师推荐信、面试和课外活动。
+  - 能区分申请必需材料与用于展示个人特长的材料。
+  assessment: 将给定申请材料分类为生活经历、他人评价、面试表现和课外活动四类。
+  source_pages: P48
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 美国大学录取只看平时成绩和标准化考试
+  - code: MIS-SUC-003-02
+    name: 申请材料之间存在公开且固定的权重
+- id: KP-SUC-004
+  title: 美国大学录取规则具有主观性和不可预测性
+  prerequisites:
+  - KP-SUC-003
+  difficulty: 进阶
+  objectives:
+  - 能指出美国大学录取规则中存在模糊、主观和难以预测的特点。
+  - 能解释为什么仅凭平时成绩和SAT难以准确预测录取结果。
+  assessment: 给出两名成绩相近但经历不同的申请人，要求学生说明为什么不能仅依据成绩预测结果。
+  source_pages: P48
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: SAT和GPA可以单独准确决定所有名校录取
+  - code: MIS-SUC-004-02
+    name: 录取规则越复杂就一定越客观
+- id: KP-SUC-005
+  title: 研究成功问题应先从能力表现可单独测量的领域入手
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 能说明选择竞技体育作为研究对象的原因。
+  - 能区分“能力表现可测量”和“成功结果可解释”两个研究问题。
+  assessment: 给出体育、艺术和团队管理三个领域，要求学生判断哪个更适合作为精确研究能力表现的起点，并说明依据。
+  source_pages: P48
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 能测量能力表现就已经等于解释了成功
+  - code: MIS-SUC-005-02
+    name: 研究成功必须先从最复杂的领域开始
+- id: KP-SUC-006
+  title: 网球比赛结果提供了标准化的能力表现数据
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 入门
+  objectives:
+  - 能说明职业网球比赛如何记录选手表现。
+  - 能解释比赛结果为什么能够转化为可比较的数据。
+  assessment: 根据给出的比赛胜负和积分记录，判断哪些数据可以用于比较选手表现。
+  source_pages: P49
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 网球能力只能通过专家主观印象评价
+  - code: MIS-SUC-006-02
+    name: 只有冠军比赛才有可用的表现数据
+- id: KP-SUC-007
+  title: 网球排名由比赛积分的相对高低决定
+  prerequisites:
+  - KP-SUC-006
+  difficulty: 入门
+  objectives:
+  - 能说明大满贯冠军和早期出局者获得积分不同。
+  - 能根据积分高低判断选手的相对排名变化。
+  assessment: 给出两名选手的比赛积分，要求学生判断谁的排名更高以及原因。
+  source_pages: P49
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 网球排名只由大满贯冠军次数决定
+  - code: MIS-SUC-007-02
+    name: 比赛积分一旦产生就不会更新
+- id: KP-SUC-008
+  title: 网球积分会按周更新并反映近期相对表现
+  prerequisites:
+  - KP-SUC-007
+  difficulty: 入门
+  objectives:
+  - 能说明职业网球积分的更新周期。
+  - 能解释持续比赛结果如何影响选手的相对排名。
+  assessment: 给出连续两周的积分变化，要求学生计算或判断排名变化。
+  source_pages: P49
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 网球排名只在赛季结束时更新
+  - code: MIS-SUC-008-02
+    name: 一场比赛结果不会影响排名
+- id: KP-SUC-009
+  title: 能力表现指标与成功指标是两个不同概念
+  prerequisites:
+  - KP-SUC-006
+  difficulty: 进阶
+  objectives:
+  - 能区分“比赛中表现多好”和“在社会上取得多大成功”。
+  - 能分别为能力表现和成功提出一个可观察指标。
+  assessment: 将比赛积分、赞助收入、维基百科浏览量和排名分别归入能力表现指标或成功指标。
+  source_pages: P49-P50
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 能力表现分数本身就是成功的完整计量
+  - code: MIS-SUC-009-02
+    name: 取得成功只需要观察个人表现
+- id: KP-SUC-010
+  title: 成功涉及他人的认可和认知
+  prerequisites:
+  - KP-SUC-009
+  difficulty: 进阶
+  objectives:
+  - 能复述成功与“我们”的认知和认可相关的观点。
+  - 能用一个案例说明同样的能力表现可能因他人认知不同而产生不同成功结果。
+  assessment: 给出两名表现相近但公众关注度不同的选手，要求学生指出成功差异涉及的社会认知因素。
+  source_pages: P50
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 成功完全由个人表现自动决定
+  - code: MIS-SUC-010-02
+    name: 他人认知只会影响名声，不会影响收入
+- id: KP-SUC-011
+  title: 顶尖运动员的主要收入来源是赞助
+  prerequisites:
+  - KP-SUC-010
+  difficulty: 入门
+  objectives:
+  - 能说明顶尖运动员收入中赞助所占的重要地位。
+  - 能区分比赛奖金或球场表现与品牌赞助收入。
+  assessment: 给出运动员收入构成表，要求学生判断哪一项属于赞助收入及其商业意义。
+  source_pages: P50
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 顶尖运动员的主要收入必然来自比赛奖金
+  - code: MIS-SUC-011-02
+    name: 赞助收入与每场比赛的即时表现直接等比例变化
+- id: KP-SUC-012
+  title: 粉丝基础会影响运动员的赞助价值
+  prerequisites:
+  - KP-SUC-011
+  difficulty: 进阶
+  objectives:
+  - 能说明广告商为什么关注运动员的粉丝基础。
+  - 能解释粉丝群如何成为赞助规模的决定性因素。
+  assessment: 比较两名比赛表现相近但粉丝数量不同的选手，预测谁更可能获得大额赞助并说明理由。
+  source_pages: P50
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 赞助规模只由比赛排名决定
+  - code: MIS-SUC-012-02
+    name: 粉丝数量与商业价值没有关系
+- id: KP-SUC-013
+  title: 可见度是能力表现转化为社会成功的中间因素
+  prerequisites:
+  - KP-SUC-010
+  - KP-SUC-012
+  difficulty: 进阶
+  objectives:
+  - 能解释“可见度”在比赛表现、公众认知和赞助之间的作用。
+  - 能根据案例判断一次胜利可能如何提高选手的社会关注度。
+  assessment: 绘制“比赛胜利—公众关注—粉丝基础—赞助收入”的因果链。
+  source_pages: P50-P51
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 可见度等同于比赛积分
+  - code: MIS-SUC-013-02
+    name: 只要有高能力表现就不需要公众关注
+- id: KP-SUC-014
+  title: 维基百科点击量可以作为运动员可见度的代理指标
+  prerequisites:
+  - KP-SUC-013
+  difficulty: 进阶
+  objectives:
+  - 能说明使用维基百科页面访问量测量公众关注度的方法。
+  - 能解释为什么需要排除婚姻、离婚等与研究问题无关的信息。
+  assessment: 给出一个运动员页面访问量数据集，要求学生识别可用于测量可见度的变量并排除无关变量。
+  source_pages: P50-P51
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 维基百科点击量直接等于运动员的能力
+  - code: MIS-SUC-014-02
+    name: 所有页面访问都能代表比赛带来的关注
+- id: KP-SUC-015
+  title: 研究可见度时需要限定观察时期和访问类型
+  prerequisites:
+  - KP-SUC-014
+  difficulty: 进阶
+  objectives:
+  - 能说明统计特定时期页面点击量的必要性。
+  - 能按研究目的筛选读者访问类型数据。
+  assessment: 给出跨越多个赛季的访问量数据，要求学生选择与某次比赛相关的观察窗口。
+  source_pages: P51
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 统计所有时期的总点击量就能准确解释一次比赛的影响
+  - code: MIS-SUC-015-02
+    name: 访问量不需要按时间区间整理
+- id: KP-SUC-016
+  title: 胜负记录可以用于建立可见度预测公式
+  prerequisites:
+  - KP-SUC-006
+  - KP-SUC-014
+  difficulty: 挑战
+  objectives:
+  - 能说明建立可见度预测公式所需的比赛记录和访问量数据。
+  - 能概述从胜负场次到可见度预测结果的建模步骤。
+  assessment: 根据给出的比赛胜负、积分和访问量数据，设计一个预测可见度的变量表和基本计算流程。
+  source_pages: P51
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: 预测公式只需要冠军次数
+  - code: MIS-SUC-016-02
+    name: 预测结果不需要与真实访问量比较
+- id: KP-SUC-017
+  title: 预测模型必须用真实数据检验准确性
+  prerequisites:
+  - KP-SUC-016
+  difficulty: 进阶
+  objectives:
+  - 能解释将预测可见度与真实可见度比较的目的。
+  - 能根据预测值和真实值的接近程度判断模型是否具有解释力。
+  assessment: 给出模型预测值和实际访问量，要求学生判断模型预测是否一致并指出偏差。
+  source_pages: P51
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 公式建立完成就代表预测有效
+  - code: MIS-SUC-017-02
+    name: 预测值与真实值不需要比较
+- id: KP-SUC-018
+  title: 网球表现模型可以预测低流量周期和伤病低谷
+  prerequisites:
+  - KP-SUC-017
+  difficulty: 挑战
+  objectives:
+  - 能根据比赛表现数据识别可见度下降的低谷时期。
+  - 能解释伤病等导致比赛减少的情况如何反映在关注度数据中。
+  assessment: 给出一名选手的比赛和访问量时间序列，要求学生标出低流量周期并提出与伤病相关的解释。
+  source_pages: P51
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: 公众关注度只会在夺冠时发生变化
+  - code: MIS-SUC-018-02
+    name: 伤病不会影响运动员的可见度
+- id: KP-SUC-019
+  title: 爆冷击败名将会造成关注度峰值
+  prerequisites:
+  - KP-SUC-017
+  difficulty: 进阶
+  objectives:
+  - 能识别黑马击败名将这一事件的关注度特征。
+  - 能解释突发比赛结果为什么可能带来短期可见度峰值。
+  assessment: 比较常规胜利和爆冷胜利的访问量变化，判断哪种更可能产生峰值。
+  source_pages: P51
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: 关注度峰值只由长期排名最高者产生
+  - code: MIS-SUC-019-02
+    name: 爆冷结果不会改变公众关注度
+- id: KP-SUC-020
+  title: 在网球领域，强大的运动能力是成功可见度的重要解释因素
+  prerequisites:
+  - KP-SUC-018
+  - KP-SUC-019
+  difficulty: 进阶
+  objectives:
+  - 能说明研究如何从表现预测可见度的结果推断运动能力与成功之间的关系。
+  - 能用网球案例解释“苦练才有回报”的适用范围。
+  assessment: 根据研究结果判断“强运动能力是否能解释网球成功”，并指出结论适用的领域。
+  source_pages: P51
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 网球研究证明所有领域的成功都只由能力决定
+  - code: MIS-SUC-020-02
+    name: 只要努力就必然获得任何形式的成功
+- id: KP-SUC-021
+  title: 能力表现是律师获得委托的重要基础
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 能说明律师需要以扎实的专业知识支撑职业表现。
+  - 能判断缺乏坚实知识是否会削弱律师吸引委托人的能力。
+  assessment: 给出两名律师的专业知识和宣传材料，要求学生判断哪一项是获得委托的基础。
+  source_pages: P52
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 律师只要宣传能力强就不需要专业知识
+  - code: MIS-SUC-021-02
+    name: 专业表现与获得委托没有关系
+- id: KP-SUC-022
+  title: 建筑师的能力表现同时依赖结构基础和设计洞察力
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 能列举建筑师能力表现所需的结构工程基础和设计洞察力。
+  - 能解释单一能力不足会如何限制建筑项目质量。
+  assessment: 分析一个建筑方案，指出其中属于结构基础或设计洞察力的表现。
+  source_pages: P52
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 建筑设计只需要审美能力
+  - code: MIS-SUC-022-02
+    name: 结构工程知识与建筑表现无关
+- id: KP-SUC-023
+  title: 科技产品的市场轰动需要较少明显瑕疵
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 能说明产品缺陷数量会影响产品的市场表现。
+  - 能判断一个产品是否具备形成市场轰动的基本表现条件。
+  assessment: 比较两个功能相近但瑕疵数量不同的产品，预测其市场反响并说明理由。
+  source_pages: P52
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 产品只要新颖就能忽略大量瑕疵
+  - code: MIS-SUC-023-02
+    name: 市场成功与产品能力表现无关
+- id: KP-SUC-024
+  title: 精英大学的高毕业收入不等于大学造成了全部收入差异
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 能描述精英大学毕业生与其他大学毕业生的平均收入差异。
+  - 能提出“入学前能力差异”对收入差异解释的可能性。
+  assessment: 给出不同大学毕业生收入数据，要求学生区分相关关系和因果关系。
+  source_pages: P53
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 精英大学毕业生收入更高就证明学校造成了全部差异
+  - code: MIS-SUC-024-02
+    name: 收入数据可以直接排除学生原有能力差异
+- id: KP-SUC-025
+  title: 精英大学毕业生收入分布的顶端差异更明显
+  prerequisites:
+  - KP-SUC-024
+  difficulty: 进阶
+  objectives:
+  - 能比较平均收入和收入顶端10%的收入差异。
+  - 能说明观察收入分布不同位置对判断教育回报的意义。
+  assessment: 根据平均收入和顶端10%收入数据，判断哪一组差异更大。
+  source_pages: P53
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: 平均收入差异与高收入群体差异必然相同
+  - code: MIS-SUC-025-02
+    name: 只看平均值就能完整描述收入结果
+- id: KP-SUC-026
+  title: 大学排名差异不能单独预测学生未来收入
+  prerequisites:
+  - KP-SUC-024
+  difficulty: 进阶
+  objectives:
+  - 能根据学校排名和收入研究结果判断排名的预测边界。
+  - 能说明学生个人能力、抱负和协作能力对未来收入的作用。
+  assessment: 给出两所排名不同的学校及学生个人特征，要求学生判断能否仅凭排名预测收入。
+  source_pages: P53
+  misconceptions:
+  - code: MIS-SUC-026-01
+    name: 大学排名越高每名毕业生收入必然越高
+  - code: MIS-SUC-026-02
+    name: 学校选择完全决定未来收入
+- id: KP-SUC-027
+  title: 波士顿拉丁高中通过考试筛选学生
+  prerequisites:
+  - KP-SUC-002
+  difficulty: 入门
+  objectives:
+  - 能说明波士顿拉丁高中属于公立但需要考试入学的学校。
+  - 能解释考试筛选与学校学生整体成绩之间的关系。
+  assessment: 根据学校是否考试招生和学生成绩数据，判断学校是否具有筛选机制。
+  source_pages: P54
+  misconceptions:
+  - code: MIS-SUC-027-01
+    name: 公立学校一定不进行择优筛选
+  - code: MIS-SUC-027-02
+    name: 学校学生成绩高只能说明学校培养能力强
+- id: KP-SUC-028
+  title: 波士顿地区学校梯队对应不同的入学门槛
+  prerequisites:
+  - KP-SUC-027
+  difficulty: 入门
+  objectives:
+  - 能按入学考试要求排列波士顿拉丁高中、拉丁学院、奥布莱特数理高级中学和免试公立学校。
+  - 能说明入学门槛不同会形成学生成绩梯度。
+  assessment: 给出四所学校的入学条件，要求学生排序并预测学生平均SAT差异。
+  source_pages: P54
+  misconceptions:
+  - code: MIS-SUC-028-01
+    name: 所有公立高中具有相同的入学门槛
+  - code: MIS-SUC-028-02
+    name: 学校成绩梯度与招生筛选无关
+- id: KP-SUC-029
+  title: 不同学校梯队呈现对应的SAT成绩梯度
+  prerequisites:
+  - KP-SUC-028
+  difficulty: 入门
+  objectives:
+  - 能比较不同学校梯队的SAT平均成绩位置。
+  - 能从成绩梯度推断学校在招生时筛选了不同水平的学生。
+  assessment: 根据各校SAT分位位置，判断哪所学校的学生入学筛选最严格。
+  source_pages: P54
+  misconceptions:
+  - code: MIS-SUC-029-01
+    name: SAT平均分差异必然全部来自学校教学质量
+  - code: MIS-SUC-029-02
+    name: 学校排名高就说明每个学生都被学校提升到高分
+- id: KP-SUC-030
+  title: 断点研究通过比较录取线两侧学生识别学校因果作用
+  prerequisites:
+  - KP-SUC-027
+  difficulty: 挑战
+  objectives:
+  - 能说明断点研究比较刚过录取线和刚好落榜学生的基本逻辑。
+  - 能解释录取线两侧学生为什么具有较强可比性。
+  assessment: 给出录取分数线及两侧学生数据，要求学生指出研究中的处理组、对照组和断点。
+  source_pages: P54-P55
+  misconceptions:
+  - code: MIS-SUC-030-01
+    name: 断点研究比较的是最高分学生和最低分学生
+  - code: MIS-SUC-030-02
+    name: 录取线两侧学生在能力上必然差异很大
+- id: KP-SUC-031
+  title: 录取线附近学生的成绩和潜能通常难以区分
+  prerequisites:
+  - KP-SUC-030
+  difficulty: 进阶
+  objectives:
+  - 能说明刚过线与差几分落榜学生在成绩和潜能上的相似性。
+  - 能解释这种相似性为什么有助于比较学校录取的影响。
+  assessment: 对两组录取线附近学生的先前成绩进行比较，判断是否适合进行因果比较。
+  source_pages: P54-P55
+  misconceptions:
+  - code: MIS-SUC-031-01
+    name: 录取线是能力水平的自然断裂
+  - code: MIS-SUC-031-02
+    name: 落榜几分就意味着潜能明显较低
+- id: KP-SUC-032
+  title: 录取与落榜学生的后续表现可以检验学校培养效应
+  prerequisites:
+  - KP-SUC-030
+  - KP-SUC-031
+  difficulty: 挑战
+  objectives:
+  - 能列举用于比较后续表现的PSAT、SAT、预修课程分数和毕业表现。
+  - 能根据后续结果判断录取学校是否产生明显培养差异。
+  assessment: 给出录取生和落榜生的后续成绩，要求学生判断是否存在学校造成的成绩差异。
+  source_pages: P55
+  misconceptions:
+  - code: MIS-SUC-032-01
+    name: 学生毕业时表现相同就说明学校完全没有任何作用
+  - code: MIS-SUC-032-02
+    name: 只要进入名校后续成绩就必然显著更高
+- id: KP-SUC-033
+  title: 高选择性学校的高平均成绩主要来自学生筛选
+  prerequisites:
+  - KP-SUC-027
+  - KP-SUC-029
+  - KP-SUC-032
+  difficulty: 进阶
+  objectives:
+  - 能解释高选择性学校为什么整体成绩更高。
+  - 能区分“筛选优秀学生”和“把普通学生培养优秀”两种机制。
+  assessment: 给出一所学校的招生数据和毕业数据，要求学生判断高成绩更符合筛选机制还是培养机制。
+  source_pages: P55-P56
+  misconceptions:
+  - code: MIS-SUC-033-01
+    name: 学校平均成绩高就证明学校把学生培养得更优秀
+  - code: MIS-SUC-033-02
+    name: 筛选和培养是同一个过程
+- id: KP-SUC-034
+  title: 学生可以把学校造就成名校
+  prerequisites:
+  - KP-SUC-033
+  difficulty: 进阶
+  objectives:
+  - 能说明学生先有的能力如何形成学校的高成绩和高声誉。
+  - 能解释学校声誉可能是学生群体特征的结果。
+  assessment: 根据招生选择性和学生成绩数据，判断“学校造就学生”还是“学生造就学校”更符合证据。
+  source_pages: P55-P56
+  misconceptions:
+  - code: MIS-SUC-034-01
+    name: 学校声誉必然先于学生能力存在
+  - code: MIS-SUC-034-02
+    name: 高成绩只能由教师教学造成
+- id: KP-SUC-035
+  title: 不同国家和城市可能重复出现学校筛选效应
+  prerequisites:
+  - KP-SUC-033
+  difficulty: 进阶
+  objectives:
+  - 能指出纽约、罗马尼亚和匈牙利等地也观察到类似结果。
+  - 能解释跨地区重复结果对学校筛选结论的支持作用。
+  assessment: 给出多个地区的学校数据，要求学生判断是否存在共同的筛选模式。
+  source_pages: P56
+  misconceptions:
+  - code: MIS-SUC-035-01
+    name: 学校筛选效应只存在于波士顿
+  - code: MIS-SUC-035-02
+    name: 不同国家的教育结果不能进行任何比较
+- id: KP-SUC-036
+  title: 大学版比较研究可以检验精英大学的长期收益
+  prerequisites:
+  - KP-SUC-033
+  difficulty: 挑战
+  objectives:
+  - 能说明比较被精英大学录取但就读较低档大学学生的研究设计。
+  - 能判断这种比较如何减少学生原有能力差异的影响。
+  assessment: 设计一个比较精英大学和普通大学长期收入的研究分组方案。
+  source_pages: P53,P56
+  misconceptions:
+  - code: MIS-SUC-036-01
+    name: 比较随机选取两所大学的毕业生就足以识别学校作用
+  - code: MIS-SUC-036-02
+    name: 选择普通大学的学生必然能力较低
+- id: KP-SUC-037
+  title: 被精英大学录取但选择普通大学的学生也可能取得相近收入
+  prerequisites:
+  - KP-SUC-036
+  difficulty: 进阶
+  objectives:
+  - 能复述研究中精英大学录取者在较低档大学就读后的收入结果。
+  - 能据此判断大学名称对长期收入的影响边界。
+  assessment: 给出精英大学录取者的不同就读选择及收入数据，要求学生判断是否存在显著收入差异。
+  source_pages: P53,P56
+  misconceptions:
+  - code: MIS-SUC-037-01
+    name: 只要被精英大学录取就必须就读才能获得高收入
+  - code: MIS-SUC-037-02
+    name: 普通大学毕业生不可能取得与精英大学毕业生相近的收入
+- id: KP-SUC-038
+  title: 抱负是解释大学选择与长期成功关系的隐藏变量
+  prerequisites:
+  - KP-SUC-037
+  difficulty: 挑战
+  objectives:
+  - 能说明抱负如何影响申请学校、个人努力和未来收入。
+  - 能解释为什么分析大学效应时需要考虑学生申请过的最好大学。
+  assessment: 根据学生申请学校、SAT、班级排名和收入数据，指出可能被遗漏的抱负变量。
+  source_pages: P56-P57
+  misconceptions:
+  - code: MIS-SUC-038-01
+    name: 抱负只能通过已经录取的学校判断
+  - code: MIS-SUC-038-02
+    name: 只控制SAT和班级排名就能排除所有个人差异
+- id: KP-SUC-039
+  title: 申请过的最好大学可以作为抱负的观察线索
+  prerequisites:
+  - KP-SUC-038
+  difficulty: 进阶
+  objectives:
+  - 能说明申请过的最好大学与学生抱负之间的关系。
+  - 能解释即使未被录取，申请行为仍可能包含关于抱负的信息。
+  assessment: 比较申请哈佛但被拒和未申请哈佛的学生，判断申请行为可提供什么信息。
+  source_pages: P57
+  misconceptions:
+  - code: MIS-SUC-039-01
+    name: 未被录取的学校对学生未来没有任何信息价值
+  - code: MIS-SUC-039-02
+    name: 申请行为只反映家庭资源，不反映个人抱负
+- id: KP-SUC-040
+  title: 抱负可以定义为个人认为自己能够达到的目标
+  prerequisites:
+  - KP-SUC-038
+  difficulty: 入门
+  objectives:
+  - 能用自己的话定义抱负。
+  - 能根据案例判断一个目标是否体现申请人的抱负水平。
+  assessment: 给出多个学生目标和行为，要求学生判断哪些内容体现了较高抱负。
+  source_pages: P57
+  misconceptions:
+  - code: MIS-SUC-040-01
+    name: 抱负等同于已经取得的成绩
+  - code: MIS-SUC-040-02
+    name: 抱负只由父母或学校决定
+- id: KP-SUC-041
+  title: 能力表现与抱负共同影响子女的成功
+  prerequisites:
+  - KP-SUC-040
+  difficulty: 进阶
+  objectives:
+  - 能说明能力表现和抱负在成功中的共同作用。
+  - 能根据案例判断只有能力或只有抱负时可能出现的限制。
+  assessment: 比较高能力低抱负、高抱负低能力和二者都高的三类案例，预测其成功可能性并说明依据。
+  source_pages: P57
+  misconceptions:
+  - code: MIS-SUC-041-01
+    name: 高抱负可以完全弥补能力表现不足
+  - code: MIS-SUC-041-02
+    name: 能力表现高就不需要抱负
+- id: KP-SUC-042
+  title: 信心和自信需要与杰出的能力表现匹配
+  prerequisites:
+  - KP-SUC-041
+  difficulty: 进阶
+  objectives:
+  - 能说明信心和自信对成功选择的作用。
+  - 能判断脱离能力表现的过度自信为什么可能不利。
+  assessment: 分析两名能力相近但自信程度不同的学生申请案例，判断其抱负是否与能力匹配。
+  source_pages: P57
+  misconceptions:
+  - code: MIS-SUC-042-01
+    name: 只要自信就能替代杰出能力表现
+  - code: MIS-SUC-042-02
+    name: 自信越高就一定越容易成功
+- id: KP-SUC-043
+  title: 鼓励弱势族群申请精英大学可能带来较大收益
+  prerequisites:
+  - KP-SUC-041
+  difficulty: 进阶
+  objectives:
+  - 能指出非裔、拉美裔和第一代移民学生进入精英大学可能获得的显著益处。
+  - 能解释抱负如何影响弱势学生接触高回报教育机会。
+  assessment: 给出不同背景学生的申请选择，要求学生判断哪类学生可能因申请精英大学而获得更大机会收益。
+  source_pages: P57
+  misconceptions:
+  - code: MIS-SUC-043-01
+    name: 弱势背景学生进入精英大学不会获得额外收益
+  - code: MIS-SUC-043-02
+    name: 家庭背景完全决定学生的长期成功
+- id: KP-SUC-044
+  title: 大学排名会随时间变化
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 能说明大学排名不是永久固定的属性。
+  - 能根据不同时期排名判断学校相对位置的变化。
+  assessment: 给出一所大学两个时期的排名，要求学生计算或描述其排名变化。
+  source_pages: P53,P57-P58
+  misconceptions:
+  - code: MIS-SUC-044-01
+    name: 大学排名一旦形成就不会改变
+  - code: MIS-SUC-044-02
+    name: 当前排名可以代表学校所有历史时期的质量
+- id: KP-SUC-045
+  title: 大学排名变化相对于学生自身能力的影响较小
+  prerequisites:
+  - KP-SUC-026
+  - KP-SUC-044
+  difficulty: 进阶
+  objectives:
+  - 能说明排名变化与学生能力表现相比为何影响较小。
+  - 能在大学选择案例中优先识别学生能力和抱负因素。
+  assessment: 给出学校排名变化和学生个人表现数据，要求学生判断哪类因素更可能影响长期结果。
+  source_pages: P57-P58
+  misconceptions:
+  - code: MIS-SUC-045-01
+    name: 排名变化必然比学生个人能力更能决定结果
+  - code: MIS-SUC-045-02
+    name: 排名提升就等于学生获得的教育效果成比例提升
+- id: KP-SUC-046
+  title: 抱负和成就可以扩大教育竞争的公平性
+  prerequisites:
+  - KP-SUC-041
+  - KP-SUC-043
+  difficulty: 进阶
+  objectives:
+  - 能解释抱负和个人成就如何削弱学校名称对成功的限制。
+  - 能用案例说明不同学校背景的学生仍可能取得相近结果。
+  assessment: 比较不同大学毕业生的能力、抱负和收入，判断哪些因素支持更公平的竞争。
+  source_pages: P57-P58
+  misconceptions:
+  - code: MIS-SUC-046-01
+    name: 教育公平只能通过进入最高排名学校实现
+  - code: MIS-SUC-046-02
+    name: 学校名称完全决定个人竞争机会
+- id: KP-SUC-047
+  title: 网球和学校成绩属于能力表现较易测量的领域
+  prerequisites:
+  - KP-SUC-007
+  - KP-SUC-032
+  difficulty: 入门
+  objectives:
+  - 能列举网球和学校成绩中可用于比较表现的明确指标。
+  - 能说明这两个领域为什么较少存在个人表现评价争议。
+  assessment: 将网球积分、学校成绩和模糊的社会声誉指标进行比较，判断哪些属于较精确的表现指标。
+  source_pages: P58
+  misconceptions:
+  - code: MIS-SUC-047-01
+    name: 所有领域都能像网球一样精确测量个人表现
+  - code: MIS-SUC-047-02
+    name: 只要有排名就一定有精确的个人表现指标
+- id: KP-SUC-048
+  title: 只有在能力表现可测量时才能检验表现与成功的关系
+  prerequisites:
+  - KP-SUC-009
+  - KP-SUC-047
+  difficulty: 进阶
+  objectives:
+  - 能说明测量能力表现是研究其与长期成功关系的前提。
+  - 能判断一个领域是否具备进行定量比较的基本条件。
+  assessment: 给出多个职业领域的评价方式，要求学生判断哪些领域适合建立表现与成功的定量关系。
+  source_pages: P58
+  misconceptions:
+  - code: MIS-SUC-048-01
+    name: 只要有成功结果就能反推出能力表现
+  - code: MIS-SUC-048-02
+    name: 缺乏精确表现指标不影响因果分析
+- id: KP-SUC-049
+  title: 多数领域缺乏像网球积分一样精准的评价指标
+  prerequisites:
+  - KP-SUC-048
+  difficulty: 入门
+  objectives:
+  - 能说明能力表现测量在多数领域面临的普遍限制。
+  - 能区分精确记录的客观结果与不完整的综合评价。
+  assessment: 给出几个职业的评价数据，要求学生指出哪些领域缺少统一、精确和可重复的表现指标。
+  source_pages: P58
+  misconceptions:
+  - code: MIS-SUC-049-01
+    name: 所有职业都有统一的客观表现分数
+  - code: MIS-SUC-049-02
+    name: 专家评价总能达到比赛积分的精确程度
+- id: KP-SUC-050
+  title: 足球中的射门和助攻容易统计
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 能列举足球中容易直接记录的个人数据。
+  - 能区分可直接计数的动作和难以单独归因的团队贡献。
+  assessment: 将足球行为分为可直接统计和难以直接统计两类。
+  source_pages: P58
+  misconceptions:
+  - code: MIS-SUC-050-01
+    name: 能统计射门和助攻就能完整测量球员表现
+  - code: MIS-SUC-050-02
+    name: 所有足球贡献都能用进球数表示
+- id: KP-SUC-051
+  title: 集体运动中的个人贡献难以科学比较
+  prerequisites:
+  - KP-SUC-050
+  difficulty: 进阶
+  objectives:
+  - 能说明足球个人表现受到队友、对手和比赛结果影响的原因。
+  - 能识别团队运动中个人贡献测量的主要困难。
+  assessment: 分析一场足球比赛，指出哪些个人贡献无法仅凭进球和助攻判断。
+  source_pages: P58-P59
+  misconceptions:
+  - code: MIS-SUC-051-01
+    name: 球员个人能力可以直接由球队胜负代表
+  - code: MIS-SUC-051-02
+    name: 没有进球就代表球员没有贡献
+- id: KP-SUC-052
+  title: 足球赛后评分者之间可能出现严重分歧
+  prerequisites:
+  - KP-SUC-051
+  difficulty: 进阶
+  objectives:
+  - 能说明足球赛后评分中存在评价者之间的分歧。
+  - 能解释评分分歧反映出个人表现测量的不稳定性。
+  assessment: 给出多名评委对同一球员的评分，要求学生计算分歧并判断评分可靠性。
+  source_pages: P58
+  misconceptions:
+  - code: MIS-SUC-052-01
+    name: 多名评委评分的平均值就必然客观准确
+  - code: MIS-SUC-052-02
+    name: 评分分歧只来自评委粗心
+- id: KP-SUC-053
+  title: 足球防守球员的评分会受到球队整体结果影响
+  prerequisites:
+  - KP-SUC-051
+  difficulty: 进阶
+  objectives:
+  - 能说明防守球员评分可能依赖球队整体表现、进球数和净胜球。
+  - 能判断这种依赖为什么会削弱个人表现评分的独立性。
+  assessment: 比较同样完成多次防守动作但球队胜负不同的球员评分，识别团队结果的影响。
+  source_pages: P58
+  misconceptions:
+  - code: MIS-SUC-053-01
+    name: 防守球员评分只由其个人防守动作决定
+  - code: MIS-SUC-053-02
+    name: 球队赢球就能证明每名防守球员都表现出色
+- id: KP-SUC-054
+  title: 防守球员的大量有效动作容易被评价者忽略
+  prerequisites:
+  - KP-SUC-051
+  difficulty: 进阶
+  objectives:
+  - 能列举阻截、成功防守过人、协防和头球争顶等防守动作。
+  - 能解释90分钟内大量动作为什么难以全部进入赛后印象。
+  assessment: 根据比赛记录判断哪些防守贡献可能被传统赛后评分遗漏。
+  source_pages: P58
+  misconceptions:
+  - code: MIS-SUC-054-01
+    name: 只有进球和助攻才属于有价值的比赛动作
+  - code: MIS-SUC-054-02
+    name: 评委能准确记住球员在整场比赛中的全部动作
+- id: KP-SUC-055
+  title: 输球球队中的优秀球员也可能取得个人进球
+  prerequisites:
+  - KP-SUC-051
+  difficulty: 入门
+  objectives:
+  - 能说明球队输球与个人进球可以同时发生。
+  - 能判断球队最终结果是否足以评价进球球员的个人能力。
+  assessment: 给出输球但进球的球员案例，要求学生判断球队结果和个人表现是否完全一致。
+  source_pages: P58
+  misconceptions:
+  - code: MIS-SUC-055-01
+    name: 输球球队的所有球员都表现糟糕
+  - code: MIS-SUC-055-02
+    name: 球员进球就一定能带来球队胜利
+- id: KP-SUC-056
+  title: 队友创造机会的差异会影响球员进球数
+  prerequisites:
+  - KP-SUC-051
+  difficulty: 进阶
+  objectives:
+  - 能解释队友是否创造助攻机会会影响球员进球数量。
+  - 能判断进球数较少是否一定说明射手能力较弱。
+  assessment: 比较两名前锋获得的助攻机会和进球数，判断进球差异是否可完全归因于个人能力。
+  source_pages: P58
+  misconceptions:
+  - code: MIS-SUC-056-01
+    name: 进球数完全由射手个人能力决定
+  - code: MIS-SUC-056-02
+    name: 进球少就必然代表射门能力差
+- id: KP-SUC-057
+  title: 明星球员的突出表现难以区分个人作用与团队作用
+  prerequisites:
+  - KP-SUC-051
+  difficulty: 进阶
+  objectives:
+  - 能说明明星球员表现中存在个人独力发挥和团队协作两种可能解释。
+  - 能指出仅凭比赛结果无法区分这两种解释。
+  assessment: 分析一名明星球员带队获胜的案例，列出需要补充哪些数据才能区分个人和团队作用。
+  source_pages: P58
+  misconceptions:
+  - code: MIS-SUC-057-01
+    name: 明星球员获胜就证明比赛主要靠个人
+  - code: MIS-SUC-057-02
+    name: 团队协作会削弱明星球员的个人表现
+- id: KP-SUC-058
+  title: 球员转入弱队后表现变弱可能源于团队环境
+  prerequisites:
+  - KP-SUC-051
+  difficulty: 挑战
+  objectives:
+  - 能解释球队实力变化如何影响球员获得机会和完成表现。
+  - 能判断转队后表现下降是否足以证明球员个人能力下降。
+  assessment: 给出球员转入弱队前后的比赛数据，要求学生区分个人能力变化和团队环境影响。
+  source_pages: P59
+  misconceptions:
+  - code: MIS-SUC-058-01
+    name: 球员转入弱队后数据下降就证明个人能力下降
+  - code: MIS-SUC-058-02
+    name: 球队环境不会影响个人表现
+- id: KP-SUC-059
+  title: 团体中测量并奖励每位成员比一对一运动复杂
+  prerequisites:
+  - KP-SUC-006
+  - KP-SUC-051
+  difficulty: 进阶
+  objectives:
+  - 能比较一对一运动和团体运动在个人表现测量上的复杂程度。
+  - 能说明团队互动、机会分配和共同结果为什么增加评价难度。
+  assessment: 对比网球和足球的表现评价方案，指出足球需要处理的额外变量。
+  source_pages: P59
+  misconceptions:
+  - code: MIS-SUC-059-01
+    name: 团体运动只要统计更多数据就能达到网球的精确度
+  - code: MIS-SUC-059-02
+    name: 团队胜负可以公平替代每名成员的个人表现评价
+- id: KP-SUC-060
+  title: 胜负清楚不代表个人表现容易测评
+  prerequisites:
+  - KP-SUC-059
+  difficulty: 进阶
+  objectives:
+  - 能区分团队比赛结果的清晰性与个人贡献测量的清晰性。
+  - 能说明足球中胜负明确但个人高低分仍可能难以界定。
+  assessment: 给出一场胜负明确但个人评分分歧很大的比赛，要求学生解释两种结论为何可以同时成立。
+  source_pages: P59
+  misconceptions:
+  - code: MIS-SUC-060-01
+    name: 胜负明确就能自动确定每名球员的表现排名
+  - code: MIS-SUC-060-02
+    name: 个人评分困难意味着比赛胜负也不明确
+- id: KP-SUC-061
+  title: 缺乏精确个人表现指标时需要研究决定胜负的其他因素
+  prerequisites:
+  - KP-SUC-060
+  difficulty: 挑战
+  objectives:
+  - 能提出“个人高分低分难界定时，什么决定胜负”这一研究问题。
+  - 能说明该问题与能力表现不可度量领域的研究方向相连。
+  assessment: 针对一个缺乏个人表现指标的团队领域，提出一个可检验的胜负决定因素问题。
+  source_pages: P48,P59
+  misconceptions:
+  - code: MIS-SUC-061-01
+    name: 只要没有个人表现分数就无法研究成功
+  - code: MIS-SUC-061-02
+    name: 团队胜负只能归因于最有名的成员
+- id: KP-SUC-062
+  title: 网络数据可以帮助研究难以直接测量的成功
+  prerequisites:
+  - KP-SUC-014
+  - KP-SUC-061
+  difficulty: 进阶
+  objectives:
+  - 能说明网络访问数据如何补充传统表现评价。
+  - 能举例说明网络可见度在研究公众认知中的作用。
+  assessment: 为一个个人表现难以直接评分的领域设计一个基于网络访问量的成功代理指标。
+  source_pages: P51,P59
+  misconceptions:
+  - code: MIS-SUC-062-01
+    name: 网络点击量就是能力表现的直接测量
+  - code: MIS-SUC-062-02
+    name: 网络数据无需筛选时间和内容就能解释成功

@@ -1,0 +1,727 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 用多项指标刻画高尔夫能力表现
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 列举击球距离、球道击球率、上果岭率和平均推杆数四项指标。
+  - 区分单项能力指标与总体比赛结果。
+  assessment: 写出教材列举的四项PGA统计指标，并说明为何不能只凭击球距离判断总体实力。
+  source_pages: P99-100
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 击球最远就意味着总体能力最强
+- id: KP-SUC-002
+  title: 能力表现的钟形分布
+  prerequisites:
+  - KP-SUC-001
+  difficulty: 入门
+  objectives:
+  - 描述教材中PGA能力指标的钟形分布特征。
+  - 指出多数选手接近平均水平、少数选手略为突出的分布格局。
+  assessment: 用文字描述PGA四项能力统计的分布，并指出优秀选手与普通选手的差异特点。
+  source_pages: P99-100
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 顶尖选手的每项能力都远超其他选手
+- id: KP-SUC-003
+  title: 综合取胜不要求所有单项能力领先
+  prerequisites:
+  - KP-SUC-001
+  difficulty: 入门
+  objectives:
+  - 用伍兹的推杆和击球距离数据说明冠军不必每项领先。
+  - 解释技能组合与细微优势如何共同支撑取胜。
+  assessment: 伍兹2013年击球距离为293码、在50人中列第30，而李斯特达到305码。这为何不与伍兹的总体成就矛盾？
+  source_pages: P100
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 冠军必须在所有技术统计中排名第一
+- id: KP-SUC-004
+  title: 运动员收入可以主要来自赛场外回报
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 区分比赛能力表现与代言等商业收入。
+  - 识别伍兹收入中的代言合同与销售额分成。
+  assessment: 根据伍兹与耐克的合同案例，列出两种不同的商业回报形式。
+  source_pages: P100
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 顶尖运动员的财富主要就是比赛奖金
+  - code: MIS-SUC-004-02
+    name: 代言收入只能是固定合同金额
+- id: KP-SUC-005
+  title: 经济学意义上的超级明星
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明超级明星是获得罕见回报并支配所属领域的少数人。
+  - 区分能力优秀与获得超级明星式回报。
+  assessment: 一个能力出众但回报普通的人，是否仅凭能力就符合教材中的经济学超级明星概念？说明理由。
+  source_pages: P101
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 任何能力优秀的人都是经济学意义上的超级明星
+- id: KP-SUC-006
+  title: 能力差异与回报差异不成比例
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 入门
+  objectives:
+  - 说明微小能力优势可能对应百倍或千倍回报。
+  - 拒绝由收入倍数直接推断能力倍数。
+  assessment: 某明星收入为同行的100倍，能否据此判断其能力也是100倍？用教材观点解释。
+  source_pages: P101-102
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 收入差距就是能力差距的等比例反映
+- id: KP-SUC-007
+  title: 顶尖人才的不完全可替代性
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 进阶
+  objectives:
+  - 解释罗森所说的稍逊人才是更优人才的糟糕替代者。
+  - 说明这一偏好如何使市场需求向顶尖人才集中。
+  assessment: 用听歌或读书的例子解释，为什么消费者不一定把稍逊的作品视为顶尖作品的等价替代。
+  source_pages: P101
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 能力接近就意味着消费者会把两者完全等同
+- id: KP-SUC-008
+  title: 共同消费选择造成市场集中
+  prerequisites:
+  - KP-SUC-007
+  difficulty: 进阶
+  objectives:
+  - 解释大量消费者选择同一首歌或同一本书如何集中市场回报。
+  assessment: 当许多人都能选择同一本书时，为什么特殊才能者可能获得远超同行的市场份额？
+  source_pages: P101
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 消费者数量增加必然使需求均匀分配给所有创作者
+- id: KP-SUC-009
+  title: 排名差距不等于销量差距
+  prerequisites:
+  - KP-SUC-006
+  difficulty: 入门
+  objectives:
+  - 根据120万册与12万册计算十倍销量差距。
+  - 区分名次距离、销量距离与作品质量差异。
+  assessment: 两本书仅相差一个榜单名次，周销量却为120万册和12万册。分别说明能从中判断和不能判断什么。
+  source_pages: P101-102, P228
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 相邻名次的销量必然接近
+  - code: MIS-SUC-009-02
+    name: 销量高十倍意味着质量高十倍
+- id: KP-SUC-010
+  title: 成功样本之外的大量低销量作品
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 比较普通畅销书每周3000至5000册与头部作品销量。
+  - 指出教材所述99%的书销量更低这一背景。
+  assessment: 为什么不能用榜单前两名的销量代表一般图书的销量水平？
+  source_pages: P102-103
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 畅销榜头部作品代表一般图书的销售状况
+- id: KP-SUC-011
+  title: 成功第二定律
+  prerequisites:
+  - KP-SUC-006
+  difficulty: 入门
+  objectives:
+  - 准确表述能力表现有界、成功无界。
+  - 在案例中分别识别能力指标与成功指标。
+  assessment: 用伍兹案例分别指出一个能力表现指标与一个成功指标，并说明第二定律如何连接二者。
+  source_pages: P102, P116
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 成功无界意味着个人能力也没有上限
+  - code: MIS-SUC-011-02
+    name: 成功无界意味着每个人都会无限成功
+- id: KP-SUC-012
+  title: 钟形分布与幂律分布的尾部差异
+  prerequisites:
+  - KP-SUC-002
+  - KP-SUC-011
+  difficulty: 进阶
+  objectives:
+  - 比较两类分布尾部衰减的快慢。
+  - 说明幂律分布为何更能容纳超乎寻常的极端成功。
+  assessment: 两张分布图分别表现为尾部快速衰减和缓慢衰减，哪张更符合教材中的成功分布？说明理由。
+  source_pages: P102
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 幂律分布只是另一种对称钟形曲线
+  - code: MIS-SUC-012-02
+    name: 两种分布出现极端值的倾向相同
+- id: KP-SUC-013
+  title: 用反事实身高类比理解幂律极端值
+  prerequisites:
+  - KP-SUC-012
+  difficulty: 入门
+  objectives:
+  - 解释精灵、巨人和超高魔鬼的类比所表达的分布特点。
+  - 区分类比假设与真实身高分布。
+  assessment: 教材假设身高服从幂律时出现30多米或2000多米高的人，意在说明什么，而非说明什么？
+  source_pages: P103
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 教材认为真实人类身高服从这种幂律分布
+- id: KP-SUC-014
+  title: 财富幂律分布与极端集中
+  prerequisites:
+  - KP-SUC-012
+  difficulty: 入门
+  objectives:
+  - 用最富8人与后50%人口财富的比较说明财富集中。
+  - 将少数极富者识别为分布尾部的极端值。
+  assessment: 教材中最富8人的财富超过后50%人口总和，这体现了怎样的分布特点？
+  source_pages: P103
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 财富通常围绕平均值对称分布
+- id: KP-SUC-015
+  title: 非金钱成功指标也可呈幂律分布
+  prerequisites:
+  - KP-SUC-012
+  difficulty: 入门
+  objectives:
+  - 列举影响力、出镜率、观众数量和崇拜度等成功指标。
+  - 区分这些指标与个人能力表现。
+  assessment: 从教材中列举三项非收入的成功指标，并说明为何不能把它们直接当作能力倍数。
+  source_pages: P104
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 幂律成功只涉及金钱收入
+- id: KP-SUC-016
+  title: 卓越学术成就不必对应超级明星式工资
+  prerequisites:
+  - KP-SUC-005
+  - KP-SUC-006
+  difficulty: 进阶
+  objectives:
+  - 用温伯格的学术成就与薪酬比较说明成就和工资不是同一指标。
+  - 区分高薪教授与经济意义上的超级明星回报。
+  assessment: 温伯格1991年薪酬约为物理教授平均值的5倍，为何教材仍质疑其工资是否属于超级明星式回报？
+  source_pages: P104-105
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: 获得诺贝尔奖就必然获得极端高工资
+- id: KP-SUC-017
+  title: 超级明星回报所需的规模效应
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 进阶
+  objectives:
+  - 说明才能必须能以简单、廉价的方式传播，才可能获得规模化回报。
+  - 用演员面对10人或1000人的例子解释受众扩张与付出之间的关系。
+  assessment: 为什么面对1000名观众的演员不必付出面对10名观众时100倍的表演努力？
+  source_pages: P105
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 回报扩大一百倍必然要求个人劳动扩大一百倍
+- id: KP-SUC-018
+  title: 传播渠道决定才能的受众规模
+  prerequisites:
+  - KP-SUC-017
+  difficulty: 进阶
+  objectives:
+  - 对比电视转播与面向几百名学生授课的受众范围。
+  - 解释橄榄球教练和教授薪酬增长差异中的规模因素。
+  assessment: 根据教材，为什么橄榄球教练的收入增长幅度可以远高于温伯格的教学工资增长幅度？
+  source_pages: P105
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: 工资增长较慢说明学术能力增长较慢
+  - code: MIS-SUC-018-02
+    name: 课堂规模有限意味着科学影响力也必然有限
+- id: KP-SUC-019
+  title: 引用次数作为科学成功的计量货币
+  prerequisites:
+  - KP-SUC-015
+  difficulty: 入门
+  objectives:
+  - 说明论文引用次数可以表征科学影响力。
+  - 区分科学影响力与科学家的工资。
+  assessment: 评价温伯格的成功时，为什么除工资外还应考察论文引用次数？
+  source_pages: P106-107, P251
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: 科学家的成功只能由工资衡量
+- id: KP-SUC-020
+  title: 论文引用次数的幂律分布
+  prerequisites:
+  - KP-SUC-012
+  - KP-SUC-019
+  difficulty: 入门
+  objectives:
+  - 描述多数论文很少被引用、少数论文被大量引用的格局。
+  - 用该格局解释学术成功同样可以无界。
+  assessment: 多数论文很少或无人引用，少数论文却被引用上万次，这与教材中的哪种分布相符？
+  source_pages: P106, P251
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 学术论文的引用量大体均匀
+  - code: MIS-SUC-020-02
+    name: 薪酬差距有限意味着学术成功差距也有限
+- id: KP-SUC-021
+  title: 单次引用成本的估算方法
+  prerequisites:
+  - KP-SUC-019
+  difficulty: 进阶
+  objectives:
+  - 使用科研总资金除以引用总数计算单次引用成本。
+  - 区分平均成本估算与研究者实际获得的收入。
+  assessment: 某统计范围内科研总资金为20亿美元、引用总数为2万次，按教材算法估算单次引用成本，并说明结果是否等于作者收入。
+  source_pages: P106-107
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 每被引用一次作者就会收到相应金额
+  - code: MIS-SUC-021-02
+    name: 单次引用成本等于引用总数除以科研总资金
+- id: KP-SUC-022
+  title: 科学影响力的货币化折算
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 根据引用量与单位引用估值计算影响力折算金额。
+  - 指出折算金额不等于论文市场售价或作者财富。
+  assessment: 按14000次引用、每次10万美元计算温伯格论文的影响力折算金额，并说明这一金额的含义。
+  source_pages: P106-107, P251
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 影响力折算14亿美元意味着温伯格实际赚到14亿美元
+- id: KP-SUC-023
+  title: 不同领域使用不同的成功货币
+  prerequisites:
+  - KP-SUC-019
+  difficulty: 入门
+  objectives:
+  - 对比歌曲下载量、论文引用量与收入等成功货币。
+  - 为给定领域选择教材支持的成功指标。
+  assessment: 比较科学家与歌手的成功时，可分别使用什么指标？为什么不能只使用工资？
+  source_pages: P107
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 所有领域都必须用同一种金钱指标衡量成功
+- id: KP-SUC-024
+  title: 艺术展出次数呈现的成功差距
+  prerequisites:
+  - KP-SUC-023
+  difficulty: 入门
+  objectives:
+  - 用多数艺术家不足10次与少数艺术家上千次展出的差距识别成功集中。
+  assessment: 教材以沃霍尔上万次展出对比多数艺术家不足10次，说明的是能力差距还是成功机会差距？
+  source_pages: P107
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 展出次数相差千倍就表示艺术能力相差千倍
+- id: KP-SUC-025
+  title: 易复制性是巨大回报的规模条件
+  prerequisites:
+  - KP-SUC-017
+  difficulty: 进阶
+  objectives:
+  - 说明教材为何将规模效应视为幂律成功的重要条件。
+  - 判断作品能否轻易复制对扩大回报的作用。
+  assessment: 两项才能同样优秀，一项产出可轻易复制，另一项只能逐人现场提供。按教材观点，哪项更具扩大回报的条件？
+  source_pages: P108
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: 只要能力足够高就无需考虑复制和传播条件
+  - code: MIS-SUC-025-02
+    name: 易复制本身就保证成为超级明星
+- id: KP-SUC-026
+  title: 技术发展放大超级明星现象
+  prerequisites:
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 解释MTV、DVD、MP3和网络受众如何扩展明星触达范围。
+  - 说明技术扩展受众后为何可能进一步放大头部回报。
+  assessment: 用教材列举的两种媒介说明技术如何扩大超级明星的观众与回报。
+  source_pages: P108
+  misconceptions:
+  - code: MIS-SUC-026-01
+    name: 技术传播必然使所有创作者平均受益
+- id: KP-SUC-027
+  title: 头部回报集中与后来者份额受挤压
+  prerequisites:
+  - KP-SUC-026
+  difficulty: 进阶
+  objectives:
+  - 识别教材中少数音乐明星占有大量票房的集中现象。
+  - 解释头部扩大份额对后来者意味着什么。
+  assessment: 根据教材的音乐市场案例，说明受众规模扩大为什么不等于后来者获得同样比例的机会。
+  source_pages: P108
+  misconceptions:
+  - code: MIS-SUC-027-01
+    name: 市场扩大就不会发生份额挤占
+- id: KP-SUC-028
+  title: 泰格·伍兹效应的含义
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 定义与超级明星同场竞争时其他选手表现下降的现象。
+  - 将该发现与强敌必然激发更佳表现的直觉区分。
+  assessment: 什么是泰格·伍兹效应？它反驳了哪一种关于竞争的直觉？
+  source_pages: P109-111
+  misconceptions:
+  - code: MIS-SUC-028-01
+    name: 与越强的对手比赛就一定表现越好
+- id: KP-SUC-029
+  title: 超级明星威慑对不同排名选手的影响不同
+  prerequisites:
+  - KP-SUC-028
+  difficulty: 进阶
+  objectives:
+  - 对比排名接近伍兹的顶级选手与排名靠后选手受到的影响。
+  - 识别威慑最明显的竞争群体。
+  assessment: 按教材研究，哪些选手最容易受到伍兹参赛的负面影响，哪些选手几乎不受影响？
+  source_pages: P110
+  misconceptions:
+  - code: MIS-SUC-029-01
+    name: 超级明星对所有竞争者的压迫程度完全相同
+  - code: MIS-SUC-029-02
+    name: 排名越低受到的威慑必然越大
+- id: KP-SUC-030
+  title: 小幅表现变化也可能决定比赛结果
+  prerequisites:
+  - KP-SUC-028
+  difficulty: 进阶
+  objectives:
+  - 将0.6杆及0.7至1.3杆的变化与冠亚军不足2杆的差距比较。
+  - 根据实际胜负差距判断效应的意义。
+  assessment: 为什么平均多打不到两杆仍可能具有决定性，而不能简单视为微不足道？
+  source_pages: P110-111
+  misconceptions:
+  - code: MIS-SUC-030-01
+    name: 数值变化不到两杆就不可能影响胜负
+- id: KP-SUC-031
+  title: 利用明星参赛与缺席对照识别表现变化
+  prerequisites:
+  - KP-SUC-028
+  difficulty: 进阶
+  objectives:
+  - 说明伍兹休赛期间的成绩改善如何补充其参赛时的研究发现。
+  - 区分观察到的成绩变化与选手技术能力必然改变的判断。
+  assessment: 伍兹缺席期间竞争者成绩改善，为理解伍兹效应提供了什么对照证据？
+  source_pages: P110-111
+  misconceptions:
+  - code: MIS-SUC-031-01
+    name: 竞争者在明星缺席时成绩提高只能说明技术突然进步
+- id: KP-SUC-032
+  title: 用标准杆比较同一选手的表现
+  prerequisites:
+  - KP-SUC-031
+  difficulty: 入门
+  objectives:
+  - 区分高于标准杆与低于标准杆的表现方向。
+  - 计算辛格从高于标准杆15杆到低于标准杆10杆的成绩差。
+  assessment: 辛格两段成绩分别为高于标准杆15杆和低于标准杆10杆，后者比前者改善多少杆？
+  source_pages: P111
+  misconceptions:
+  - code: MIS-SUC-032-01
+    name: 高于15杆与低于10杆只相差5杆
+- id: KP-SUC-033
+  title: 崇拜可能干扰对自身能力的客观评价
+  prerequisites:
+  - KP-SUC-028
+  difficulty: 进阶
+  objectives:
+  - 说明对大人物的崇拜如何削弱自信。
+  - 区分能力本身的不足与受威慑后的自我低估。
+  assessment: 一名选手技术未变，却在面对偶像时手足无措。用教材提出的心理机制解释。
+  source_pages: P111
+  misconceptions:
+  - code: MIS-SUC-033-01
+    name: 面对明星缺乏自信就证明客观能力差距巨大
+- id: KP-SUC-034
+  title: 竞争关系与合作关系具有不同的明星效应
+  prerequisites:
+  - KP-SUC-028
+  difficulty: 入门
+  objectives:
+  - 区分与明星竞争的压迫效应和与明星合作的提升效应。
+  - 按关系类型判断案例适用的结论。
+  assessment: 为什么不能由伍兹压低对手表现，直接推断与科学明星合作也会降低产出？
+  source_pages: P109, P112
+  misconceptions:
+  - code: MIS-SUC-034-01
+    name: 超级明星对身边所有人都只有负面作用
+- id: KP-SUC-035
+  title: 聘入科学明星可提升院系整体科研产出
+  prerequisites:
+  - KP-SUC-034
+  difficulty: 入门
+  objectives:
+  - 复述教材报告的院系科研产出提高54%的发现。
+  - 区分个人产出变化与组织整体产出变化。
+  assessment: 大学聘入科学超级明星后，全院系科研产出提高54%，这一结果考察的是哪个层面的变化？
+  source_pages: P112
+  misconceptions:
+  - code: MIS-SUC-035-01
+    name: 院系产出提高54%意味着每名成员都提高54%
+- id: KP-SUC-036
+  title: 明星本人贡献与对他人产出的带动
+  prerequisites:
+  - KP-SUC-035
+  difficulty: 进阶
+  objectives:
+  - 解释明星本人仅占产出增量25%的含义。
+  - 将增量中的个人贡献与其他人的贡献分开。
+  assessment: 若院系新增产出为100个单位，按教材比例明星本人和其他人分别贡献多少？为什么不能把25%理解为总产出占比？
+  source_pages: P112
+  misconceptions:
+  - code: MIS-SUC-036-01
+    name: 明星本人贡献了院系全部新增产出
+  - code: MIS-SUC-036-02
+    name: 占增量25%就是占院系总产出25%
+- id: KP-SUC-037
+  title: 科学明星的人才吸引作用及持续性
+  prerequisites:
+  - KP-SUC-035
+  difficulty: 进阶
+  objectives:
+  - 指出明星能够吸引新雇员这一组织效应。
+  - 说明教材报告的效果可持续8年，而非仅发生于聘入当年。
+  assessment: 聘入科学明星为何可能带来超出其个人论文数量的长期收益？
+  source_pages: P112
+  misconceptions:
+  - code: MIS-SUC-037-01
+    name: 聘入明星的效果只能来自明星本人工作
+  - code: MIS-SUC-037-02
+    name: 明星带来的增益必然是短期的
+- id: KP-SUC-038
+  title: 明星突然离世对合作者产出率的影响
+  prerequisites:
+  - KP-SUC-034
+  difficulty: 进阶
+  objectives:
+  - 说明阿祖莱研究发现合作者产出率降低5%至8%。
+  - 识别该研究所观察的对象是明星的合作者。
+  assessment: 明星突然离世后，教材报告哪一群体的产出率下降，下降幅度是多少？
+  source_pages: P112
+  misconceptions:
+  - code: MIS-SUC-038-01
+    name: 明星离世后所有科学家的产出率都下降5%至8%
+- id: KP-SUC-039
+  title: 合作网络损失可能贯穿职业生涯
+  prerequisites:
+  - KP-SUC-038
+  difficulty: 进阶
+  objectives:
+  - 区分短暂冲击与教材报告的长期产出损失。
+  - 说明明星离世的影响并非合作者短期调整后必然消失。
+  assessment: 教材如何描述明星离世对合作者产出影响的持续时间？
+  source_pages: P112
+  misconceptions:
+  - code: MIS-SUC-039-01
+    name: 合作者的产出下降只持续短暂的哀悼期
+- id: KP-SUC-040
+  title: 明星合作关系对工作价值与声誉的作用
+  prerequisites:
+  - KP-SUC-038
+  difficulty: 进阶
+  objectives:
+  - 说明明星离去可能降低其余人员工作的价值与声誉。
+  - 指出大树遮挡阳光的类比为何不适合概括合作者处境。
+  assessment: 为什么教材认为明星离开后，合作者未必像失去遮蔽的花朵一样更繁荣？
+  source_pages: P113
+  misconceptions:
+  - code: MIS-SUC-040-01
+    name: 明星离开一定会把声誉和关注自动转移给合作者
+- id: KP-SUC-041
+  title: 明星与同行同样受到能力上界约束
+  prerequisites:
+  - KP-SUC-011
+  - KP-SUC-033
+  difficulty: 入门
+  objectives:
+  - 用能力有界解释明星并非不可战胜。
+  - 区分成功差距与实际竞技能力差距。
+  assessment: 面对回报远超自己的明星，为什么仍不能据此断定自己在能力上毫无竞争可能？
+  source_pages: P113-114
+  misconceptions:
+  - code: MIS-SUC-041-01
+    name: 明星的巨大成功意味着其能力超出人类共同限制
+  - code: MIS-SUC-041-02
+    name: 同受能力上界限制意味着每个人能力完全相同
+- id: KP-SUC-042
+  title: 明星竞技状态会调节威慑效应
+  prerequisites:
+  - KP-SUC-028
+  difficulty: 进阶
+  objectives:
+  - 对比伍兹手热时威慑扩大与手冷时负面效应消失。
+  - 说明明星效应并非固定不变。
+  assessment: 根据教材，伍兹状态好与状态差时，对前排竞争者的影响有何不同？
+  source_pages: P114
+  misconceptions:
+  - code: MIS-SUC-042-01
+    name: 只要明星参赛，压迫效应就始终一样强
+- id: KP-SUC-043
+  title: 预先认输通过退出行动削弱成功机会
+  prerequisites:
+  - KP-SUC-033
+  - KP-SUC-041
+  difficulty: 进阶
+  objectives:
+  - 识别认定必输导致不投票、不申请或不发言的行为链条。
+  - 区分实际竞争失败与因放弃参与而失去机会。
+  assessment: 一个人因为认为大人物必胜而不申请职位，教材会如何解释其失去机会的直接机制？
+  source_pages: P114
+  misconceptions:
+  - code: MIS-SUC-043-01
+    name: 不参与和参与后失败是同一种结果机制
+- id: KP-SUC-044
+  title: 以可竞争的起点看待超级明星
+  prerequisites:
+  - KP-SUC-041
+  - KP-SUC-043
+  difficulty: 入门
+  objectives:
+  - 将明星不可战胜的判断改写为保留参与机会的判断。
+  - 说明假定同一起跑线旨在避免自我放弃，而非保证获胜。
+  assessment: 将“对方是明星，所以我不申请”改写为符合教材建议的行动判断，并说明它是否保证成功。
+  source_pages: P114
+  misconceptions:
+  - code: MIS-SUC-044-01
+    name: 保持信心就能保证击败明星
+  - code: MIS-SUC-044-02
+    name: 同一起跑线意味着资源、声誉和经验完全相等
+- id: KP-SUC-045
+  title: 明星离世对非合作者可能产生相反影响
+  prerequisites:
+  - KP-SUC-038
+  difficulty: 进阶
+  objectives:
+  - 复述非合作者发表率平均增加8%的发现。
+  - 对比合作者与非合作者受到的不同影响。
+  assessment: 明星离世后，合作者与非合作者的产出变化方向分别是什么？为何不能用一个平均结论替代？
+  source_pages: P112, P114
+  misconceptions:
+  - code: MIS-SUC-045-01
+    name: 明星离世对所有同行的影响方向相同
+- id: KP-SUC-046
+  title: 权威退出为年轻局外人挑战既有教义提供空间
+  prerequisites:
+  - KP-SUC-045
+  difficulty: 进阶
+  objectives:
+  - 指出明星离世后新晋高产者多为年轻局外人。
+  - 说明他们获得质疑领域现存教义的机会。
+  assessment: 教材为何将明星离世后部分非合作者的增产，与年轻局外人挑战既有教义联系起来？
+  source_pages: P114-115
+  misconceptions:
+  - code: MIS-SUC-046-01
+    name: 明星退出后增加的发表都来自其原有合作者
+  - code: MIS-SUC-046-02
+    name: 已有权威始终只会促进所有新观点进入领域
+- id: KP-SUC-047
+  title: 明星身份可能放大学术失范的惩罚
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 进阶
+  objectives:
+  - 指出行为不端、造假或剽窃的明星受到的惩罚可能重于普通研究者。
+  - 区分明星身份带来的高回报与更重失范代价。
+  assessment: 根据教材，为什么不能认为超级明星的声誉一定能保护其免受学术丑闻惩罚？
+  source_pages: P115
+  misconceptions:
+  - code: MIS-SUC-047-01
+    name: 声誉越高，学术失范受到的惩罚就越轻
+- id: KP-SUC-048
+  title: 丑闻可能损害明星整体作品的影响力
+  prerequisites:
+  - KP-SUC-019
+  - KP-SUC-047
+  difficulty: 进阶
+  objectives:
+  - 说明教材报告的一则丑闻使总体引用量减少20%的现象。
+  - 区分整体声誉损失与单篇问题论文的损失。
+  assessment: “总体引用量减少20%”为什么不能简单理解为只有涉事论文被少引用？
+  source_pages: P115
+  misconceptions:
+  - code: MIS-SUC-048-01
+    name: 丑闻的影响仅限于出问题的那篇论文
+- id: KP-SUC-049
+  title: 公共羞耻可能破坏超级明星的自信
+  prerequisites:
+  - KP-SUC-033
+  - KP-SUC-047
+  difficulty: 进阶
+  objectives:
+  - 用伍兹案例说明场外失检引发的公共惩罚可能影响心理状态。
+  - 区分商业或声誉损失与自信受损。
+  assessment: 教材借伍兹与西普纳克的评论指出，公共羞耻还可能对明星造成哪种非金钱损害？
+  source_pages: P115, P253
+  misconceptions:
+  - code: MIS-SUC-049-01
+    name: 场外丑闻只影响收入，不会影响明星自信
+- id: KP-SUC-050
+  title: 描述成功不均衡与解释其生成机制的区别
+  prerequisites:
+  - KP-SUC-011
+  - KP-SUC-012
+  difficulty: 进阶
+  objectives:
+  - 区分第二定律描述的成功分布与第三定律要解释的产生机制。
+  - 指出展示幂律图表不等于揭示不均衡根源。
+  assessment: 观察到成功呈幂律分布后，是否已经解释了超级明星为何产生？按教材的章节过渡说明。
+  source_pages: P116, P228-229
+  misconceptions:
+  - code: MIS-SUC-050-01
+    name: 知道成功分布形状就等于知道成功如何产生
+- id: KP-SUC-051
+  title: 成功第三定律的乘积表达
+  prerequisites:
+  - KP-SUC-050
+  difficulty: 入门
+  objectives:
+  - 准确写出初始的成功乘以社会适应度等于未来的成功。
+  - 识别公式中的两个因素与结果项。
+  assessment: 写出教材的成功第三定律，并标出此前成功、适应度和未来成功分别位于公式何处。
+  source_pages: P28
+  misconceptions:
+  - code: MIS-SUC-051-01
+    name: 未来成功只由个人能力决定
+  - code: MIS-SUC-051-02
+    name: 第三定律把初始成功与适应度相加
+- id: KP-SUC-052
+  title: 优先连接放大初始成功
+  prerequisites:
+  - KP-SUC-051
+  difficulty: 进阶
+  objectives:
+  - 指出优先连接在教材第三定律引介中承担放大初始成功的作用。
+  - 区分已有成功的放大与未来成功完全独立于过去的判断。
+  assessment: 按教材的第三定律引介，初始成功通过什么机制得到放大？
+  source_pages: P116
+  misconceptions:
+  - code: MIS-SUC-052-01
+    name: 未来成功与此前是否成功完全无关
+  - code: MIS-SUC-052-02
+    name: 初始成功不会被后续社会过程放大
+- id: KP-SUC-053
+  title: 社会适应度影响成功的长期发展
+  prerequisites:
+  - KP-SUC-051
+  - KP-SUC-052
+  difficulty: 进阶
+  objectives:
+  - 指出适应度是第三定律中影响长期成功的因素。
+  - 区分拥有初始成功与能够保持长期成功。
+  assessment: 为什么按教材引介，不能只凭初始成功就断定未来会一直成功？
+  source_pages: P28, P116
+  misconceptions:
+  - code: MIS-SUC-053-01
+    name: 只要已有成功，长期成功就无需考虑适应度
+  - code: MIS-SUC-053-02
+    name: 优先连接与适应度在第三定律中承担完全相同的作用
