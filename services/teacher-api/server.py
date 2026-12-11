@@ -1,27 +1,29 @@
 #!/usr/bin/env python3
-"""教师副驾只读 API：给 OpenClaw teacher-copilot 查班级、求助、课程状态。
+"""教师副驾 API：只读查询 + 求助回复审批。
 
-只读，不写课程、不发学生回复、不发布。默认监听 127.0.0.1:8790；
-局域网使用时显式 `--host 0.0.0.0`，并可设 TEACHER_API_TOKEN（Bearer）。
+只读接口不改任何数据；写操作（回复学生）必须先由 Agent 创建 approval，
+教师确认后凭 approval_id 执行，一次性、10 分钟有效。
 
 环境变量：
-  COURSE_MCP_URL          中枢地址，默认 http://127.0.0.1:8000
-  COURSE_MCP_ADMIN_USER   教师账号，默认 teacher
-  COURSE_MCP_ADMIN_PASSWORD
-  COURSE_MCP_COURSE_ID    默认 RAG
-  TEACHER_UI_BASE         教师端地址，用于深链，默认 http://127.0.0.1:8788
-  TEACHER_API_TOKEN       可选；设置后所有 /tools/* 要带 Bearer
+  COURSE_MCP_URL / COURSE_MCP_ADMIN_USER / COURSE_MCP_ADMIN_PASSWORD / COURSE_MCP_COURSE_ID
+  TEACHER_UI_BASE        教师端地址，用于深链
+  TEACHER_API_TOKEN      可选；设置后所有 /tools/* 要带 Bearer
+  TEACHER_API_DB         审批库路径，默认同目录 approvals.db
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import secrets
+import sqlite3
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import yaml
 from fastapi import FastAPI, Header, HTTPException, Query
+from pydantic import BaseModel
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
@@ -31,8 +33,24 @@ HUB_URL = os.environ.get("COURSE_MCP_URL", "http://127.0.0.1:8000")
 COURSE_ID = os.environ.get("COURSE_MCP_COURSE_ID", "RAG")
 TEACHER_UI_BASE = os.environ.get("TEACHER_UI_BASE", "http://127.0.0.1:8788").rstrip("/")
 API_TOKEN = os.environ.get("TEACHER_API_TOKEN", "")
+DB_PATH = Path(os.environ.get("TEACHER_API_DB", Path(__file__).resolve().parent / "approvals.db"))
+APPROVAL_TTL_MIN = 10
+ALLOWED_ACTIONS = {"send_issue_reply"}
 
-app = FastAPI(title="教师副驾只读 API")
+app = FastAPI(title="教师副驾 API")
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def db() -> sqlite3.Connection:
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS approvals ("
+        "id TEXT PRIMARY KEY, action TEXT, summary TEXT, payload TEXT,"
+        "created_at TEXT, expires_at TEXT, used_at TEXT)")
+    return conn
 
 
 def hub() -> Hub:
@@ -53,9 +71,10 @@ def fail(exc: HubError):
 @app.get("/healthz")
 def healthz():
     return {"ok": True, "hub": HUB_URL, "course_id": COURSE_ID,
-            "readonly": True, "teacher_ui": TEACHER_UI_BASE}
+            "readonly": False, "teacher_ui": TEACHER_UI_BASE}
 
 
+# ---------------------------------------------------------------- 只读
 @app.get("/tools/class_view")
 def class_view(course_id: str = Query(default=""), authorization: str | None = Header(default=None)):
     require_token(authorization)
@@ -90,26 +109,107 @@ def course_status(root: str = Query(default=""), authorization: str | None = Hea
     course = syllabus.get("course") or {}
     try:
         versions = hub().versions(COURSE_ID).get("versions") or []
-    except HubError as exc:
+    except HubError:
         versions = []
     return {
         "course": course,
         "sessions": [{"id": s.get("id"), "kps": len(s.get("knowledge_points") or [])}
                      for s in syllabus.get("sessions") or []],
         "pages": len(manifest.get("pages") or []),
-        "pages_by_session": {s["id"]: sum(1 for p in manifest.get("pages") or []
-                                          if p["id"].startswith(f"PG-{s['id']}-")) for s in syllabus.get("sessions") or []},
         "hub_latest_tag": versions[-1]["tag"] if versions else None,
         "link": f"{TEACHER_UI_BASE}/?course={course.get('id', COURSE_ID)}#overview",
     }
 
 
+# ---------------------------------------------------------------- 审批
+class ApprovalIn(BaseModel):
+    action: str
+    summary: str
+    payload: dict
+
+
+@app.post("/tools/create_approval")
+def create_approval(body: ApprovalIn, authorization: str | None = Header(default=None)):
+    require_token(authorization)
+    if body.action not in ALLOWED_ACTIONS:
+        raise HTTPException(400, f"action 只能是 {sorted(ALLOWED_ACTIONS)}")
+    if body.action == "send_issue_reply":
+        issue_id = str(body.payload.get("issue_id") or "").strip()
+        reply = str(body.payload.get("reply") or "").strip()
+        if not issue_id or not reply:
+            raise HTTPException(400, "send_issue_reply 需要 payload.issue_id 与 payload.reply")
+        if len(reply) > 5000:
+            raise HTTPException(400, "回复不超过 5000 字")
+    approval_id = f"APR-{now():%Y%m%d}-{secrets.token_hex(2).upper()}"
+    expires = now() + timedelta(minutes=APPROVAL_TTL_MIN)
+    conn = db()
+    conn.execute("INSERT INTO approvals VALUES (?,?,?,?,?,?,?)",
+                 (approval_id, body.action, body.summary,
+                  yaml.safe_dump(body.payload, allow_unicode=True),
+                  now().isoformat(timespec="seconds"),
+                  expires.isoformat(timespec="seconds"), None))
+    conn.commit()
+    conn.close()
+    card = (f"【待确认 {approval_id}】{body.summary}\n"
+            f"- 回复「确认 {approval_id}」执行；{APPROVAL_TTL_MIN} 分钟内有效\n"
+            f"- 详情：{TEACHER_UI_BASE}/?course={COURSE_ID}#issues")
+    return {"approval_id": approval_id, "expires_at": expires.isoformat(timespec="seconds"),
+            "card_text": card}
+
+
+def _load_approval(approval_id: str) -> dict:
+    conn = db()
+    row = conn.execute("SELECT id, action, summary, payload, expires_at, used_at "
+                       "FROM approvals WHERE id = ?", (approval_id,)).fetchone()
+    conn.close()
+    if not row:
+        raise HTTPException(404, "确认单不存在")
+    if row[5]:
+        raise HTTPException(409, "确认单已使用")
+    if datetime.fromisoformat(row[4]) <= now():
+        raise HTTPException(410, "确认单已过期")
+    return {"id": row[0], "action": row[1], "summary": row[2],
+            "payload": yaml.safe_load(row[3]) or {}, "expires_at": row[4]}
+
+
+class SendIssueReplyIn(BaseModel):
+    approval_id: str
+
+
+@app.post("/tools/send_issue_reply")
+def send_issue_reply(body: SendIssueReplyIn, authorization: str | None = Header(default=None)):
+    require_token(authorization)
+    approval = _load_approval(body.approval_id)
+    if approval["action"] != "send_issue_reply":
+        raise HTTPException(400, "确认单类型不是回复求助")
+    issue_id = approval["payload"]["issue_id"]
+    reply = approval["payload"]["reply"]
+    try:
+        result = hub().reply_issue(issue_id, reply, "resolved")
+    except HubError as exc:
+        fail(exc)
+    conn = db()
+    conn.execute("UPDATE approvals SET used_at = ? WHERE id = ?",
+                 (now().isoformat(timespec="seconds"), body.approval_id))
+    conn.commit()
+    conn.close()
+    return {"ok": True, "approval_id": body.approval_id, "issue_id": issue_id,
+            "result": result}
+
+
+@app.get("/tools/approvals/{approval_id}")
+def get_approval(approval_id: str, authorization: str | None = Header(default=None)):
+    require_token(authorization)
+    return _load_approval(approval_id)
+
+
 if __name__ == "__main__":
     import uvicorn
 
-    parser = argparse.ArgumentParser(description="教师副驾只读 API")
+    parser = argparse.ArgumentParser(description="教师副驾 API")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8790)
     args = parser.parse_args()
-    print(f"teacher-api: http://{args.host}:{args.port}（只读）")
+    db().close()
+    print(f"teacher-api: http://{args.host}:{args.port}")
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")

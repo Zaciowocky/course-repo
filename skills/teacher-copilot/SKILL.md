@@ -27,18 +27,19 @@ metadata:
 2. **签发与合并归教师。** 知识点/大纲签发、main 合并、打 tag 一律不做；发布只到“准备分支 + PR 链接”。
 3. **聊天不搬大数据。** 班级视图只回 3–5 条结论 + 深链；表格、diff、页面预览放教师端网页。
 
-## 本机 teacher-api（只读）
+## 本机 teacher-api
 
-地址从工作区 `.teacher-api.json` 的 `base` 读取（例如 `http://10.136.181.129:8790`）。
-用 exec 调用，只读接口：
+地址与令牌从工作区 `.teacher-api.json` 读取（`base` / `token`）。所有请求带 Bearer：
 
 ```bash
 BASE=$(python3 -c 'import json;print(json.load(open(".teacher-api.json"))["base"])')
-curl -s "$BASE/tools/class_view?course_id=RAG"
-curl -s "$BASE/tools/list_issues?status=pending"
-curl -s "$BASE/tools/course_status"
+TOKEN=$(python3 -c 'import json;print(json.load(open(".teacher-api.json"))["token"])')
+curl -s -H "Authorization: Bearer $TOKEN" "$BASE/tools/class_view?course_id=RAG"
+curl -s -H "Authorization: Bearer $TOKEN" "$BASE/tools/list_issues?status=pending"
+curl -s -H "Authorization: Bearer $TOKEN" "$BASE/tools/course_status"
 ```
 
+写操作只有两类：`create_approval`（起草确认单）和 `send_issue_reply`（凭确认单发送）。
 返回 JSON；只提炼 3–5 条结论，不把原始表格贴进聊天。链接用返回值里的 `link`。
 
 ## 工作流 A：查班级
@@ -52,20 +53,35 @@ curl -s "$BASE/tools/course_status"
 
 ## 工作流 B：起草学生求助回复
 
-1. `teacher.list_issues` 取待处理；一次最多 3 条。
-2. 对每条调 `teacher.draft_issue_reply`，返回草稿 + 引用（页面/知识点/来源）。
-3. 发给教师一张卡片或编号列表：
+1. 取待处理求助（一次最多 3 条）：
 
-```text
-【求助回复草稿】
-1) 2026001 · KP-SUC-192：<草稿>
-   依据：PG-S02-001 / SRC-001
-2) ...
-回复「发送 1,2」或「改 1：<意见>」；回复「取消」放弃。
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" "$BASE/tools/list_issues?status=pending"
 ```
 
-4. 教师确认后，用 `teacher.send_issue_reply` + `approval_id` 执行；逐条回报成功/失败。
-5. 教师说“改”时，按意见重写草稿，不直接发送。
+2. 自己起草回复，必须带页面/知识点/来源依据；不要编造教材内容。
+3. 为每条草稿创建确认单（**这一步不发送**）：
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"action":"send_issue_reply","summary":"回复 2026001 的求助","payload":{"issue_id":"ISS-...","reply":"看 PG-S01-003 新加的辨析小节……"}}' \
+  "$BASE/tools/create_approval"
+```
+
+4. 把返回的 `card_text` 原样发给教师，并列出草稿与依据。等教师回复：
+
+- `确认 APR-xxxx`：执行发送；
+- `改 APR-xxxx：<意见>`：重写后重新创建确认单；
+- `取消`：作废，不发送。
+
+5. 教师确认后执行（一次性、10 分钟有效）：
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"approval_id":"APR-..."}' "$BASE/tools/send_issue_reply"
+```
+
+6. 逐条回报成功/失败。**没有教师明确的“确认”绝不调用发送。**
 
 ## 工作流 C：准备发布
 
