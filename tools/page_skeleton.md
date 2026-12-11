@@ -43,6 +43,7 @@
 
 - 标题格式：`即学即测（ACT-S<课节>-<三位序号>）`，ACT 编号顺延、不新造前缀。
 - 选择题点选即时反馈；`<details>` 内含**答案要点与解析**。
+- 统一测验 DOM：`<div class="quiz" data-quiz="ACT-...">` 包住 `button.quiz-option[data-index]`，反馈放在紧随其后的 `.feedback`；不要混用 `data-activity` / `.option` 等别名。
 - 解析必须标注**易错点对应的误区编码**（如 `MIS-RAG-001-01`），编码只能来自知识库已登记条目。
 
 ### 学习事件：判分后派发 course:answer（必有，学生端工作台依赖）

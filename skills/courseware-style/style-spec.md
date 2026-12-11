@@ -43,7 +43,7 @@
 - `.examples-grid`：3 列；`.example-card` 最小高度 92、圆角 14、细边框。
 - `.key-note`：左 3px `#e2b65d` 边、`#fff9ec` 底、圆角 `0 10px 10px 0`。
 - `.experiment`：2 列、圆角 17、细边框；右栏 `#faf9ff`；`.step-number` 22px 紫淡圆角。
-- 测验：选项整行宽、左对齐、白底细边框；反馈 `.ok` 绿 / `.bad` 红；解析放 `<details>`。
+- 测验：统一结构 `<div class="quiz" data-quiz="ACT-...">` + `button.quiz-option[data-index]`，紧随其后一个 `.feedback`，解析放 `<details>`。选项整行宽、左对齐、白底细边框；反馈 `.ok` 绿 / `.bad` 红。
 - 页脚：来源与 `PG-* / KP-*`，12px 灰色。
 
 ## 交互
