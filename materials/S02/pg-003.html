@@ -114,10 +114,12 @@ const quiz={opts:[
  'B. 评价集里混入大量调参时反复用过的题目',
  'C. 统计忠实度（回答是否忠于检索材料）',
  'D. 记录每道题的用时'],ans:1};
+const quizMis={0:'MIS-RAG-007-01'};
 const qz=document.getElementById('quiz'),qfb=document.getElementById('quizFb');
 quiz.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='ghost';b.textContent=o;
-  b.onclick=()=>{qfb.className='feedback '+(i===quiz.ans?'ok':'bad');
-    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想：哪种做法会让系统“提前见过考卷”';};
+  b.onclick=()=>{const ok=i===quiz.ans;qfb.className='feedback '+(ok?'ok':'bad');
+    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想：哪种做法会让系统“提前见过考卷”';
+    document.dispatchEvent(new CustomEvent('course:answer',{detail:{activity_id:'ACT-S02-003',result:ok,misconception:ok?null:(quizMis[i]||'other')}}));};
   qz.appendChild(b);});
 </script>
 </body>

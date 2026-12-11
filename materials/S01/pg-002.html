@@ -106,11 +106,13 @@ const quiz={opts:[
  'B. 生成器出了问题：它不该使用检索到的文档',
  'C. 检索只保证相关、不保证正确；回答出错的根源是材料本身有误，需靠来源回查发现',
  'D. 不算失败：只要检索到了，回答就一定有依据'],ans:2};
+const quizMis={0:'MIS-RAG-002-01',3:'MIS-RAG-002-02'};
 const qz=document.getElementById('quiz'),qfb=document.getElementById('quizFb');
 quiz.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='ghost';
   b.style.display='block';b.style.margin='6px 0';b.style.textAlign='left';b.textContent=o;
-  b.onclick=()=>{qfb.className='feedback '+(i===quiz.ans?'ok':'bad');
-    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想，可点开下方解析对照误区编码';};
+  b.onclick=()=>{const ok=i===quiz.ans;qfb.className='feedback '+(ok?'ok':'bad');
+    qfb.textContent=ok?'✓ 回答正确':'✗ 再想想，可点开下方解析对照误区编码';
+    document.dispatchEvent(new CustomEvent('course:answer',{detail:{activity_id:'ACT-S01-002',result:ok,misconception:ok?null:(quizMis[i]||'other')}}));};
   qz.appendChild(b);});
 </script>
 </body>
