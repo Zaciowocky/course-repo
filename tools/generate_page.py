@@ -224,6 +224,11 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
     }
     print("生成记录（贴进 PR 描述即完成留痕）：")
     print(json.dumps(record, ensure_ascii=False, indent=2))
+    meta_dir = out.parent / "_gen"
+    meta_dir.mkdir(parents=True, exist_ok=True)
+    meta_path = meta_dir / f"{out.stem}.json"
+    meta_path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"生成记录已存档：{meta_path}")
     return 0
 
 

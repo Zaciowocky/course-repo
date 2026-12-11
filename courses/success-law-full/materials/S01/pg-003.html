@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="task-id" content="TASK-2026-AUTO">
+  <meta name="page-id" content="PG-S01-003">
+  <title>PG-S01-003 成就被知晓是获得社会认可的前提</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f5f0;
+      --paper: #ffffff;
+      --ink: #23342f;
+      --muted: #5d6d65;
+      --line: #dce4dc;
+      --green: #205f4c;
+      --green-soft: #edf6ef;
+      --amber: #8a5b13;
+      --amber-soft: #fff6e5;
+      --red: #a13232;
+      --red-soft: #fff0ee;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.8;
+    }
+    button, select, input { font: inherit; }
+    button, select { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    a { color: var(--green); }
+    :focus-visible {
+      outline: 3px solid #ad6f13;
+      outline-offset: 4px;
+    }
+
+    .page-header, main {
+      width: min(1040px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+    .page-header {
+      padding: 30px 0 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .header-top, .section-heading, .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .course-label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .13em;
+    }
+    .course-name {
+      margin: 2px 0 0;
+      font-size: 19px;
+      font-weight: 750;
+    }
+    .page-id {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border: 1px solid #cdd9ce;
+      border-radius: 999px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 24px;
+      margin-top: 15px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .header-source {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    main { padding: 32px 0; }
+    .eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: #e6ede3;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill.soft { background: #eceee8; color: var(--muted); }
+    h1 {
+      max-width: 940px;
+      margin: 0;
+      font-size: clamp(27px, 4.1vw, 43px);
+      line-height: 1.4;
+      letter-spacing: -.025em;
+    }
+    .meta {
+      margin: 15px 0 28px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .meta span { display: block; }
+    section {
+      margin-top: 22px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 6px 24px rgba(35, 52, 47, .025);
+    }
+    .section-heading { margin-bottom: 18px; }
+    h2 { margin: 0; font-size: 22px; line-height: 1.5; }
+    .section-number {
+      flex-shrink: 0;
+      color: #8b9c91;
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: .1em;
+    }
+    h3 { margin: 0 0 8px; font-size: 18px; }
+    p { margin: 0 0 14px; }
+    .source {
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      color: var(--muted);
+    }
+    .source:hover { text-decoration: underline; }
+    .concept-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .concept-card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fafbf8;
+    }
+    .concept-card p:last-child { margin-bottom: 0; }
+    .card-label {
+      margin-bottom: 7px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .06em;
+    }
+    .question-line {
+      margin-bottom: 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .concept-card .explanation {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .takeaway {
+      padding: 18px 20px;
+      border-left: 4px solid var(--green);
+      border-radius: 0 10px 10px 0;
+      background: var(--green-soft);
+    }
+    .takeaway p:last-child { margin-bottom: 0; }
+    .takeaway .plain-language {
+      margin-top: 8px;
+      color: #405e4d;
+      font-size: 14px;
+    }
+    .experiment-intro {
+      padding-bottom: 17px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .experiment-intro strong { color: var(--ink); }
+    .scenario-note {
+      padding: 12px 15px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      color: #6b511f;
+      font-size: 14px;
+    }
+    fieldset { min-width: 0; margin: 20px 0; padding: 0; border: 0; }
+    legend { margin-bottom: 10px; padding: 0; font-weight: 750; }
+    .scene-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .scene-choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .scene-choice.selected {
+      border-color: var(--green);
+      background: var(--green-soft);
+      box-shadow: inset 0 0 0 1px var(--green);
+    }
+    .scene-choice input {
+      flex-shrink: 0;
+      width: 17px;
+      height: 17px;
+      margin: 5px 0 0;
+      accent-color: var(--green);
+    }
+    .scene-choice strong { display: block; font-size: 14px; }
+    .scene-choice small { display: block; color: var(--muted); font-size: 12px; }
+    .process {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      list-style: none;
+      margin: 20px 0 12px;
+      padding: 0;
+    }
+    .step {
+      position: relative;
+      padding: 18px 16px;
+      border: 1px dashed #cbd5cc;
+      border-radius: 12px;
+      background: #f8f9f6;
+    }
+    .step:not(:last-child)::after {
+      position: absolute;
+      top: 44%;
+      right: -21px;
+      content: "→";
+      color: #7f9285;
+      font-weight: 700;
+    }
+    .step.is-active {
+      border: 1px solid #b7d1bf;
+      background: var(--green-soft);
+    }
+    .step-number { color: var(--muted); font-size: 12px; }
+    .step h3 { margin: 4px 0 8px; font-size: 16px; }
+    .step p { min-height: 46px; margin-bottom: 12px; color: var(--muted); font-size: 13px; }
+    .step-status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: #e9ede7;
+      color: #53645a;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .is-active .step-status { background: #d7e9dc; color: var(--green); }
+    .evidence {
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .lab-verification {
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .lab-verification label { display: block; margin-bottom: 8px; font-weight: 700; }
+    .lab-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    select {
+      flex: 1 1 300px;
+      min-width: 0;
+      max-width: 100%;
+      padding: 10px 34px 10px 12px;
+      border: 1px solid #b9c9bd;
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+    }
+    .primary, .secondary {
+      padding: 10px 16px;
+      border: 1px solid var(--green);
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .primary { background: var(--green); color: white; }
+    .primary:hover:not(:disabled) { background: #174b3b; }
+    .primary:disabled { opacity: .48; cursor: not-allowed; }
+    .secondary { background: white; color: var(--green); }
+    .secondary:hover { background: var(--green-soft); }
+    .feedback {
+      margin: 16px 0 0;
+      padding: 14px 16px;
+      border: 1px solid;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.85;
+    }
+    .feedback.ok { background: var(--green-soft); border-color: #a8ccb4; color: #205439; }
+    .feedback.bad { background: var(--red-soft); border-color: #e4b4ad; color: #8c3030; }
+    .quiz-tip { margin-top: -6px; color: var(--muted); font-size: 13px; }
+    .quiz-question {
+      margin: 18px 0;
+      padding: 18px;
+      border-radius: 12px;
+      background: #f7f8f4;
+    }
+    .quiz-question p:last-child { margin-bottom: 0; }
+    .quiz-options { display: grid; gap: 10px; }
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: white;
+      color: var(--ink);
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+    .quiz-option:hover:not(:disabled) { background: #f6f9f3; border-color: #8eae98; }
+    .option-letter {
+      display: grid;
+      flex: 0 0 28px;
+      height: 28px;
+      place-items: center;
+      border-radius: 7px;
+      background: #edf0e9;
+      color: #4b6253;
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .quiz-option:disabled { opacity: 1; cursor: default; }
+    .quiz-option.is-correct { border-color: var(--green); background: var(--green-soft); }
+    .quiz-option.is-correct .option-letter { background: var(--green); color: white; }
+    .quiz-option.is-wrong { border-color: #cc8a80; background: var(--red-soft); }
+    .quiz-option.is-wrong .option-letter { background: var(--red); color: white; }
+    .quiz-actions { margin-top: 16px; }
+    details {
+      margin-top: 20px;
+      padding: 15px 17px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fafbf8;
+      font-size: 14px;
+    }
+    summary { cursor: pointer; color: var(--green); font-weight: 750; }
+    details[open] summary { margin-bottom: 14px; }
+    details ul { margin: 10px 0; padding-left: 22px; }
+    details li { margin: 9px 0; }
+    details p:last-child { margin-bottom: 0; }
+    .mis-code {
+      overflow-wrap: anywhere;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .source-note {
+      padding: 23px 4px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .source-note p { margin: 0; }
+    noscript p {
+      padding: 14px;
+      border: 1px solid #e1c184;
+      background: var(--amber-soft);
+    }
+
+    @media (max-width: 740px) {
+      .page-header, main { width: min(100% - 28px, 1040px); }
+      .page-header { padding-top: 20px; }
+      .header-top { align-items: flex-start; }
+      .page-id { padding: 5px 8px; font-size: 11px; }
+      .course-name { font-size: 17px; }
+      main { padding-top: 24px; }
+      section { padding: 20px; }
+      h2 { font-size: 19px; }
+      .section-number { display: none; }
+      .concept-grid, .scene-options { grid-template-columns: 1fr; }
+      .scene-choice { padding: 12px 14px; }
+      .process { grid-template-columns: 1fr; gap: 20px; }
+      .step { padding: 14px 16px; }
+      .step p { min-height: 0; margin-bottom: 8px; }
+      .step:not(:last-child)::after {
+        top: auto;
+        bottom: -24px;
+        right: calc(50% - 7px);
+        content: "↓";
+      }
+      .lab-controls .primary, .lab-controls .secondary { flex: 1; }
+      .lab-controls select { flex-basis: 100%; }
+      .quiz-option { padding: 13px; font-size: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body data-kp="KP-SUC-091">
+<!-- pg: PG-S01-003 kp: KP-SUC-091 -->
+  <header class="page-header">
+    <div class="header-top">
+      <div>
+        <p class="course-label">课程</p>
+        <p class="course-name">《巴拉巴西成功定律》</p>
+      </div>
+      <span class="page-id">页面 PG-S01-003</span>
+    </div>
+    <div class="header-meta">
+      <span>课节：S01</span>
+      <span>知识点：KP-SUC-091</span>
+      <span>先修：KP-SUC-089</span>
+    </div>
+    <p class="header-source">来源依据：SRC-001《巴拉巴西成功定律》（教材）</p>
+  </header>
+
+  <main>
+    <div class="eyebrow">
+      <span class="pill">入门 · 必修</span>
+      <span class="pill soft">成果存在 / 被他人发现</span>
+    </div>
+    <h1>成就被知晓是获得社会认可的前提</h1>
+    <p class="meta">
+      <span>对应知识点：KP-SUC-091</span>
+      <span>教学目标：解释未知晓的成就为什么难以获得认可；区分成就已经存在与成就已被他人发现。</span>
+    </p>
+
+    <noscript>
+      <p>交互实验与即时反馈需要启用浏览器 JavaScript；概念讲解和答案解析仍可阅读。</p>
+    </noscript>
+
+    <section data-node-id="NODE-S01-007" aria-labelledby="concept-title">
+      <div class="section-heading">
+        <h2 id="concept-title">一、概念讲解</h2>
+        <span class="section-number" aria-hidden="true">01 / CONCEPT</span>
+      </div>
+
+      <p>本页讨论的是<strong>社会认可意义上的成功</strong>。成果做得好，说明成果本身优秀；要获得他人的认可，相关人群至少得先知道这项成果。<a class="source" href="#source-note">〔SRC-001〕</a></p>
+
+      <div class="concept-grid">
+        <article class="concept-card">
+          <p class="card-label">看成果本身</p>
+          <h3>成就已经存在</h3>
+          <p class="question-line">“这项成果做出来了吗？”</p>
+          <p class="explanation">即使别人还没听说，一项成果也可以已经完成、质量优秀。它是否存在，与他人是否知晓，需要分别判断。<a class="source" href="#source-note">〔SRC-001〕</a></p>
+        </article>
+        <article class="concept-card">
+          <p class="card-label">看他人是否知晓</p>
+          <h3>成就已被他人发现</h3>
+          <p class="question-line">“相关人群知道它了吗？”</p>
+          <p class="explanation">这需要他人已经得知成果的证据。仅凭“成果很优秀”，不能证明相关人群已经知道它。<a class="source" href="#source-note">〔SRC-001〕</a></p>
+        </article>
+      </div>
+
+      <div class="takeaway">
+        <p><strong>被知晓是获得认可的必要条件：</strong>尚未被相关人群知晓，就缺少获得社会认可的前提；已经被知晓，也不能保证一定获得认可。<a class="source" href="#source-note">〔SRC-001〕</a></p>
+        <p class="plain-language"><strong>优秀不是“自动广播”按钮。</strong>成果好，不等于大家已经知道，更不能据此认定大家已经认可。<a class="source" href="#source-note">〔SRC-001〕</a></p>
+      </div>
+    </section>
+
+    <section data-node-id="NODE-S01-008" aria-labelledby="lab-title">
+      <div class="section-heading">
+        <h2 id="lab-title">二、交互实验</h2>
+        <span class="section-number" aria-hidden="true">02 / EXPLORE</span>
+      </div>
+
+      <p class="experiment-intro"><strong>判断什么：</strong>能否确认已有社会认可；<strong>能改什么：</strong>知晓与认可的证据情境；<strong>观察什么：</strong>成果、知晓、认可三层状态；<strong>如何独立验证：</strong>固定成果质量，逐项核对谁已知晓、谁已明确认可，再选判断核验。</p>
+
+      <p class="scenario-note"><strong>教学假设：</strong>同一项优秀成果已经完成，质量始终不变。“相关人群”指作者以外可能评价这项成果的人。以下情境用于演示教材中的前提关系，并非教材原例。<a class="source" href="#source-note">〔SRC-001〕</a></p>
+
+      <fieldset>
+        <legend>切换外部证据情境</legend>
+        <div class="scene-options">
+          <label class="scene-choice selected">
+            <input type="radio" name="lab-scene" value="unseen" checked>
+            <span>
+              <strong>A · 尚未被知晓</strong>
+              <small>成果只在作者手中</small>
+            </span>
+          </label>
+          <label class="scene-choice">
+            <input type="radio" name="lab-scene" value="known">
+            <span>
+              <strong>B · 已被知晓</strong>
+              <small>尚无明确认可反馈</small>
+            </span>
+          </label>
+          <label class="scene-choice">
+            <input type="radio" name="lab-scene" value="recognized">
+            <span>
+              <strong>C · 已有认可反馈</strong>
+              <small>已被知晓，也已被明确肯定</small>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div id="lab-state-view" aria-live="polite" aria-atomic="true">
+        <ol class="process" aria-label="当前情境的三层状态">
+          <li class="step is-active">
+            <span class="step-number">第一层</span>
+            <h3>成果存在</h3>
+            <p>成果已经完成，且质量优秀。</p>
+            <span class="step-status">固定事实</span>
+          </li>
+          <li class="step" id="known-step">
+            <span class="step-number">第二层</span>
+            <h3>被相关人群知晓</h3>
+            <p id="known-description">相关人群尚未得知这项成果。</p>
+            <span class="step-status" id="known-status">未被知晓</span>
+          </li>
+          <li class="step" id="recognition-step">
+            <span class="step-number">第三层</span>
+            <h3>获得社会认可</h3>
+            <p id="recognition-description">尚无来自相关人群的明确认可反馈。</p>
+            <span class="step-status" id="recognition-status">尚无证据</span>
+          </li>
+        </ol>
+        <p class="evidence" id="scene-evidence">证据记录：成果只在作者手中，相关人群尚无人知晓。</p>
+      </div>
+
+      <div class="lab-verification">
+        <label for="lab-judgment">只根据当前证据，你能确认到哪一步？</label>
+        <div class="lab-controls">
+          <select id="lab-judgment">
+            <option value="">请选择你的判断</option>
+            <option value="exists">只能确认成果已经存在</option>
+            <option value="known">已被知晓，但尚不能确认获得认可</option>
+            <option value="recognized">已出现社会认可的证据</option>
+          </select>
+          <button class="primary" id="lab-check" type="button" disabled>核验判断</button>
+          <button class="secondary" id="lab-reset" type="button">重置实验</button>
+        </div>
+        <div class="feedback" id="lab-feedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+      </div>
+    </section>
+
+    <section data-node-id="NODE-S01-009" aria-labelledby="quiz-title">
+      <div class="section-heading">
+        <h2 id="quiz-title">三、即学即测（ACT-S01-003）</h2>
+        <span class="section-number" aria-hidden="true">03 / CHECK</span>
+      </div>
+
+      <p class="quiz-tip">单选，点选即反馈。想再试一次，可点“重新作答”。</p>
+
+      <div class="quiz-question" id="quiz-question">
+        <p><strong>教学情境：</strong>小林完成了一项优秀成果，但除了小林本人，相关人群尚无人知晓。</p>
+        <p><strong>能否仅凭成果质量，推断它已获得社会认可意义上的成功？请选择判断和理由都正确的一项。</strong></p>
+      </div>
+
+      <div class="quiz-options" role="group" aria-labelledby="quiz-question">
+        <button class="quiz-option" type="button" data-option="0" aria-pressed="false">
+          <span class="option-letter">A</span>
+          <span>能。优秀成果会自动被相关人群知道，因此可以把社会认可当成已经发生。</span>
+        </button>
+        <button class="quiz-option" type="button" data-option="1" aria-pressed="false">
+          <span class="option-letter">B</span>
+          <span>不能。成果存在与成果被知晓是两回事；相关人群尚无人知晓，就缺少获得社会认可的前提。</span>
+        </button>
+        <button class="quiz-option" type="button" data-option="2" aria-pressed="false">
+          <span class="option-letter">C</span>
+          <span>现在不能，但只需等待，优秀成果就必然自动被相关人群发现并得到认可。</span>
+        </button>
+      </div>
+
+      <div class="feedback" id="quiz-feedback" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden></div>
+
+      <div class="quiz-actions">
+        <button class="secondary" id="quiz-reset" type="button">重新作答</button>
+      </div>
+
+      <details id="quiz-explanation">
+        <summary>查看答案要点与解析</summary>
+        <p><strong>正确答案：B。</strong></p>
+        <p><strong>答案要点：</strong>不能仅凭成果质量推断已经成功。优秀说明成果本身的质量；社会认可来自他人，相关人群需要先知晓成果。题目明确说明“尚无人知晓”，因此缺少获得社会认可的前提。<a class="source" href="#source-note">〔SRC-001〕</a></p>
+        <p><strong>解析：</strong>“成果已经存在”和“成果已被发现”是不同状态；“已被发现”和“已被认可”也需要区分。被知晓是前提，有了这个前提也不代表认可必然发生。<a class="source" href="#source-note">〔SRC-001〕</a></p>
+        <ul>
+          <li><strong>A 的问题：</strong>把优秀当成自动被知晓的保证，又把认可当成已经发生。易错点：<span class="mis-code">MIS-SUC-091-01</span>（认为优秀成就会自动被相关人群知道）。<a class="source" href="#source-note">〔SRC-001〕</a></li>
+          <li><strong>C 的问题：</strong>虽然说“现在不能”，却仍断言只需等待就必然被发现；成果质量本身不能提供这种保证。易错点：<span class="mis-code">MIS-SUC-091-01</span>。<a class="source" href="#source-note">〔SRC-001〕</a></li>
+        </ul>
+      </details>
+    </section>
+
+    <footer class="source-note" id="source-note">
+      <p><strong>来源 SRC-001：</strong>《巴拉巴西成功定律》（教材）。本页概念为教材观点的转述；实验与测验情境为教学假设。</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function showFeedback(element, ok, message) {
+        element.classList.remove('ok', 'bad');
+        element.classList.add(ok ? 'ok' : 'bad');
+        element.textContent = message;
+        element.hidden = false;
+      }
+
+      function clearFeedback(element) {
+        element.hidden = true;
+        element.textContent = '';
+        element.classList.remove('ok', 'bad');
+      }
+
+      const scenes = {
+        unseen: {
+          known: false,
+          recognized: false,
+          expected: 'exists',
+          knownDescription: '相关人群尚未得知这项成果。',
+          recognitionDescription: '尚无来自相关人群的明确认可反馈。',
+          evidence: '证据记录：成果只在作者手中，相关人群尚无人知晓。',
+          explanation: '当前只能确认成果已经存在。相关人群尚无人知晓，缺少获得社会认可的前提；优秀的质量不能替代“被知晓”这一步。〔SRC-001〕'
+        },
+        known: {
+          known: true,
+          recognized: false,
+          expected: 'known',
+          knownDescription: '相关人群已经收到并读过这项成果。',
+          recognitionDescription: '尚未收到相关人群的明确认可反馈。',
+          evidence: '证据记录：相关人群已了解成果，但尚无明确认可反馈。',
+          explanation: '被知晓这一前提已经满足，但当前没有明确认可的证据，仍不能据此认定已经获得社会认可。被知晓不保证被认可。〔SRC-001〕'
+        },
+        recognized: {
+          known: true,
+          recognized: true,
+          expected: 'recognized',
+          knownDescription: '相关人群已经收到并读过这项成果。',
+          recognitionDescription: '相关人群已对成果给出明确肯定。',
+          evidence: '证据记录：相关人群已了解成果，并给出了明确的认可反馈。',
+          explanation: '当前同时提供了“已被知晓”和“已有明确认可反馈”的证据，因此可以确认已出现社会认可；这个判断依据不只是成果质量。〔SRC-001〕'
+        }
+      };
+
+      const sceneInputs = Array.from(document.querySelectorAll('input[name="lab-scene"]'));
+      const knownStep = document.getElementById('known-step');
+      const recognitionStep = document.getElementById('recognition-step');
+      const knownDescription = document.getElementById('known-description');
+      const recognitionDescription = document.getElementById('recognition-description');
+      const knownStatus = document.getElementById('known-status');
+      const recognitionStatus = document.getElementById('recognition-status');
+      const sceneEvidence = document.getElementById('scene-evidence');
+      const labJudgment = document.getElementById('lab-judgment');
+      const labCheck = document.getElementById('lab-check');
+      const labReset = document.getElementById('lab-reset');
+      const labFeedback = document.getElementById('lab-feedback');
+      let currentScene = 'unseen';
+
+      function renderScene(sceneKey) {
+        currentScene = sceneKey;
+        const scene = scenes[sceneKey];
+
+        sceneInputs.forEach(function (input) {
+          const selected = input.value === sceneKey;
+          input.checked = selected;
+          input.closest('label').classList.toggle('selected', selected);
+        });
+
+        knownStep.classList.toggle('is-active', scene.known);
+        recognitionStep.classList.toggle('is-active', scene.recognized);
+        knownDescription.textContent = scene.knownDescription;
+        recognitionDescription.textContent = scene.recognitionDescription;
+        knownStatus.textContent = scene.known ? '已被知晓' : '未被知晓';
+        recognitionStatus.textContent = scene.recognized ? '已有证据' : '尚无证据';
+        sceneEvidence.textContent = scene.evidence;
+
+        labJudgment.value = '';
+        labCheck.disabled = true;
+        clearFeedback(labFeedback);
+      }
+
+      sceneInputs.forEach(function (input) {
+        input.addEventListener('change', function () {
+          if (input.checked) renderScene(input.value);
+        });
+      });
+
+      labJudgment.addEventListener('change', function () {
+        labCheck.disabled = labJudgment.value === '';
+        clearFeedback(labFeedback);
+      });
+
+      labCheck.addEventListener('click', function () {
+        if (!labJudgment.value) return;
+        const scene = scenes[currentScene];
+        const ok = labJudgment.value === scene.expected;
+        showFeedback(
+          labFeedback,
+          ok,
+          (ok ? '判断正确。' : '再核对一下当前证据。') + scene.explanation
+        );
+      });
+
+      labReset.addEventListener('click', function () {
+        renderScene('unseen');
+        sceneInputs[0].focus();
+      });
+
+      const correctAnswer = 1;
+      const quizMis = {
+        0: 'MIS-SUC-091-01',
+        2: 'MIS-SUC-091-01'
+      };
+      const quizMessages = {
+        0: '正确答案是 B。质量优秀不能证明相关人群已经知道，更不能证明认可已经发生。优秀成果不会仅凭质量就必然被他人发现。〔SRC-001〕 易错点：MIS-SUC-091-01。',
+        1: '选择正确。成果存在与成果被知晓需要分别判断；题目说明尚无人知晓，因此缺少获得社会认可的前提，不能仅凭质量推断已经成功。〔SRC-001〕',
+        2: '正确答案是 B。“现在不能”这半句没问题，但“只需等待就必然被发现”仍把优秀当成自动传播的保证，教材中的前提关系并不支持这个推断。〔SRC-001〕 易错点：MIS-SUC-091-01。'
+      };
+
+      const quizOptions = Array.from(document.querySelectorAll('.quiz-option'));
+      const quizFeedback = document.getElementById('quiz-feedback');
+      const quizReset = document.getElementById('quiz-reset');
+      const quizExplanation = document.getElementById('quiz-explanation');
+      let quizGraded = false;
+
+      quizOptions.forEach(function (button) {
+        button.addEventListener('click', function () {
+          if (quizGraded) return;
+          quizGraded = true;
+
+          const answer = Number(button.dataset.option);
+          const ok = answer === correctAnswer;
+
+          quizOptions.forEach(function (option) {
+            const optionIndex = Number(option.dataset.option);
+            option.disabled = true;
+            option.setAttribute('aria-pressed', String(optionIndex === answer));
+            option.classList.toggle('is-correct', optionIndex === correctAnswer);
+            option.classList.toggle('is-wrong', optionIndex === answer && !ok);
+          });
+
+          showFeedback(quizFeedback, ok, quizMessages[answer]);
+
+          document.dispatchEvent(new CustomEvent('course:answer', {
+            detail: {
+              activity_id: 'ACT-S01-003',
+              result: ok,
+              misconception: ok ? null : (quizMis[answer] || 'other')
+            }
+          }));
+
+          quizFeedback.focus({ preventScroll: true });
+        });
+      });
+
+      function resetQuiz(restoreFocus) {
+        quizGraded = false;
+        quizOptions.forEach(function (button) {
+          button.disabled = false;
+          button.setAttribute('aria-pressed', 'false');
+          button.classList.remove('is-correct', 'is-wrong');
+        });
+        clearFeedback(quizFeedback);
+        quizExplanation.open = false;
+        if (restoreFocus) quizOptions[0].focus();
+      }
+
+      quizReset.addEventListener('click', function () {
+        resetQuiz(true);
+      });
+
+      renderScene('unseen');
+      resetQuiz(false);
+    }());
+  </script>
+</body>
+</html>

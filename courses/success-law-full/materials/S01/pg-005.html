@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="task-id" content="TASK-2026-AUTO">
+  <meta name="page-id" content="PG-S01-005">
+  <title>PG-S01-005 以社会和职业网络作为成功分析单位</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f4ef;
+      --surface: #ffffff;
+      --ink: #233b33;
+      --muted: #63736b;
+      --line: #dce3dc;
+      --green: #22634f;
+      --green-dark: #183f33;
+      --green-soft: #eaf4ed;
+      --orange: #a95725;
+      --orange-soft: #fff3e7;
+      --red: #a23d35;
+      --red-soft: #fff1ee;
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+    button, input { font: inherit; }
+    button, a, input { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    a { color: var(--green); }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid #b77532;
+      outline-offset: 4px;
+    }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -100px;
+      z-index: 10;
+      padding: 8px 16px;
+      background: white;
+    }
+    .skip-link:focus { top: 12px; }
+
+    .course-header {
+      margin-top: 24px;
+      padding: 24px 28px;
+      border-radius: var(--radius);
+      color: #f3f8f2;
+      background: var(--green-dark);
+    }
+    .header-top, .section-heading, .button-row, .quiz-toolbar, .page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .header-brand { font-size: 17px; font-weight: 750; letter-spacing: .06em; }
+    .header-badge {
+      padding: 3px 12px;
+      border: 1px solid #729084;
+      border-radius: 999px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .header-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px 24px;
+      margin: 22px 0 0;
+    }
+    .header-grid > div { min-width: 0; }
+    .header-grid .source-entry { grid-column: span 2; }
+    .header-grid dt { color: #bbcec3; font-size: 12px; }
+    .header-grid dd { margin: 2px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+
+    main { padding-top: 38px; padding-bottom: 28px; }
+    h1 {
+      max-width: 940px;
+      margin: 0;
+      font-size: clamp(28px, 3.7vw, 42px);
+      line-height: 1.35;
+      letter-spacing: -.035em;
+      font-weight: 800;
+    }
+    .meta { max-width: 950px; margin: 16px 0 0; color: var(--muted); font-size: 15px; }
+    .meta strong { color: var(--ink); }
+    .learning-route { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 32px; }
+    .learning-route a {
+      padding: 6px 14px;
+      border: 1px solid #cfd9cf;
+      border-radius: 999px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      background: #fafbf7;
+    }
+    .learning-route a:hover { background: var(--green-soft); }
+    section {
+      margin-top: 26px;
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 8px 24px rgb(28 57 42 / 3%);
+      scroll-margin-top: 20px;
+    }
+    h2 { margin: 0; font-size: 23px; line-height: 1.5; }
+    h3 { margin: 0 0 9px; font-size: 17px; }
+    p { margin: 12px 0; }
+    .section-tag {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      letter-spacing: .04em;
+    }
+    .source {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .source:hover { text-decoration: underline; }
+    .lead { margin-top: 20px; font-size: 18px; line-height: 1.85; }
+    .concept-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0 18px; }
+    .concept-card { padding: 22px; border: 1px solid var(--line); border-radius: 15px; background: #f8faf7; }
+    .concept-card.social { border-top: 4px solid #ba6b39; background: #fffaf4; }
+    .concept-card.professional { border-top: 4px solid var(--green); background: #f2f8f3; }
+    .concept-card.personal { border-top: 4px solid #8b998d; }
+    .card-label { margin-bottom: 10px; color: var(--muted); font-size: 12px; letter-spacing: .08em; }
+    .concept-card p { margin-bottom: 0; font-size: 14px; }
+    .concept-card .people { color: var(--muted); font-size: 13px; }
+    .analysis-unit {
+      padding: 21px 24px;
+      border-left: 4px solid var(--green);
+      border-radius: 0 13px 13px 0;
+      background: var(--green-soft);
+    }
+    .analysis-unit strong { display: block; margin-bottom: 5px; }
+    .analysis-unit p { margin: 0; }
+    .fine-note { color: var(--muted); font-size: 13px; }
+    .experiment-instruction {
+      margin-top: 16px;
+      padding: 14px 17px;
+      border-radius: 12px;
+      background: #f4f6f1;
+      font-size: 14px;
+    }
+    .experiment-instruction strong { color: var(--green-dark); }
+    .workbench { display: grid; grid-template-columns: 285px minmax(0, 1fr); gap: 24px; margin-top: 22px; }
+    .fixed-card { padding: 18px; border-radius: 14px; background: var(--green-dark); color: white; }
+    .fixed-card .fixed-label { color: #c6dccb; font-size: 12px; }
+    .fixed-card h3 { margin: 7px 0; color: white; }
+    .fixed-card p { margin: 5px 0 0; color: #e1ece2; font-size: 13px; }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .response-fieldset { margin-top: 20px; }
+    .response-fieldset > legend { margin-bottom: 12px; font-size: 14px; font-weight: 700; }
+    .response-controls { display: grid; gap: 10px; }
+    .response-toggle {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      cursor: pointer;
+      background: white;
+    }
+    .response-toggle input { width: 17px; height: 17px; margin: 5px 0 0; accent-color: var(--green); }
+    .response-toggle.social input { accent-color: var(--orange); }
+    .response-toggle.is-on.social { border-color: #d5a27d; background: var(--orange-soft); }
+    .response-toggle.is-on.professional { border-color: #85ae96; background: var(--green-soft); }
+    .response-toggle.is-pending { border-style: dashed; }
+    .control-title { display: block; font-size: 14px; font-weight: 700; }
+    .control-path, .control-state { display: block; font-size: 12px; color: var(--muted); }
+    .is-pending .control-state { color: var(--orange); font-weight: 700; }
+    .button-row { justify-content: flex-start; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .button {
+      padding: 9px 15px;
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      color: white;
+      background: var(--green);
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .button:hover { background: var(--green-dark); }
+    .button.secondary { border-color: #c5d1c8; color: var(--ink); background: white; }
+    .button.secondary:hover { background: #f0f5ee; }
+    .network-panel { min-width: 0; }
+    .graph-frame { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: #fcfdfb; }
+    .graph-top { padding: 15px 18px 0; font-size: 14px; font-weight: 700; }
+    .graph-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+    .network-svg { display: block; width: 100%; min-width: 580px; height: auto; font-family: inherit; }
+    .network-edge { fill: none; stroke: #cbd5ce; stroke-width: 2; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
+    .network-edge.is-active { stroke-width: 2.5; stroke-dasharray: none; }
+    .network-edge.social.is-active { stroke: #b66935; }
+    .network-edge.professional.is-active { stroke: var(--green); }
+    .network-edge.is-waiting { stroke: #c38c58; stroke-dasharray: 3 5; }
+    .network-node rect { fill: #f2f5f0; stroke: #d5ded5; stroke-width: 1.5; transition: fill .15s, stroke .15s; }
+    .network-node .node-title { fill: #344b40; font-size: 16px; font-weight: 700; }
+    .network-node .node-status { fill: #66766b; font-size: 12px; }
+    .network-node.social.is-active rect { fill: #fff0df; stroke: #b66935; }
+    .network-node.professional.is-active rect { fill: #e4f2e8; stroke: var(--green); }
+    .network-node.is-pending rect { fill: #fff8ef; stroke: #c38c58; stroke-dasharray: 4 4; }
+    .self-node rect { fill: var(--green-dark); }
+    .self-node .node-title { fill: white; font-size: 17px; font-weight: 700; }
+    .self-node .node-status { fill: #d0e2d4; font-size: 12px; }
+    .lane-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+    .lane-title.social { fill: var(--orange); }
+    .lane-title.professional { fill: var(--green); }
+    .graph-legend { display: flex; flex-wrap: wrap; gap: 7px 16px; padding: 0 18px 16px; color: var(--muted); font-size: 12px; }
+    .legend-dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: #c0ccc2; }
+    .legend-dot.social { background: #b66935; }
+    .legend-dot.professional { background: var(--green); }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .metric { padding: 12px; border-radius: 11px; background: #f0f4ee; text-align: center; }
+    .metric span { display: block; color: var(--muted); font-size: 12px; }
+    .metric strong { color: var(--green-dark); font-size: 25px; line-height: 1.5; }
+    .metric small { color: var(--muted); font-size: 13px; }
+    .metric .constant { font-size: 19px; }
+    .feedback { margin-top: 16px; padding: 15px 18px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; }
+    .feedback.neutral { color: var(--muted); background: #f6f8f3; }
+    .feedback.ok { color: #20533a; border-color: #b4d0ba; background: #edf7ef; }
+    .feedback.bad { color: #843a2d; border-color: #e4b9a9; background: #fff4ee; }
+    .verification { margin-top: 23px; padding: 19px 22px; border: 1px dashed #bdc9ba; border-radius: 13px; background: #fafbf7; }
+    .verification h3 { font-size: 15px; }
+    .verification ol { margin: 7px 0 0; padding-left: 23px; font-size: 14px; }
+    .verification li + li { margin-top: 7px; }
+    .quiz-type { color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .05em; }
+    .quiz-instruction { margin-bottom: 20px; color: var(--muted); font-size: 13px; }
+    .question { width: 100%; margin-bottom: 19px; font-size: 19px; font-weight: 700; line-height: 1.8; }
+    .answer-options { display: grid; gap: 12px; }
+    .answer-option {
+      display: grid;
+      grid-template-columns: 18px 30px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .answer-option:hover { border-color: #8eaa98; background: #fafcf8; }
+    .answer-option:focus-within { outline: 2px solid #adbdac; outline-offset: 2px; }
+    .answer-option input { width: 17px; height: 17px; margin: 7px 0 0; accent-color: var(--green); }
+    .option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 29px;
+      height: 29px;
+      border-radius: 8px;
+      color: var(--muted);
+      background: #edf1eb;
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .option-copy { font-size: 15px; }
+    .option-result { display: block; font-size: 12px; font-weight: 700; }
+    .option-result:empty { display: none; }
+    .answer-option.is-correct { border-color: #79aa87; background: #edf7ef; }
+    .answer-option.is-correct .option-letter { color: white; background: var(--green); }
+    .answer-option.is-correct .option-result { color: var(--green); }
+    .answer-option.is-wrong { border-color: #d29b8b; background: var(--red-soft); }
+    .answer-option.is-wrong .option-letter { color: white; background: var(--red); }
+    .answer-option.is-wrong .option-result { color: var(--red); }
+    .answer-option.is-locked { cursor: default; }
+    .quiz-toolbar { margin-top: 17px; flex-wrap: wrap; }
+    .quiz-status { color: var(--muted); font-size: 13px; }
+    details { margin-top: 20px; border: 1px solid var(--line); border-radius: 13px; background: #fbfcf8; }
+    summary { padding: 15px 18px; cursor: pointer; font-weight: 700; font-size: 14px; }
+    .explanation { padding: 0 20px 18px; font-size: 14px; }
+    .explanation p { margin: 11px 0 0; }
+    .misconception-code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+    .page-footer { margin-top: 26px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+    noscript p { padding: 15px; border: 1px solid #e0baa1; background: #fff3e7; border-radius: 10px; }
+
+    @media (max-width: 1000px) {
+      .workbench { grid-template-columns: 1fr; }
+      .response-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fixed-card { padding: 17px 20px; }
+      .concept-grid { gap: 12px; }
+      .concept-card { padding: 18px; }
+    }
+    @media (max-width: 720px) {
+      .shell { width: calc(100% - 28px); }
+      .course-header { margin-top: 14px; padding: 21px; }
+      .header-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      main { padding-top: 28px; }
+      section { padding: 22px 18px; }
+      h2 { font-size: 20px; }
+      .section-heading { align-items: flex-start; gap: 10px; }
+      .section-tag { padding-top: 4px; }
+      .concept-grid { grid-template-columns: 1fr; }
+      .lead { font-size: 16px; }
+      .concept-card { padding: 18px 20px; }
+      .analysis-unit { padding: 17px 18px; }
+      .question { font-size: 17px; }
+      .answer-option { padding: 14px 12px; gap: 9px; grid-template-columns: 17px 27px minmax(0, 1fr); }
+      .option-letter { width: 27px; height: 27px; }
+      .option-copy { font-size: 14px; }
+      .verification { padding: 17px; }
+      .page-footer { gap: 6px; }
+    }
+    @media (max-width: 430px) {
+      .header-brand { font-size: 15px; }
+      .header-badge { font-size: 11px; padding: 3px 8px; }
+      .response-controls { grid-template-columns: 1fr; }
+      .metrics { gap: 6px; }
+      .metric { padding: 10px 5px; }
+      .metric span { font-size: 11px; }
+      .metric strong { font-size: 22px; }
+      .metric .constant { font-size: 17px; }
+      .section-tag { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .network-node rect { transition: none; }
+    }
+    @media print {
+      body { background: white; }
+      .shell { width: 100%; }
+      .course-header { color: var(--ink); background: #eef3ec; }
+      .header-grid dt, .header-grid dd { color: var(--ink); }
+      .learning-route, .button-row, .quiz-toolbar { display: none; }
+      section { box-shadow: none; break-inside: avoid; }
+      .graph-scroll { overflow: visible; }
+      .network-svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body data-kp="KP-SUC-093">
+<!-- pg: PG-S01-005 kp: KP-SUC-093 -->
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <header class="course-header shell">
+    <div class="header-top">
+      <div class="header-brand">成功规律 · 学习工作页</div>
+      <div class="header-badge">进阶 · 必修</div>
+    </div>
+    <dl class="header-grid">
+      <div>
+        <dt>课程</dt>
+        <dd>成功规律</dd>
+      </div>
+      <div>
+        <dt>课节</dt>
+        <dd>S01 · 成功的分析视角</dd>
+      </div>
+      <div>
+        <dt>知识点</dt>
+        <dd>KP-SUC-093</dd>
+      </div>
+      <div>
+        <dt>页面 ID</dt>
+        <dd>PG-S01-005</dd>
+      </div>
+      <div class="source-entry">
+        <dt>来源依据</dt>
+        <dd id="source-001">SRC-001：《巴拉巴西成功定律》（教材）</dd>
+      </div>
+      <div>
+        <dt>先修</dt>
+        <dd>KP-SUC-089</dd>
+      </div>
+      <div>
+        <dt>本页任务</dt>
+        <dd>识别个人之外的回应者与关系</dd>
+      </div>
+    </dl>
+  </header>
+
+  <main id="main-content" class="shell">
+    <h1>以社会和职业网络作为成功分析单位</h1>
+    <p class="meta">
+      <strong>对应知识点：KP-SUC-093。</strong>
+      学习目标：说明为什么分析成功需要超出个人属性；识别对个人表现作出回应的社会网络与职业网络。
+    </p>
+
+    <nav class="learning-route" aria-label="本页学习路线">
+      <a href="#concept">01 概念：把镜头拉远</a>
+      <a href="#experiment">02 实验：追踪网络回应</a>
+      <a href="#assessment">03 检测：找出遗漏对象</a>
+    </nav>
+
+    <section id="concept" data-node-id="NODE-S01-013" data-source="SRC-001">
+      <div class="section-heading">
+        <h2>一、概念讲解</h2>
+        <span class="section-tag">从个人，走向关系与回应</span>
+      </div>
+
+      <p class="lead">
+        分析成功，除了问“这个人有多能干、多努力”，还要问：
+        <strong>谁看见了他的表现，谁作出评价，谁传播、推荐或提供机会？</strong>
+        这些回应发生在个人所处的社会网络与职业网络中。
+        <a class="source" href="#source-001">[SRC-001]</a>
+      </p>
+
+      <div class="concept-grid">
+        <article class="concept-card personal">
+          <div class="card-label">个人层面 · 分析的起点</div>
+          <h3>个人属性与表现</h3>
+          <div class="people">技能、努力、经验，以及完成的作品或任务</div>
+          <p>
+            帮助我们理解“做了什么、做得怎样”。要解释表现如何获得认可与机会，还需追踪他人的回应。
+            <a class="source" href="#source-001">[SRC-001]</a>
+          </p>
+        </article>
+
+        <article class="concept-card social">
+          <div class="card-label">社会网络 · 看见与传播</div>
+          <h3>朋友、同学与受众</h3>
+          <div class="people">相识关系、关注关系、讨论与传播关系</div>
+          <p>
+            关注谁接触到作品，谁愿意讨论、分享，又让哪些人进一步看见它。
+            <a class="source" href="#source-001">[SRC-001]</a>
+          </p>
+        </article>
+
+        <article class="concept-card professional">
+          <div class="card-label">职业网络 · 评价与选择</div>
+          <h3>同行、评审与组织</h3>
+          <div class="people">协作关系、专业评价关系、推荐与选用关系</div>
+          <p>
+            关注谁作出专业评价，谁推荐、采纳或选用成果，谁参与机会与资源的分配。
+            <a class="source" href="#source-001">[SRC-001]</a>
+          </p>
+        </article>
+      </div>
+
+      <div class="analysis-unit">
+        <strong>把分析单位展开：个人 + 回应者 + 他们之间的关系 + 回应过程。</strong>
+        <p>
+          只研究个人的性格、技能与努力，会遗漏受众、同行、评审者和组织等对象，也会遗漏注意、评价、传播、推荐与选择如何形成的过程。
+          <a class="source" href="#source-001">[SRC-001]</a>
+        </p>
+      </div>
+
+      <p class="fine-note">
+        识别网络时，要看关系与回应。同一个人也可能兼有两种角色，例如朋友同时也是同行。
+        纳入网络分析仍然需要研究个人表现，关系数量本身也不能保证成功。
+        <a class="source" href="#source-001">[SRC-001]</a>
+      </p>
+    </section>
+
+    <section id="experiment" data-node-id="NODE-S01-014" data-source="SRC-001">
+      <div class="section-heading">
+        <h2>二、交互实验</h2>
+        <span class="section-tag">同一份表现 · 不同的回应路径</span>
+      </div>
+
+      <p class="experiment-instruction">
+        <strong>判断什么：</strong>只看个人会漏掉谁；
+        <strong>能改什么：</strong>四种网络回应；
+        <strong>观察什么：</strong>回应者与路径如何变化、个人表现是否不变；
+        <strong>如何独立验证：</strong>按下方三步沿箭头手算，再对照计数。
+      </p>
+
+      <p class="fine-note">
+        虚构情境：小林完成了一份质量达标、按时交付的方案。实验固定这份表现，只改变周围人的回应。
+        情境用于练习教材中的网络分析视角。
+        <a class="source" href="#source-001">[SRC-001]</a>
+      </p>
+
+      <div class="workbench">
+        <div class="experiment-controls">
+          <div class="fixed-card">
+            <div class="fixed-label">锁定项 · 所有状态下保持一致</div>
+            <h3>小林的技能、投入与方案表现</h3>
+            <p>同一份方案：质量达标、按时交付。操作开关不会改变这些条件。</p>
+          </div>
+
+          <fieldset class="response-fieldset" aria-describedby="model-rule">
+            <legend>可改项：设定哪些回应发生</legend>
+            <div class="response-controls">
+              <label class="response-toggle social" for="response-friend">
+                <input id="response-friend" type="checkbox" autocomplete="off">
+                <span>
+                  <span class="control-title">① 朋友转发</span>
+                  <span class="control-path">小林 → 朋友／同学</span>
+                  <span class="control-state">未设定</span>
+                </span>
+              </label>
+
+              <label class="response-toggle social" for="response-audience">
+                <input id="response-audience" type="checkbox" autocomplete="off">
+                <span>
+                  <span class="control-title">② 受众讨论</span>
+                  <span class="control-path">朋友／同学 → 更多受众</span>
+                  <span class="control-state">未设定</span>
+                </span>
+              </label>
+
+              <label class="response-toggle professional" for="response-peer">
+                <input id="response-peer" type="checkbox" autocomplete="off">
+                <span>
+                  <span class="control-title">③ 同行认可并推荐</span>
+                  <span class="control-path">小林 → 同行评审者</span>
+                  <span class="control-state">未设定</span>
+                </span>
+              </label>
+
+              <label class="response-toggle professional" for="response-leader">
+                <input id="response-leader" type="checkbox" autocomplete="off">
+                <span>
+                  <span class="control-title">④ 负责人采纳</span>
+                  <span class="control-path">同行评审者 → 项目负责人</span>
+                  <span class="control-state">未设定</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="button-row">
+            <button id="connect-all" class="button" type="button">接通全部示意链</button>
+            <button id="experiment-reset" class="button secondary" type="button">重置实验</button>
+          </div>
+        </div>
+
+        <div class="network-panel">
+          <div class="graph-frame">
+            <div class="graph-top">回应路径图 <span class="fine-note">／ 小屏可横向滑动</span></div>
+            <div class="graph-scroll" tabindex="0" role="region" aria-label="可横向滚动的网络回应示意图">
+              <svg class="network-svg" viewBox="0 0 720 370" role="img" aria-labelledby="network-title network-description">
+                <title id="network-title">固定个人表现，追踪社会与职业网络回应</title>
+                <desc id="network-description">小林的方案保持不变。社会路径为小林到朋友再到受众；职业路径为小林到同行再到项目负责人。当前尚未设定回应。</desc>
+                <defs>
+                  <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0 0 L10 5 L0 10 Z" fill="#cbd5ce"></path>
+                  </marker>
+                  <marker id="arrow-social" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0 0 L10 5 L0 10 Z" fill="#b66935"></path>
+                  </marker>
+                  <marker id="arrow-professional" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0 0 L10 5 L0 10 Z" fill="#22634f"></path>
+                  </marker>
+                </defs>
+
+                <text x="280" y="23" class="lane-title social">社会网络 · 转发与讨论</text>
+                <text x="280" y="237" class="lane-title professional">职业网络 · 评价、推荐与采纳</text>
+
+                <path id="edge-friend" class="network-edge social" d="M192 162 C226 162 242 78 276 78" marker-end="url(#arrow-muted)"></path>
+                <path id="edge-audience" class="network-edge social" d="M444 78 H518" marker-end="url(#arrow-muted)"></path>
+                <path id="edge-peer" class="network-edge professional" d="M192 208 C226 208 242 292 276 292" marker-end="url(#arrow-muted)"></path>
+                <path id="edge-leader" class="network-edge professional" d="M444 292 H518" marker-end="url(#arrow-muted)"></path>
+
+                <g class="self-node" text-anchor="middle">
+                  <rect x="24" y="140" width="168" height="90" rx="17"></rect>
+                  <text x="108" y="177" class="node-title">小林的方案</text>
+                  <text x="108" y="203" class="node-status">个人表现保持不变</text>
+                </g>
+
+                <g id="node-friend" class="network-node social" text-anchor="middle">
+                  <rect x="280" y="35" width="164" height="86" rx="15"></rect>
+                  <text x="362" y="69" class="node-title">朋友／同学</text>
+                  <text x="362" y="97" class="node-status">未设定回应</text>
+                </g>
+
+                <g id="node-audience" class="network-node social" text-anchor="middle">
+                  <rect x="522" y="35" width="174" height="86" rx="15"></rect>
+                  <text x="609" y="69" class="node-title">更多受众</text>
+                  <text x="609" y="97" class="node-status">未设定回应</text>
+                </g>
+
+                <g id="node-peer" class="network-node professional" text-anchor="middle">
+                  <rect x="280" y="249" width="164" height="86" rx="15"></rect>
+                  <text x="362" y="283" class="node-title">同行评审者</text>
+                  <text x="362" y="311" class="node-status">未设定回应</text>
+                </g>
+
+                <g id="node-leader" class="network-node professional" text-anchor="middle">
+                  <rect x="522" y="249" width="174" height="86" rx="15"></rect>
+                  <text x="609" y="283" class="node-title">项目负责人</text>
+                  <text x="609" y="311" class="node-status">未设定回应</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="graph-legend" aria-label="图例">
+              <span><i class="legend-dot social" aria-hidden="true"></i>橙色：社会回应已发生</span>
+              <span><i class="legend-dot professional" aria-hidden="true"></i>绿色：职业回应已发生</span>
+              <span><i class="legend-dot" aria-hidden="true"></i>灰色：尚未接通</span>
+            </div>
+          </div>
+
+          <div class="metrics" aria-label="本图观察结果">
+            <div class="metric">
+              <span>个人表现</span>
+              <strong class="constant">始终相同</strong>
+            </div>
+            <div class="metric">
+              <span>已回应的角色</span>
+              <strong id="active-count">0</strong><small> / 4</small>
+            </div>
+            <div class="metric">
+              <span>完整示意链</span>
+              <strong id="chain-count">0</strong><small> / 2</small>
+            </div>
+          </div>
+
+          <p id="model-rule" class="fine-note">
+            <strong>本图规则：</strong>②需要①先发生，④需要③先发生；否则标记为“等待上游回应”。
+            每个方框按一个角色计数。路径与连通规则是教学假设，计数只描述本图，不代表成功大小。
+            网络视角依据：<a class="source" href="#source-001">[SRC-001]</a>
+          </p>
+        </div>
+      </div>
+
+      <div id="experiment-feedback" class="feedback neutral" role="status" aria-live="polite" aria-atomic="true">
+        当前四种回应均未设定。试着打开开关，观察在个人表现不变时，哪些回应者与关系进入了分析。
+      </div>
+
+      <div class="verification">
+        <h3>独立验证：不用相信计数器，沿箭头走一遍</h3>
+        <ol>
+          <li>点“重置实验”，四项关闭：应为 <strong>0 个回应角色、0 条完整链</strong>。</li>
+          <li>只打开④“负责人采纳”：上游尚未连通，仍应为 <strong>0 个回应角色</strong>，负责人显示等待提示。</li>
+          <li>再打开③“同行认可并推荐”：应为 <strong>2 个回应角色、1 条完整链</strong>；小林的技能、投入与方案表现保持不变。</li>
+        </ol>
+        <p class="fine-note">
+          回到现实分析时，需要追踪的正是这些个人之外的回应者、关系与回应过程；现实中也可能存在本图未画出的其他路径。
+          <a class="source" href="#source-001">[SRC-001]</a>
+        </p>
+      </div>
+
+      <noscript>
+        <p>
+          当前浏览器未启用脚本。你仍可沿图独立推演：在本图规则下，只设定④会等待③；同时设定③④时，同行与负责人两个角色作出回应。
+          即时反馈与作答记录需要启用脚本。
+        </p>
+      </noscript>
+    </section>
+
+    <section id="assessment" data-node-id="NODE-S01-015" data-activity-id="ACT-S01-005" data-source="SRC-001">
+      <div class="section-heading">
+        <h2>三、即学即测（ACT-S01-005）</h2>
+        <span class="section-tag">检查你是否补全了分析镜头</span>
+      </div>
+
+      <p id="quiz-instruction" class="quiz-instruction">
+        <span class="quiz-type">单选 · 点选即时反馈</span><br>
+        选择后锁定本轮答案；点击“重新作答”可再试一次。判断依据：
+        <a class="source" href="#source-001">[SRC-001]</a>
+      </p>
+
+      <form id="quiz-form" autocomplete="off" aria-describedby="quiz-instruction">
+        <fieldset>
+          <legend class="question">
+            如果只研究小林的技能与努力，会遗漏成功形成过程中的哪些对象？
+          </legend>
+
+          <div class="answer-options">
+            <label class="answer-option">
+              <input type="radio" name="success-unit" value="0">
+              <span class="option-letter" aria-hidden="true">A</span>
+              <span class="option-copy">
+                没有关键遗漏；把个人的性格、技能与努力记录完整，就足以解释成功。
+                <span class="option-result"></span>
+              </span>
+            </label>
+
+            <label class="answer-option">
+              <input type="radio" name="success-unit" value="1">
+              <span class="option-letter" aria-hidden="true">B</span>
+              <span class="option-copy">
+                会遗漏看见、评价、传播或选用其表现的受众、同行与组织，以及这些回应者之间的联系和回应过程。
+                <span class="option-result"></span>
+              </span>
+            </label>
+
+            <label class="answer-option">
+              <input type="radio" name="success-unit" value="2">
+              <span class="option-letter" aria-hidden="true">C</span>
+              <span class="option-copy">
+                只需补充更多成功人士的性格与技能；扩大个人样本后，就无需研究人与人、人与组织之间的联系。
+                <span class="option-result"></span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="quiz-toolbar">
+          <span id="quiz-status" class="quiz-status">本轮尚未作答</span>
+          <button id="quiz-reset" class="button secondary" type="button">重新作答</button>
+        </div>
+      </form>
+
+      <div id="quiz-feedback" class="feedback neutral" role="status" aria-live="polite" aria-atomic="true">
+        请选择最完整的一项：想一想，谁在对这份表现作出回应？
+      </div>
+
+      <details id="quiz-explanation">
+        <summary>答案要点与解析</summary>
+        <div class="explanation">
+          <p>
+            <strong>正确答案：B。</strong>
+            个人的技能与努力能够帮助解释表现，但成功分析还需要研究社会与职业网络如何回应这些表现。
+            <a class="source" href="#source-001">[SRC-001]</a>
+          </p>
+          <p>
+            <strong>答案要点：</strong>
+            ①回应者：朋友、受众、同行、评审者、团队与组织等；
+            ②关系：关注、传播、协作、推荐、评价和选用等联系；
+            ③过程：表现怎样被看见、讨论、评价，并进入认可与机会的形成过程。
+            <a class="source" href="#source-001">[SRC-001]</a>
+          </p>
+          <p>
+            <strong>A 的易错点：</strong>把个人属性当成全部解释。
+            对应误区编码：<span class="misconception-code">MIS-SUC-093-01</span>。
+            个人资料再详细，也不会自动告诉我们“谁回应、如何回应”。
+            <a class="source" href="#source-001">[SRC-001]</a>
+          </p>
+          <p>
+            <strong>C 的易错点：</strong>扩大个人属性样本后，依旧忽略关系与回应。
+            对应误区编码：<span class="misconception-code">MIS-SUC-093-01</span>。
+            多研究一些人的性格与技能，仍需补上他们所处的社会网络与职业网络。
+            <a class="source" href="#source-001">[SRC-001]</a>
+          </p>
+          <p>
+            <strong>把握边界：</strong>纳入网络，是为了补全分析对象与形成过程；技能和努力仍然重要，网络关系也不能保证成功。
+            <a class="source" href="#source-001">[SRC-001]</a>
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <footer class="page-footer">
+      <span>PG-S01-005 · KP-SUC-093</span>
+      <span>内容依据：SRC-001《巴拉巴西成功定律》（教材）</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const stages = [
+        {
+          key: 'friend',
+          kind: 'social',
+          parent: null,
+          label: '朋友／同学',
+          action: '已转发'
+        },
+        {
+          key: 'audience',
+          kind: 'social',
+          parent: 0,
+          label: '更多受众',
+          action: '已讨论'
+        },
+        {
+          key: 'peer',
+          kind: 'professional',
+          parent: null,
+          label: '同行评审者',
+          action: '已认可并推荐'
+        },
+        {
+          key: 'leader',
+          kind: 'professional',
+          parent: 2,
+          label: '项目负责人',
+          action: '已采纳'
+        }
+      ];
+
+      const responseInputs = stages.map(stage =>
+        document.getElementById('response-' + stage.key)
+      );
+      const experimentFeedback = document.getElementById('experiment-feedback');
+      const networkDescription = document.getElementById('network-description');
+      const activeCount = document.getElementById('active-count');
+      const chainCount = document.getElementById('chain-count');
+
+      function updateExperiment() {
+        const requested = responseInputs.map(input => input.checked);
+        const reached = [];
+
+        stages.forEach((stage, index) => {
+          reached[index] = requested[index] &&
+            (stage.parent === null || reached[stage.parent]);
+
+          const waiting = requested[index] && !reached[index];
+          const node = document.getElementById('node-' + stage.key);
+          const edge = document.getElementById('edge-' + stage.key);
+          const control = responseInputs[index].closest('label');
+          const stateClass = reached[index]
+            ? ' is-active'
+            : waiting ? ' is-pending' : '';
+
+          node.setAttribute('class', 'network-node ' + stage.kind + stateClass);
+          node.querySelector('.node-status').textContent = reached[index]
+            ? stage.action
+            : waiting ? '等待上游回应' : '未设定回应';
+
+          edge.setAttribute(
+            'class',
+            'network-edge ' + stage.kind +
+            (reached[index] ? ' is-active' : waiting ? ' is-waiting' : '')
+          );
+          edge.setAttribute(
+            'marker-end',
+            reached[index]
+              ? 'url(#arrow-' + stage.kind + ')'
+              : 'url(#arrow-muted)'
+          );
+
+          control.classList.toggle('is-on', requested[index]);
+          control.classList.toggle('is-pending', waiting);
+          control.querySelector('.control-state').textContent = reached[index]
+            ? '已发生'
+            : waiting ? '等待前一环' : '未设定';
+        });
+
+        const count = reached.filter(Boolean).length;
+        const complete = Number(reached[1]) + Number(reached[3]);
+        const activeLabels = stages
+          .filter((stage, index) => reached[index])
+          .map(stage => stage.label);
+        const pendingLabels = stages
+          .filter((stage, index) => requested[index] && !reached[index])
+          .map(stage => stage.label);
+
+        activeCount.textContent = String(count);
+        chainCount.textContent = String(complete);
+
+        if (pendingLabels.length > 0) {
+          experimentFeedback.className = 'feedback bad';
+          experimentFeedback.textContent =
+            '路径提示：' + pendingLabels.join('、') +
+            '的回应已勾选，但上游尚未连通。按本图规则，受众讨论需要朋友先转发，负责人采纳需要同行先推荐。' +
+            '当前实际回应的角色为 ' + count + ' 个。沿关系追踪回应，才能发现这些中间环节。 [SRC-001]（教学示意）';
+        } else if (count === 0) {
+          experimentFeedback.className = 'feedback neutral';
+          experimentFeedback.textContent =
+            '当前四种回应均未设定。仅凭小林的个人表现，无法从本图推断谁会看见、评价或选用方案。' +
+            '打开开关，观察需要补入分析的回应者与关系。 [SRC-001]（教学示意）';
+        } else {
+          experimentFeedback.className = 'feedback ok';
+          experimentFeedback.textContent =
+            '观察到了：个人表现保持不变，本情境中作出回应的角色包括' +
+            activeLabels.join('、') + '。共有 ' + count +
+            ' 个回应角色、' + complete +
+            ' 条完整示意链。这些回应者、他们之间的联系和回应过程，都是只研究技能与努力会漏掉的部分。 [SRC-001]（教学示意）';
+        }
+
+        networkDescription.textContent =
+          '小林的个人表现保持不变。社会路径为小林到朋友再到受众，职业路径为小林到同行再到负责人。' +
+          '当前有 ' + count + ' 个角色作出回应，' + complete + ' 条完整示意链。' +
+          (activeLabels.length ? '已回应：' + activeLabels.join('、') + '。' : '') +
+          (pendingLabels.length ? '等待上游回应：' + pendingLabels.join('、') + '。' : '');
+      }
+
+      function resetExperiment() {
+        responseInputs.forEach(input => { input.checked = false; });
+        updateExperiment();
+      }
+
+      responseInputs.forEach(input => {
+        input.addEventListener('change', updateExperiment);
+      });
+
+      document.getElementById('connect-all').addEventListener('click', () => {
+        responseInputs.forEach(input => { input.checked = true; });
+        updateExperiment();
+      });
+
+      document.getElementById('experiment-reset').addEventListener('click', resetExperiment);
+      resetExperiment();
+
+      const quizForm = document.getElementById('quiz-form');
+      const quizInputs = Array.from(
+        quizForm.querySelectorAll('input[name="success-unit"]')
+      );
+      const quizLabels = quizInputs.map(input => input.closest('label'));
+      const quizFeedback = document.getElementById('quiz-feedback');
+      const quizStatus = document.getElementById('quiz-status');
+      const quizExplanation = document.getElementById('quiz-explanation');
+      const correctChoice = 1;
+      const quizMis = {
+        0: 'MIS-SUC-093-01',
+        2: 'MIS-SUC-093-01'
+      };
+      const wrongExplanations = {
+        0: '你把个人属性当成了全部解释。还需要研究谁看见、评价、传播或选用了这份表现，以及回应如何沿关系发生。',
+        2: '扩大个人样本，仍然可能只是在收集更多人的属性。还需要追踪这些人与受众、同行和组织之间的联系及回应。'
+      };
+      let graded = false;
+
+      function gradeQuiz(choice) {
+        if (graded) return;
+        if (!Number.isInteger(choice) || choice < 0 || choice >= quizInputs.length) return;
+
+        graded = true;
+        const ok = choice === correctChoice;
+        const misCode = quizMis[choice] || 'other';
+
+        quizInputs.forEach(input => { input.disabled = true; });
+        quizLabels.forEach((label, index) => {
+          label.classList.add('is-locked');
+          const resultText = label.querySelector('.option-result');
+
+          if (index === correctChoice) {
+            label.classList.add('is-correct');
+            resultText.textContent = ok ? '选择正确' : '正确答案';
+          } else if (index === choice) {
+            label.classList.add('is-wrong');
+            resultText.textContent = '本轮选择';
+          }
+        });
+
+        quizFeedback.className = 'feedback ' + (ok ? 'ok' : 'bad');
+        quizFeedback.textContent = ok
+          ? '答对了。分析需要超出个人属性，把社会与职业网络中的回应者、关系和回应过程一并纳入。 [SRC-001]'
+          : '还差一步。' + wrongExplanations[choice] +
+            ' 正确答案为 B。易错点对应：' + misCode + '。 [SRC-001]';
+        quizStatus.textContent = ok
+          ? '本轮已判分：答对。可重新作答。'
+          : '本轮已判分：答错。可查看解析后重新作答。';
+        quizExplanation.open = true;
+
+        document.dispatchEvent(new CustomEvent('course:answer', {
+          detail: {
+            activity_id: 'ACT-S01-005',
+            result: ok,
+            misconception: ok ? null : misCode
+          }
+        }));
+      }
+
+      function resetQuiz() {
+        graded = false;
+        quizForm.reset();
+        quizInputs.forEach(input => {
+          input.disabled = false;
+          input.checked = false;
+        });
+        quizLabels.forEach(label => {
+          label.classList.remove('is-correct', 'is-wrong', 'is-locked');
+          label.querySelector('.option-result').textContent = '';
+        });
+        quizFeedback.className = 'feedback neutral';
+        quizFeedback.textContent = '请选择最完整的一项：想一想，谁在对这份表现作出回应？';
+        quizStatus.textContent = '本轮尚未作答';
+        quizExplanation.open = false;
+      }
+
+      quizForm.addEventListener('submit', event => event.preventDefault());
+      quizInputs.forEach(input => {
+        input.addEventListener('change', () => {
+          if (input.checked) gradeQuiz(Number(input.value));
+        });
+      });
+      document.getElementById('quiz-reset').addEventListener('click', resetQuiz);
+      resetQuiz();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PG-S01-004 他人对贡献价值的判断影响成功</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #223247;
+      --muted: #58697c;
+      --paper: #f5f8fc;
+      --card: #ffffff;
+      --blue: #2458a6;
+      --blue-soft: #eaf1ff;
+      --green: #176b49;
+      --green-soft: #e9f7ef;
+      --red: #9d3b36;
+      --red-soft: #fff0ed;
+      --line: #d6dfeb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.65;
+    }
+
+    header, main {
+      width: min(920px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 22px 0 10px;
+      color: var(--muted);
+      font-size: .94rem;
+    }
+
+    header p { margin: 3px 0; }
+
+    main { padding: 8px 0 40px; }
+
+    h1 {
+      margin: 12px 0 6px;
+      font-size: clamp(1.7rem, 4vw, 2.35rem);
+      line-height: 1.2;
+    }
+
+    .meta { color: var(--muted); margin: 0 0 22px; }
+
+    section {
+      margin: 18px 0;
+      padding: clamp(18px, 4vw, 28px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 5px 18px rgb(30 55 90 / 5%);
+    }
+
+    h2 { margin: 0 0 14px; font-size: 1.3rem; }
+    h3 { margin: 18px 0 8px; font-size: 1.05rem; }
+    p { margin: 10px 0; }
+
+    .source, .hint { color: var(--muted); font-size: .93rem; }
+    .key {
+      padding: 14px 16px;
+      background: var(--blue-soft);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .step {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcff;
+    }
+
+    .step strong { display: block; color: var(--blue); }
+
+    .experiment {
+      padding: 16px;
+      margin-top: 16px;
+      background: #f8faff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .control { margin: 14px 0; }
+    .control label { display: flex; justify-content: space-between; gap: 12px; font-weight: 650; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); }
+
+    .readout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .readout div {
+      padding: 12px;
+      border-radius: 10px;
+      background: white;
+      border: 1px solid var(--line);
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 16px;
+      color: white;
+      background: var(--blue);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(.93); }
+    button:focus-visible, input:focus-visible { outline: 3px solid #8db7ff; outline-offset: 2px; }
+
+    .feedback {
+      min-height: 1.7em;
+      margin-top: 12px;
+      font-weight: 650;
+    }
+
+    .feedback.ok { color: var(--green); }
+    .feedback.bad { color: var(--red); }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px 14px;
+      text-align: left;
+      color: var(--ink);
+      background: white;
+      border: 1px solid var(--line);
+      font-weight: 500;
+    }
+
+    .quiz-option:disabled { cursor: default; opacity: 1; }
+    .quiz-option.correct { border-color: var(--green); background: var(--green-soft); }
+    .quiz-option.incorrect { border-color: var(--red); background: var(--red-soft); }
+
+    details {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: #f8faff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    summary { cursor: pointer; font-weight: 700; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body data-kp="KP-SUC-092">
+  <!-- pg: PG-S01-004 kp: KP-SUC-092 -->
+  <header>
+    <p><strong>课程：</strong>成功学　<strong>课节：</strong>S01</p>
+    <p><strong>知识点：</strong>KP-SUC-092　<strong>页面 ID：</strong>PG-S01-004</p>
+    <p><strong>来源依据：</strong>SRC-001《巴拉巴西成功定律》（教材）　<strong>先修：</strong>KP-SUC-089</p>
+  </header>
+
+  <main>
+    <h1>被看见了，贡献就有价值吗？</h1>
+    <p class="meta">对应知识点：KP-SUC-092。学习目标：区分成果被看见与成果被认为有价值；说明缺乏社会价值认可时，项目可能遇到的成功障碍。来源：SRC-001。</p>
+
+    <section data-node-id="NODE-S01-010">
+      <h2>一、概念讲解</h2>
+      <p class="key"><strong>先记住这句话：</strong>被看见，说明别人注意到了成果；被认为有价值，说明别人觉得成果值得支持、采用或继续投入。两件事有关联，但不是同一件事。</p>
+
+      <div class="steps" aria-label="成果走向成功的几个环节">
+        <div class="step"><strong>① 成果出现</strong>项目做出了某种成果。</div>
+        <div class="step"><strong>② 被看见</strong>别人知道它存在，传播或曝光发生了。</div>
+        <div class="step"><strong>③ 被认可有价值</strong>别人认为它有用、重要，值得支持。</div>
+        <div class="step"><strong>④ 获得支持并发展</strong>认可可能带来采用、资源或合作，帮助项目继续前进。</div>
+      </div>
+
+      <p>所以，一个项目可以很出名，却仍然没人觉得它值得采用或投入资源。此时它跨过了<strong>被看见</strong>这一环节，却缺少<strong>被认可有价值</strong>这一环节；项目可能因此难以获得支持，成功也会遇到障碍。</p>
+      <p>可以用两个问题来分辨：<strong>“大家知道它吗？”</strong>是在问可见度；<strong>“大家觉得它值得吗？”</strong>是在问价值认可。别让“上了热搜”悄悄冒充“解决了问题”。</p>
+      <p class="source">本节关于成功与社会对贡献价值的判断的核心观点，依据 SRC-001《巴拉巴西成功定律》（教材）。</p>
+    </section>
+
+    <section data-node-id="NODE-S01-011">
+      <h2>二、交互实验：把“看见”和“认可”分开调</h2>
+      <p>判断什么：观察项目的可见度与价值认可是否相同；能改什么：分别调整两项程度；观察什么：看看项目是否容易获得支持；如何独立验证：把可见度固定在高位，只调价值认可，再比较支持判断。</p>
+
+      <div class="experiment">
+        <div class="control">
+          <label for="visibility">被看见的程度 <output id="visibilityValue" for="visibility">80</output></label>
+          <input id="visibility" type="range" min="0" max="100" value="80">
+        </div>
+        <div class="control">
+          <label for="recognition">被认为有价值的程度 <output id="recognitionValue" for="recognition">30</output></label>
+          <input id="recognition" type="range" min="0" max="100" value="30">
+        </div>
+
+        <div class="readout" aria-live="polite">
+          <div><strong>别人知道这个项目吗？</strong><br><span id="visibilityText">知道的人不少。</span></div>
+          <div><strong>别人觉得它值得支持吗？</strong><br><span id="supportText">价值认可偏低，支持可能有限。</span></div>
+        </div>
+
+        <button type="button" id="resetExperiment">重置</button>
+        <p id="experimentFeedback" class="feedback" aria-live="polite"></p>
+      </div>
+      <p class="source">交互用于理解 SRC-001 所述“他人对贡献价值的判断”这一概念；数值是课堂示意，不代表教材中的测量标准。</p>
+    </section>
+
+    <section data-node-id="NODE-S01-012">
+      <h2>三、即学即测（ACT-S01-004）</h2>
+      <p><strong>情境：</strong>一个项目已经被很多人知道，但无人认为它有价值。它跨过了什么环节，又缺少什么环节？</p>
+
+      <div id="quizOptions">
+        <button class="quiz-option" type="button" data-choice="0">它跨过了被看见，缺少被认可有价值。</button>
+        <button class="quiz-option" type="button" data-choice="1">它已经被认可有价值，因为很多人都知道它。</button>
+        <button class="quiz-option" type="button" data-choice="2">它什么环节都没跨过，因为别人不认可它。</button>
+      </div>
+      <p id="quizFeedback" class="feedback" aria-live="polite"></p>
+      <button type="button" id="resetQuiz">再答一次</button>
+
+      <details>
+        <summary>答案要点与解析</summary>
+        <p><strong>答案要点：</strong>项目跨过了“被看见”，缺少“被认可有价值”。</p>
+        <p><strong>解析：</strong>被许多人知道只能说明成果获得了注意或传播，不能直接证明他人认为它有价值。若缺少价值认可，项目可能难以获得采用、资源或其他支持，因而面临成功障碍。来源：SRC-001《巴拉巴西成功定律》（教材）。</p>
+        <p><strong>易错点编码：</strong>MIS-SUC-092-01（认为被看见就等于被认可）。</p>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const visibility = document.getElementById('visibility');
+      const recognition = document.getElementById('recognition');
+      const visibilityValue = document.getElementById('visibilityValue');
+      const recognitionValue = document.getElementById('recognitionValue');
+      const visibilityText = document.getElementById('visibilityText');
+      const supportText = document.getElementById('supportText');
+      const experimentFeedback = document.getElementById('experimentFeedback');
+
+      function updateExperiment() {
+        const seen = Number(visibility.value);
+        const valued = Number(recognition.value);
+
+        visibilityValue.value = seen;
+        visibilityValue.textContent = seen;
+        recognitionValue.value = valued;
+        recognitionValue.textContent = valued;
+        visibilityText.textContent = seen >= 60
+          ? '知道的人不少。'
+          : seen >= 30 ? '有一部分人知道。' : '知道的人还不多。';
+        supportText.textContent = valued >= 60
+          ? '价值认可较高，比较容易获得支持。'
+          : valued >= 30 ? '价值认可一般，支持还不确定。' : '价值认可偏低，支持可能有限。';
+
+        if (seen >= 60 && valued < 30) {
+          experimentFeedback.textContent = '观察到了吗？项目很显眼，但价值认可偏低；“被看见”没有自动变成“被认可”。';
+          experimentFeedback.className = 'feedback ok';
+        } else {
+          experimentFeedback.textContent = '试试把可见度调高、价值认可调低，看看两者能否同时处在不同水平。';
+          experimentFeedback.className = 'feedback';
+        }
+      }
+
+      visibility.addEventListener('input', updateExperiment);
+      recognition.addEventListener('input', updateExperiment);
+      document.getElementById('resetExperiment').addEventListener('click', () => {
+        visibility.value = 80;
+        recognition.value = 30;
+        updateExperiment();
+      });
+      updateExperiment();
+
+      const quizOptions = Array.from(document.querySelectorAll('.quiz-option'));
+      const quizFeedback = document.getElementById('quizFeedback');
+      let answered = false;
+      const quizMis = {
+        0: null,
+        1: 'MIS-SUC-092-01',
+        2: 'other'
+      };
+
+      quizOptions.forEach((button) => {
+        button.addEventListener('click', () => {
+          if (answered) return;
+          answered = true;
+
+          const choice = Number(button.dataset.choice);
+          const ok = choice === 0;
+          quizOptions.forEach((option) => {
+            option.disabled = true;
+            if (Number(option.dataset.choice) === 0) option.classList.add('correct');
+          });
+
+          if (ok) {
+            quizFeedback.textContent = '答对了！被看见跨过了可见度环节，价值认可仍然缺席。';
+            quizFeedback.className = 'feedback ok';
+          } else {
+            button.classList.add('incorrect');
+            quizFeedback.textContent = choice === 1
+              ? '还差一步：很多人知道，不等于很多人认为它有价值。'
+              : '再分清两个环节：没人认可价值，不代表别人没看见它。';
+            quizFeedback.className = 'feedback bad';
+          }
+
+          document.dispatchEvent(new CustomEvent('course:answer', {
+            detail: {
+              activity_id: 'ACT-S01-004',
+              result: ok,
+              misconception: ok ? null : quizMis[choice]
+            }
+          }));
+        });
+      });
+
+      document.getElementById('resetQuiz').addEventListener('click', () => {
+        answered = false;
+        quizOptions.forEach((option) => {
+          option.disabled = false;
+          option.classList.remove('correct', 'incorrect');
+        });
+        quizFeedback.textContent = '';
+        quizFeedback.className = 'feedback';
+      });
+    })();
+  </script>
+</body>
+</html>

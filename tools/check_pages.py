@@ -143,7 +143,11 @@ def browser_checks():
 
 
 def main():
-    use_browser = "--browser" in sys.argv
+    global ROOT
+    args = sys.argv[1:]
+    if "--root" in args:
+        ROOT = pathlib.Path(args[args.index("--root") + 1]).resolve()
+    use_browser = "--browser" in args
     errors, warnings = static_checks()
     if use_browser:
         errors += browser_checks()

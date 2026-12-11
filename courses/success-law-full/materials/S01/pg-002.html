@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PG-S01-002 成功是社会对个人表现的集体反应</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #243447;
+      --muted: #607287;
+      --paper: #f5f8fc;
+      --card: #ffffff;
+      --line: #dce5ef;
+      --blue: #315fce;
+      --blue-soft: #edf3ff;
+      --teal: #167c75;
+      --teal-soft: #eaf8f5;
+      --amber: #a56312;
+      --amber-soft: #fff5e4;
+      --green: #187448;
+      --green-soft: #eaf7ef;
+      --red: #a13d3d;
+      --red-soft: #fff0ef;
+      --shadow: 0 12px 32px rgba(30, 54, 82, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, #e9f1ff 0, transparent 28rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.7;
+    }
+
+    .topbar {
+      padding: 1.25rem max(1.2rem, calc((100% - 1080px) / 2));
+      color: #fff;
+      background: linear-gradient(115deg, #203f85, #315fce 62%, #397f9c);
+    }
+
+    .topbar .course {
+      margin: 0 0 .45rem;
+      color: #dce8ff;
+      font-size: .88rem;
+      letter-spacing: .06em;
+    }
+
+    .topbar .metadata {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .45rem 1.35rem;
+      margin: 0;
+      font-size: .92rem;
+    }
+
+    .topbar strong { color: #fff; }
+
+    main {
+      width: min(100% - 2rem, 960px);
+      margin: 2rem auto 4rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      line-height: 1.25;
+      letter-spacing: -.035em;
+    }
+
+    .meta {
+      max-width: 780px;
+      margin: .8rem 0 1.7rem;
+      color: var(--muted);
+    }
+
+    section {
+      margin: 1.15rem 0;
+      padding: clamp(1.15rem, 3vw, 1.8rem);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 .75rem;
+      font-size: 1.35rem;
+      line-height: 1.35;
+    }
+
+    h3 {
+      margin: 1.1rem 0 .4rem;
+      font-size: 1.05rem;
+    }
+
+    p { margin: .6rem 0; }
+
+    .source {
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .definition {
+      margin: 1rem 0;
+      padding: 1rem 1.1rem;
+      border-left: 5px solid var(--blue);
+      border-radius: 0 14px 14px 0;
+      background: var(--blue-soft);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .85rem;
+      margin-top: 1rem;
+    }
+
+    .concept-card {
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fbfdff;
+    }
+
+    .concept-card strong {
+      display: block;
+      margin-bottom: .25rem;
+      color: var(--blue);
+    }
+
+    .callout {
+      margin-top: 1rem;
+      padding: .85rem 1rem;
+      border-radius: 12px;
+      background: var(--amber-soft);
+      color: #704713;
+    }
+
+    .experiment-note {
+      padding: .8rem 1rem;
+      border-radius: 12px;
+      background: var(--teal-soft);
+      color: #175d58;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr);
+      gap: 1rem;
+      margin: 1.2rem 0;
+    }
+
+    label, .control-label {
+      display: block;
+      margin-bottom: .4rem;
+      font-weight: 700;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 105px;
+      resize: vertical;
+      padding: .75rem .85rem;
+      border: 1px solid #bdcada;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+
+    textarea:focus, button:focus-visible {
+      outline: 3px solid #9db9ff;
+      outline-offset: 2px;
+    }
+
+    .response-options {
+      display: grid;
+      gap: .55rem;
+    }
+
+    button {
+      border: 0;
+      border-radius: 11px;
+      padding: .65rem .9rem;
+      color: var(--ink);
+      background: #edf1f6;
+      font: inherit;
+      cursor: pointer;
+      transition: transform .12s ease, background .12s ease, color .12s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .response-options button {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .response-options button[aria-pressed="true"] {
+      border-color: var(--teal);
+      color: #105e58;
+      background: var(--teal-soft);
+      box-shadow: inset 0 0 0 1px var(--teal);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .8rem;
+      margin: 1rem 0;
+    }
+
+    .result-card {
+      min-height: 118px;
+      padding: .95rem;
+      border-radius: 14px;
+      background: #f4f7fb;
+      border: 1px solid var(--line);
+    }
+
+    .result-card .eyebrow {
+      display: block;
+      margin-bottom: .35rem;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    .result-card strong { color: #25478d; }
+
+    .response-card {
+      background: var(--teal-soft);
+      border-color: #c6e8e1;
+    }
+
+    .response-card strong { color: #12655d; }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .65rem;
+      margin-top: .8rem;
+    }
+
+    .primary-button {
+      color: #fff;
+      background: var(--blue);
+      font-weight: 700;
+    }
+
+    .primary-button:hover { background: #254eaf; }
+
+    .secondary-button {
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .feedback {
+      min-height: 1.7rem;
+      margin-top: .55rem;
+      font-weight: 700;
+    }
+
+    .feedback.ok {
+      padding: .65rem .8rem;
+      border-radius: 10px;
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .feedback.bad {
+      padding: .65rem .8rem;
+      border-radius: 10px;
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: .7rem;
+      margin: .65rem 0;
+      padding: .8rem .9rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .quiz-option:hover { border-color: #94aee5; }
+    .quiz-option input { margin-top: .35rem; accent-color: var(--blue); }
+    .quiz-option:has(input:disabled) { cursor: default; }
+
+    details {
+      margin-top: 1rem;
+      padding: .8rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfdff;
+    }
+
+    summary {
+      color: #294e9a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tiny {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    @media (max-width: 680px) {
+      .two-col, .controls, .result-grid { grid-template-columns: 1fr; }
+      .topbar .metadata { display: grid; gap: .2rem; }
+    }
+  </style>
+</head>
+<body data-kp="KP-SUC-089">
+  <!-- pg: PG-S01-002 kp: KP-SUC-089 -->
+  <header class="topbar">
+    <p class="course">课程：成功学　·　课节：S01</p>
+    <p class="metadata">
+      <span>知识点：<strong>KP-SUC-089</strong></span>
+      <span>页面 ID：<strong>PG-S01-002</strong></span>
+      <span>来源依据：<strong>SRC-001《巴拉巴西成功定律》（教材）</strong></span>
+      <span>先修：<strong>KP-SUC-086</strong></span>
+    </p>
+  </header>
+
+  <main>
+    <h1>成功是社会对个人表现的集体反应</h1>
+    <p class="meta">本页目标：复述教材对成功的集体性定义，并区分个人完成的工作与社会对工作的回应。来源依据：SRC-001《巴拉巴西成功定律》（教材）。</p>
+
+    <section data-node-id="NODE-S01-004">
+      <h2>一、概念讲解</h2>
+      <p>先把两个容易粘在一起的东西分开看：一个人<strong>做了什么</strong>，以及<strong>别人如何回应</strong>。教材把成功看作社会对个人表现的集体反应。来源：SRC-001《巴拉巴西成功定律》（教材）。</p>
+      <div class="definition">成功，是社会对个人表现的集体反应。<span class="source">来源：SRC-001《巴拉巴西成功定律》（教材）</span></div>
+
+      <div class="two-col">
+        <div class="concept-card">
+          <strong>个人表现：做了什么</strong>
+          <p>记录完成了什么任务、拿出了什么作品或采取了什么行动。这些内容描述个人的工作与能力表现。来源：SRC-001《巴拉巴西成功定律》（教材）。</p>
+        </div>
+        <div class="concept-card">
+          <strong>社会回应：他人如何回应</strong>
+          <p>观察他人是否关注、讨论、认可或采用这项表现。教材定义中的“集体反应”，关注的正是社会如何回应个人表现。来源：SRC-001《巴拉巴西成功定律》（教材）。</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>记忆小钩子：</strong>“我完成了什么”说的是表现；“别人怎么回应”帮助描述教材所说的成功。个人觉得满意，不能单独替代社会回应。来源：SRC-001《巴拉巴西成功定律》（教材）。
+      </div>
+      <p class="source">辨析提醒：这里是在区分教材定义里的两个观察角度，不是在给个人价值或能力打分。来源：SRC-001《巴拉巴西成功定律》（教材）。</p>
+    </section>
+
+    <section data-node-id="NODE-S01-005">
+      <h2>二、交互实验</h2>
+      <p class="experiment-note"><strong>判断什么：</strong>个人做的事与社会回应是否是两类信息；<strong>能改什么：</strong>改写表现描述、切换社会回应；<strong>观察什么：</strong>两张结果卡分别怎样变化；<strong>独立验证：</strong>先固定表现只改回应，再固定回应只改表现。来源：SRC-001《巴拉巴西成功定律》（教材）。</p>
+
+      <div class="controls">
+        <div>
+          <label for="workInput">个人做了什么？</label>
+          <textarea id="workInput">小林完成了一份清楚、可复用的项目方案。</textarea>
+        </div>
+        <div>
+          <span class="control-label">社会如何回应？</span>
+          <div class="response-options" role="group" aria-label="选择社会回应">
+            <button type="button" data-response="暂时没有明显回应" aria-pressed="false">暂时没有明显回应</button>
+            <button type="button" data-response="有一些人关注并讨论" aria-pressed="true">有一些人关注并讨论</button>
+            <button type="button" data-response="多人认可、传播或采用" aria-pressed="false">多人认可、传播或采用</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-grid" aria-live="polite">
+        <div class="result-card">
+          <span class="eyebrow">个人表现｜做了什么</span>
+          <strong id="workOutput">小林完成了一份清楚、可复用的项目方案。</strong>
+        </div>
+        <div class="result-card response-card">
+          <span class="eyebrow">社会回应｜他人如何回应</span>
+          <strong id="responseOutput">有一些人关注并讨论</strong>
+        </div>
+      </div>
+
+      <p id="experimentFeedback" class="feedback" aria-live="polite"></p>
+      <div class="button-row">
+        <button type="button" class="primary-button" id="verifyButton">验证两类信息</button>
+        <button type="button" class="secondary-button" id="experimentReset">重置实验</button>
+      </div>
+      <p class="tiny">这是帮助区分概念的课堂模拟；回应选项不构成教材中的数值公式，也不替真实社会反应打分。来源：SRC-001《巴拉巴西成功定律》（教材）。</p>
+    </section>
+
+    <section data-node-id="NODE-S01-006">
+      <h2>三、即学即测（ACT-S01-002）</h2>
+      <p>小林完成了一项任务，也对自己的成果很满意。教材中的成功定义，最适合怎样描述？来源：SRC-001《巴拉巴西成功定律》（教材）。</p>
+
+      <form id="quizForm">
+        <fieldset style="border:0;padding:0;margin:0" aria-label="选择最符合教材定义的说法">
+          <label class="quiz-option">
+            <input type="radio" name="answer" value="0">
+            <span>只要小林自己认为做得好，就足以判定成功，社会回应无关紧要。</span>
+          </label>
+          <label class="quiz-option">
+            <input type="radio" name="answer" value="1">
+            <span>任务完成说明小林做了什么；成功还要看社会如何回应他的表现。</span>
+          </label>
+          <label class="quiz-option">
+            <input type="radio" name="answer" value="2">
+            <span>教材所说的成功，就是小林完成任务后的内心满足感。</span>
+          </label>
+        </fieldset>
+      </form>
+
+      <div class="button-row">
+        <button type="button" class="primary-button" id="quizReset">重新作答</button>
+      </div>
+      <p id="quizFeedback" class="feedback" aria-live="polite"></p>
+
+      <details>
+        <summary>查看答案要点与解析</summary>
+        <p><strong>答案要点：</strong>选第二项。把“做了什么”与“他人如何回应”分开描述：前者是个人表现，后者对应教材对成功的集体性定义。来源：SRC-001《巴拉巴西成功定律》（教材）。</p>
+        <p><strong>选项一易错点 MIS-SUC-089-01：</strong>把成功完全交给个人自我评价；教材定义还要看社会对个人表现的集体反应。来源：SRC-001《巴拉巴西成功定律》（教材）。</p>
+        <p><strong>选项三易错点 MIS-SUC-089-02：</strong>把成功定义成个人内在满意程度；内心感受与教材所说的社会回应不是同一件事。来源：SRC-001《巴拉巴西成功定律》（教材）。</p>
+      </details>
+      <p class="source">来源：SRC-001《巴拉巴西成功定律》（教材）。</p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const workInput = document.getElementById('workInput');
+      const workOutput = document.getElementById('workOutput');
+      const responseOutput = document.getElementById('responseOutput');
+      const experimentFeedback = document.getElementById('experimentFeedback');
+      const responseButtons = [...document.querySelectorAll('[data-response]')];
+      const defaultWork = '小林完成了一份清楚、可复用的项目方案。';
+      let selectedResponse = '有一些人关注并讨论';
+
+      function updateExperiment() {
+        const work = workInput.value.trim() || '（还没有填写个人表现）';
+        workOutput.textContent = work;
+        responseOutput.textContent = selectedResponse;
+      }
+
+      workInput.addEventListener('input', updateExperiment);
+
+      responseButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          selectedResponse = button.dataset.response;
+          responseButtons.forEach((item) => {
+            item.setAttribute('aria-pressed', String(item === button));
+          });
+          updateExperiment();
+          experimentFeedback.textContent = '';
+          experimentFeedback.className = 'feedback';
+        });
+      });
+
+      document.getElementById('verifyButton').addEventListener('click', () => {
+        updateExperiment();
+        experimentFeedback.textContent =
+          '核对完成：左边描述个人做了什么，右边描述社会如何回应；改动一边不会把两类信息变成同一件事。来源：SRC-001《巴拉巴西成功定律》（教材）。';
+        experimentFeedback.className = 'feedback ok';
+      });
+
+      document.getElementById('experimentReset').addEventListener('click', () => {
+        workInput.value = defaultWork;
+        selectedResponse = '有一些人关注并讨论';
+        responseButtons.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.response === selectedResponse));
+        });
+        experimentFeedback.textContent = '';
+        experimentFeedback.className = 'feedback';
+        updateExperiment();
+      });
+
+      const quizForm = document.getElementById('quizForm');
+      const quizFeedback = document.getElementById('quizFeedback');
+      const quizMis = {
+        0: 'MIS-SUC-089-01',
+        2: 'MIS-SUC-089-02'
+      };
+      let quizAnswered = false;
+
+      quizForm.addEventListener('change', (event) => {
+        if (quizAnswered || event.target.name !== 'answer') return;
+
+        quizAnswered = true;
+        const choice = Number(event.target.value);
+        const ok = choice === 1;
+        const misCode = ok ? null : (quizMis[choice] || 'other');
+
+        quizForm.querySelectorAll('input[name="answer"]').forEach((input) => {
+          input.disabled = true;
+        });
+
+        if (ok) {
+          quizFeedback.textContent =
+            '答对了：完成的工作描述个人表现，社会回应对应教材对成功的定义。来源：SRC-001《巴拉巴西成功定律》（教材）。';
+          quizFeedback.className = 'feedback ok';
+        } else if (choice === 0) {
+          quizFeedback.textContent =
+            '再想一想：个人自我评价不能代替社会回应。易错点：MIS-SUC-089-01。来源：SRC-001《巴拉巴西成功定律》（教材）。';
+          quizFeedback.className = 'feedback bad';
+        } else {
+          quizFeedback.textContent =
+            '再想一想：个人内心满意描述的是感受，不是教材对成功的定义。易错点：MIS-SUC-089-02。来源：SRC-001《巴拉巴西成功定律》（教材）。';
+          quizFeedback.className = 'feedback bad';
+        }
+
+        document.dispatchEvent(new CustomEvent('course:answer', {
+          detail: {
+            activity_id: 'ACT-S01-002',
+            result: ok,
+            misconception: ok ? null : misCode
+          }
+        }));
+      });
+
+      document.getElementById('quizReset').addEventListener('click', () => {
+        quizForm.reset();
+        quizForm.querySelectorAll('input[name="answer"]').forEach((input) => {
+          input.disabled = false;
+        });
+        quizAnswered = false;
+        quizFeedback.textContent = '';
+        quizFeedback.className = 'feedback';
+      });
+
+      updateExperiment();
+    })();
+  </script>
+</body>
+</html>
