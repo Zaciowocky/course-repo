@@ -28,6 +28,7 @@ Thumbs.db
 teacher-ui/.env
 teacher-ui/uploads/
 teacher-ui/certs/
+**/_history/
 
 # 测试缓存
 .pytest_cache/
