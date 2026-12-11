@@ -1,0 +1,101 @@
+# 教师副驾工具契约（v0.1.0-draft）
+
+> 面向：OpenClaw `teacher-copilot` 与企业微信。
+> 原则：**Agent 只读、只起草、只准备；签发、发送、合并、打 tag 必须教师确认。**
+> 所有确认走“聊天卡片 + 一次性确认令牌”，执行结果写进教师端任务/审计记录。
+
+```yaml
+version: 0.1.0-draft
+owner: spongeok
+transport:
+  rest: 教师端 teacher-api（本机/局域网）
+  mcp: 同一套工具经 MCP streamable-http 暴露
+auth:
+  teacher: 中枢教师 token（企业微信 userid ↔ 中枢账号绑定）
+  agent: 仅持有“起草/准备”权限；执行类工具必须带 approval_token
+approval:
+  channel: 企业微信卡片或编号回复
+  token_ttl: 30 分钟
+  one_time: true
+  audit: 记录 teacher_id、tool、参数摘要、approval_id、时间、结果
+red_lines:
+  - 不替教师签发知识点/大纲
+  - 不替教师发送学生求助回复（只能起草）
+  - 不合并 main、不打 tag
+  - 不把学生原文/画像明细发到聊天
+```
+
+## 只读工具
+
+| 工具 | 请求 | 返回 | 说明 |
+|---|---|---|---|
+| `teacher.class_view` | `{course_id}` | `{kp_stats, content_gaps, min_sample, link}` | 班级视图摘要；聊天只回摘要 + 深链 |
+| `teacher.list_issues` | `{course_id, status}` | `{issues: [{issue_id, student_id, kp_id, question, created_at, reply?}]}` | 待处理/已解决求助 |
+| `teacher.course_status` | `{course_id}` | `{version, pages, drafts, checks, last_publish}` | 课程与流水线状态 |
+| `teacher.pipeline_plan` | `{root, session, kps_per_page}` | `{pages, estimated_tokens, checks}` | 生成前报价，不调模型 |
+| `teacher.weekly_report` | `{course_id, period}` | `{markdown, link}` | 真实中枢数据周报 |
+| `teacher.list_versions` | `{course_id}` | `{versions}` | 已发布版本 |
+
+## 起草工具（不产生外部副作用）
+
+| 工具 | 请求 | 返回 | 说明 |
+|---|---|---|---|
+| `teacher.draft_issue_reply` | `{issue_id, tone?}` | `{draft, citations: [{page_id, kp_id, source}], confidence}` | 只起草，不发；必须带课件/来源引用 |
+| `teacher.prepare_publish` | `{course_id, tag, changelog, migration_required?}` | `{approval_id, summary, diff_stat, check_result, preview_links}` | 建隔离工作区、跑检查、准备分支；**不 push** |
+| `teacher.prepare_weekly_task` | `{course_id, kp_ids}` | `{task_draft, suggested_pages}` | 从周报生成改课任务草稿 |
+
+## 执行工具（必须教师确认）
+
+执行类工具都要求 `approval_id`，且令牌只能使用一次；没有令牌直接 403。
+
+| 工具 | 请求 | 返回 | 确认方式 |
+|---|---|---|---|
+| `teacher.send_issue_reply` | `{issue_id, reply, approval_id}` | `{ok, replied_at}` | 教师在企业微信卡片点“发送”或回复确认码 |
+| `teacher.publish_course` | `{course_id, approval_id}` | `{branch, pr_url, hub_version?}` | 卡片显示版本/变更/检查结果后确认；**只 push 分支，不合并** |
+| `teacher.run_pipeline` | `{root, session, kps_per_page, approval_id}` | `{pages, usage, link}` | 卡片显示页数/估算 tokens 后确认；只生成任务分支/课程目录 |
+| `teacher.reply_issue_batch` | `{approval_id, replies: [...]}` | `{sent, failed}` | 批量回复必须逐条列出再确认 |
+
+## 卡片契约
+
+聊天卡片至少包含：
+
+```yaml
+approval_id: APR-2026-0001
+action: send_issue_reply | publish_course | run_pipeline
+title: 回复学生求助 / 发布 v0.2.1 / 生成 S03 两页
+summary: 一句话说明
+details:
+  - 关联：KP-SUC-192 / PG-S02-001 / 学生 2026001
+  - 检查：check_course 通过、check_pages 通过
+  - 成本：约 2 万 tokens（仅 run_pipeline）
+  - 预览/差异：<教师端深链>
+expires_at: 2026-12-11T15:00:00+08:00
+buttons: [确认执行, 取消]
+```
+
+企业微信机器人若不支持交互按钮，降级为：
+
+```text
+【待确认 APR-2026-0001】发布 v0.2.1
+- 变更：S02 新增 2 页 / 检查通过
+- 预览：http://teacher.lan/courses/success-law-full/publish/APR-2026-0001
+- 回复「确认 APR-2026-0001」执行；10 分钟内有效
+```
+
+## 深链
+
+教师端提供稳定路由，聊天只发链接：
+
+| 场景 | 链接 |
+|---|---|
+| 班级视图 | `/courses/<course>/class?kp=<KP>` |
+| 求助列表 | `/courses/<course>/issues?status=pending` |
+| 发布确认 | `/courses/<course>/publish/<approval_id>` |
+| 生成任务 | `/courses/<course>/pipeline/<task_id>` |
+| 周报 | `/courses/<course>/reports/<period>` |
+
+## 非目标
+
+- 不做学生端自动答疑（本轮只做教师辅助）。
+- 不在聊天里传学生原始对话/画像明细。
+- 不允许 Agent 自行批准自己的 `approval_id`。

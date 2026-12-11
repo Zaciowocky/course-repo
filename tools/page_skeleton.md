@@ -7,8 +7,15 @@
 1. 标准 HTML5：`<!DOCTYPE html>`、`<html lang="zh-CN">`、`<meta charset="utf-8">`、viewport meta。
 2. `<title>` 格式：`PG-S<课节>-<序号> 页面标题`。
 3. **零外部依赖**：禁止 `<script src>`、`<link href>`、`<iframe>`、外链图片、`@import`、`fetch(`、`XMLHttpRequest`。样式与脚本全部内联，页面双击即可离线打开。
-4. `<body data-kp="KP-...">`，body 内第一行注释：`<!-- pg: PG-Sxx-xxx kp: KP-xxx -->`。
+4. `<body data-kp="KP-...">`，body 内第一行注释：`<!-- pg: PG-Sxx-xxx kp: KP-xxx -->`；一页多知识点时追加 `kps: KP-a, KP-b`（主知识点排第一）。
 5. header 块注明：课程、课节、知识点、页面 ID、来源依据（SRC-xxx）、先修。
+
+## 一页多知识点（可选，2–3 个）
+
+- 头注释写全：`<!-- pg: PG-S01-001 kp: KP-A kps: KP-A, KP-B -->`；`<body data-kp>` 仍用主知识点。
+- 每个知识点一个 `<section data-kp="KP-...">`，小节内自带概念讲解 + 即学即测；交互实验可以共用一节（不带 `data-kp`）。
+- 每个知识点小节必须有**自己的** `ACT-S<课节>-<序号>`，并各自派发 `course:answer`；判分归到本小节的知识点。
+- 不允许把两个知识点塞进同一个 ACT；也不允许某个知识点没有自己的小节与测验；**不要把测验集中在页面末尾的公共小节**。
 
 ## 页面结构（三段式，顺序固定）
 
@@ -36,6 +43,7 @@
 
 - 标题格式：`即学即测（ACT-S<课节>-<三位序号>）`，ACT 编号顺延、不新造前缀。
 - 选择题点选即时反馈；`<details>` 内含**答案要点与解析**。
+- 统一测验 DOM：`<div class="quiz" data-quiz="ACT-...">` 包住 `button.quiz-option[data-index]`，反馈放在紧随其后的 `.feedback`；不要混用 `data-activity` / `.option` 等别名。
 - 解析必须标注**易错点对应的误区编码**（如 `MIS-RAG-001-01`），编码只能来自知识库已登记条目。
 
 ### 学习事件：判分后派发 course:answer（必有，学生端工作台依赖）

@@ -102,6 +102,46 @@ def validate_release(worktree: Path, root_rel: Path) -> None:
         run_cmd(worktree, argv)
 
 
+def prepare(root: Path, repo: Path = REPO_ROOT, remote: str = "origin",
+            base: str = "main") -> dict:
+    """在隔离 worktree 中做准备：复制 → 重建 manifest → 校验 → 统计变更。
+
+    不 commit、不 push，供教师确认前查看；执行 publish 时会重新做一遍。
+    """
+    paths, root_rel, slug = release_paths(root, repo)
+    repo = repo.resolve()
+    git(repo, "fetch", remote, base)
+    parent = Path(tempfile.mkdtemp(prefix="course-prepare-"))
+    worktree = parent / "worktree"
+    added = False
+    try:
+        git(repo, "worktree", "add", "--detach", str(worktree), f"{remote}/{base}")
+        added = True
+        copy_release(repo, worktree, paths)
+        validate_release(worktree, root_rel)
+        path_args = [p.as_posix() for p in paths]
+        git(worktree, "add", "--", *path_args)
+        changed = [line for line in git(worktree, "diff", "--cached", "--name-status",
+                                         "--", *path_args).splitlines() if line.strip()]
+        diff_stat = git(worktree, "diff", "--cached", "--stat", "--", *path_args).strip()
+        return {
+            "root": root_rel.as_posix(),
+            "slug": slug,
+            "base": f"{remote}/{base}",
+            "version": course_version(root),
+            "changed": changed,
+            "changed_count": len(changed),
+            "diff_stat": diff_stat,
+        }
+    finally:
+        if added:
+            try:
+                git(repo, "worktree", "remove", "--force", str(worktree))
+            except PublishError as exc:
+                print(f"⚠️ 临时 worktree 清理失败，请稍后手动清理：{exc}", file=sys.stderr)
+        shutil.rmtree(parent, ignore_errors=True)
+
+
 def pull_request_url(remote_url: str, base: str, branch: str) -> str | None:
     """支持 GitHub SSH/HTTPS remote；非 GitHub（如本地测试远程）返回 None。"""
     value = remote_url.strip()
@@ -209,6 +249,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--remote", default="origin")
     parser.add_argument("--base", default="main")
     parser.add_argument("--yes", action="store_true", help="确认已人工审核，允许 commit 和 push")
+    parser.add_argument("--prepare", action="store_true",
+                        help="只做准备：fetch/复制/校验/统计变更，不 commit、不 push")
     parser.add_argument("--hub", default=os.environ.get("COURSE_MCP_URL"),
                         help="课程中枢地址，如 http://127.0.0.1:8000；默认读 COURSE_MCP_URL")
     parser.add_argument("--publish-version", action="store_true",
@@ -221,6 +263,12 @@ def main(argv: list[str] | None = None) -> int:
                         help="登记版本时不自动发公告（默认会发）")
     args = parser.parse_args(argv)
     try:
+        if args.prepare:
+            result = prepare(args.root, repo=args.repo, remote=args.remote, base=args.base)
+            for key in ("root", "slug", "base", "version", "changed_count"):
+                print(f"PREPARE_{key.upper()}={result[key]}")
+            print(result["diff_stat"] or "（无变更）")
+            return 0
         return publish(args.root, repo=args.repo, remote=args.remote, base=args.base,
                        yes=args.yes, hub_url=args.hub, publish_version=args.publish_version,
                        tag=args.tag, migration_required=args.migration_required,

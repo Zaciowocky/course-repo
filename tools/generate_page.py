@@ -5,6 +5,7 @@
   COURSE_GEN_BASE_URL   OpenAI 兼容地址，如 https://api.deepseek.com 或中转站
   COURSE_GEN_API_KEY    API Key（必填）
   COURSE_GEN_MODEL      模型名，如 deepseek-chat / gpt-6-astra
+  COURSE_GEN_TIMEOUT    单次调用读超时秒数，默认 300；长教材可调到 900
   COURSE_GEN_PROXY      可选，如 http://127.0.0.1:7897
 
 用法：
@@ -31,7 +32,12 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 FRONT_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
-PG_COMMENT_RE = re.compile(r"<!--\s*pg:\s*(PG-S\d{2}-\d{3})\s+kp:\s*(KP-[\w-]+)\s*-->")
+PG_COMMENT_RE = re.compile(
+    r"<!--\s*pg:\s*(PG-S\d{2}-\d{3})\s+kp:\s*(KP-[\w-]+)(.*?)-->", re.S)
+KPS_DECL = re.compile(
+    r"kps:\s*((?:KP-[A-Z]{3,4}-\d{3})(?:\s*,\s*KP-[A-Z]{3,4}-\d{3})*)", re.I)
+SECTION_RE = re.compile(r"<section\b([^>]*)>(.*?)</section>", re.S | re.I)
+KP_ATTR = re.compile(r'data-kp="(KP-[A-Z]{3,4}-\d{3})"')
 NODE_RE = re.compile(r'data-node-id="(NODE-S(\d{2})-\d{3})"')
 ACT_RE = re.compile(r"ACT-S\d{2}-\d{3}")
 FORBIDDEN = [
@@ -49,6 +55,20 @@ SYSTEM_PROMPT = (
     "单个完整 HTML 文件，零外部依赖，三段式结构（概念/交互/即学即测），"
     "只输出 HTML 本身，不要任何解释、不要 Markdown 代码围栏。"
 )
+
+STYLE_SPEC_PATH = REPO_ROOT / "skills" / "courseware-style" / "style-spec.md"
+
+
+def _system_prompt() -> str:
+    """把 courseware-style 的机器可读规范拼进系统提示词；缺文件时退回基础提示。"""
+    try:
+        style = STYLE_SPEC_PATH.read_text(encoding="utf-8").strip()
+    except OSError:
+        return SYSTEM_PROMPT
+    return SYSTEM_PROMPT + "\n\n以下是必须遵守的视觉规范：\n\n" + style
+
+
+SYSTEM_PROMPT = _system_prompt()
 
 
 def load_used_nodes(repo: Path = REPO_ROOT) -> set[str]:
@@ -86,8 +106,12 @@ def extract_html(text: str) -> str:
     return text[start : end + len("</html>")].strip() + "\n"
 
 
-def check_html(html: str, expect_pg: str, expect_kp: str, used_nodes: set[str] | None = None) -> list[str]:
+def check_html(html: str, expect_pg: str, expect_kp: str,
+               expect_kps: list[str] | None = None,
+               used_nodes: set[str] | None = None,
+               expect_acts: dict[str, str] | None = None) -> list[str]:
     """静态自检，返回问题列表（空 = 通过）。规则与 tools/page_skeleton.md 一致。"""
+    expect_kps = expect_kps or [expect_kp]
     errors = []
     m = PG_COMMENT_RE.search(html)
     if not m:
@@ -97,8 +121,26 @@ def check_html(html: str, expect_pg: str, expect_kp: str, used_nodes: set[str] |
             errors.append(f"页面 ID 不符：期望 {expect_pg}，实际 {m.group(1)}")
         if m.group(2) != expect_kp:
             errors.append(f"知识点不符：期望 {expect_kp}，实际 {m.group(2)}")
+        declared = KPS_DECL.search(m.group(3) or "")
+        declared_kps = [k.strip() for k in declared.group(1).split(",")] if declared else [expect_kp]
+        if declared_kps != expect_kps:
+            errors.append(f"头注释 kps 不符：期望 {expect_kps}，实际 {declared_kps}")
     if f'data-kp="{expect_kp}"' not in html:
         errors.append(f"body 缺少 data-kp=\"{expect_kp}\"")
+    for kp in expect_kps:
+        if f'data-kp="{kp}"' not in html:
+            errors.append(f"缺少知识点小节 data-kp=\"{kp}\"")
+    for attrs, chunk in SECTION_RE.findall(html):
+        kp_match = KP_ATTR.search(attrs)
+        if not kp_match:
+            continue
+        kp = kp_match.group(1)
+        if kp not in expect_kps:
+            errors.append(f"小节 data-kp={kp} 不在本次范围里")
+        if not ACT_RE.search(chunk):
+            errors.append(f"知识点小节 {kp} 没有自己的即学即测（ACT）")
+        elif expect_acts and kp in expect_acts and expect_acts[kp] not in chunk:
+            errors.append(f"知识点小节 {kp} 没有使用分配的活动 {expect_acts[kp]}")
     nodes = NODE_RE.findall(html)
     if not nodes:
         errors.append("没有任何 data-node-id 扩展节点")
@@ -129,6 +171,7 @@ def call_model(brief: str, system: str = SYSTEM_PROMPT) -> tuple[str, dict]:
     api_key = os.environ.get("COURSE_GEN_API_KEY")
     model = os.environ.get("COURSE_GEN_MODEL", "deepseek-chat")
     proxy = os.environ.get("COURSE_GEN_PROXY")
+    timeout = float(os.environ.get("COURSE_GEN_TIMEOUT", "300"))
     if not api_key:
         raise RuntimeError("缺少环境变量 COURSE_GEN_API_KEY（key 只从环境变量读，不写进任何文件）")
 
@@ -149,7 +192,7 @@ def call_model(brief: str, system: str = SYSTEM_PROMPT) -> tuple[str, dict]:
     opener = urllib.request.build_opener(
         urllib.request.ProxyHandler({"http": proxy, "https": proxy}) if proxy else urllib.request.ProxyHandler({})
     )
-    with opener.open(req, timeout=300) as resp:
+    with opener.open(req, timeout=timeout) as resp:
         data = json.loads(resp.read())
     info = {"model": model, "base_url": base_url, "usage": data.get("usage", {})}
     return data["choices"][0]["message"]["content"], info
@@ -174,6 +217,10 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
     front = parse_front_matter(brief)
     expect_pg = front.get("page_id")
     expect_kp = front.get("kp")
+    expect_kps = [k.strip() for k in (front.get("kps") or "").split(",") if k.strip()] or (
+        [expect_kp] if expect_kp else [])
+    expect_acts = [a.strip() for a in (front.get("acts") or "").split(",") if a.strip()]
+    act_by_kp = dict(zip(expect_kps, expect_acts))
     if not expect_pg or not expect_kp:
         print("简报缺少 front matter（page_id / kp），请先跑 tools/make_prompt.py", file=sys.stderr)
         return 1
@@ -189,9 +236,11 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
         return 1
 
     used_nodes = load_used_nodes(root)
-    problems = check_html(html, expect_pg, expect_kp, used_nodes)
+    problems = check_html(html, expect_pg, expect_kp, expect_kps, used_nodes, act_by_kp)
     if problems:
-        print("静态自检未通过，产出已丢弃：", file=sys.stderr)
+        debug = Path(tempfile.mkdtemp(prefix="gen-fail-")) / f"{expect_pg}.html"
+        debug.write_text(html, encoding="utf-8")
+        print(f"静态自检未通过，产出已丢弃；原始输出：{debug}", file=sys.stderr)
         for p in problems:
             print(f"  - {p}", file=sys.stderr)
         return 1
@@ -204,6 +253,10 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
         problems = run_verify(out, root)
         if problems:
             out.unlink()
+            # 产物已删除，manifest 必须同步回滚，否则下一页会被误判为“已有页面”
+            subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "build_manifest.py"),
+                            "--root", str(root)],
+                           capture_output=True, text=True, encoding="utf-8")
             print("仓库级质检未通过，产出已删除：", file=sys.stderr)
             for p in problems:
                 print(p, file=sys.stderr)
@@ -218,10 +271,17 @@ def generate(brief_path: Path, out: Path | None = None, dry_run: bool = False,
         "brief_sha256": hashlib.sha256(brief.encode("utf-8")).hexdigest()[:16],
         "page": expect_pg,
         "kp": expect_kp,
+        "kps": expect_kps,
+        "acts": expect_acts,
         "dry_run": dry_run,
     }
     print("生成记录（贴进 PR 描述即完成留痕）：")
     print(json.dumps(record, ensure_ascii=False, indent=2))
+    meta_dir = out.parent / "_gen"
+    meta_dir.mkdir(parents=True, exist_ok=True)
+    meta_path = meta_dir / f"{out.stem}.json"
+    meta_path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"生成记录已存档：{meta_path}")
     return 0
 
 

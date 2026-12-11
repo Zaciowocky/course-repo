@@ -50,6 +50,32 @@ def publish_branch(output: str) -> str:
                 if line.startswith("PUBLISH_BRANCH="))
 
 
+def test_prepare_reports_changes_without_pushing(local_remote, monkeypatch):
+    repo, remote = local_remote
+    monkeypatch.setattr(publish_course, "validate_release", lambda worktree, root_rel: None)
+    (repo / "materials" / "S01" / "page.html").write_text("教师审核后的页面\n", encoding="utf-8")
+
+    result = publish_course.prepare(repo, repo=repo)
+    assert result["changed_count"] == 1
+    assert result["changed"][0].startswith("M\tmaterials/S01/page.html")
+    assert "materials/S01/page.html" in result["diff_stat"]
+    refs = bare_git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/publish")
+    assert refs == ""
+    assert git(repo, "branch", "--show-current") == "main"
+
+
+def test_prepare_failure_does_not_push(local_remote, monkeypatch):
+    repo, remote = local_remote
+
+    def reject(worktree, root_rel):
+        raise publish_course.PublishError("准备阶段校验失败")
+
+    monkeypatch.setattr(publish_course, "validate_release", reject)
+    with pytest.raises(publish_course.PublishError, match="准备阶段校验失败"):
+        publish_course.prepare(repo, repo=repo)
+    assert bare_git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/publish") == ""
+
+
 def test_publish_pushes_only_selected_course(local_remote, monkeypatch, capsys):
     repo, remote = local_remote
     monkeypatch.setattr(publish_course, "validate_release", lambda worktree, root_rel: None)

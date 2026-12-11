@@ -1,0 +1,585 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 年龄决定创造力的青年特权假说
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 识别“创新和发现主要属于年轻人”的观点及其年龄决定论含义。
+  - 区分关于创造力的名人断言与经验研究结论。
+  assessment: 解释爱因斯坦“30岁前无贡献则永远不会有”的说法包含什么可被检验的预测。
+  source_pages: P202
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 名人关于创造力的断言本身就足以证明年龄规律
+  - code: MIS-SUC-001-02
+    name: 年轻时没有重大贡献就必然终身没有贡献
+- id: KP-SUC-002
+  title: 早成现象的历史人物研究证据
+  prerequisites:
+  - KP-SUC-001
+  difficulty: 入门
+  objectives:
+  - 复述西蒙顿研究的样本范围与主要发现。
+  - 说明艺术家和作家的早成现象为何看似支持青年特权假说。
+  assessment: 根据教材，指出西蒙顿分析的人物数量、所含人物类型及多数人留下历史足迹的年龄界限。
+  source_pages: P203
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 西蒙顿只研究了少数个别科学家
+  - code: MIS-SUC-002-02
+    name: 多数人较早成名意味着所有人只能较早取得成就
+- id: KP-SUC-003
+  title: 从天才样本推广到普通人的适用性问题
+  prerequisites:
+  - KP-SUC-002
+  difficulty: 进阶
+  objectives:
+  - 说明为什么天才研究的结论需要在普通科学家中另行检验。
+  - 将“凡人与天才是否服从同一规律”转化为可比较的研究问题。
+  assessment: 如果要判断天才的早成模式是否适用于普通科学家，应补充研究哪类人及其什么生涯信息？
+  source_pages: P203-204
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 天才样本得出的规律可以不经检验推广给所有人
+  - code: MIS-SUC-003-02
+    name: 普通人与天才必然服从完全不同的创造力规律
+- id: KP-SUC-004
+  title: 利用论文记录重建科学家的职业生涯
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 描述从论文数据重建个人发表历程的研究方法。
+  - 指出教材研究使用的论文规模与科学家规模。
+  assessment: 说明4000多万篇论文如何被组织成数万名科学家的生涯记录，以研究突破出现的时间。
+  source_pages: P204
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 研究年龄与创造力只能依靠名人传记
+  - code: MIS-SUC-004-02
+    name: 论文总量本身就等同于个人职业生涯记录
+- id: KP-SUC-005
+  title: 按职业生涯时间观察最佳论文的早期集中现象
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 入门
+  objectives:
+  - 描述最佳论文在职业生涯不同阶段出现的分布趋势。
+  - 区分职业生涯年数与个人生理年龄。
+  assessment: 根据教材给出的前3年约13%、第25年约5%、第30年不足1%的描述，概括最佳论文出现时间的趋势，并指出横轴不是哪一种年龄。
+  source_pages: P204-205
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 职业生涯第30年就是个人30岁
+  - code: MIS-SUC-005-02
+    name: 最佳论文较少出现在生涯后期就意味着后期不可能突破
+- id: KP-SUC-006
+  title: 天才与普通科学家的生涯突破模式相似
+  prerequisites:
+  - KP-SUC-003
+  - KP-SUC-005
+  difficulty: 入门
+  objectives:
+  - 陈述教材对天才与普通科学家突破时间模式的比较结论。
+  - 区分生涯分布模式相似与成就大小相同。
+  assessment: “天才与凡人的创造力模式并无二致”是否意味着两者论文影响力相同？结合研究问题说明。
+  source_pages: P203-205
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 生涯模式相似意味着所有人的成就水平相同
+- id: KP-SUC-007
+  title: 以产量变化解释突破时间分布
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 进阶
+  objectives:
+  - 指出突破概率曲线与论文产量曲线近乎重合这一观察。
+  - 提出产量而非创造力衰退解释早期突破集中的替代解释。
+  assessment: 为什么发现突破曲线与产量曲线接近，会削弱“后期突破少是因为创造力衰退”的解释？
+  source_pages: P206-207
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 某阶段突破较少只能由该阶段创造力较低解释
+  - code: MIS-SUC-007-02
+    name: 研究突破时间时可以忽略各阶段的作品产量
+- id: KP-SUC-008
+  title: 累积被引随时间变化对比较的影响
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 说明科学家的被引记录为何不是固定不变的。
+  - 指出直接比较不同观察阶段的累积被引可能造成的问题。
+  assessment: 科学家的论文在其身后仍可能继续被引，这一事实为什么要求研究者谨慎比较不同人的影响力记录？
+  source_pages: P206-207
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 科学家停止工作后其被引记录就不再变化
+  - code: MIS-SUC-008-02
+    name: 任意时间截取的累积被引都可直接公平比较
+- id: KP-SUC-009
+  title: 用可比生涯样本检验年龄效应
+  prerequisites:
+  - KP-SUC-008
+  difficulty: 进阶
+  objectives:
+  - 解释“苹果与苹果比”在教材研究中的含义。
+  - 说明转向退休科学家样本的比较目的。
+  assessment: 教材为什么不直接把仍在发展的生涯与已经结束的生涯混在一起比较，而转向退休科学家？
+  source_pages: P206-207
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 只要样本足够多就不必考虑生涯阶段是否可比
+  - code: MIS-SUC-009-02
+    name: 选择退休科学家是因为他们不再可能被引用
+- id: KP-SUC-010
+  title: 按作品序号而非发表年份重新分析突破
+  prerequisites:
+  - KP-SUC-007
+  - KP-SUC-009
+  difficulty: 进阶
+  objectives:
+  - 将个人论文按第1篇、第2篇等顺序重新标记。
+  - 说明从时间轴转为作品序号轴如何用于检验产量解释。
+  assessment: 给出一名科学家各年发表的论文清单，按发表顺序编号，并解释这种编号与按年份分组的区别。
+  source_pages: P206-207
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 第10篇论文等同于职业生涯第10年的论文
+  - code: MIS-SUC-010-02
+    name: 改用作品序号不会改变对产量因素的观察方式
+- id: KP-SUC-011
+  title: 任一篇论文都有成为个人最佳论文的机会
+  prerequisites:
+  - KP-SUC-010
+  difficulty: 进阶
+  objectives:
+  - 陈述教材关于不同论文序号成为个人最佳论文概率的发现。
+  - 区分成为个人最佳论文的机会均等与论文实际影响力相同。
+  assessment: 根据教材，个人第1篇和后期某一篇论文成为其最佳论文的机会有何关系？这是否意味着两篇论文的实际影响力相同？
+  source_pages: P207
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 越早发表的论文单篇成为最佳的机会必然越大
+  - code: MIS-SUC-011-02
+    name: 成为最佳论文的机会均等意味着每篇论文质量相同
+  - code: MIS-SUC-011-03
+    name: 个人最佳论文等同于整个领域的最佳论文
+- id: KP-SUC-012
+  title: 用彩票比喻区分单次机会与尝试次数
+  prerequisites:
+  - KP-SUC-011
+  difficulty: 入门
+  objectives:
+  - 用彩票比喻说明单次成功机会与一段时间内尝试次数的区别。
+  - 解释为什么高产期更可能成为突破发生期。
+  assessment: 在单张彩票中奖机会不变的条件下，为什么买30张的年份比只买1张的年份更可能中奖？将彩票、购票次数对应到论文研究。
+  source_pages: P207
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 某一年更可能中奖就意味着那一年每张彩票更容易中奖
+  - code: MIS-SUC-012-02
+    name: 高产期更容易突破证明该时期单次创造力更强
+- id: KP-SUC-013
+  title: 生涯后期减产与突破减少的关系
+  prerequisites:
+  - KP-SUC-012
+  difficulty: 进阶
+  objectives:
+  - 描述中年危机和家庭负担通过减产影响突破机会的解释链条。
+  - 区分尝试减少与单次创造能力降低。
+  assessment: 用“生活负担—产量—突破机会”的链条解释后期突破减少，并指出这一解释不需要假定什么。
+  source_pages: P207
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 家庭负担导致突破减少就证明个人创造能力已经退化
+  - code: MIS-SUC-013-02
+    name: 所有人后期减产都由同一种原因造成
+- id: KP-SUC-014
+  title: 持续尝试使突破不被限定在青年期
+  prerequisites:
+  - KP-SUC-011
+  - KP-SUC-012
+  difficulty: 入门
+  objectives:
+  - 概括教材由产量研究引出的持续尝试原则。
+  - 区分“任何阶段仍有突破机会”与“坚持必然获得成功”。
+  assessment: 一名研究者因已过40岁准备停止尝试。用本章研究结论回应，并说明结论是否保证其必定成功。
+  source_pages: P207
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 超过某个年龄就失去取得突破的资格
+  - code: MIS-SUC-014-02
+    name: 持续尝试能够保证每个人获得重大成功
+- id: KP-SUC-015
+  title: 电喷雾离子化法的大分子测量思路
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 复述教材对电喷雾离子化法工作思路的简要描述。
+  - 指出该技术在实验室中的应用地位。
+  assessment: 根据教材，芬恩的方法把什么转化为什么，用来测量哪类对象？
+  source_pages: P210
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 电喷雾离子化法与大分子测量无关
+  - code: MIS-SUC-015-02
+    name: 教材只用芬恩举例而没有介绍其具体技术贡献
+- id: KP-SUC-016
+  title: 芬恩案例对突破年龄上限的反证
+  prerequisites:
+  - KP-SUC-014
+  - KP-SUC-015
+  difficulty: 入门
+  objectives:
+  - 用芬恩晚年研究、重建实验室及获奖的经历反驳严格的年龄上限说。
+  - 区分技术突破与获得社会奖项两个事件。
+  assessment: 芬恩80多岁获诺贝尔奖并在晚年持续研究，能够反驳什么年龄断言？为什么不能把获奖年龄直接当作技术产生的年龄？
+  source_pages: P210
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: 长期没有重大建树就意味着以后绝无突破
+  - code: MIS-SUC-016-02
+    name: 获奖年龄就是发现或发明完成的年龄
+- id: KP-SUC-017
+  title: 晚年职业转折可以出现在不同领域
+  prerequisites:
+  - KP-SUC-014
+  difficulty: 入门
+  objectives:
+  - 列举教材中至少两种不同领域的晚年职业转折。
+  - 区分首次亮相、创办事业和取得职位等不同成就事件。
+  assessment: 从里克曼、克罗克、曼德拉和朱莉娅·查尔德中选两人，分别说明其较晚发生的职业事件，而不是笼统称为“晚年才有能力”。
+  source_pages: P210-211
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 大器晚成现象只存在于科学研究中
+  - code: MIS-SUC-017-02
+    name: 较晚获得社会机会等于此前没有能力或积累
+- id: KP-SUC-018
+  title: 想法价值r的含义
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明成功模型中r表示想法的价值。
+  - 用教材的快餐店与瞬间传送门例子比较不同想法的r。
+  assessment: 为什么教材把商场第6家快餐店的r描述为接近零，而把瞬间传送门的r描述为可能很大？
+  source_pages: P211
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: r表示个人执行想法的能力
+  - code: MIS-SUC-018-02
+    name: 只要是新提出的想法就一定具有很高的r
+- id: KP-SUC-019
+  title: Q因子是将想法转化为成功创新的能力
+  prerequisites:
+  - KP-SUC-018
+  difficulty: 入门
+  objectives:
+  - 给出教材中Q因子的定义。
+  - 区分想法价值与把想法落实为成功创新的能力。
+  assessment: 两个人面对同一个想法却取得不同成果，教材模型用哪个变量描述其转化能力差异？
+  source_pages: P211
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: Q因子就是想法本身的价值
+  - code: MIS-SUC-019-02
+    name: 拥有好想法就等于具备实现它的能力
+- id: KP-SUC-020
+  title: 成功公式S=Qr的乘积关系
+  prerequisites:
+  - KP-SUC-018
+  - KP-SUC-019
+  difficulty: 进阶
+  objectives:
+  - 正确解释S、Q、r三个符号及其乘积关系。
+  - 在给定Q和r的教学数值下计算S。
+  assessment: 分别解释S=Qr中的三个变量；在假设Q=4、r=3时计算S，并说明这一结果同时取决于哪两个因素。
+  source_pages: P211
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 成功等于Q与r之和
+  - code: MIS-SUC-020-02
+    name: 成功只取决于个人能力或只取决于想法价值
+- id: KP-SUC-021
+  title: 好想法不会自动转化为成功
+  prerequisites:
+  - KP-SUC-020
+  difficulty: 入门
+  objectives:
+  - 解释风投格言“想法本身并不值钱”在本章中的强调重点。
+  - 区分想法具有价值与想法已经实现价值。
+  assessment: 教材一方面用r表示想法价值，另一方面引用“想法本身并不值钱”，两者如何在Q因子的框架内得到解释？
+  source_pages: P211
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 想法本身并不值钱意味着所有想法的r都为零
+  - code: MIS-SUC-021-02
+    name: 只要想法足够好就不需要考虑实现能力
+- id: KP-SUC-022
+  title: 低Q限制高价值想法的实现
+  prerequisites:
+  - KP-SUC-020
+  difficulty: 进阶
+  objectives:
+  - 解释低Q与高r组合为什么仍可能得到平庸结果。
+  - 说明教材用苹果“牛顿”掌上机案例展示的组合关系。
+  assessment: 按教材的案例归类，苹果“牛顿”掌上机说明了S=Qr中的哪一种限制？不要把问题简单归结为想法毫无价值。
+  source_pages: P212
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 高价值想法能够完全抵消实现能力不足
+  - code: MIS-SUC-022-02
+    name: 产品未成功必然说明其想法的r很低
+- id: KP-SUC-023
+  title: 高Q无法保证低价值想法成功
+  prerequisites:
+  - KP-SUC-020
+  difficulty: 进阶
+  objectives:
+  - 解释高Q与低r组合为什么仍可能失败。
+  - 用教材列举的乔布斯相关失败产品说明能力与项目结果的区别。
+  assessment: 丽萨、NeXT、G4 Cube和MobileMe等案例在教材中用于解释哪种Q与r组合？为什么这些失败不必然推翻高Q判断？
+  source_pages: P212
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 高Q者实施的任何想法都应当成功
+  - code: MIS-SUC-023-02
+    name: 某个项目失败就足以证明实施者Q很低
+- id: KP-SUC-024
+  title: 高Q与高r共同促成突破
+  prerequisites:
+  - KP-SUC-020
+  difficulty: 入门
+  objectives:
+  - 说明教材如何用高Q与高r的结合解释突破性成果。
+  - 用iPhone案例分别指出人的转化能力与想法价值的作用。
+  assessment: 教材为什么把iPhone归入高Q与高r的结合，而不是只归功于乔布斯个人或只归功于产品创意？
+  source_pages: P212
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 突破性产品只需高Q而不需要高价值想法
+  - code: MIS-SUC-024-02
+    name: 高价值想法不依赖实现者就会自动形成代表作
+- id: KP-SUC-025
+  title: 教材研究中Q因子的生涯稳定性
+  prerequisites:
+  - KP-SUC-019
+  difficulty: 进阶
+  objectives:
+  - 陈述教材关于Q因子在个人生涯中保持不变的研究结论。
+  - 区分Q稳定与每个项目成功程度相同。
+  assessment: 教材提出“22岁的我与现在的我Q相同”，这是否意味着两个年龄阶段的每一个项目都具有相同的S？用模型说明。
+  source_pages: P213
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: Q稳定就意味着每个想法的r也稳定
+  - code: MIS-SUC-025-02
+    name: Q不变意味着个人每一次项目结果都相同
+- id: KP-SUC-026
+  title: 对反直觉研究结果进行复核
+  prerequisites:
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 描述教材中编辑和审稿人质疑Q稳定结论后的复核过程。
+  - 区分对结论感到难以接受与用复核检验结论。
+  assessment: 面对编辑和8位审稿人对Q稳定性的质疑，研究者采取了什么行动？约6个月复核后的结果是什么？
+  source_pages: P213
+  misconceptions:
+  - code: MIS-SUC-026-01
+    name: 结论违反直觉就可以直接判定为错误
+  - code: MIS-SUC-026-02
+    name: 有审稿人提出质疑就意味着研究已被证伪
+- id: KP-SUC-027
+  title: 在Twitter用户中比较并验证Q稳定性
+  prerequisites:
+  - KP-SUC-009
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 指出Twitter验证采用粉丝量相同的用户进行比较。
+  - 复述教材关于用户注册后Q稳定性的发现。
+  assessment: 瓦罗尔比较Twitter用户时保持什么条件相同？教材报告的Q随注册后时间变化的结论是什么？
+  source_pages: P214
+  misconceptions:
+  - code: MIS-SUC-027-01
+    name: Twitter验证完全忽略用户粉丝规模
+  - code: MIS-SUC-027-02
+    name: 教材中的Q稳定性研究只涉及科学论文
+- id: KP-SUC-028
+  title: 代表性成功可能遮蔽同一人的失败记录
+  prerequisites:
+  - KP-SUC-023
+  - KP-SUC-024
+  difficulty: 进阶
+  objectives:
+  - 说明乔布斯的突出成功为何可能使其失败项目被忽略。
+  - 在评价高Q者时同时识别成功与失败记录。
+  assessment: 只看iPhone而忽略乔布斯相关的失败产品，会对“高Q是否保证每次成功”形成什么错误判断？
+  source_pages: P214
+  misconceptions:
+  - code: MIS-SUC-028-01
+    name: 拥有代表作的人通常没有值得注意的失败经历
+  - code: MIS-SUC-028-02
+    name: 只看最成功的成果就足以理解一个人的全部创新表现
+- id: KP-SUC-029
+  title: 反复失败可作为重新审视领域匹配的信号
+  prerequisites:
+  - KP-SUC-019
+  - KP-SUC-023
+  difficulty: 进阶
+  objectives:
+  - 说明教材为何建议反复失败者检查自己是否走错方向。
+  - 区分“可能领域不匹配”与“失败必然证明缺乏能力”。
+  assessment: 某人在一个方向反复失败，应如何按教材建议检查方向选择？为什么不能仅凭一次失败就判断领域不匹配？
+  source_pages: P214-215
+  misconceptions:
+  - code: MIS-SUC-029-01
+    name: 反复失败只能靠在原方向增加坚持来解决
+  - code: MIS-SUC-029-02
+    name: 任何一次失败都证明自己选错了领域
+  - code: MIS-SUC-029-03
+    name: 某领域失败意味着在所有领域都不可能成功
+- id: KP-SUC-030
+  title: 通过转换方向寻找与Q因子契合的领域
+  prerequisites:
+  - KP-SUC-029
+  difficulty: 进阶
+  objectives:
+  - 用作者从雕塑转向物理、从量子点转向网络科学的经历说明方向探索。
+  - 区分更换领域与宣称Q因子随年龄增长。
+  assessment: 作者两次转换方向在本章中用于说明什么行动原则？为什么这不同于“只要等待，Q就会随年龄提高”？
+  source_pages: P215
+  misconceptions:
+  - code: MIS-SUC-030-01
+    name: 转换方向本身就否定了此前关于Q稳定性的讨论
+  - code: MIS-SUC-030-02
+    name: 为找到合适领域必须始终停留在最初选择的方向
+- id: KP-SUC-031
+  title: 找到契合领域后的坚持
+  prerequisites:
+  - KP-SUC-014
+  - KP-SUC-030
+  difficulty: 入门
+  objectives:
+  - 表述“寻找契合领域—持续坚持”的行动顺序。
+  - 区分有方向匹配前提的坚持与不检查方向的固守。
+  assessment: 比较“无论方向是否合适都不能换”和“找到契合领域后持续投入”，哪一个更符合教材建议？说明理由。
+  source_pages: P215
+  misconceptions:
+  - code: MIS-SUC-031-01
+    name: 坚持意味着永远不能调整方向
+  - code: MIS-SUC-031-02
+    name: 找到合适领域后就无需继续尝试和产出
+- id: KP-SUC-032
+  title: 创造能力的持续性与成功关注度的时效性
+  prerequisites:
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 区分“创造力不会过期”与“既有成功会被淡忘”。
+  - 解释成功关注度下降为何不必然表示个人Q下降。
+  assessment: 某位创作者的旧作逐渐无人讨论，但仍能够创作新作。这是否与教材的Q稳定观点矛盾？区分能力与关注度作答。
+  source_pages: P216
+  misconceptions:
+  - code: MIS-SUC-032-01
+    name: 成功被淡忘就意味着创造能力已经衰退
+  - code: MIS-SUC-032-02
+    name: 创造力持续存在就能保证过去的成功永远受到关注
+- id: KP-SUC-033
+  title: 注意力经济中的项目关注衰减
+  prerequisites:
+  - KP-SUC-032
+  difficulty: 入门
+  objectives:
+  - 描述教材所说项目发布时达到关注高峰、随后逐渐消退的过程。
+  - 说明既有成功为何不能自动维持长期关注。
+  assessment: 用“发布—高峰—淡忘”描述教材中的项目关注轨迹，并指出它对依赖一次成功的策略有何提醒。
+  source_pages: P216
+  misconceptions:
+  - code: MIS-SUC-033-01
+    name: 一次项目发布成功就可以永久维持同等关注
+  - code: MIS-SUC-033-02
+    name: 关注度下降必然意味着作品原本没有价值
+- id: KP-SUC-034
+  title: 通过持续产出创造新的成功机会
+  prerequisites:
+  - KP-SUC-012
+  - KP-SUC-033
+  difficulty: 进阶
+  objectives:
+  - 说明教材为何把不断创造新机会视为长期成功的关键。
+  - 用罗琳系列小说的例子解释持续产出如何为事业注入活力。
+  assessment: 与只依赖一本已成功的小说相比，持续创作系列作品如何回应注意力衰减问题？使用教材的“新机会”观点说明。
+  source_pages: P216
+  misconceptions:
+  - code: MIS-SUC-034-01
+    name: 长期成功只需要反复展示同一项旧成就
+  - code: MIS-SUC-034-02
+    name: 持续创作意味着每一部新作都必然超过前作
+- id: KP-SUC-035
+  title: 稳定的Q需要通过新想法持续形成成果
+  prerequisites:
+  - KP-SUC-020
+  - KP-SUC-025
+  - KP-SUC-034
+  difficulty: 进阶
+  objectives:
+  - 解释Q不衰减为何仍需要新想法与持续产出。
+  - 用S=Qr说明稳定能力可以形成不同的新成果。
+  assessment: 如果一个人Q保持稳定却不再提出或实施新想法，为什么不能据此期待事业自动持续产生新成功？
+  source_pages: P216-217
+  misconceptions:
+  - code: MIS-SUC-035-01
+    name: Q稳定就可以不再创作而自动产生新成果
+  - code: MIS-SUC-035-02
+    name: 大师的持续成就只靠早年的一次能力证明
+- id: KP-SUC-036
+  title: 通过合作利用Q因子并互相激励
+  prerequisites:
+  - KP-SUC-019
+  - KP-SUC-035
+  difficulty: 入门
+  objectives:
+  - 指出合作是教材提出的利用Q因子的一种方式。
+  - 说明合作中的相互激励与持续创造的关系。
+  assessment: 除了独自持续创作，教材还提出哪一种利用Q因子的方式？其所强调的合作作用是什么？
+  source_pages: P216-217
+  misconceptions:
+  - code: MIS-SUC-036-01
+    name: Q因子属于个人所以不能通过合作发挥作用
+  - code: MIS-SUC-036-02
+    name: 合作的意义只是减少个人参与而不是相互激励
+- id: KP-SUC-037
+  title: 北斋案例中的晚年代表作与持续创作取向
+  prerequisites:
+  - KP-SUC-014
+  difficulty: 入门
+  objectives:
+  - 指出北斋代表作集中于生命最后20年的教材事实。
+  - 区分北斋对90岁、110岁创作境界的展望与实际寿命。
+  assessment: 北斋享年89岁，却曾展望90岁和110岁的创作境界。哪些是实际经历，哪些是未来愿景？其晚年代表作说明了什么？
+  source_pages: P218
+  misconceptions:
+  - code: MIS-SUC-037-01
+    name: 北斋实际活到110岁并实现了所有创作展望
+  - code: MIS-SUC-037-02
+    name: 艺术家的代表作必然完成于青年时期
+  - code: MIS-SUC-037-03
+    name: 北斋对70岁前作品的自评就是对所有创作者的年龄定律
+- id: KP-SUC-038
+  title: 将冲击与结束视为重新开始的信号
+  prerequisites:
+  - KP-SUC-031
+  - KP-SUC-037
+  difficulty: 入门
+  objectives:
+  - 解释教材借《神奈川冲浪里》的巨浪、小舟与富士山意象表达的重新开始观点。
+  - 将一次挫折后的行动表述为新的尝试，而非对全部生涯的终局判断。
+  assessment: 教材结尾为什么把冲击与崩塌解释为重新开始的信号？用一个“项目结束后继续尝试”的行动表述展示理解。
+  source_pages: P218
+  misconceptions:
+  - code: MIS-SUC-038-01
+    name: 一个项目的结束就代表整个创造生涯的结束
+  - code: MIS-SUC-038-02
+    name: 把挫折视为重新开始意味着挫折本身保证未来成功

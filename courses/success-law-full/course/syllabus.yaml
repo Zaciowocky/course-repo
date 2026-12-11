@@ -1,0 +1,705 @@
+version: 0.1.0
+course:
+  id: SUC
+  title: 成功定律（完整版）
+  version: 0.1.0
+  audience: 本科低年级学生
+  objectives:
+  - 能解释成功定律的核心机制，并用它分析真实案例
+sessions:
+- id: S01
+  title: 成功由个人表现与社会回应共同构成
+  duration_minutes: 45
+  objectives:
+  - 区分个人做出的表现与他人对表现作出的集体回应。
+  - 在案例中识别成就被发现、被认为有价值和被传播的环节。
+  - 说明为什么分析成功需要观察个人所处的社会与职业网络。
+  knowledge_points:
+  - KP-SUC-086
+  - KP-SUC-089
+  - KP-SUC-091
+  - KP-SUC-092
+  - KP-SUC-093
+  - KP-SUC-103
+- id: S02
+  title: 第一定律：表现的可衡量程度影响成功的驱动因素
+  duration_minutes: 45
+  objectives:
+  - 判断情境中的能力表现是否有明确、客观的衡量尺度。
+  - 解释表现难以客观衡量时，为何需要考察社会网络及集体反应。
+  - 用艺术价值网络案例说明第一定律的条件性。
+  knowledge_points:
+  - KP-SUC-192
+  - KP-SUC-194
+  - KP-SUC-199
+  - KP-SUC-202
+  - KP-SUC-240
+- id: S03
+  title: 第二定律：能力表现有界，成功无界
+  duration_minutes: 45
+  objectives:
+  - 说明能力表现存在上界，而成功规模可能出现极端差异。
+  - 用短跑案例比较顶尖选手之间的表现差距。
+  - 解释为什么难以区分顶尖表现，不能仅凭成功差距推断能力差距。
+  knowledge_points:
+  - KP-SUC-244
+  - KP-SUC-253
+  - KP-SUC-254
+  - KP-SUC-255
+- id: S04
+  title: 第三定律：初始成功与社会适应度的累积作用
+  duration_minutes: 45
+  objectives:
+  - 复述众筹随机实验的分组与首笔捐款干预。
+  - 说明初始支持如何提高后续支持机会，同时指出它不保证最终成功。
+  - 写出第三定律的乘法关系，并用众筹案例解释优先连接与成功累积。
+  knowledge_points:
+  - KP-SUC-371
+  - KP-SUC-372
+  - KP-SUC-373
+  - KP-SUC-374
+  - KP-SUC-379
+  - KP-SUC-435
+- id: S05
+  title: 第四定律：团队多样、平衡与功劳归属
+  duration_minutes: 45
+  objectives:
+  - 说出第四定律对团队多样性与平衡性的要求。
+  - 区分团队共同创造结果与个人获得功劳这两个问题。
+  - 用爵士作品再发行研究说明团队多样性与成功表现之间的关系，并准确表述其结论边界。
+  knowledge_points:
+  - KP-SUC-458
+  - KP-SUC-459
+  - KP-SUC-460
+  - KP-SUC-461
+  - KP-SUC-472
+  - KP-SUC-473
+- id: S06
+  title: 第五定律：坚持、尝试次数与影响力的不确定性
+  duration_minutes: 45
+  objectives:
+  - 用教材案例说明成功机会不受固定年龄上限限制。
+  - 列出影响成果影响力的运气、产量与Q因子，并说明影响力出现时间难以预先确定。
+  - 解释增加尝试次数能够增加机会，但不保证成功；说明坚持需要与高Q因子共同理解。
+  knowledge_points:
+  - KP-SUC-625
+  - KP-SUC-626
+  - KP-SUC-628
+  - KP-SUC-629
+  - KP-SUC-633
+unassigned_knowledge_points:
+- KP-SUC-001
+- KP-SUC-002
+- KP-SUC-003
+- KP-SUC-004
+- KP-SUC-005
+- KP-SUC-006
+- KP-SUC-007
+- KP-SUC-008
+- KP-SUC-009
+- KP-SUC-010
+- KP-SUC-011
+- KP-SUC-012
+- KP-SUC-013
+- KP-SUC-014
+- KP-SUC-015
+- KP-SUC-016
+- KP-SUC-017
+- KP-SUC-018
+- KP-SUC-019
+- KP-SUC-020
+- KP-SUC-021
+- KP-SUC-022
+- KP-SUC-023
+- KP-SUC-024
+- KP-SUC-025
+- KP-SUC-026
+- KP-SUC-027
+- KP-SUC-028
+- KP-SUC-029
+- KP-SUC-030
+- KP-SUC-031
+- KP-SUC-032
+- KP-SUC-033
+- KP-SUC-034
+- KP-SUC-035
+- KP-SUC-036
+- KP-SUC-037
+- KP-SUC-038
+- KP-SUC-039
+- KP-SUC-040
+- KP-SUC-041
+- KP-SUC-042
+- KP-SUC-043
+- KP-SUC-044
+- KP-SUC-045
+- KP-SUC-046
+- KP-SUC-047
+- KP-SUC-048
+- KP-SUC-049
+- KP-SUC-050
+- KP-SUC-051
+- KP-SUC-052
+- KP-SUC-053
+- KP-SUC-054
+- KP-SUC-055
+- KP-SUC-056
+- KP-SUC-057
+- KP-SUC-058
+- KP-SUC-059
+- KP-SUC-060
+- KP-SUC-061
+- KP-SUC-062
+- KP-SUC-063
+- KP-SUC-064
+- KP-SUC-065
+- KP-SUC-066
+- KP-SUC-067
+- KP-SUC-068
+- KP-SUC-069
+- KP-SUC-070
+- KP-SUC-071
+- KP-SUC-072
+- KP-SUC-073
+- KP-SUC-074
+- KP-SUC-075
+- KP-SUC-076
+- KP-SUC-077
+- KP-SUC-078
+- KP-SUC-079
+- KP-SUC-080
+- KP-SUC-081
+- KP-SUC-082
+- KP-SUC-083
+- KP-SUC-084
+- KP-SUC-085
+- KP-SUC-087
+- KP-SUC-088
+- KP-SUC-090
+- KP-SUC-094
+- KP-SUC-095
+- KP-SUC-096
+- KP-SUC-097
+- KP-SUC-098
+- KP-SUC-099
+- KP-SUC-100
+- KP-SUC-101
+- KP-SUC-102
+- KP-SUC-104
+- KP-SUC-105
+- KP-SUC-106
+- KP-SUC-107
+- KP-SUC-108
+- KP-SUC-109
+- KP-SUC-110
+- KP-SUC-111
+- KP-SUC-112
+- KP-SUC-113
+- KP-SUC-114
+- KP-SUC-115
+- KP-SUC-116
+- KP-SUC-117
+- KP-SUC-118
+- KP-SUC-119
+- KP-SUC-120
+- KP-SUC-121
+- KP-SUC-122
+- KP-SUC-123
+- KP-SUC-124
+- KP-SUC-125
+- KP-SUC-126
+- KP-SUC-127
+- KP-SUC-128
+- KP-SUC-129
+- KP-SUC-130
+- KP-SUC-131
+- KP-SUC-132
+- KP-SUC-133
+- KP-SUC-134
+- KP-SUC-135
+- KP-SUC-136
+- KP-SUC-137
+- KP-SUC-138
+- KP-SUC-139
+- KP-SUC-140
+- KP-SUC-141
+- KP-SUC-142
+- KP-SUC-143
+- KP-SUC-144
+- KP-SUC-145
+- KP-SUC-146
+- KP-SUC-147
+- KP-SUC-148
+- KP-SUC-149
+- KP-SUC-150
+- KP-SUC-151
+- KP-SUC-152
+- KP-SUC-153
+- KP-SUC-154
+- KP-SUC-155
+- KP-SUC-156
+- KP-SUC-157
+- KP-SUC-158
+- KP-SUC-159
+- KP-SUC-160
+- KP-SUC-161
+- KP-SUC-162
+- KP-SUC-163
+- KP-SUC-164
+- KP-SUC-165
+- KP-SUC-166
+- KP-SUC-167
+- KP-SUC-168
+- KP-SUC-169
+- KP-SUC-170
+- KP-SUC-171
+- KP-SUC-172
+- KP-SUC-173
+- KP-SUC-174
+- KP-SUC-175
+- KP-SUC-176
+- KP-SUC-177
+- KP-SUC-178
+- KP-SUC-179
+- KP-SUC-180
+- KP-SUC-181
+- KP-SUC-182
+- KP-SUC-183
+- KP-SUC-184
+- KP-SUC-185
+- KP-SUC-186
+- KP-SUC-187
+- KP-SUC-188
+- KP-SUC-189
+- KP-SUC-190
+- KP-SUC-191
+- KP-SUC-193
+- KP-SUC-195
+- KP-SUC-196
+- KP-SUC-197
+- KP-SUC-198
+- KP-SUC-200
+- KP-SUC-201
+- KP-SUC-203
+- KP-SUC-204
+- KP-SUC-205
+- KP-SUC-206
+- KP-SUC-207
+- KP-SUC-208
+- KP-SUC-209
+- KP-SUC-210
+- KP-SUC-211
+- KP-SUC-212
+- KP-SUC-213
+- KP-SUC-214
+- KP-SUC-215
+- KP-SUC-216
+- KP-SUC-217
+- KP-SUC-218
+- KP-SUC-219
+- KP-SUC-220
+- KP-SUC-221
+- KP-SUC-222
+- KP-SUC-223
+- KP-SUC-224
+- KP-SUC-225
+- KP-SUC-226
+- KP-SUC-227
+- KP-SUC-228
+- KP-SUC-229
+- KP-SUC-230
+- KP-SUC-231
+- KP-SUC-232
+- KP-SUC-233
+- KP-SUC-234
+- KP-SUC-235
+- KP-SUC-236
+- KP-SUC-237
+- KP-SUC-238
+- KP-SUC-239
+- KP-SUC-241
+- KP-SUC-242
+- KP-SUC-243
+- KP-SUC-245
+- KP-SUC-246
+- KP-SUC-247
+- KP-SUC-248
+- KP-SUC-249
+- KP-SUC-250
+- KP-SUC-251
+- KP-SUC-252
+- KP-SUC-256
+- KP-SUC-257
+- KP-SUC-258
+- KP-SUC-259
+- KP-SUC-260
+- KP-SUC-261
+- KP-SUC-262
+- KP-SUC-263
+- KP-SUC-264
+- KP-SUC-265
+- KP-SUC-266
+- KP-SUC-267
+- KP-SUC-268
+- KP-SUC-269
+- KP-SUC-270
+- KP-SUC-271
+- KP-SUC-272
+- KP-SUC-273
+- KP-SUC-274
+- KP-SUC-275
+- KP-SUC-276
+- KP-SUC-277
+- KP-SUC-278
+- KP-SUC-279
+- KP-SUC-280
+- KP-SUC-281
+- KP-SUC-282
+- KP-SUC-283
+- KP-SUC-284
+- KP-SUC-285
+- KP-SUC-286
+- KP-SUC-287
+- KP-SUC-288
+- KP-SUC-289
+- KP-SUC-290
+- KP-SUC-291
+- KP-SUC-292
+- KP-SUC-293
+- KP-SUC-294
+- KP-SUC-295
+- KP-SUC-296
+- KP-SUC-297
+- KP-SUC-298
+- KP-SUC-299
+- KP-SUC-300
+- KP-SUC-301
+- KP-SUC-302
+- KP-SUC-303
+- KP-SUC-304
+- KP-SUC-305
+- KP-SUC-306
+- KP-SUC-307
+- KP-SUC-308
+- KP-SUC-309
+- KP-SUC-310
+- KP-SUC-311
+- KP-SUC-312
+- KP-SUC-313
+- KP-SUC-314
+- KP-SUC-315
+- KP-SUC-316
+- KP-SUC-317
+- KP-SUC-318
+- KP-SUC-319
+- KP-SUC-320
+- KP-SUC-321
+- KP-SUC-322
+- KP-SUC-323
+- KP-SUC-324
+- KP-SUC-325
+- KP-SUC-326
+- KP-SUC-327
+- KP-SUC-328
+- KP-SUC-329
+- KP-SUC-330
+- KP-SUC-331
+- KP-SUC-332
+- KP-SUC-333
+- KP-SUC-334
+- KP-SUC-335
+- KP-SUC-336
+- KP-SUC-337
+- KP-SUC-338
+- KP-SUC-339
+- KP-SUC-340
+- KP-SUC-341
+- KP-SUC-342
+- KP-SUC-343
+- KP-SUC-344
+- KP-SUC-345
+- KP-SUC-346
+- KP-SUC-347
+- KP-SUC-348
+- KP-SUC-349
+- KP-SUC-350
+- KP-SUC-351
+- KP-SUC-352
+- KP-SUC-353
+- KP-SUC-354
+- KP-SUC-355
+- KP-SUC-356
+- KP-SUC-357
+- KP-SUC-358
+- KP-SUC-359
+- KP-SUC-360
+- KP-SUC-361
+- KP-SUC-362
+- KP-SUC-363
+- KP-SUC-364
+- KP-SUC-365
+- KP-SUC-366
+- KP-SUC-367
+- KP-SUC-368
+- KP-SUC-369
+- KP-SUC-370
+- KP-SUC-375
+- KP-SUC-376
+- KP-SUC-377
+- KP-SUC-378
+- KP-SUC-380
+- KP-SUC-381
+- KP-SUC-382
+- KP-SUC-383
+- KP-SUC-384
+- KP-SUC-385
+- KP-SUC-386
+- KP-SUC-387
+- KP-SUC-388
+- KP-SUC-389
+- KP-SUC-390
+- KP-SUC-391
+- KP-SUC-392
+- KP-SUC-393
+- KP-SUC-394
+- KP-SUC-395
+- KP-SUC-396
+- KP-SUC-397
+- KP-SUC-398
+- KP-SUC-399
+- KP-SUC-400
+- KP-SUC-401
+- KP-SUC-402
+- KP-SUC-403
+- KP-SUC-404
+- KP-SUC-405
+- KP-SUC-406
+- KP-SUC-407
+- KP-SUC-408
+- KP-SUC-409
+- KP-SUC-410
+- KP-SUC-411
+- KP-SUC-412
+- KP-SUC-413
+- KP-SUC-414
+- KP-SUC-415
+- KP-SUC-416
+- KP-SUC-417
+- KP-SUC-418
+- KP-SUC-419
+- KP-SUC-420
+- KP-SUC-421
+- KP-SUC-422
+- KP-SUC-423
+- KP-SUC-424
+- KP-SUC-425
+- KP-SUC-426
+- KP-SUC-427
+- KP-SUC-428
+- KP-SUC-429
+- KP-SUC-430
+- KP-SUC-431
+- KP-SUC-432
+- KP-SUC-433
+- KP-SUC-434
+- KP-SUC-436
+- KP-SUC-437
+- KP-SUC-438
+- KP-SUC-439
+- KP-SUC-440
+- KP-SUC-441
+- KP-SUC-442
+- KP-SUC-443
+- KP-SUC-444
+- KP-SUC-445
+- KP-SUC-446
+- KP-SUC-447
+- KP-SUC-448
+- KP-SUC-449
+- KP-SUC-450
+- KP-SUC-451
+- KP-SUC-452
+- KP-SUC-453
+- KP-SUC-454
+- KP-SUC-455
+- KP-SUC-456
+- KP-SUC-457
+- KP-SUC-462
+- KP-SUC-463
+- KP-SUC-464
+- KP-SUC-465
+- KP-SUC-466
+- KP-SUC-467
+- KP-SUC-468
+- KP-SUC-469
+- KP-SUC-470
+- KP-SUC-471
+- KP-SUC-474
+- KP-SUC-475
+- KP-SUC-476
+- KP-SUC-477
+- KP-SUC-478
+- KP-SUC-479
+- KP-SUC-480
+- KP-SUC-481
+- KP-SUC-482
+- KP-SUC-483
+- KP-SUC-484
+- KP-SUC-485
+- KP-SUC-486
+- KP-SUC-487
+- KP-SUC-488
+- KP-SUC-489
+- KP-SUC-490
+- KP-SUC-491
+- KP-SUC-492
+- KP-SUC-493
+- KP-SUC-494
+- KP-SUC-495
+- KP-SUC-496
+- KP-SUC-497
+- KP-SUC-498
+- KP-SUC-499
+- KP-SUC-500
+- KP-SUC-501
+- KP-SUC-502
+- KP-SUC-503
+- KP-SUC-504
+- KP-SUC-505
+- KP-SUC-506
+- KP-SUC-507
+- KP-SUC-508
+- KP-SUC-509
+- KP-SUC-510
+- KP-SUC-511
+- KP-SUC-512
+- KP-SUC-513
+- KP-SUC-514
+- KP-SUC-515
+- KP-SUC-516
+- KP-SUC-517
+- KP-SUC-518
+- KP-SUC-519
+- KP-SUC-520
+- KP-SUC-521
+- KP-SUC-522
+- KP-SUC-523
+- KP-SUC-524
+- KP-SUC-525
+- KP-SUC-526
+- KP-SUC-527
+- KP-SUC-528
+- KP-SUC-529
+- KP-SUC-530
+- KP-SUC-531
+- KP-SUC-532
+- KP-SUC-533
+- KP-SUC-534
+- KP-SUC-535
+- KP-SUC-536
+- KP-SUC-537
+- KP-SUC-538
+- KP-SUC-539
+- KP-SUC-540
+- KP-SUC-541
+- KP-SUC-542
+- KP-SUC-543
+- KP-SUC-544
+- KP-SUC-545
+- KP-SUC-546
+- KP-SUC-547
+- KP-SUC-548
+- KP-SUC-549
+- KP-SUC-550
+- KP-SUC-551
+- KP-SUC-552
+- KP-SUC-553
+- KP-SUC-554
+- KP-SUC-555
+- KP-SUC-556
+- KP-SUC-557
+- KP-SUC-558
+- KP-SUC-559
+- KP-SUC-560
+- KP-SUC-561
+- KP-SUC-562
+- KP-SUC-563
+- KP-SUC-564
+- KP-SUC-565
+- KP-SUC-566
+- KP-SUC-567
+- KP-SUC-568
+- KP-SUC-569
+- KP-SUC-570
+- KP-SUC-571
+- KP-SUC-572
+- KP-SUC-573
+- KP-SUC-574
+- KP-SUC-575
+- KP-SUC-576
+- KP-SUC-577
+- KP-SUC-578
+- KP-SUC-579
+- KP-SUC-580
+- KP-SUC-581
+- KP-SUC-582
+- KP-SUC-583
+- KP-SUC-584
+- KP-SUC-585
+- KP-SUC-586
+- KP-SUC-587
+- KP-SUC-588
+- KP-SUC-589
+- KP-SUC-590
+- KP-SUC-591
+- KP-SUC-592
+- KP-SUC-593
+- KP-SUC-594
+- KP-SUC-595
+- KP-SUC-596
+- KP-SUC-597
+- KP-SUC-598
+- KP-SUC-599
+- KP-SUC-600
+- KP-SUC-601
+- KP-SUC-602
+- KP-SUC-603
+- KP-SUC-604
+- KP-SUC-605
+- KP-SUC-606
+- KP-SUC-607
+- KP-SUC-608
+- KP-SUC-609
+- KP-SUC-610
+- KP-SUC-611
+- KP-SUC-612
+- KP-SUC-613
+- KP-SUC-614
+- KP-SUC-615
+- KP-SUC-616
+- KP-SUC-617
+- KP-SUC-618
+- KP-SUC-619
+- KP-SUC-620
+- KP-SUC-621
+- KP-SUC-622
+- KP-SUC-623
+- KP-SUC-624
+- KP-SUC-627
+- KP-SUC-630
+- KP-SUC-631
+- KP-SUC-632
+- KP-SUC-634
+- KP-SUC-635
+- KP-SUC-636
+- KP-SUC-637
+- KP-SUC-638
+- KP-SUC-639
+- KP-SUC-640
+- KP-SUC-641
+- KP-SUC-642
+- KP-SUC-643
+- KP-SUC-644
+- KP-SUC-645
+- KP-SUC-646
+- KP-SUC-647

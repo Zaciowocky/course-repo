@@ -33,6 +33,18 @@ def rows(client, sql="SELECT * FROM events ORDER BY rowid"):
     return [dict(r) for r in learner.con.execute(sql)]
 
 
+def test_multi_kp_answer_attributed_by_activity():
+    page = {"kp": "KP-DEMO-001", "activities": [
+        {"id": "ACT-S01-001", "kp": "KP-DEMO-001"},
+        {"id": "ACT-S01-002", "kp": "KP-DEMO-002"}]}
+    assert wb.kp_for_event(page, {"op": "answer", "activity_id": "ACT-S01-002"}) == "KP-DEMO-002"
+    assert wb.kp_for_event(page, {"op": "page_enter"}) == "KP-DEMO-001"
+    with pytest.raises(wb.LocalError):
+        wb.kp_for_event(page, {"op": "answer", "activity_id": "ACT-S01-999"})
+    assert wb.kp_for_event({"kp": "KP-DEMO-001"},
+                           {"op": "answer", "activity_id": "ACT-S01-001"}) == "KP-DEMO-001"
+
+
 def test_page_enter_filled_from_manifest(client):
     r = post(client, page_id="PG-S02-001", op="page_enter")
     assert r.status_code == 200 and len(r.json()["recorded"]) == 1

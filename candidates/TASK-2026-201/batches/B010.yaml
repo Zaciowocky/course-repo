@@ -1,0 +1,721 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 简单框架与开放指示为即兴协作保留空间
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 依据《泛蓝调调》的录制案例，指出简单旋律草图和含糊指示在协作中的作用。
+  - 区分提供协作框架与规定全部演奏细节。
+  assessment: 说明戴维斯仅提供少量草图和简短指示为何不等于毫无准备，并指出教材中支持这种解释的材料。
+  source_pages: P162-P163（部分原文标注存疑）
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 即兴合作意味着不需要任何共同框架
+  - code: MIS-SUC-001-02
+    name: 高质量合作必须预先规定所有执行细节
+- id: KP-SUC-002
+  title: 精确性与自由即兴可以并存
+  prerequisites:
+  - KP-SUC-001
+  difficulty: 入门
+  objectives:
+  - 指出《泛蓝调调》案例中精确要求与自由即兴并存的特征。
+  assessment: 判断“允许狂放即兴就必须放弃精确要求”是否符合教材，并说明依据。
+  source_pages: P162（部分原文标注存疑）
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 精确执行与创造性发挥必然互相排斥
+- id: KP-SUC-003
+  title: 用商业结果与评论评价共同考察音乐剧成功
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 列出乌兹研究音乐剧成功时采用的两类评价维度。
+  - 区分利润表现与评论评价。
+  assessment: 一部音乐剧获得好评但没有盈利，应如何按教材的研究方式描述其成功表现？
+  source_pages: P163-P164（部分原文标注存疑）
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 获得评论赞誉就等于已经取得商业成功
+  - code: MIS-SUC-003-02
+    name: 票房或利润可以替代所有成功评价维度
+- id: KP-SUC-004
+  title: 音乐剧成功依赖核心创作职能而非明星招牌
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 列出教材所述作曲、作词、编剧、编舞、导演和制作六类核心职能。
+  - 解释明星出演为何不能补救剧本、歌曲或舞蹈的缺失。
+  assessment: 某制作方计划用明星阵容弥补薄弱的剧本与歌曲，请依据教材评价这一策略。
+  source_pages: P164
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 明星阵容足以保证音乐剧成功
+  - code: MIS-SUC-004-02
+    name: 核心创作职能可以被演员知名度替代
+- id: KP-SUC-005
+  title: 用完整样本中的失败比例校准成功预期
+  prerequisites:
+  - KP-SUC-003
+  difficulty: 进阶
+  objectives:
+  - 复述百老汇研究的样本规模与盈利比例。
+  - 依据试演夭折和亏损情况，说明不能只用知名成功剧目估计成功机会。
+  assessment: 教材研究涉及多少参与者和剧目，约多少比例的剧目盈利？这些数据如何修正“百老汇制作通常都会成功”的判断？
+  source_pages: P164（部分原文标注存疑）
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 知名成功剧目可以代表全部音乐剧的经营结果
+  - code: MIS-SUC-005-02
+    name: 完成制作或进入试演就意味着能够盈利
+- id: KP-SUC-006
+  title: 创作成功需要兼具传统与创新
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 分别指出过度传统与过度偏离惯例的风险。
+  - 解释教材为何强调传统与创新兼备。
+  assessment: 比较完全照搬既有模式与完全抛开熟悉形式两种音乐剧方案，指出各自的风险。
+  source_pages: P164-P165
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 越符合传统就越容易获得成功
+  - code: MIS-SUC-006-02
+    name: 创新程度越高就越能吸引观众
+- id: KP-SUC-007
+  title: 通过改编保留既有素材并引入新表达
+  prerequisites:
+  - KP-SUC-006
+  difficulty: 进阶
+  objectives:
+  - 从《天上人间》案例中区分沿用的素材与新的处理方式。
+  - 指出背景迁移和爱情歌曲开场所体现的改编操作。
+  assessment: 依据教材，说明《天上人间》如何在改编《利力姆》的同时引入新表达，而不是简单复制原作。
+  source_pages: P165
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 改编旧作就不具有创新性
+  - code: MIS-SUC-007-02
+    name: 原作首演失败就意味着改编必然失败
+- id: KP-SUC-008
+  title: 创作者风格互补可以形成作品平衡
+  prerequisites:
+  - KP-SUC-006
+  difficulty: 入门
+  objectives:
+  - 说明罗杰斯与哈默斯坦的不同风格如何形成互补。
+  - 区分风格差异与无法合作。
+  assessment: 用教材对两位创作者风格的描述，说明差异为什么可能成为合作资源。
+  source_pages: P165
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 创作者只有风格相同才能形成协调的作品
+- id: KP-SUC-009
+  title: 过密或过疏的合作关系都可能损害创作
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 指出密友小团体与过度松散团队各自的问题。
+  - 根据爵士研究说明关系紧密程度并非越高或越低越好。
+  assessment: 比较全部由长期密友组成与成员彼此几乎没有联系的两个创作团队，说明教材为何不推荐走向任一极端。
+  source_pages: P165、P177
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 成员关系越紧密团队就越有创造力
+  - code: MIS-SUC-009-02
+    name: 完全陌生的成员组合必然带来最佳创新
+- id: KP-SUC-010
+  title: 用再发行次数衡量爵士作品的成功
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 识别韦德里斯研究所使用的成功指标。
+  - 指出该研究覆盖的时间范围和资料规模。
+  assessment: 韦德里斯如何将爵士作品的成功转化为可统计的指标？其资料覆盖什么时期？
+  source_pages: P166
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 教材的爵士研究只依靠研究者个人的审美判断
+- id: KP-SUC-011
+  title: 爵士团队人员多样性与成功相关
+  prerequisites:
+  - KP-SUC-010
+  difficulty: 入门
+  objectives:
+  - 陈述教材中人员多样性与再发行表现的关系。
+  - 区分研究中的相关结论与每个多样化团队都必然成功的承诺。
+  assessment: “只要成员足够多样，任何爵士专辑都一定成功”是否准确概括教材研究？请改写。
+  source_pages: P166
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 成功团队应尽量由相似背景的成员组成
+  - code: MIS-SUC-011-02
+    name: 多样性与成功相关就意味着多样性保证成功
+- id: KP-SUC-012
+  title: 用部分重叠的关系组合兼顾熟悉与新鲜
+  prerequisites:
+  - KP-SUC-009
+  - KP-SUC-011
+  difficulty: 进阶
+  objectives:
+  - 识别新成员、老友和泛泛之交在团队组合中的不同位置。
+  - 设计一个同时包含既有联系和新联系的成员组合。
+  assessment: 给出一个全部由老搭档组成的团队，说明如何依据教材调整成员关系构成，而不是将成员全部替换为陌生人。
+  source_pages: P166（部分原文标注存疑）
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 团队只能在熟人组合与陌生人组合之间二选一
+  - code: MIS-SUC-012-02
+    name: 引入新成员就必须切断原有合作联系
+- id: KP-SUC-013
+  title: 团队重组需要兼顾人才覆盖
+  prerequisites:
+  - KP-SUC-011
+  difficulty: 进阶
+  objectives:
+  - 指出教材对电子游戏团队形态变化和人才覆盖的共同强调。
+  - 区分仅仅更换成员与形成全面的人才组合。
+  assessment: 一个电子游戏团队频繁换人但始终缺少部分所需人才，这是否满足教材描述的团队特点？说明理由。
+  source_pages: P166
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 团队只要经常换人就能获得重组的全部优势
+- id: KP-SUC-014
+  title: 复杂科研任务通过专业分工组织协作
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明教材为何认为复杂科学研究难以由个人独立完成。
+  - 按计算、模拟和实验划分协作任务。
+  assessment: 依据作者实验室的做法，为一个同时需要计算、模拟和实验的项目列出分工结构。
+  source_pages: P167（原文页码标注存疑）
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 能力最强的研究者应独自完成所有研究环节
+- id: KP-SUC-015
+  title: 科研团队将新老成员搭配与弱连接结合
+  prerequisites:
+  - KP-SUC-012
+  - KP-SUC-014
+  difficulty: 进阶
+  objectives:
+  - 识别作者实验室实践中的新手、老手与弱连接安排。
+  - 将关系混搭原则转化为科研项目的成员配置。
+  assessment: 为一个只包含资深熟人的研究团队提出成员配置调整，要求同时体现新老搭配和弱连接。
+  source_pages: P167（原文页码标注存疑）
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 科研团队只需资深成员，不应纳入新手
+  - code: MIS-SUC-015-02
+    name: 弱连接成员不属于有效科研协作资源
+- id: KP-SUC-016
+  title: 用GitHub关注者数量研究团队成功
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 指出GitHub研究中的团队组织特点与成功指标。
+  - 区分关注者数量和代码产出数量。
+  assessment: 教材如何衡量GitHub团队的成功？成员未曾见面是否妨碍这些团队成为研究对象？
+  source_pages: P168
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: GitHub研究以代码行数直接定义团队成功
+  - code: MIS-SUC-016-02
+    name: 团队成员必须见过面才能开展协作
+- id: KP-SUC-017
+  title: GitHub团队的成功表现高度不均衡
+  prerequisites:
+  - KP-SUC-016
+  difficulty: 入门
+  objectives:
+  - 描述GitHub研究中成功表现的分布特点。
+  - 区分团队内部贡献不均与团队之间成功不均。
+  assessment: “不同项目获得的关注相差悬殊”与“一个项目中少数人完成多数代码”分别描述哪一种不均衡？
+  source_pages: P168
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 团队之间成功不均与团队内部贡献不均是同一概念
+  - code: MIS-SUC-017-02
+    name: 自发组织的项目通常获得相近的关注度
+- id: KP-SUC-018
+  title: 团队优于单干不等于成员贡献必须均等
+  prerequisites:
+  - KP-SUC-016
+  difficulty: 进阶
+  objectives:
+  - 同时陈述团队较成功和一人完成最大部分代码这两项发现。
+  - 解释两项发现为何不矛盾。
+  assessment: 有人认为“多数代码由一个人完成，因此其他成员没有价值，也不需要团队”，请依据教材回应。
+  source_pages: P168-P169
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: 只有成员产出均等才能证明团队有效
+  - code: MIS-SUC-018-02
+    name: 核心成员产出最多就意味着单干更好
+- id: KP-SUC-019
+  title: 自发组织也会产生主导输出的领导者
+  prerequisites:
+  - KP-SUC-016
+  difficulty: 入门
+  objectives:
+  - 指出GitHub团队中自然产生的领导现象。
+  - 区分自发组织与不存在领导者。
+  assessment: 为什么不能从GitHub团队自发组织、成员通常未谋面，推断它们不存在领导者？
+  source_pages: P168
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: 没有正式任命就不可能出现领导者
+- id: KP-SUC-020
+  title: 团队规模扩大时个人贡献更不均衡
+  prerequisites:
+  - KP-SUC-018
+  difficulty: 进阶
+  objectives:
+  - 陈述团队规模与贡献不均衡程度的关系。
+  - 列出教材用于支持该现象的不同协作场景。
+  assessment: 根据GitHub、维基百科和高中生合成生物团队的材料，预测扩大团队规模是否会自动使贡献更加平均，并说明依据。
+  source_pages: P168-P169
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 团队人数越多每个人承担的工作就越接近
+  - code: MIS-SUC-020-02
+    name: 贡献集中现象只存在于软件开发中
+- id: KP-SUC-021
+  title: 单一领导者的主导程度与团队成功相关
+  prerequisites:
+  - KP-SUC-019
+  difficulty: 进阶
+  objectives:
+  - 陈述教材关于单一领导者主导程度与团队成功的研究发现。
+  - 区分单一领导与领导者独自完成全部任务。
+  assessment: 如何准确解释“团队越由一个领导者单独主导，越成功”，同时避免将其解释为不需要其他成员？
+  source_pages: P169
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 单一领导意味着所有工作都由领导者完成
+  - code: MIS-SUC-021-02
+    name: 团队贡献必须平均才能提高成功机会
+- id: KP-SUC-022
+  title: 协作产生设想与统一引导设想可以分开
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 区分设想的产生过程与设想的打造引导过程。
+  - 解释教材如何修正“恢宏设想不在会议上诞生”的说法。
+  assessment: 一个设想来自集体讨论，随后由一位远见者统一推进，这是否符合教材观点？说明两个阶段的不同作用。
+  source_pages: P169
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 重大设想绝不可能来自集体协作
+  - code: MIS-SUC-022-02
+    name: 集体提出的设想必须由所有人共同决定每个推进细节
+- id: KP-SUC-023
+  title: 领导者负责整合、纠错与把关
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 入门
+  objectives:
+  - 列出领导者在教材中承担的三项具体职能。
+  - 区分领导者的整合职责与成员提供技能、查漏补缺的职责。
+  assessment: 将整合方案、纠正偏差、最终把关、提供专门技能和查漏补缺分配给教材所描述的角色。
+  source_pages: P169
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 领导者只需提出愿景，不必纠错或把关
+  - code: MIS-SUC-023-02
+    name: 普通成员只能执行，不能发现遗漏
+- id: KP-SUC-024
+  title: 团队协作中保留最终仲裁责任
+  prerequisites:
+  - KP-SUC-023
+  difficulty: 进阶
+  objectives:
+  - 指出作者在实验室中承担的最终仲裁角色。
+  - 区分多人分工与最终决定权无人负责。
+  assessment: 一个研究团队分工完整，却没有人在意见冲突时承担最终仲裁，教材的实验室案例提供了什么补充？
+  source_pages: P167（原文页码标注存疑）
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 任务分工充分就不再需要最终仲裁人
+- id: KP-SUC-025
+  title: 按个人产出选拔与按群体产出选拔的区别
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 区分缪尔实验中选择每笼高产个体与选择高产笼的两种策略。
+  - 指出两种策略评价对象的层级差异。
+  assessment: 复述缪尔的两种选育方案，说明它们分别以什么为选择单位。
+  source_pages: P170-P171
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: 选每组最优秀个体与选整体表现最好的组是同一种策略
+- id: KP-SUC-026
+  title: 群体绩效不能由优秀个体绩效简单相加
+  prerequisites:
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 比较六代后两组鸡群的产蛋与健康结果。
+  - 用实验结果反驳“最强个体组合必然最强”的推断。
+  assessment: 教材中高产笼选育组产蛋量增加多少？超级母鸡后代出现了什么结果？两者共同否定了什么团队假设？
+  source_pages: P171
+  misconceptions:
+  - code: MIS-SUC-026-01
+    name: 个体产出最高者组成的群体必然具有最高总产出
+  - code: MIS-SUC-026-02
+    name: 评估群体表现时可以忽略成员之间的互动
+- id: KP-SUC-027
+  title: 将个人凌驾于团队之上的选人方式可能引发内斗
+  prerequisites:
+  - KP-SUC-026
+  difficulty: 进阶
+  objectives:
+  - 说明超级母鸡实验中内斗如何伴随群体产出受损。
+  - 依据教材评价只看个人能力或地位的选人方式。
+  assessment: 某团队只招募各单位最出名的人，却不考虑他们能否协作。用教材的动物实验及人类团队材料指出这种策略的风险。
+  source_pages: P171-P172（部分原文标注存疑）
+  misconceptions:
+  - code: MIS-SUC-027-01
+    name: 成员间的竞争越激烈群体表现就必然越好
+  - code: MIS-SUC-027-02
+    name: 个人实力足够强就可以忽略其对团队互动的影响
+- id: KP-SUC-028
+  title: 能人太多效应不等于人才没有价值
+  prerequisites:
+  - KP-SUC-027
+  difficulty: 进阶
+  objectives:
+  - 说明教材用学术团队、球类研究和全明星组合揭示的配置风险。
+  - 区分反对唯个人能力选人与反对招募有能力的成员。
+  assessment: 将“不要招募优秀人才，否则团队会失败”改写为符合教材的选人教训。
+  source_pages: P171-P172（部分原文标注存疑）、P175
+  misconceptions:
+  - code: MIS-SUC-028-01
+    name: 能人太多效应意味着团队成员能力越低越好
+  - code: MIS-SUC-028-02
+    name: 全明星阵容可以自动避免协作失败
+- id: KP-SUC-029
+  title: 个体智力的预测价值不能直接移用于集体智慧
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 对比教材对个人智力测验预测价值与团队高智商成员优势的不同陈述。
+  - 区分个体成功预测与团队表现预测。
+  assessment: 为什么“智力测验能稳定预测个人学术和职业成功”不能直接推出“拥有最高智商成员的小组表现最好”？
+  source_pages: P173
+  misconceptions:
+  - code: MIS-SUC-029-01
+    name: 最聪明的个体所在团队必然具有最高集体智慧
+  - code: MIS-SUC-029-02
+    name: 高智商成员未显示团队优势就意味着个人智力毫无预测价值
+- id: KP-SUC-030
+  title: 通过小组完成多种任务考察集体智慧
+  prerequisites:
+  - KP-SUC-029
+  difficulty: 入门
+  objectives:
+  - 描述伍里研究采用三人小组完成不同任务的方式。
+  - 指出教材没有将个人智力或意志力视为该研究中的关键因素。
+  assessment: 伍里的研究是只测成员个人智商，还是观察小组完成任务？请结合列砖、购物等任务说明。
+  source_pages: P173
+  misconceptions:
+  - code: MIS-SUC-030-01
+    name: 集体智慧只需把成员个人智商相加就能测出
+  - code: MIS-SUC-030-02
+    name: 小组表现主要由意志力最强的成员决定
+- id: KP-SUC-031
+  title: 识别他人情绪的能力与集体智慧相关
+  prerequisites:
+  - KP-SUC-030
+  difficulty: 入门
+  objectives:
+  - 指出教材中高集体智慧小组成员的情绪识别特点。
+  - 将情绪识别与单纯的个人智力区分。
+  assessment: 在教材研究中，成员善于识别他人情绪与小组集体智慧有什么关系？
+  source_pages: P173
+  misconceptions:
+  - code: MIS-SUC-031-01
+    name: 理解成员情绪与团队完成任务的能力无关
+- id: KP-SUC-032
+  title: 少数人垄断话语权与较低集体智慧相关
+  prerequisites:
+  - KP-SUC-030
+  difficulty: 入门
+  objectives:
+  - 识别讨论中少数人垄断话语权的模式。
+  - 陈述该模式与集体智慧的关系。
+  assessment: 一个小组由两人包办所有发言，其余人无法参与。依据教材指出这种讨论方式的风险。
+  source_pages: P173
+  misconceptions:
+  - code: MIS-SUC-032-01
+    name: 让最强势成员包办发言可以提高集体智慧
+- id: KP-SUC-033
+  title: 女性成员参与与较高集体智慧的研究发现
+  prerequisites:
+  - KP-SUC-030
+  difficulty: 入门
+  objectives:
+  - 准确陈述教材关于女性成员参与的研究结果。
+  - 避免把团队层面的发现改写为对每个个体能力的判断。
+  assessment: “研究中有女性成员的团队集体智力更高”能否改写成“任何女性都比任何男性更聪明”？说明两种说法的差别。
+  source_pages: P173
+  misconceptions:
+  - code: MIS-SUC-033-01
+    name: 团队层面的性别构成发现可以直接决定每个成员的智力高低
+  - code: MIS-SUC-033-02
+    name: 只要加入女性成员就能保证团队成功
+- id: KP-SUC-034
+  title: 群体思想表现为对缺陷计划求一致而不寻找替代方案
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 识别教材所述群体思想的两项表现。
+  - 区分表面一致与充分检视方案。
+  assessment: 一个小团体明知计划存在缺陷，仍以统一意见为目标并拒绝讨论替代方案。这体现了什么问题？
+  source_pages: P174
+  misconceptions:
+  - code: MIS-SUC-034-01
+    name: 全体意见一致就说明方案已经得到充分检验
+  - code: MIS-SUC-034-02
+    name: 提出替代方案只是破坏团队团结
+- id: KP-SUC-035
+  title: 运作良好的团队需要有意识地设计
+  prerequisites:
+  - KP-SUC-012
+  - KP-SUC-031
+  - KP-SUC-032
+  - KP-SUC-034
+  difficulty: 进阶
+  objectives:
+  - 依据教材的团队研究提出有依据的成员与互动安排。
+  - 说明为何不能把团队有效运作视为人员聚集后的自动结果。
+  assessment: 一个团队已出现沉闷、求一致和少数人包办讨论的问题，请从教材已述因素中提出两项有依据的调整。
+  source_pages: P173-P174
+  misconceptions:
+  - code: MIS-SUC-035-01
+    name: 把优秀成员聚在一起就会自然形成高效团队
+  - code: MIS-SUC-035-02
+    name: 群体思想只能等待成员自行消除
+- id: KP-SUC-036
+  title: 单一领导与成员充分参与并不矛盾
+  prerequisites:
+  - KP-SUC-023
+  - KP-SUC-032
+  difficulty: 挑战
+  objectives:
+  - 区分领导者承担统一引导责任与垄断讨论话语权。
+  - 说明团队如何同时保留成员贡献和单一领导。
+  assessment: 有人认为“既然少数人垄断发言有害，就应该取消单一领导者”。请结合教材的两类研究指出推论中的混淆。
+  source_pages: P169、P173-P174
+  misconceptions:
+  - code: MIS-SUC-036-01
+    name: 单一领导者必须独占发言权
+  - code: MIS-SUC-036-02
+    name: 成员充分参与要求取消统一引导责任
+- id: KP-SUC-037
+  title: 正常运转与取得重大突破对领导的要求不同
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 区分团队能够运转与团队取得重大突破。
+  - 陈述教材对缺乏远见领导者的团队所作的判断。
+  assessment: 一个团队没有远见型领导者，但日常工作能够完成，这是否反驳教材的领导观点？说明理由。
+  source_pages: P174
+  misconceptions:
+  - code: MIS-SUC-037-01
+    name: 没有远见领导者团队就完全无法运转
+  - code: MIS-SUC-037-02
+    name: 日常运转正常就意味着具备取得重大突破的条件
+- id: KP-SUC-038
+  title: 受众反应重要的领域尤其强调远见者引领
+  prerequisites:
+  - KP-SUC-037
+  difficulty: 进阶
+  objectives:
+  - 指出教材特别强调远见型领导者的领域条件。
+  - 用戴维斯等例子说明教材所指的引领角色。
+  assessment: 教材为什么在讨论受众反应重要的领域时举出戴维斯、奥普拉和贝佐斯？这些例子强调哪一类团队角色？
+  source_pages: P174（部分原文标注存疑）
+  misconceptions:
+  - code: MIS-SUC-038-01
+    name: 只要汇集受众意见就无需有人形成并引导整体方向
+- id: KP-SUC-039
+  title: 通过行为模式而非谈话内容研究团队交流
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 描述彭特兰使用电子徽章观察交流的研究方法。
+  - 区分交流行为模式与谈话内容。
+  assessment: 在电话中心的六周研究中，电子徽章研究主要关注什么？为什么不能把教材发现表述成“某种谈话主题最有效”？
+  source_pages: P175（部分原文标注存疑）
+  misconceptions:
+  - code: MIS-SUC-039-01
+    name: 该研究主要通过分析聊天内容寻找最佳工作话题
+  - code: MIS-SUC-039-02
+    name: 研究交流必须先判断每句话是否直接谈工作
+- id: KP-SUC-040
+  title: 面对面非正式交流具有团队工作价值
+  prerequisites:
+  - KP-SUC-039
+  difficulty: 入门
+  objectives:
+  - 说明教材为何重视面对面闲聊和饮水机旁交流。
+  - 区分表面上未执行任务与没有工作价值。
+  assessment: 一位管理者拟禁止员工所有工作间隙的面对面闲聊。依据电话中心研究评价这一做法。
+  source_pages: P175
+  misconceptions:
+  - code: MIS-SUC-040-01
+    name: 不直接讨论任务的面对面交流都是时间浪费
+- id: KP-SUC-041
+  title: 信息传递高效不等于团队交流价值最高
+  prerequisites:
+  - KP-SUC-040
+  difficulty: 进阶
+  objectives:
+  - 对比教材对电子邮件效率与交流价值的评价。
+  - 解释为何不能仅凭传递效率选择所有团队沟通方式。
+  assessment: “邮件比闲聊高效，因此应该用邮件替代全部面对面交流”是否符合教材？指出其评价标准上的遗漏。
+  source_pages: P175
+  misconceptions:
+  - code: MIS-SUC-041-01
+    name: 传递信息越高效的媒介对团队就越有价值
+  - code: MIS-SUC-041-02
+    name: 教材对邮件交流价值的比较意味着邮件在所有用途上都无效
+- id: KP-SUC-042
+  title: 用运营指标检验交流安排的改善效果
+  prerequisites:
+  - KP-SUC-040
+  difficulty: 进阶
+  objectives:
+  - 列出电话中心案例中的话务时间和年收入变化。
+  - 区分交流感受改善与可测量的运营改善。
+  assessment: 教材报告的话务时间下降范围和年增收约数是多少？这些指标如何支持交流安排具有实际工作价值的判断？
+  source_pages: P176（部分原文标注存疑）
+  misconceptions:
+  - code: MIS-SUC-042-01
+    name: 非正式交流只能改善气氛，无法关联运营结果
+  - code: MIS-SUC-042-02
+    name: 一个案例中的改善幅度是所有团队都能获得的保证
+- id: KP-SUC-043
+  title: 团队交流规律不只适用于电话中心
+  prerequisites:
+  - KP-SUC-040
+  difficulty: 入门
+  objectives:
+  - 列出教材提及的其他应用场景。
+  - 依据跨场景材料判断不能把交流规律限定为电话工作特性。
+  assessment: 除电话中心外，教材还在哪些场景提到相同的交流规律？这些材料扩展了哪一结论的适用范围？
+  source_pages: P176
+  misconceptions:
+  - code: MIS-SUC-043-01
+    name: 面对面交流的工作价值仅存在于电话中心
+- id: KP-SUC-044
+  title: 平衡团队内部与外部交流
+  prerequisites:
+  - KP-SUC-040
+  difficulty: 进阶
+  objectives:
+  - 区分团队内部交流与对外交流。
+  - 指出教材强调的是两类交流的平衡而非只增加其中一类。
+  assessment: 一个团队内部交流频繁，却几乎没有外部交流。依据教材指出其交流配置还缺少什么。
+  source_pages: P176
+  misconceptions:
+  - code: MIS-SUC-044-01
+    name: 内部交流越多越好，不必考虑外部交流
+  - code: MIS-SUC-044-02
+    name: 外部交流可以完全替代成员之间的沟通
+- id: KP-SUC-045
+  title: 通过空间安排促进工作中的自然交流
+  prerequisites:
+  - KP-SUC-040
+  difficulty: 入门
+  objectives:
+  - 识别加长午餐桌这一促进交流的具体措施。
+  - 说明改善交流不一定需要复杂制度或正式会议。
+  assessment: 若希望低成本增加成员在工作中的交流机会，教材提供了什么空间调整例子？
+  source_pages: P176
+  misconceptions:
+  - code: MIS-SUC-045-01
+    name: 改善团队交流只能靠增加正式会议
+  - code: MIS-SUC-045-02
+    name: 物理空间安排与成员交流无关
+- id: KP-SUC-046
+  title: 下班社交不能直接替代工作中的交流安排
+  prerequisites:
+  - KP-SUC-045
+  difficulty: 进阶
+  objectives:
+  - 对比教材中加长午餐桌与下班喝酒的效果。
+  - 区分增加社交活动与改善有效交流模式。
+  assessment: 一位负责人打算取消午餐交流空间，改为定期下班喝酒。教材中的比较是否支持这种替代？
+  source_pages: P176
+  misconceptions:
+  - code: MIS-SUC-046-01
+    name: 任何社交活动都能产生同等团队改善效果
+  - code: MIS-SUC-046-02
+    name: 下班聚会越多工作中的交流问题就越容易自动解决
+- id: KP-SUC-047
+  title: 用交际可视化反馈促进交流改进
+  prerequisites:
+  - KP-SUC-039
+  difficulty: 进阶
+  objectives:
+  - 指出教材提到的交际可视化改进手段。
+  - 说明行为模式记录可以作为调整交流的反馈。
+  assessment: 除改变空间或组织活动外，教材还提出了什么反馈方式来帮助成员改进交流？
+  source_pages: P176
+  misconceptions:
+  - code: MIS-SUC-047-01
+    name: 交流行为只能凭主观印象判断，不能利用可视化反馈
+- id: KP-SUC-048
+  title: 禁三元组的关系结构
+  prerequisites:
+  - KP-SUC-012
+  difficulty: 进阶
+  objectives:
+  - 准确描述两个互不相连的人分别与第三人紧密相连的结构。
+  - 从三人关系图中识别禁三元组。
+  assessment: 甲与乙关系紧密，甲与丙关系紧密，乙与丙没有联系。画出关系图并判断是否属于教材所称的禁三元组。
+  source_pages: P177
+  misconceptions:
+  - code: MIS-SUC-048-01
+    name: 禁三元组是三个人彼此都有紧密联系
+  - code: MIS-SUC-048-02
+    name: 禁三元组是三个人之间完全没有联系
+- id: KP-SUC-049
+  title: 禁三元组兼顾合作熟悉感与新鲜感
+  prerequisites:
+  - KP-SUC-048
+  difficulty: 进阶
+  objectives:
+  - 解释禁三元组中熟悉感与新鲜感分别来自哪些关系。
+  - 结合凯里参与录制的案例说明这一结构的组队价值。
+  assessment: 戴维斯邀请凯里参与《不速之客弗莱迪》的录制，教材为何将其视为善用禁三元组？请从既有合作联系和新的相遇两方面回答。
+  source_pages: P177
+  misconceptions:
+  - code: MIS-SUC-049-01
+    name: 禁三元组中的禁表示这种结构应当被排除
+  - code: MIS-SUC-049-02
+    name: 熟悉感与新鲜感无法存在于同一个小型合作结构中
+- id: KP-SUC-050
+  title: 团队成功的最优配置结合自发贡献与单一引领
+  prerequisites:
+  - KP-SUC-012
+  - KP-SUC-023
+  - KP-SUC-036
+  - KP-SUC-049
+  difficulty: 挑战
+  objectives:
+  - 陈述章末提出的成员自发出力与单一领导者引领的组合。
+  - 区分这种组合与无人统一引领或领导者包办一切。
+  assessment: 比较领导者包办全部工作、所有决定分散且无人统领、成员自发贡献并由一人统一引领三种配置，指出哪一种符合章末结论并解释差异。
+  source_pages: P174、P177（部分原文标注存疑）
+  misconceptions:
+  - code: MIS-SUC-050-01
+    name: 成员自发出力与单一领导者引领只能择一
+  - code: MIS-SUC-050-02
+    name: 领导权完全共享就是教材提出的团队最优配置
+  - code: MIS-SUC-050-03
+    name: 只要有一位强领导者就无需考虑成员平衡与多样性

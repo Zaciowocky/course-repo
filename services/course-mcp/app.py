@@ -43,7 +43,7 @@ MIN_PASSWORD_LENGTH = 8
 # production：真实部署。会拒绝 SQLite、拒绝默认/过短的种子教师密码，且不在日志里打印密码
 ENV = os.environ.get("COURSE_MCP_ENV", "development")
 
-COURSE_ID = "RAG"
+COURSE_ID = os.environ.get("COURSE_MCP_COURSE_ID", "RAG")
 REPORT_SCHEMA_VERSION = "report.v0.2"
 # 库里还没有任何版本时登记的首版；之后由教师 publish_course_version 发布新版
 INITIAL_VERSION = {"tag": "v0.1.0", "changelog": "首版：检索增强生成基本结构",

@@ -1,0 +1,762 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 红色男爵的转岗：个人意愿与身份资源共同作用
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 依据教材指出里希特霍芬从后勤转入空军所涉及的个人意愿和身份条件。
+  assessment: 里希特霍芬的转岗能否仅归因于热情？结合投诉信与贵族出身说明。
+  source_pages: P031
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 将转岗结果完全归因于个人热情而忽略身份条件
+- id: KP-SUC-002
+  title: 用作战记录描述红色男爵的能力表现
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 列举教材用于呈现红色男爵作战表现的数量指标。
+  - 区分作战成绩与后世知名度的证据。
+  assessment: 将1917年4月击落22架、三年击落80架及后世电影形象分别归入能力表现或社会认知证据。
+  source_pages: P031-032
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 把后世传播广度直接当作作战能力的测量
+- id: KP-SUC-003
+  title: 红色飞机与战绩奖杯的象征作用
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明红色男爵绰号的由来。
+  - 识别红色涂装与定制奖杯如何将人物和战绩转化为可辨认的符号。
+  assessment: 红色涂装和每次战绩对应的奖杯分别使什么信息变得可辨认？
+  source_pages: P031
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 把红色男爵的绰号误认为依据战绩授予的正式军衔
+- id: KP-SUC-004
+  title: 跨媒介传播是长期社会记忆的可观察证据
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 从教材中列举至少三种延续红色男爵社会记忆的媒介或商品。
+  - 判断人物影响是否已经超出原有专业领域。
+  assessment: 书籍、电影、史努比动画、游戏和冷冻比萨共同说明了红色男爵社会认知的什么特征？
+  source_pages: P032
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 认为人物被记住只能通过专业史书体现
+- id: KP-SUC-005
+  title: 将飞行员能力表现操作化为记录在案的胜利次数
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 复述2003年研究对能力表现采用的测量指标。
+  - 根据胜利次数对研究对象的能力表现进行排序。
+  assessment: 按教材研究采用的指标，80次胜利与5次胜利应如何排序？该指标测量的是什么？
+  source_pages: P032-033
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 将胜利次数指标与名望指标混为一谈
+- id: KP-SUC-006
+  title: 飞行员研究的样本界定
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 入门
+  objectives:
+  - 说明教材研究所采用的德国王牌飞行员样本范围。
+  - 指出样本并非涵盖所有参战飞行员。
+  assessment: 教材研究为什么不能直接被表述为对一战所有飞行员的研究？
+  source_pages: P032-033
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 将德国王牌飞行员样本等同于全部一战飞行员
+- id: KP-SUC-007
+  title: 用谷歌点击率估算人物的长期认知度
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 进阶
+  objectives:
+  - 说明谷歌点击率在教材研究中所代理的概念。
+  - 区分近一个世纪后的认知度与战时表现。
+  assessment: 为什么教材同时收集胜利次数和谷歌点击率，而不只收集其中一项？
+  source_pages: P032-033
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 将谷歌点击率理解为战时能力表现的直接记录
+  - code: MIS-SUC-007-02
+    name: 将后世认知度误当作战时认知度
+- id: KP-SUC-008
+  title: 测量指标选择需考虑对象的生存经历
+  prerequisites:
+  - KP-SUC-007
+  difficulty: 进阶
+  objectives:
+  - 解释教材为何没有用军衔或奖章给飞行员的认知度排序。
+  assessment: 多数飞行员没有活到战后这一事实，为什么影响军衔或奖章作为排序指标的适用性？
+  source_pages: P032
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 认为军衔和奖章可以不考虑生存经历而直接用于统一排名
+- id: KP-SUC-009
+  title: 网络认知度测量中的重名干扰
+  prerequisites:
+  - KP-SUC-007
+  difficulty: 进阶
+  objectives:
+  - 说明常见姓名如何干扰人物网络认知度的估算。
+  - 解释研究选取姓名较独特的德国飞行员的理由。
+  assessment: 检索罗伯特·哈尔时，为什么难以把所有结果归于同一位飞行员？教材采用了什么规避办法？
+  source_pages: P033
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 认为同名检索结果都能计入目标人物的认知度
+  - code: MIS-SUC-009-02
+    name: 认为只选德国飞行员是因为其他国家没有优秀飞行员
+- id: KP-SUC-010
+  title: 用份额比较揭示表现与认知的不成比例
+  prerequisites:
+  - KP-SUC-005
+  - KP-SUC-007
+  difficulty: 进阶
+  objectives:
+  - 计算80次胜利占5050次总胜利的近似比例。
+  - 比较1.6%的胜利份额与27%的谷歌点击率份额。
+  assessment: 392名德国王牌共获5050次胜利，红色男爵获80次；结合其27%的点击率份额，说明两类份额是否相称。
+  source_pages: P033
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 认为红色男爵贡献了27%的总胜利
+  - code: MIS-SUC-010-02
+    name: 认为排名第一就意味着认知份额与表现份额成比例
+- id: KP-SUC-011
+  title: 识别把能力表现等同于成功的惯常假设
+  prerequisites:
+  - KP-SUC-010
+  difficulty: 入门
+  objectives:
+  - 从教材列举的教育和社会观念中提炼表现即成功的假设。
+  - 区分表现有助于成功与表现必然带来成功。
+  assessment: “只要任务完成得最好，就一定最受认可”包含了什么未经充分检验的假设？
+  source_pages: P033
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 把表现优秀当作获得认可的充分保证
+- id: KP-SUC-012
+  title: 比较战绩时区分宣称、证实与可信但未证实的数据
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 进阶
+  objectives:
+  - 区分方克宣称的127次胜利、逐个证实的75次胜利及计入可信未证实战绩后的数量。
+  - 在比较方克和红色男爵时标明所用数据口径。
+  assessment: 能否将方克的127次与红色男爵官方统计的80次直接作为同口径数据？说明理由。
+  source_pages: P034
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 将全部宣称战绩视为已经逐个证实
+  - code: MIS-SUC-012-02
+    name: 在比较人物时混用不同证据口径
+- id: KP-SUC-013
+  title: 单一战绩数量不能穷尽飞行员的技术表现
+  prerequisites:
+  - KP-SUC-005
+  - KP-SUC-012
+  difficulty: 进阶
+  objectives:
+  - 从弹药效率、躲避能力和生存记录中识别胜利次数以外的表现证据。
+  - 依据教材说明方克的技术优势体现在哪里。
+  assessment: 方克击落飞机很少超过5发炮弹且从未被敌方炮火伤及，这些事实补充了胜利次数未直接呈现的哪些信息？
+  source_pages: P034
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 认为胜利次数较高便足以证明所有技术维度都更优秀
+- id: KP-SUC-014
+  title: 用相近表现、悬殊名望的对照检验成功假设
+  prerequisites:
+  - KP-SUC-011
+  - KP-SUC-013
+  difficulty: 进阶
+  objectives:
+  - 对照红色男爵与方克的表现和后世认知。
+  - 说明该对照为何挑战表现与成功等同的观点。
+  assessment: 方克技术出色却鲜为人知，与红色男爵的长期声名形成对照。这否定的是哪一种成功假设？
+  source_pages: P034-035
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 从方克知名度较低反推其能力必然较差
+  - code: MIS-SUC-014-02
+    name: 认为这个对照证明能力表现完全没有作用
+- id: KP-SUC-015
+  title: 行动发生的先后不保证历史认知的先后
+  prerequisites:
+  - KP-SUC-014
+  difficulty: 入门
+  objectives:
+  - 根据科尔文与帕克斯的案例说明率先行动和被广泛记住之间的区别。
+  assessment: 科尔文比帕克斯早9个月在公交车上拒绝让座，却较少出现在课本中。这个案例能说明什么，不能说明什么？
+  source_pages: P034
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 认为最早做出某一行动的人必然最受历史关注
+- id: KP-SUC-016
+  title: 发明的公众归功与率先完成可能分离
+  prerequisites:
+  - KP-SUC-014
+  difficulty: 入门
+  objectives:
+  - 依据教材的爱迪生和皮尔斯案例区分公众归功与率先完成。
+  - 避免把最后被广泛认可者必然成功当作普遍规则。
+  assessment: 教材关于爱迪生及莱特兄弟、皮尔斯的叙述，如何支持“被归功者未必是率先完成者”？是否足以推出后来者必然成功？
+  source_pages: P034-035
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: 认为公众归功必然准确对应发明先后
+  - code: MIS-SUC-016-02
+    name: 把教材的反讽性观察理解为最后完成者必然成功的定律
+- id: KP-SUC-017
+  title: 用运气解释未获成功的局限
+  prerequisites:
+  - KP-SUC-014
+  difficulty: 进阶
+  objectives:
+  - 说明为什么仅以运气不好解释优秀者未获成功不足以揭示过程。
+  - 将解释问题转向社会如何发现和回应表现。
+  assessment: 面对优秀原型无人问津或餐馆倒闭，仅说“运气不好”遗漏了本章要求考察的什么因素？
+  source_pages: P035-036
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 认为贴上运气标签就已充分解释成功差异
+- id: KP-SUC-018
+  title: 能力表现是个人做了什么
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 复述教材对能力表现的定义。
+  - 将比赛纪录、汽车销量和考试分数识别为表现指标。
+  assessment: 从考试分数、获赞数量、汽车销量和社会声望中，选出教材意义上的能力表现指标并说明依据。
+  source_pages: P035
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: 把所有正面社会反应都称为能力表现
+- id: KP-SUC-019
+  title: 通过技能、练习、准备和策略改善表现
+  prerequisites:
+  - KP-SUC-018
+  difficulty: 入门
+  objectives:
+  - 列出教材提出的四类表现改进途径。
+  - 将一项具体改进行动归入相应途径。
+  assessment: 为一项考试或比赛分别给出练习、准备和策略层面的改进行动，并指出它们直接作用于什么。
+  source_pages: P035
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: 认为改进练习必然直接控制他人的认可
+- id: KP-SUC-020
+  title: 通过表现比较定位个人水平
+  prerequisites:
+  - KP-SUC-018
+  difficulty: 入门
+  objectives:
+  - 利用同类表现指标比较个人与他人的水平。
+  - 区分表现排名与社会认可排名。
+  assessment: 两人汽车销量分别为30辆和20辆，可以直接得出哪种排名？为什么不能据此直接断定谁更有名？
+  source_pages: P035-036
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 将表现排名直接等同于社会认可排名
+- id: KP-SUC-021
+  title: 成功是社会对个人表现的集体反应
+  prerequisites:
+  - KP-SUC-018
+  difficulty: 入门
+  objectives:
+  - 复述教材对成功的集体性定义。
+  - 区分个人完成的工作与社会对工作的回应。
+  assessment: 用“做了什么”和“他人如何回应”分别描述同一个人的能力表现与成功。
+  source_pages: P035-036
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 认为成功完全由个人自我评价决定
+  - code: MIS-SUC-021-02
+    name: 把教材的成功定义理解为对个人内在满意程度的定义
+- id: KP-SUC-022
+  title: 工作质量影响认可但不是唯一因素
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 说明工作质量与社会认可之间不是一一对应关系。
+  - 用教材中的优秀者被忽视或较差者获赞现象反驳质量唯一论。
+  assessment: 为什么“能力表现影响成功”与“表现较差者也可能获赞”并不矛盾？
+  source_pages: P036
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 认为工作质量是社会认可的唯一决定因素
+  - code: MIS-SUC-022-02
+    name: 因认可不完全取决于质量就否定质量的作用
+- id: KP-SUC-023
+  title: 成就被知晓是获得社会认可的前提
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 入门
+  objectives:
+  - 解释未知晓的成就为什么难以获得认可。
+  - 区分成就已经存在与成就已被他人发现。
+  assessment: 一项优秀成果尚无人知晓，能否仅凭成果质量推断它已获得成功？依据教材说明。
+  source_pages: P036
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 认为优秀成就会自动被相关人群知道
+- id: KP-SUC-024
+  title: 他人对贡献价值的判断影响成功
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 入门
+  objectives:
+  - 区分成果被看见与成果被认为有价值。
+  - 说明项目缺乏社会价值认可时可能面临的成功障碍。
+  assessment: 一个项目已经被很多人知道，但无人认为有价值。它跨过了什么环节，又缺少什么环节？
+  source_pages: P036
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 认为被看见就等于被认可
+- id: KP-SUC-025
+  title: 以社会和职业网络作为成功分析单位
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 说明为什么分析成功需要超出个人属性。
+  - 识别对个人表现作出回应的社会网络与职业网络。
+  assessment: 如果只研究一个人的技能与努力，会遗漏成功形成过程中的哪些对象？
+  source_pages: P036-037
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: 认为成功研究只需要分析个人性格与技能
+- id: KP-SUC-026
+  title: 个人影响力通常从局部关系圈开始
+  prerequisites:
+  - KP-SUC-025
+  difficulty: 入门
+  objectives:
+  - 列举教材所说的初始影响对象。
+  - 为一个人物画出包含家人、同事、朋友或客户的局部关系圈。
+  assessment: 按教材观点，一项个人表现最初可能引发哪些人的回应？列出至少四类。
+  source_pages: P037
+  misconceptions:
+  - code: MIS-SUC-026-01
+    name: 认为成功必须一开始就获得全社会关注
+- id: KP-SUC-027
+  title: 局部回应可能扩散为更广泛的集体反应
+  prerequisites:
+  - KP-SUC-026
+  difficulty: 进阶
+  objectives:
+  - 描述影响从局部圈子向外扩散的过程。
+  - 指出教材并未把广泛扩散视为每次表现的必然结果。
+  assessment: 用局部关系圈和圈外人群描述影响力扩散，并解释教材使用“偶尔”的含义。
+  source_pages: P037
+  misconceptions:
+  - code: MIS-SUC-027-01
+    name: 认为局部认可一定会自动变成广泛认可
+- id: KP-SUC-028
+  title: 个体是相互联结网络中的节点
+  prerequisites:
+  - KP-SUC-025
+  difficulty: 入门
+  objectives:
+  - 用节点与联系描述个人所处的社会网络。
+  - 解释教材为何用神经网络类比集体现象。
+  assessment: 在教材的大脑类比中，为什么不能只研究单个神经元来解释整体体验？这一点对应成功研究的什么要求？
+  source_pages: P037
+  misconceptions:
+  - code: MIS-SUC-028-01
+    name: 将个人视为与其他人无关的孤立单位
+  - code: MIS-SUC-028-02
+    name: 把神经网络类比误当作成功机制的直接实验证明
+- id: KP-SUC-029
+  title: 社交平台不能代表完整的社会网络
+  prerequisites:
+  - KP-SUC-028
+  difficulty: 进阶
+  objectives:
+  - 区分现实中的密集社会联系与社交平台呈现的联系。
+  - 说明只观察平台关系可能遗漏什么。
+  assessment: 为什么教材提醒，即便脸书等平台也不能渗透密集的社会网络？
+  source_pages: P037
+  misconceptions:
+  - code: MIS-SUC-029-01
+    name: 将平台上的好友关系等同于个人全部社会关系
+- id: KP-SUC-030
+  title: 观察所属网络以制定未来行动策略
+  prerequisites:
+  - KP-SUC-025
+  - KP-SUC-028
+  difficulty: 进阶
+  objectives:
+  - 列出个人所处网络中的相关人物及其联系。
+  - 根据网络观察指出一个值得关注的机会或限制。
+  assessment: 依据教材建议，为自己列出一个职业或学习网络，并指出仅观察个人表现时不易发现的一项机会或限制。
+  source_pages: P037
+  misconceptions:
+  - code: MIS-SUC-030-01
+    name: 认为网络视角只用于解释过去而不能用于规划行动
+- id: KP-SUC-031
+  title: 环境限制会阻碍接入职业网络
+  prerequisites:
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 从作者在罗马尼亚的经历中识别旅行、会议和期刊接触方面的限制。
+  - 说明这些限制与职业机会之间的联系。
+  assessment: 禁止参加国际会议、旅行受限及期刊接触有限，分别怎样限制一个研究者与职业网络的联系？
+  source_pages: P037-038
+  misconceptions:
+  - code: MIS-SUC-031-01
+    name: 认为职业机会完全由个人能力决定而不受接入条件影响
+- id: KP-SUC-032
+  title: 转换环境可能改变能够进入的职业网络
+  prerequisites:
+  - KP-SUC-031
+  difficulty: 进阶
+  objectives:
+  - 说明作者成为政治难民后职业网络发生的变化。
+  - 区分迁移带来的个人损失与新网络机会。
+  assessment: 为什么作者将被迫离开罗马尼亚描述为痛苦经历，同时又认为它改变了自己的职业前途？
+  source_pages: P038
+  misconceptions:
+  - code: MIS-SUC-032-01
+    name: 因后来出现机会就否认被迫迁移的损失
+  - code: MIS-SUC-032-02
+    name: 将个案理解为所有迁移都会带来成功
+- id: KP-SUC-033
+  title: 人际引荐能够连接原本难以到达的职业机会
+  prerequisites:
+  - KP-SUC-032
+  difficulty: 进阶
+  objectives:
+  - 重建维切克、斯坦利与作者赴波士顿读博之间的联系链。
+  - 指出引荐和支持在该链条中的具体作用。
+  assessment: 从师从维切克到斯坦利帮助录取，画出作者进入新职业网络的事件链，并标出关键人物的作用。
+  source_pages: P038-039
+  misconceptions:
+  - code: MIS-SUC-033-01
+    name: 将作者获得机会完全归因于独立考试成绩
+  - code: MIS-SUC-033-02
+    name: 从个案推断任何资格不足都可由人脉弥补
+- id: KP-SUC-034
+  title: 相近或更强的能力未必带来相同职业机会
+  prerequisites:
+  - KP-SUC-033
+  difficulty: 进阶
+  objectives:
+  - 比较作者与丹、克里斯蒂安的能力描述和机会差异。
+  - 说明缺乏进入网络的道路如何影响优秀者的前途。
+  assessment: 作者为什么介绍能力出色的布加勒斯特同学？他们与作者的差别支持了什么解释？
+  source_pages: P039
+  misconceptions:
+  - code: MIS-SUC-034-01
+    name: 认为职业结果较差必然意味着能力较弱
+- id: KP-SUC-035
+  title: 网络通过发现、认可和传播连接表现与成功
+  prerequisites:
+  - KP-SUC-023
+  - KP-SUC-024
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 区分网络发现、认可和传播表现的三个作用。
+  - 将教材案例中的事件归入相应作用。
+  assessment: 对红色男爵的表现被注意、被视为有价值以及被媒体扩散分别标注发现、认可或传播。
+  source_pages: P039-040
+  misconceptions:
+  - code: MIS-SUC-035-01
+    name: 将发现、认可与传播视为没有区别的同一过程
+- id: KP-SUC-036
+  title: 对集体的用途能够推动网络放大个人成功
+  prerequisites:
+  - KP-SUC-035
+  difficulty: 进阶
+  objectives:
+  - 解释红色男爵的勇敢和形象如何满足鼓舞士气的集体需要。
+  - 区分对网络有价值与作战能力最强。
+  assessment: 德国公众与宣传体系为什么愿意放大红色男爵的形象？回答中区分作战成绩与集体用途。
+  source_pages: P040
+  misconceptions:
+  - code: MIS-SUC-036-01
+    name: 认为网络放大某人只能因为其技术表现绝对领先
+  - code: MIS-SUC-036-02
+    name: 将对网络有用直接等同于道德上更优越
+- id: KP-SUC-037
+  title: 宣传载体把个人事迹转化为共享英雄形象
+  prerequisites:
+  - KP-SUC-003
+  - KP-SUC-036
+  difficulty: 进阶
+  objectives:
+  - 识别红色飞机、集换卡和报纸报道在英雄形象传播中的作用。
+  - 区分媒体报道的内容与已经独立证实的事实。
+  assessment: 教材中的集换卡和关于英国特别中队的报纸报道怎样强化红色男爵的象征地位？后者应如何准确表述来源？
+  source_pages: P040
+  misconceptions:
+  - code: MIS-SUC-037-01
+    name: 把报纸声称的内容直接改写为已经独立证实的事实
+- id: KP-SUC-038
+  title: 个人讨喜程度与网络象征价值可以分离
+  prerequisites:
+  - KP-SUC-036
+  difficulty: 进阶
+  objectives:
+  - 对照红色男爵令人不快的个人形象与鼓舞同僚的作用。
+  - 说明个人性格评价不能单独解释社会声名。
+  assessment: 教材一面描述红色男爵冷酷自负，一面描述其鼓舞士气。这两种叙述为什么可以同时成立？
+  source_pages: P039-040
+  misconceptions:
+  - code: MIS-SUC-038-01
+    name: 认为广受传颂的人必然在个人交往中令人喜欢
+- id: KP-SUC-039
+  title: 后续人生事件可能改变英雄叙事的延续
+  prerequisites:
+  - KP-SUC-036
+  difficulty: 进阶
+  objectives:
+  - 比较红色男爵早逝与方克后续政治、飞行经历对声誉叙事的不同影响。
+  - 避免把教材关于没有阵亡的说法理解为行动建议。
+  assessment: 教材为何认为红色男爵早逝有助于维持神话，而方克继续生活后的事件使形象更复杂？
+  source_pages: P040
+  misconceptions:
+  - code: MIS-SUC-039-01
+    name: 把早逝有利于神话延续误解为应当追求死亡
+  - code: MIS-SUC-039-02
+    name: 认为战时形成的英雄形象不受后续事件影响
+- id: KP-SUC-040
+  title: 曾经获得高度认可不保证长期被记住
+  prerequisites:
+  - KP-SUC-014
+  - KP-SUC-039
+  difficulty: 进阶
+  objectives:
+  - 用方克战时荣誉和当选议员的经历说明其并非从未成功。
+  - 区分当时认可与后世记忆。
+  assessment: “方克后来被遗忘，所以他在世时从未得到社会认可”错在哪里？列举教材证据。
+  source_pages: P034, P040
+  misconceptions:
+  - code: MIS-SUC-040-01
+    name: 用后世不知名倒推人物一生都未获成功
+- id: KP-SUC-041
+  title: 公众参与创造英雄神话而非只是被动记录表现
+  prerequisites:
+  - KP-SUC-036
+  - KP-SUC-037
+  difficulty: 进阶
+  objectives:
+  - 说明公众如何借回应人物表现实现自身的集体目的。
+  - 将英雄声名解释为人物表现与社会需求共同参与的结果。
+  assessment: “红色男爵的神话完全由他个人创造”遗漏了谁的作用？这些参与者希望实现什么目的？
+  source_pages: P040
+  misconceptions:
+  - code: MIS-SUC-041-01
+    name: 将社会视为只会被动、等比例记录个人战绩的旁观者
+- id: KP-SUC-042
+  title: 专业成功不要求被普通公众辨认
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 入门
+  objectives:
+  - 用诺贝尔奖得主画像的案例说明专业认可与公众辨认的区别。
+  - 判断一个不被圈外人认识的人是否仍可获得高度成功。
+  assessment: 作者无法认出诺贝尔奖得主画像，为什么不妨碍这些人被判定为成功者？
+  source_pages: P041-042
+  misconceptions:
+  - code: MIS-SUC-042-01
+    name: 认为不被普通公众认出就不能算成功
+- id: KP-SUC-043
+  title: 名气是认可越出职业网络后的现象
+  prerequisites:
+  - KP-SUC-042
+  difficulty: 入门
+  objectives:
+  - 依据教材说明名气与职业领域内成功的界限。
+  - 判断红色男爵进入美国动画是否构成跨领域知名的证据。
+  assessment: 为什么红色男爵死后几十年仍出现于美国卡通片，不只说明其在军事史领域获得认可？
+  source_pages: P041-042
+  misconceptions:
+  - code: MIS-SUC-043-01
+    name: 将专业圈内的高度认可与广泛名气完全等同
+- id: KP-SUC-044
+  title: 知道一个人物不等于理解其专业贡献
+  prerequisites:
+  - KP-SUC-043
+  difficulty: 入门
+  objectives:
+  - 用纳博科夫和爱因斯坦的例子区分人物辨认与贡献理解。
+  - 识别圈外认知对复杂成就的简化。
+  assessment: 能认出爱因斯坦却说不清其贡献，或只知道纳博科夫写过《洛丽塔》，分别揭示了名气的什么特征？
+  source_pages: P042
+  misconceptions:
+  - code: MIS-SUC-044-01
+    name: 认为人物越有名公众就越准确了解其全部贡献
+- id: KP-SUC-045
+  title: 名气形成后关注对象可能从表现转向人物本人
+  prerequisites:
+  - KP-SUC-043
+  difficulty: 进阶
+  objectives:
+  - 说明教材所述对人物本人的欣赏超过对未来表现关注的变化。
+  - 区分关注作品表现与关注人物身份。
+  assessment: 按教材解释，当公众对一个人本身的欣赏比其未来能力表现更重要时，社会认可发生了什么变化？
+  source_pages: P042
+  misconceptions:
+  - code: MIS-SUC-045-01
+    name: 认为名气始终只随每一次新表现即时变化
+- id: KP-SUC-046
+  title: 名气是杰出成功的罕见附加品而非必需条件
+  prerequisites:
+  - KP-SUC-042
+  - KP-SUC-043
+  difficulty: 入门
+  objectives:
+  - 说明成功与名气为何不能互换使用。
+  - 举出教材中成功而不为圈外人熟知的人物类型。
+  assessment: 用诺贝尔奖得主与红色男爵比较，解释为什么判断成功时不应要求人人知晓。
+  source_pages: P042
+  misconceptions:
+  - code: MIS-SUC-046-01
+    name: 认为所有杰出成功最终都会转化为大众名气
+- id: KP-SUC-047
+  title: 万神殿项目用维基百科语言种类数操作化名气
+  prerequisites:
+  - KP-SUC-043
+  difficulty: 进阶
+  objectives:
+  - 说明项目以跨领域、跨语言知名为依据的测量思路。
+  - 指出维基百科语言种类数测量的是名气而非专业能力。
+  assessment: 为什么万神殿项目使用人物维基百科页面的语言种类数，而不是击落飞机数量或获奖数量？
+  source_pages: P043
+  misconceptions:
+  - code: MIS-SUC-047-01
+    name: 将维基百科语言种类数理解为专业成就的直接测量
+- id: KP-SUC-048
+  title: 名气数据库的入选门槛界定了可见样本
+  prerequisites:
+  - KP-SUC-047
+  difficulty: 进阶
+  objectives:
+  - 复述万神殿项目至少25种语言的入选条件。
+  - 区分未达到数据库门槛与没有专业成就。
+  assessment: 按教材所述规则，只有24种语言页面的人是否入选？未入选是否足以证明其没有成功？
+  source_pages: P043
+  misconceptions:
+  - code: MIS-SUC-048-01
+    name: 将未入选数据库等同于没有成就
+  - code: MIS-SUC-048-02
+    name: 把教材报告的11341名入选者理解为所有时代固定不变的名人数
+- id: KP-SUC-049
+  title: 解释名气排名必须注明筛选群体
+  prerequisites:
+  - KP-SUC-047
+  difficulty: 进阶
+  objectives:
+  - 区分按出生年份、出生地点、职业和其他群体条件得到的排名。
+  - 将教材检索结果改写为带有明确范围的陈述。
+  assessment: “松尾芭蕉最著名”与“松尾芭蕉是教材所述1644年出生者中最著名的人”有何区别？用红色男爵的多项排名再作说明。
+  source_pages: P043
+  misconceptions:
+  - code: MIS-SUC-049-01
+    name: 把特定筛选群体内的第一名误写为全球总体第一名
+  - code: MIS-SUC-049-02
+    name: 将出生地点分类自动等同于国籍分类
+- id: KP-SUC-050
+  title: 不同网络指标呈现人物认知差异的不同方面
+  prerequisites:
+  - KP-SUC-007
+  - KP-SUC-047
+  - KP-SUC-048
+  difficulty: 进阶
+  objectives:
+  - 区分谷歌点击率、维基百科语言种类数和浏览量。
+  - 用红色男爵与方克的万神殿记录补充此前的认知差异比较。
+  assessment: 红色男爵拥有43种语言页面、超过800万浏览量且进入排名，方克未入选。这些证据说明什么？为什么不能将三类指标当成同一个数值？
+  source_pages: P032-033, P043
+  misconceptions:
+  - code: MIS-SUC-050-01
+    name: 将页面语言数、浏览量和谷歌点击率混为同一指标
+  - code: MIS-SUC-050-02
+    name: 将方克未入选理解为他没有维基百科页面
+- id: KP-SUC-051
+  title: 声誉的授予者决定声誉能否成立
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 解释亚里士多德关于声誉取决于授予者而非接受者的观点。
+  - 将该观点与成功的集体性定义对应起来。
+  assessment: 把“声誉取决于授予者而不是接受者”改写成关于个人表现与社会回应的表述。
+  source_pages: P044
+  misconceptions:
+  - code: MIS-SUC-051-01
+    name: 认为个人可以单方面宣布并控制自己的社会声誉
+- id: KP-SUC-052
+  title: 依赖他人授予使声誉成为不可靠的幸福来源
+  prerequisites:
+  - KP-SUC-051
+  difficulty: 进阶
+  objectives:
+  - 根据教材说明声誉为什么被视为不可靠的幸福。
+  - 指出声誉接受者无法完全控制的环节。
+  assessment: 亚里士多德为什么把获得声誉视为不可靠的幸福？回答须联系声誉由谁授予。
+  source_pages: P044
+  misconceptions:
+  - code: MIS-SUC-052-01
+    name: 认为一旦获得声誉便能完全自主地确保其持续存在
+- id: KP-SUC-053
+  title: 成功具有集体性并不取消表现对持久成功的重要性
+  prerequisites:
+  - KP-SUC-022
+  - KP-SUC-051
+  difficulty: 进阶
+  objectives:
+  - 解释能力表现对不朽成功至关重要与成功由集体回应形成并不矛盾。
+  - 纠正网络作用意味着无须表现的推论。
+  assessment: 教材既强调网络又强调能力表现对不朽成功至关重要，应如何同时保留这两个判断？
+  source_pages: P044
+  misconceptions:
+  - code: MIS-SUC-053-01
+    name: 把成功的集体性理解为无需技能与贡献
+  - code: MIS-SUC-053-02
+    name: 把表现重要理解为表现必然足以带来持久成功
+- id: KP-SUC-054
+  title: 名气可能脱离成就、内涵和正面评价
+  prerequisites:
+  - KP-SUC-043
+  - KP-SUC-047
+  difficulty: 进阶
+  objectives:
+  - 用万神殿中的特别名人和罪犯类别说明知名不等于有卓越贡献。
+  - 区分认知广度、成就水平与道德赞许。
+  assessment: 万神殿包含罪犯，以及教材所列部分选美冠军、社会名流和女继承人，这为什么提醒读者不能把知名度排名当作贡献或品德排名？
+  source_pages: P043-044
+  misconceptions:
+  - code: MIS-SUC-054-01
+    name: 认为广为人知必然意味着拥有杰出成就
+  - code: MIS-SUC-054-02
+    name: 认为名气排名体现公众的道德赞许
+- id: KP-SUC-055
+  title: 杰出成就未获回报时应分别检验表现与社会回应
+  prerequisites:
+  - KP-SUC-018
+  - KP-SUC-021
+  - KP-SUC-035
+  - KP-SUC-053
+  difficulty: 挑战
+  objectives:
+  - 将成就、发现、认可和传播分别列为案例分析对象。
+  - 解释为什么既不能用未成功否定成就，也不能用集体性否定努力。
+  assessment: 面对一位表现出色却未获回报的人，分别列出需要核查的表现证据与社会回应证据，并指出两种应避免的极端归因。
+  source_pages: P035-036, P039-040, P044
+  misconceptions:
+  - code: MIS-SUC-055-01
+    name: 从没有成功回报直接推出没有杰出成就
+  - code: MIS-SUC-055-02
+    name: 从成就不能保证成功直接推出勤奋与表现没有意义

@@ -65,21 +65,37 @@ def page_plan(root: Path, session: str | None = None) -> list[tuple[str, list[st
             for item in syllabus.get("sessions", []) if not session or item["id"] == session]
 
 
+def page_groups(root: Path, session: str | None = None, per_page: int = 1) -> list[tuple[str, list[str]]]:
+    """按课节把知识点按“一页几个”分组；默认一页一个（兼容旧课件）。"""
+    per_page = max(1, per_page)
+    groups = []
+    for sid, kps in page_plan(root, session):
+        for i in range(0, len(kps), per_page):
+            groups.append((sid, kps[i:i + per_page]))
+    return groups
+
+
 def done_kps(root: Path) -> set[str]:
     manifest = load_yaml(root / "materials" / "manifest.yaml")
-    return {page["kp"] for page in manifest.get("pages", []) if page.get("kp")}
+    done = set()
+    for page in manifest.get("pages", []):
+        done.update(page.get("kps") or ([page["kp"]] if page.get("kp") else []))
+    return done
 
 
-def print_plan(root: Path, session: str | None = None) -> int:
-    plan = page_plan(root, session)
+def print_plan(root: Path, session: str | None = None, per_page: int = 1) -> int:
+    groups = page_groups(root, session, per_page)
     done = done_kps(root)
     total = 0
     print("逐页生成计划：")
-    for sid, kps in plan:
+    for sid, kps in groups:
         todo = [kid for kid in kps if kid not in done]
-        total += len(todo)
-        marks = [f"{kid}（已有页，跳过）" if kid in done else kid for kid in kps]
-        print(f"  {sid}：待生成 {len(todo)} 页（{', '.join(marks) or '无知识点'}）")
+        if not todo:
+            continue
+        total += 1
+        print(f"  {sid}：1 页 / {len(kps)} 个知识点（{'，'.join(kps)}）")
+        if len(todo) < len(kps):
+            print(f"    其中已有页面的：{', '.join(k for k in kps if k in done)}")
     print(f"共 {total} 页待生成，估算消耗 ~{total * TOKENS_PER_PAGE:,} tokens"
           f"（按每页 ~{TOKENS_PER_PAGE // 1000}K 计，以实际返回为准）")
     return total
@@ -158,60 +174,58 @@ def cmd_approve_outline(args: argparse.Namespace) -> int:
 # ------------------------------------------------------------ 5. 课节材料
 def cmd_generate(args: argparse.Namespace) -> int:
     root = args.root
-    plan = page_plan(root, args.session)
-    if not plan:
+    groups = page_groups(root, args.session, args.kps_per_page)
+    if not groups:
         print(f"大纲里找不到课节 {args.session}", file=sys.stderr)
         return 1
-    sid, kp_ids = plan[0]
+    sid = groups[0][0]
     if args.kp:
-        if args.kp not in kp_ids:
-            print(f"{args.kp} 不属于课节 {sid}（该节：{', '.join(kp_ids)}）", file=sys.stderr)
+        member = next((g for g in groups if args.kp in g[1]), None)
+        if not member:
+            all_kps = [k for _, kps in groups for k in kps]
+            print(f"{args.kp} 不属于课节 {sid}（该节：{', '.join(all_kps)}）", file=sys.stderr)
             return 1
-        kp_ids = [args.kp]
-    if not kp_ids:
-        print(f"课节 {sid} 没有知识点", file=sys.stderr)
-        return 1
-    if not args.kp:
+        groups = [(sid, [args.kp])]
+    else:
         done = done_kps(root)
-        skipped = [kid for kid in kp_ids if kid in done]
-        kp_ids = [kid for kid in kp_ids if kid not in done]
-        if skipped:
-            print(f"跳过已有页面的知识点：{', '.join(skipped)}")
-        if not kp_ids:
+        groups = [g for g in groups if any(k not in done for k in g[1])]
+        if not groups:
             print(f"课节 {sid} 全部知识点都已有页面，无事可做。")
             return 0
 
-    print(f"== 阶段 5/5：按课节子集生成课件（{sid}，{len(kp_ids)} 页）")
-    print_plan(root, args.session)
+    total_kps = sum(len(kps) for _, kps in groups)
+    print(f"== 阶段 5/5：按课节子集生成课件（{sid}，{len(groups)} 页 / {total_kps} 个知识点）")
+    print_plan(root, args.session, args.kps_per_page)
     if not args.yes:
         print("\n（未加 --yes，仅展示计划，未调用模型）")
         return 0
 
     done, failed_at = 0, None
-    for kp_id in kp_ids:
+    for group_sid, kp_ids in groups:
         task = {
             "task_id": args.task or f"TASK-{_this_year()}-AUTO", "base_version": "none",
-            "scope": {"sessions": [sid], "knowledge_points": [kp_id]},
-            "brief": args.note or "按知识点教学目标生成标准三段式课件页。",
+            "scope": {"sessions": [group_sid], "knowledge_points": kp_ids},
+            "kps_per_page": len(kp_ids),
+            "brief": args.note or "按知识点教学目标生成课件页；一页多知识点时每个知识点一个带 ACT 的小节。",
         }
         try:
             brief, front = build_brief(task, repo=root)
         except TaskError as exc:
             print(f"任务单不满足生成条件：{exc}", file=sys.stderr)
-            failed_at = kp_id
+            failed_at = ",".join(kp_ids)
             break
         brief_path = Path(tempfile.mkdtemp(prefix="new-course-")) / "brief.md"
         brief_path.write_text(brief, encoding="utf-8")
-        print(f"\n--- 生成 {front['page_id']}（{kp_id}）")
+        print(f"\n--- 生成 {front['page_id']}（{len(kp_ids)} 个知识点：{', '.join(kp_ids)}）")
         if generate_page(brief_path, root=root) != 0:
-            failed_at = kp_id
+            failed_at = ",".join(kp_ids)
             break
         run_tool("build_manifest.py", ["--root", str(root)], "材料清单更新")
         done += 1
 
     print()
     if failed_at:
-        print(f"❌ 在 {failed_at} 处失败，流水线已停：已生成 {done}/{len(kp_ids)} 页；修复后重跑可续跑。", file=sys.stderr)
+        print(f"❌ 在 {failed_at} 处失败，流水线已停：已生成 {done}/{len(groups)} 页；修复后重跑可续跑。", file=sys.stderr)
         return 1
     run_tool("check_course.py", ["--root", str(root)], "课程校验")
     print(f"✅ 课节 {sid} 全部 {done} 页生成完毕，校验通过。页面位于 {root / 'materials' / sid}。")
@@ -262,6 +276,8 @@ def main(argv: list[str] | None = None) -> int:
     p5.add_argument("--root", type=Path, required=True)
     p5.add_argument("--session", required=True)
     p5.add_argument("--kp", default=None)
+    p5.add_argument("--kps-per-page", type=int, default=1,
+                    help="一页放几个知识点（默认 1；多知识点页每个 KP 一个小节 + 自己的 ACT）")
     p5.add_argument("--task", default=None)
     p5.add_argument("--note", default="")
     p5.add_argument("--yes", action="store_true")

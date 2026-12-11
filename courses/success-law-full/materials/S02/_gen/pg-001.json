@@ -1,0 +1,14 @@
+{
+  "time_utc": "2026-12-11T06:00:56+00:00",
+  "model": "gpt-6-astra",
+  "base_url": "https://drc.totokens.cc",
+  "usage": {
+    "prompt_tokens": 7906,
+    "completion_tokens": 6756,
+    "total_tokens": 14662
+  },
+  "brief_sha256": "787e9c9ceb8ac541",
+  "page": "PG-S02-001",
+  "kp": "KP-SUC-192",
+  "dry_run": false
+}

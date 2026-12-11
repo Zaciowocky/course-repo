@@ -95,7 +95,8 @@ def build(learner, course, course_dir, session_id, tier, counts):
     lesson = learner.get_lesson_state(course_id=course.id, session_id=session_id)["lesson"]
     if lesson is None:
         raise LocalError("LOCAL-404-01", f"{session_id} 还没开始学，没有可上报的")
-    nums = learner.report_numbers(course.id, course.version, session_id, list(dict.fromkeys(p["kp"] for p in pages)), STAY_CAP)
+    nums = learner.report_numbers(course.id, course.version, session_id, list(dict.fromkeys(
+        kp for p in pages for kp in (p.get("kps") or [p["kp"]]))), STAY_CAP)
     states = {s["kp_id"]: s for s in learner.get_kp_state(kp_ids=list(nums["kps"]))["items"]}
     stats = []
     for kp_id, n in nums["kps"].items():

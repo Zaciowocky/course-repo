@@ -15,19 +15,24 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
 import threading
 import time
+import urllib.error
+import urllib.request
 import uuid
 from pathlib import Path
 
 import yaml
-from fastapi import FastAPI, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -48,6 +53,25 @@ HUB_COURSE_ID = os.environ.get("COURSE_MCP_COURSE_ID", "RAG")
 _HUB: Hub | None = None
 _HUB_LOCK = threading.Lock()
 
+TEACHER_API_BASE = os.environ.get("TEACHER_API_BASE", "http://127.0.0.1:8790").rstrip("/")
+TEACHER_API_TOKEN = os.environ.get("TEACHER_API_TOKEN", "")
+
+
+def teacher_api(path: str, method: str = "GET", body: dict | None = None):
+    """调用教师副驾 API；审批执行走这里，不经过大模型。"""
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {"Content-Type": "application/json"}
+    if TEACHER_API_TOKEN:
+        headers["Authorization"] = f"Bearer {TEACHER_API_TOKEN}"
+    req = urllib.request.Request(f"{TEACHER_API_BASE}{path}", data=data, method=method,
+                                 headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")
+        raise HTTPException(exc.code, detail)
+
 
 def get_hub() -> Hub:
     """中枢客户端单例；token 缓存在实例里，服务重启后自动重登。"""
@@ -63,6 +87,89 @@ def hub_fail(exc: HubError):
 
 
 app = FastAPI(title="课程流水线教师端")
+
+# ---------------------------------------------------------------- 登录
+UI_PASSWORD = os.environ.get("TEACHER_UI_PASSWORD", "")
+SESSION_SECRET = os.environ.get("TEACHER_UI_SESSION_SECRET") or secrets.token_hex(32)
+TLS_CERT = os.environ.get("TEACHER_UI_TLS_CERT", "")
+TLS_KEY = os.environ.get("TEACHER_UI_TLS_KEY", "")
+PUBLIC_PATHS = {"/login", "/favicon.ico", "/healthz"}
+SESSION_COOKIE = "teacher_session"
+
+
+def _session_token() -> str:
+    exp = int(time.time()) + 8 * 3600
+    sig = hmac.new(SESSION_SECRET.encode(), str(exp).encode(), hashlib.sha256).hexdigest()
+    return f"{exp}.{sig}"
+
+
+def _session_ok(value: str | None) -> bool:
+    if not value or "." not in value:
+        return False
+    exp_s, sig = value.split(".", 1)
+    if not exp_s.isdigit() or int(exp_s) < time.time():
+        return False
+    expected = hmac.new(SESSION_SECRET.encode(), exp_s.encode(), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(sig, expected)
+
+
+LOGIN_HTML = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教师端登录</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f3ea;color:#1d2340;
+font-family:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+.card{width:min(92vw,360px);background:#fff;border:1px solid #e6dfd3;border-radius:18px;padding:28px;
+box-shadow:0 18px 50px rgba(29,35,64,.08)}
+h1{font-size:22px;margin:0 0 6px}p{color:#6b6f82;font-size:13px;margin:0 0 18px}
+input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #d9d2c5;border-radius:10px;
+font-size:15px;margin-bottom:12px}button{width:100%;padding:12px;border:0;border-radius:10px;
+background:#5b4bdb;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.err{color:#b42318;font-size:13px;margin:0 0 10px}
+</style></head><body><form class="card" method="post" action="/login">
+<h1>教师端</h1><p>局域网访问需要先登录</p><!--ERR-->
+<input type="password" name="password" placeholder="教师访问密码" autofocus required>
+<button type="submit">进入</button></form></body></html>"""
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True, "auth": bool(UI_PASSWORD), "tls": bool(TLS_CERT)}
+
+
+@app.get("/login")
+def login_page():
+    return HTMLResponse(LOGIN_HTML)
+
+
+@app.post("/login")
+def login(password: str = Form(...)):
+    if UI_PASSWORD and not hmac.compare_digest(password, UI_PASSWORD):
+        return HTMLResponse(LOGIN_HTML.replace("<!--ERR-->", "<p class='err'>密码不对</p>"),
+                            status_code=401)
+    resp = RedirectResponse("/", status_code=303)
+    resp.set_cookie(SESSION_COOKIE, _session_token(), httponly=True, samesite="lax",
+                    max_age=8 * 3600, secure=bool(TLS_CERT))
+    return resp
+
+
+@app.get("/logout")
+def logout():
+    resp = RedirectResponse("/login", status_code=303)
+    resp.delete_cookie(SESSION_COOKIE)
+    return resp
+
+
+@app.middleware("http")
+async def auth_guard(request: Request, call_next):
+    if not UI_PASSWORD or request.url.path in PUBLIC_PATHS:
+        return await call_next(request)
+    if _session_ok(request.cookies.get(SESSION_COOKIE)):
+        return await call_next(request)
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"detail": "请先登录教师端"}, status_code=401)
+    return RedirectResponse("/login", status_code=303)
 
 TASK_ID_RE = re.compile(r"任务号\s*(TASK-\d{4}-\d{3})")
 TOKENS_RE = re.compile(r"估算(?:总消耗)?\s*~?\s*([\d,]+)\s*tokens")
@@ -269,6 +376,25 @@ def knowledge(root: str):
 
 def _hub_course(course_id: str = "") -> str:
     return course_id or HUB_COURSE_ID
+
+
+@app.get("/api/approvals")
+def list_approvals():
+    """待确认单；教师点按钮直接执行，不经过大模型。"""
+    return teacher_api("/tools/pending_approvals")
+
+
+@app.post("/api/approvals/{approval_id}/confirm")
+def confirm_approval(approval_id: str):
+    data = teacher_api("/tools/pending_approvals")
+    item = next((a for a in data.get("approvals", [])
+                 if a.get("approval_id") == approval_id), None)
+    if not item:
+        raise HTTPException(404, "确认单不存在或已过期")
+    endpoint = ("send_issue_reply" if item.get("action") == "send_issue_reply"
+                else "publish_course" if item.get("action") == "publish_course"
+                else "revise_page")
+    return teacher_api(f"/tools/{endpoint}", "POST", {"approval_id": approval_id})
 
 
 @app.get("/api/hub/status")
@@ -791,5 +917,8 @@ if __name__ == "__main__":
     import uvicorn  # 只有真正启动服务才需要；导入模块做测试时不依赖它
 
     port = int(os.environ.get("TEACHER_UI_PORT", "8788"))
-    print(f"教师端已启动：http://127.0.0.1:{port}")
-    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+    host = os.environ.get("TEACHER_UI_HOST", "127.0.0.1")
+    scheme = "https" if TLS_CERT and TLS_KEY else "http"
+    print(f"教师端已启动：{scheme}://{host}:{port}（登录：{'开' if UI_PASSWORD else '关'}）")
+    uvicorn.run(app, host=host, port=port, log_level="warning",
+                ssl_certfile=TLS_CERT or None, ssl_keyfile=TLS_KEY or None)

@@ -47,11 +47,22 @@ def test_build_brief_assigns_next_page_and_cites_repo_facts():
     brief, front = mp.build_brief(TASK)
     assert front["page_id"] == "PG-S01-005"  # S01 现有 4 页，顺延
     assert front["kp"] == "KP-RAG-002"
+    assert front["kps"] == "KP-RAG-002"
     assert front["file"] == "materials/S01/pg-005.html"
     assert "MIS-RAG-002-01" in brief  # 误区编码来自知识库
     assert "SRC-001" in brief  # 该 KP 的已登记来源
     assert "页面骨架规范" in brief
     assert "给学生讲清检索结果和生成内容怎么衔接" in brief
+
+
+def test_build_brief_groups_kps_per_page():
+    task = {**TASK, "kps_per_page": 2,
+            "scope": {**TASK["scope"], "knowledge_points": ["KP-RAG-001", "KP-RAG-002"]}}
+    brief, front = mp.build_brief(task)
+    assert front["kps"] == "KP-RAG-001, KP-RAG-002"
+    assert front["kp"] == "KP-RAG-001"
+    assert "本页覆盖 2 个知识点" in brief
+    assert "KP-RAG-002" in brief
 
 
 def test_build_brief_rejects_unregistered_kp():
@@ -68,6 +79,26 @@ def test_build_brief_rejects_empty_kp_list():
 
 # ---------- generate_page 的纯函数 ----------
 
+MULTI_PAGE = """<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>PG-S01-005 多知识点测试页</title></head>
+<body data-kp="KP-RAG-001">
+<!-- pg: PG-S01-005 kp: KP-RAG-001 kps: KP-RAG-001, KP-RAG-002 -->
+<main>
+<h1>多知识点页</h1>
+<section data-node-id="NODE-S01-020" data-kp="KP-RAG-001"><h2>一、概念讲解（KP-RAG-001）</h2><p>依据 SRC-001。</p>
+<h3>即学即测（ACT-S01-004）</h3><details><summary>答案要点与解析</summary><p>误区 MIS-RAG-001-01。</p></details></section>
+<section data-node-id="NODE-S01-021" data-kp="KP-RAG-002"><h2>二、概念讲解（KP-RAG-002）</h2><p>依据 SRC-001。</p>
+<h3>即学即测（ACT-S01-005）</h3><details><summary>答案要点与解析</summary><p>误区 MIS-RAG-002-01。</p></details></section>
+<section data-node-id="NODE-S01-022"><h2>三、交互实验</h2>
+<p>判断什么：x；能改什么：y；观察什么：z；独立验证：重置。</p><button onclick="reset()">重置</button><div class="feedback"></div></section>
+</main>
+<script>function reset(){}</script>
+</body>
+</html>
+"""
+
+
 def test_parse_front_matter_and_extract_html():
     brief, _ = mp.build_brief(TASK)
     meta = gp.parse_front_matter(brief)
@@ -80,6 +111,35 @@ def test_parse_front_matter_and_extract_html():
 
 def test_check_html_accepts_good_page():
     assert gp.check_html(GOOD_PAGE, "PG-S01-005", "KP-RAG-002") == []
+
+
+def test_check_html_accepts_multi_kp_page():
+    assert gp.check_html(MULTI_PAGE, "PG-S01-005", "KP-RAG-001",
+                         ["KP-RAG-001", "KP-RAG-002"]) == []
+
+
+def test_check_html_rejects_multi_kp_without_own_act():
+    broken = MULTI_PAGE.replace("ACT-S01-005", "练习")
+    errors = gp.check_html(broken, "PG-S01-005", "KP-RAG-001",
+                           ["KP-RAG-001", "KP-RAG-002"])
+    assert any("KP-RAG-002" in e and "即学即测" in e for e in errors), errors
+
+
+def test_check_html_requires_assigned_act():
+    acts = {"KP-RAG-001": "ACT-S01-004", "KP-RAG-002": "ACT-S01-005"}
+    assert gp.check_html(MULTI_PAGE, "PG-S01-005", "KP-RAG-001",
+                         ["KP-RAG-001", "KP-RAG-002"], None, acts) == []
+    bad = MULTI_PAGE.replace("ACT-S01-005", "ACT-S01-009")
+    errors = gp.check_html(bad, "PG-S01-005", "KP-RAG-001",
+                           ["KP-RAG-001", "KP-RAG-002"], None, acts)
+    assert any("没有使用分配的活动" in e for e in errors), errors
+
+
+def test_check_html_rejects_kps_declaration_mismatch():
+    broken = MULTI_PAGE.replace("kps: KP-RAG-001, KP-RAG-002", "kps: KP-RAG-001")
+    errors = gp.check_html(broken, "PG-S01-005", "KP-RAG-001",
+                           ["KP-RAG-001", "KP-RAG-002"])
+    assert any("头注释 kps 不符" in e for e in errors), errors
 
 
 @pytest.mark.parametrize("mutate,expect", [

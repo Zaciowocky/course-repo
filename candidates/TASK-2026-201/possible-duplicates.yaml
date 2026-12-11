@@ -1,0 +1,15 @@
+- left: KP-SUC-435
+  left_title: 成功第三定律的乘法关系
+  right: KP-SUC-618
+  right_title: 第三定律的乘法关系
+  similarity: 0.9
+- left: KP-SUC-458
+  left_title: 成功第四定律中的团队多样性
+  right: KP-SUC-527
+  right_title: 成功第四定律中的团队多样性要求
+  similarity: 0.93
+- left: KP-SUC-459
+  left_title: 成功第四定律中的团队平衡性
+  right: KP-SUC-528
+  right_title: 成功第四定律中的团队平衡性要求
+  similarity: 0.93

@@ -1,0 +1,565 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 通过拆解研究对象理解其运作机制
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 用教材中的拆解经历说明如何从组成部分及其运作方式理解整体。
+  assessment: 说明教材中“把东西安全拆散”与“研究它们如何精确运作”之间的联系。
+  source_pages: P016
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 拆解的目的只是认识零件名称，不必研究运作方式。
+- id: KP-SUC-002
+  title: 网络与数据可以作为复杂系统的研究入口
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 列举教材中至少两个借助网络视角研究复杂系统的对象。
+  assessment: 从万维网、基因、大脑和食物分子的研究实例中任选两个，指出其研究对象和问题。
+  source_pages: P016
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 网络研究只适用于互联网，不适用于生命系统。
+- id: KP-SUC-003
+  title: 将成功分解为可定量分析的组成部分
+  prerequisites:
+  - KP-SUC-001
+  difficulty: 进阶
+  objectives:
+  - 说明教材如何把对成功的讨论转化为数学和定量科学问题。
+  assessment: 解释研究成功为何需要先分解研究对象，而不是停留在整体印象上。
+  source_pages: P017
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 成功只能作为不可拆分的个人经历加以描述。
+- id: KP-SUC-004
+  title: 从数据模式追问塑造成功的机制
+  prerequisites:
+  - KP-SUC-003
+  difficulty: 进阶
+  objectives:
+  - 区分发现数据中的模式与甄别塑造成功的机制这两项研究任务。
+  assessment: 针对“职业网络对成功有何助益”，分别写出需要寻找的模式和需要追问的机制，注明教材尚未给出具体答案。
+  source_pages: P017
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 罗列成功者的经历就等于解释了成功机制。
+  - code: MIS-SUC-004-02
+    name: 教材提出研究问题就意味着已经在本页给出了答案。
+- id: KP-SUC-005
+  title: 用数据与模型研究成功的可预测性
+  prerequisites:
+  - KP-SUC-003
+  difficulty: 进阶
+  objectives:
+  - 用飓风预测的类比说明数据与模型在成功预测中的共同作用。
+  assessment: 说明教材为何同时强调大量数据和巧妙设计的模型，而不是只强调其中一项。
+  source_pages: P018-019
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 只要拥有大量数据，就不再需要建立模型。
+  - code: MIS-SUC-005-02
+    name: 飓风预测的类比意味着所有成功都能被确定无误地预言。
+- id: KP-SUC-006
+  title: 利用长期活动记录研究成功的形成过程
+  prerequisites:
+  - KP-SUC-003
+  difficulty: 入门
+  objectives:
+  - 说明跨越一个多世纪的论文记录为何能成为研究学术成功的数据基础。
+  assessment: 教材为什么强调论文记录可以追溯一个多世纪？回答其与观察学术生涯的关系。
+  source_pages: P019, P021
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 研究成功只需观察成功者当前的状态。
+- id: KP-SUC-007
+  title: 成果的重要性与受到关注的程度可能不一致
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 区分成果的重要性、新颖性与其获得的社会关注。
+  assessment: 用教材提出的“重大发现不受关注”和“普通工作明星般闪耀”说明为何不能把关注度直接等同于贡献。
+  source_pages: P019
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 越受关注的成果必然越重要、越新颖。
+- id: KP-SUC-008
+  title: 学术生涯预测包含影响力和重大成果出现概率
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 进阶
+  objectives:
+  - 指出教材所述学术生涯预测的两类输出。
+  - 区分重大影响力工作的出现概率与必然出现的承诺。
+  assessment: 教材中的公式能够预测什么？“做出重大影响力工作的概率”是否等于保证该工作出现？
+  source_pages: P019
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 学术生涯预测只是预测论文数量。
+  - code: MIS-SUC-008-02
+    name: 预测出概率就意味着能保证具体成果发生。
+- id: KP-SUC-009
+  title: 合作中的贡献份额与声望回报可能不匹配
+  prerequisites:
+  - KP-SUC-007
+  difficulty: 入门
+  objectives:
+  - 区分合作成果中的实际贡献与最终获得的声望。
+  assessment: 教材所述算法为什么要预测数百位贡献者中谁获得最高声望，而不能直接选择贡献最大的人？
+  source_pages: P019
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 合作中贡献最大的人必然获得最多声望。
+- id: KP-SUC-010
+  title: 通过跨领域比较检验成功模式的普适性
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 说明为什么需要在学术之外比较体育、艺术、销售和商业等领域。
+  assessment: 发现学术成功的一种模式后，为什么还要研究体育成绩、艺术成就或销售记录？
+  source_pages: P020, P022
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 在一个领域发现模式，就无需检验其在其他领域是否出现。
+- id: KP-SUC-011
+  title: 成功的科学与鸡汤式成功学的证据差别
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 根据证据形式区分实证研究与主要依靠励志话语、奇闻逸事的成功叙述。
+  assessment: 比较“一个成功者的传奇故事”和“跨领域数据中反复出现的模式”，指出教材采用哪一种研究取向。
+  source_pages: P020, P022
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 只要故事足够励志，就足以证明普遍的成功规律。
+  - code: MIS-SUC-011-02
+    name: 讨论成功的书都采用相同的证据标准。
+- id: KP-SUC-012
+  title: 从成功故事中捕捉可研究的数据痕迹
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 将教材中的成功经历对应到可以收集的数据记录。
+  assessment: 分别为学者、图书和艺术家的成功研究指出教材使用的一种数据痕迹。
+  source_pages: P021
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 成功故事只有叙事价值，不能转化为数据研究对象。
+- id: KP-SUC-013
+  title: 用论文数据库重建学者的学术生涯
+  prerequisites:
+  - KP-SUC-006
+  - KP-SUC-012
+  difficulty: 进阶
+  objectives:
+  - 说明收集长期论文记录与重建学者学术生涯之间的关系。
+  assessment: 教材购买论文数据库的研究目的是什么？它与仅查看某篇著名论文有何不同？
+  source_pages: P021
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 论文数据库只用于查找单篇论文，不可用于重建生涯。
+- id: KP-SUC-014
+  title: 用逐周销量记录观察图书的市场回报
+  prerequisites:
+  - KP-SUC-012
+  difficulty: 入门
+  objectives:
+  - 指出教材收集图书销售数据的对象和时间粒度。
+  assessment: 教材获取的是美国图书的何种记录？说明它与只知道某本书是否畅销有何区别。
+  source_pages: P021
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 研究图书成功只需记录是否进入畅销书名单。
+- id: KP-SUC-015
+  title: 用展览记录重建艺术家的生涯及其关联网络
+  prerequisites:
+  - KP-SUC-012
+  difficulty: 进阶
+  objectives:
+  - 说明全球画廊和博物馆的展出信息如何服务于艺术家生涯与成功网络的研究。
+  assessment: 为什么教材既关注艺术家的作品，又收集画廊和博物馆的展出信息？
+  source_pages: P021
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 艺术家的成功只能通过作品本身研究，与展出机构无关。
+- id: KP-SUC-016
+  title: 定量分析工具可以跨研究领域使用
+  prerequisites:
+  - KP-SUC-003
+  difficulty: 入门
+  objectives:
+  - 解释“量化显微镜”的比喻，并列举教材所述的两类工具应用场景。
+  assessment: “量化显微镜”是否指实体显微镜？用教材中的应用例子说明其含义。
+  source_pages: P021
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: 量化显微镜是一种直接观察成功的实体仪器。
+  - code: MIS-SUC-016-02
+    name: 用于自然科学或信息检索的定量工具不能研究成功。
+- id: KP-SUC-017
+  title: 汇集不同学科的发现以识别共同模式
+  prerequisites:
+  - KP-SUC-010
+  difficulty: 进阶
+  objectives:
+  - 说明跨学科研究交流如何帮助识别不同领域中反复出现的成功模式。
+  assessment: 教材中的研讨会将社会心理学家、商学院教授等研究者聚集起来，在研究上起到了什么作用？
+  source_pages: P022
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 不同学科的成功研究只能各自独立，无法比较共同模式。
+- id: KP-SUC-018
+  title: 教材以模式的普适性作为命名成功定律的依据
+  prerequisites:
+  - KP-SUC-010
+  - KP-SUC-017
+  difficulty: 进阶
+  objectives:
+  - 说明教材为何将反复出现的成功模式称为“定律”。
+  assessment: 教材称这些模式为“成功的定律”，依据是个别故事的感染力，还是跨领域的普适性？说明理由。
+  source_pages: P022
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: 只要某位成功人士反复强调一种观点，它就是成功定律。
+- id: KP-SUC-019
+  title: 主观意愿不能任意改写成功规律
+  prerequisites:
+  - KP-SUC-018
+  difficulty: 入门
+  objectives:
+  - 用教材中的自然规律类比说明坚定意愿与改变规律的区别。
+  assessment: 教材为什么把单凭意愿抵抗成功规律比作上下扇动手臂试图飞行？
+  source_pages: P022
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: 只要意志足够坚定，成功规律就会服从个人需要。
+- id: KP-SUC-020
+  title: 理解规律是利用规律采取行动的基础
+  prerequisites:
+  - KP-SUC-019
+  difficulty: 入门
+  objectives:
+  - 区分尊重规律与消极接受结果。
+  assessment: 用工程师理解流体力学以改进飞机的类比，说明研究成功规律为何不等于听天由命。
+  source_pages: P022
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 既然成功有规律，人就无法主动改变未来。
+- id: KP-SUC-021
+  title: 成功的研究定义是从所属社团中争取来的回报
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 准确复述教材对成功的定义。
+  - 在案例中识别提供回报的社团和回报形式。
+  assessment: 按教材定义分析爱因斯坦被誉为“世纪人物”的案例，指出其中的成功回报。
+  source_pages: P023
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 教材把成功定义为天赋或能力本身。
+  - code: MIS-SUC-021-02
+    name: 教材把成功仅仅定义为个人感到满意。
+- id: KP-SUC-022
+  title: 不同活动领域具有不同的成功回报形式
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 入门
+  objectives:
+  - 将教材列出的职业或活动与相应的成功回报配对。
+  assessment: 为科学家、剧作家、银行家、运动员和品牌分别匹配教材中的回报形式。
+  source_pages: P023
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 所有领域的成功都只能用收入衡量。
+  - code: MIS-SUC-022-02
+    name: 不同职业必须使用同一种成功指标。
+- id: KP-SUC-023
+  title: 成功回报可以表现为认可、声望或能见度
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 入门
+  objectives:
+  - 识别教材中不直接表现为金钱的成功回报。
+  assessment: 合作者的认可、艺术家的声望和品牌的能见度为何都符合教材的成功定义？
+  source_pages: P023
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 不是金钱的回报就不属于成功。
+- id: KP-SUC-024
+  title: 教材所定义的成功基于外界的集体评价
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 入门
+  objectives:
+  - 区分集体评价、个人自评与单一个体的评价。
+  assessment: 为什么仅凭“我觉得自己很成功”不能确认教材研究意义上的成功？
+  source_pages: P023
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 成功完全由当事人的自我评价决定。
+  - code: MIS-SUC-024-02
+    name: 任意一个人的评价就等同于社团的集体评价。
+- id: KP-SUC-025
+  title: 个人成长与深刻体验不在本书的大数据测量范围内
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 说明教材排除个体满足感的测量理由。
+  - 区分测量范围的限制与对个人体验价值的否定。
+  assessment: 教材认为个人幸福感对其大数据方法不可见，是否意味着个人成长没有意义？说明理由。
+  source_pages: P022-023
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: 无法纳入本书的定量分析，就意味着个人体验没有价值。
+  - code: MIS-SUC-025-02
+    name: 教材声称一个数字可以完整刻画个体幸福感。
+- id: KP-SUC-026
+  title: 外界认可与个人满足感可以相互分离
+  prerequisites:
+  - KP-SUC-024
+  - KP-SUC-025
+  difficulty: 入门
+  objectives:
+  - 分别举出外界认可高但个人不满意、外界认可低但个人满意的教材实例。
+  assessment: 比较完美主义者面对广受赞扬的成就与作者完成未发表小说的体验，说明两种评价为何不能互相替代。
+  source_pages: P022-023
+  misconceptions:
+  - code: MIS-SUC-026-01
+    name: 外界赞誉越多，当事人必然越幸福。
+  - code: MIS-SUC-026-02
+    name: 没有获得外界认可的人不可能满意自己的成果。
+- id: KP-SUC-027
+  title: 能力表现与成功是不同的分析对象
+  prerequisites:
+  - KP-SUC-021
+  - KP-SUC-025
+  difficulty: 入门
+  objectives:
+  - 按教材口径区分能力改善与来自社团的成功回报。
+  assessment: 滑冰运动员术后丢开拐杖并重回赛场，为什么在所述情境中被归为“能力表现”而非“成功”？
+  source_pages: P024
+  misconceptions:
+  - code: MIS-SUC-027-01
+    name: 任何个人进步都自动等于教材所定义的成功。
+  - code: MIS-SUC-027-02
+    name: 把康复归为能力表现，就是否定康复的难度和价值。
+- id: KP-SUC-028
+  title: 天赋和科学贡献不自动保证相应的社会声望
+  prerequisites:
+  - KP-SUC-007
+  - KP-SUC-021
+  difficulty: 入门
+  objectives:
+  - 用教材对爱因斯坦的讨论说明天赋、贡献与社会声望不能直接画等号。
+  assessment: “有卓越天赋和重大贡献，因此必然获得同等程度的公众声望”是否符合教材？说明理由。
+  source_pages: P023
+  misconceptions:
+  - code: MIS-SUC-028-01
+    name: 天赋异禀者获得巨大社会成功是注定的。
+- id: KP-SUC-029
+  title: 成就需要被群体感知才能形成相应的社会回报
+  prerequisites:
+  - KP-SUC-024
+  - KP-SUC-027
+  difficulty: 进阶
+  objectives:
+  - 从成功定义解释“无人听见的倒树”类比。
+  assessment: 教材从成功角度回答倒树“没有声音”，是在否定物理声响，还是强调群体感知？说明理由。
+  source_pages: P024-025
+  misconceptions:
+  - code: MIS-SUC-029-01
+    name: 教材的倒树类比是在陈述声学规律。
+  - code: MIS-SUC-029-02
+    name: 只要完成一项成就，即使无人感知也必然获得社会成功。
+- id: KP-SUC-030
+  title: 通过能力表现引发的群体反馈描绘成功
+  prerequisites:
+  - KP-SUC-024
+  - KP-SUC-027
+  difficulty: 进阶
+  objectives:
+  - 指出大数据研究成功时关注的是哪些外部行为记录。
+  assessment: 比较“当事人觉得自己表现出色”和“其表现引发的群体反馈”，说明教材用哪一类信息描绘成功。
+  source_pages: P024-025
+  misconceptions:
+  - code: MIS-SUC-030-01
+    name: 大数据研究直接读取当事人的内在满足感。
+  - code: MIS-SUC-030-02
+    name: 研究成功只需测量能力，无需观察群体反馈。
+- id: KP-SUC-031
+  title: 网络传播使成功的影响超越直接接触的群体
+  prerequisites:
+  - KP-SUC-029
+  difficulty: 入门
+  objectives:
+  - 说明网络传播如何扩大成就影响的空间范围。
+  assessment: 为什么教材认为成功能够影响远在世界另一边的群体？
+  source_pages: P025
+  misconceptions:
+  - code: MIS-SUC-031-01
+    name: 成功的影响只能发生在亲自见证表现的人群中。
+- id: KP-SUC-032
+  title: 竞争规则的缺陷可能使结果取决于运气
+  prerequisites:
+  - KP-SUC-027
+  difficulty: 进阶
+  objectives:
+  - 识别教材提出的竞争协议缺陷与运气主导结果之间的关系。
+  assessment: 教材提出，有缺陷的竞争协议可能造成什么后果？这一说法是否等于所有竞争都完全依赖运气？
+  source_pages: P025
+  misconceptions:
+  - code: MIS-SUC-032-01
+    name: 所有竞争的胜负都只由能力决定。
+  - code: MIS-SUC-032-02
+    name: 教材把所有竞争协议都视为完全依赖运气。
+- id: KP-SUC-033
+  title: 专家身份不保证品质辨别远优于常人
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 复述教材对所列专家品质辨别能力的判断，并限定其涉及的实例范围。
+  assessment: 教材列举品酒师、古典音乐剧鉴赏师和花样滑冰裁判，意在质疑什么直觉？能否据此推出所有专家毫无价值？
+  source_pages: P025
+  misconceptions:
+  - code: MIS-SUC-033-01
+    name: 专家在品质辨别上必然远胜常人。
+  - code: MIS-SUC-033-02
+    name: 教材所列现象足以证明所有领域的专家都毫无价值。
+- id: KP-SUC-034
+  title: 组织地位回报与准备程度等表现可能不一致
+  prerequisites:
+  - KP-SUC-027
+  difficulty: 入门
+  objectives:
+  - 从教材列出的会议行为与晋升现象中识别表现和回报的不一致。
+  assessment: 教材提及常主导会议、迟到且准备不足的人最后成为老板，这一现象挑战了什么关于回报的直觉？
+  source_pages: P025
+  misconceptions:
+  - code: MIS-SUC-034-01
+    name: 组织中的地位回报必然严格对应准备程度。
+  - code: MIS-SUC-034-02
+    name: 教材是在建议通过迟到和不准备来获得晋升。
+- id: KP-SUC-035
+  title: 在失败者身上下注可能产生非直觉效果
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 识别教材提出的反直觉研究现象，并区分现象提示与确定性策略。
+  assessment: 教材说在失败者身上下注会有意想不到的效果，是否足以推出“押失败者必胜”？指出本批材料没有提供的内容。
+  source_pages: P025
+  misconceptions:
+  - code: MIS-SUC-035-01
+    name: 在失败者身上下注必然获利。
+  - code: MIS-SUC-035-02
+    name: 本批教材已经解释了该现象的具体机制。
+- id: KP-SUC-036
+  title: 极小的初始捐赠可能对筹款成败产生关键影响
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 识别教材提出的初始捐赠与最终筹款结果之间的非直觉关系。
+  assessment: 为什么不能仅凭初始捐赠金额很小，就断定它对筹款成败无足轻重？
+  source_pages: P025
+  misconceptions:
+  - code: MIS-SUC-036-01
+    name: 初始捐赠金额很小，其影响就必然很小。
+  - code: MIS-SUC-036-02
+    name: 任意一笔小额初始捐赠都能保证筹款成功。
+- id: KP-SUC-037
+  title: 歌曲的流行程度不等同于演唱技巧水平
+  prerequisites:
+  - KP-SUC-027
+  difficulty: 入门
+  objectives:
+  - 用教材所述歌曲流行现象区分技巧表现与群体接受程度。
+  assessment: “毫无歌唱技巧的歌风靡一时”说明了能力表现与社会成功之间的什么区别？
+  source_pages: P025
+  misconceptions:
+  - code: MIS-SUC-037-01
+    name: 流行程度必然是演唱技巧水平的直接排序。
+  - code: MIS-SUC-037-02
+    name: 歌曲可以缺少技巧仍然流行，说明技巧在任何情境下都没有作用。
+- id: KP-SUC-038
+  title: 运气、努力和天赋的笼统混合说不能替代规律研究
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 对比教材描述的旧直觉与基于群体数据寻找规律的研究取向。
+  assessment: “成功就是运气、努力和天赋按未知比例混合”与教材的新研究取向有什么差别？
+  source_pages: P026
+  misconceptions:
+  - code: MIS-SUC-038-01
+    name: 只要列出运气、努力和天赋，就已经完整解释了成功。
+  - code: MIS-SUC-038-02
+    name: 教材反对笼统混合说，就等于否认努力与天赋可能发挥作用。
+- id: KP-SUC-039
+  title: 个体层面的随机表象与群体层面的规律可以并存
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 区分个体观察尺度与群体观察尺度下的成功模式。
+  assessment: 为什么个别人的成功看似随机，并不意味着群体数据中没有可识别的规律？
+  source_pages: P026
+  misconceptions:
+  - code: MIS-SUC-039-01
+    name: 个体经历难以解释，就能证明整体不存在规律。
+  - code: MIS-SUC-039-02
+    name: 发现群体规律，就意味着每一个体的结果都完全确定。
+- id: KP-SUC-040
+  title: 成功定律的使用需要匹配活动情境
+  prerequisites:
+  - KP-SUC-018
+  difficulty: 进阶
+  objectives:
+  - 用飞行、驾驶和驾船的类比说明规律的适用边界。
+  assessment: 教材为何同时用空气动力学、摩擦力和流体力学作类比，而不是用一个规律解释所有活动？
+  source_pages: P026
+  misconceptions:
+  - code: MIS-SUC-040-01
+    name: 成功模式具有普适性，就意味着每条定律适用于所有情境。
+- id: KP-SUC-041
+  title: 团队成功的分析不能直接解释独立个体的成功
+  prerequisites:
+  - KP-SUC-040
+  difficulty: 进阶
+  objectives:
+  - 判断团队成功分析能否直接用于独自创作的艺术家。
+  assessment: 有人用团队成功的分析解释一位孤身作战艺术家的巨大成功，依据教材指出其适用性问题。
+  source_pages: P026
+  misconceptions:
+  - code: MIS-SUC-041-01
+    name: 团队与独立个体只是人数不同，可以不加区分地套用同一分析。
+- id: KP-SUC-042
+  title: 早期成就体验可能影响自信和后续人生方向
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 从作者高中物理测试的经历中指出成绩、自信与后续人生变化的叙事联系。
+  assessment: 在作者的回忆中，首次物理测试取得突出成绩之后发生了哪些心理和人生方向上的变化？
+  source_pages: P026-027
+  misconceptions:
+  - code: MIS-SUC-042-01
+    name: 一次早期成就体验只影响当次结果，不可能具有后续影响。
+  - code: MIS-SUC-042-02
+    name: 该个人经历能够证明每次考试成功都会改变人生。
+- id: KP-SUC-043
+  title: 个人成就背后可能存在容易被忽略的他人支持
+  prerequisites:
+  - KP-SUC-027
+  difficulty: 入门
+  objectives:
+  - 识别作者物理测试成绩背后的外部帮助。
+  - 区分表面上的个人表现与促成表现的社会支持。
+  assessment: 如果只用作者个人能力解释其物理测试成绩，会遗漏教材披露的什么因素？
+  source_pages: P027
+  misconceptions:
+  - code: MIS-SUC-043-01
+    name: 个人完成的任务，其成就来源也必然完全属于个人。
+  - code: MIS-SUC-043-02
+    name: 承认他人辅导的作用，就等于否认当事人的实际表现。

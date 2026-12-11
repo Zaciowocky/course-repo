@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PG-S01-006 网络通过发现、认可和传播连接表现与成功</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #203047;
+      --muted: #5c6d80;
+      --paper: #f6f8fb;
+      --card: #fff;
+      --line: #dce4ed;
+      --blue: #285db2;
+      --blue-soft: #edf4ff;
+      --green: #176b49;
+      --green-soft: #eaf7ef;
+      --red: #a43b36;
+      --red-soft: #fff0ee;
+      --gold: #a56712;
+      --gold-soft: #fff6e7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    header, main {
+      width: min(960px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+    header {
+      padding: 22px 0 14px;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+    header p { margin: 4px 0; }
+    main { padding-bottom: 40px; }
+    h1 { margin: 12px 0 8px; font-size: clamp(1.65rem, 4vw, 2.35rem); line-height: 1.2; }
+    h2 { margin: 0 0 12px; font-size: 1.35rem; }
+    h3 { margin: 16px 0 6px; font-size: 1.05rem; }
+    .meta { margin: 0 0 18px; color: var(--muted); }
+    section {
+      margin: 16px 0;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: 0 5px 18px #2030470a;
+    }
+    .source { color: var(--muted); font-size: .9rem; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .step {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfcfe;
+    }
+    .step strong { display: block; margin-bottom: 5px; }
+    .step.discovery strong { color: var(--blue); }
+    .step.recognition strong { color: var(--green); }
+    .step.spread strong { color: var(--gold); }
+    .case {
+      padding: 14px 16px;
+      border-left: 4px solid #8293a7;
+      border-radius: 8px;
+      background: #f5f7fa;
+    }
+    .case p { margin: 5px 0; }
+    .prompt { padding: 12px 14px; border-radius: 10px; background: var(--blue-soft); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    button {
+      padding: 9px 14px;
+      border: 1px solid #b9c8d9;
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--blue); }
+    button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+    button:focus-visible, input:focus-visible { outline: 3px solid #76a8f5; outline-offset: 2px; }
+    .feedback { min-height: 1.65em; margin: 10px 0 0; font-weight: 650; }
+    .feedback.ok { color: var(--green); }
+    .feedback.bad { color: var(--red); }
+    .sequence {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .sequence span { padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px; background: white; }
+    .sequence b { color: var(--muted); }
+    fieldset { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+    legend { padding: 0 5px; font-weight: 650; }
+    .option { display: block; margin: 8px 0; cursor: pointer; }
+    .option input { margin-right: 8px; accent-color: var(--blue); }
+    details { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #f5f7fa; }
+    summary { cursor: pointer; font-weight: 650; }
+    @media (max-width: 650px) {
+      .steps { grid-template-columns: 1fr; }
+      section { padding: 17px; }
+    }
+  </style>
+</head>
+<body data-kp="KP-SUC-103">
+  <!-- pg: PG-S01-006 kp: KP-SUC-103 -->
+  <header>
+    <p><strong>课程：</strong>成功定律　<strong>课节：</strong>S01</p>
+    <p><strong>知识点：</strong>KP-SUC-103　<strong>页面 ID：</strong>PG-S01-006</p>
+    <p><strong>来源依据：</strong>SRC-001《巴拉巴西成功定律》（教材）</p>
+    <p><strong>先修：</strong>KP-SUC-091、KP-SUC-092、KP-SUC-093</p>
+  </header>
+
+  <main>
+    <h1>网络怎样把表现连到成功？</h1>
+    <p class="meta">学习目标：区分网络发现、认可和传播表现的作用，并把教材案例中的事件归到对应环节。<span class="source">（SRC-001）</span></p>
+
+    <section data-node-id="NODE-S01-016">
+      <h2>一、概念讲解</h2>
+      <p>表现是起点，但它要被看见、被认为有价值，再传到更多人那里，才可能连接到成功。三件事彼此相关，却各有分工。<span class="source">（SRC-001）</span></p>
+      <div class="steps">
+        <div class="step discovery">
+          <strong>发现：先被注意到</strong>
+          <span>网络中的人注意到某项表现。回答“谁看见了？”</span>
+        </div>
+        <div class="step recognition">
+          <strong>认可：被视为有价值</strong>
+          <span>表现得到评价与认可。回答“为什么觉得它值得？”</span>
+        </div>
+        <div class="step spread">
+          <strong>传播：让更多人知道</strong>
+          <span>信息沿着网络扩散。回答“它传到了哪里、更多谁知道了？”</span>
+        </div>
+      </div>
+      <div class="case">
+        <h3>教材案例：红色男爵</h3>
+        <p>他的表现被人注意到 → 这项表现被视为有价值 → 媒体将相关信息扩散给更多人。</p>
+        <p>依次标注：<strong>发现 → 认可 → 传播</strong>。注意、评价、扩散，是三个不同问题。<span class="source">（SRC-001）</span></p>
+      </div>
+    </section>
+
+    <section data-node-id="NODE-S01-017">
+      <h2>二、交互实验</h2>
+      <p class="prompt">判断：你选的环节是否符合事件描述；能改：当前事件的环节标签；观察：三种标签对应的作用；独立验证：逐项对照“注意、价值、扩散”三个关键词。<span class="source">（SRC-001）</span></p>
+      <h3>给红色男爵的三个事件贴标签</h3>
+      <div id="eventList" aria-live="polite"></div>
+      <div class="controls">
+        <button type="button" id="checkExperiment">检查标签</button>
+        <button type="button" id="resetExperiment">重置</button>
+      </div>
+      <p id="experimentFeedback" class="feedback" aria-live="polite"></p>
+      <p class="source">完成后也可以遮住上方概念卡片，按“注意—价值—扩散”的线索自己复核。（SRC-001）</p>
+    </section>
+
+    <section data-node-id="NODE-S01-018">
+      <h2>三、即学即测（ACT-S01-006）</h2>
+      <p>一段教材案例按顺序描述：①红色男爵的表现被注意到；②表现被视为有价值；③媒体把相关信息扩散开来。哪项标注正确？<span class="source">（SRC-001）</span></p>
+      <fieldset>
+        <legend>选择一个答案</legend>
+        <label class="option"><input type="radio" name="quiz" value="0">①发现，②认可，③传播</label>
+        <label class="option"><input type="radio" name="quiz" value="1">①认可，②传播，③发现</label>
+        <label class="option"><input type="radio" name="quiz" value="2">三件事都是发现，标签可以互换</label>
+        <label class="option"><input type="radio" name="quiz" value="3">①传播，②发现，③认可</label>
+      </fieldset>
+      <div class="controls">
+        <button type="button" id="submitQuiz">提交并查看反馈</button>
+      </div>
+      <p id="quizFeedback" class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>答案要点与解析</summary>
+        <p><strong>答案：①发现，②认可，③传播。</strong>被注意到对应发现；被视为有价值对应认可；媒体扩散信息对应传播。三者相连，但作用不同。<span class="source">（SRC-001）</span></p>
+        <p><strong>易错点 MIS-SUC-103-01：</strong>把发现、认可与传播当成没有区别的同一过程。判断时分别问：有没有被注意到？有没有被认为有价值？有没有扩散给更多人？</p>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const events = [
+        { text: "红色男爵的表现被注意到", answer: "发现" },
+        { text: "他的表现被视为有价值", answer: "认可" },
+        { text: "媒体把相关信息扩散给更多人", answer: "传播" }
+      ];
+      const labels = ["发现", "认可", "传播"];
+      const eventList = document.getElementById("eventList");
+      const experimentFeedback = document.getElementById("experimentFeedback");
+
+      function renderExperiment() {
+        eventList.replaceChildren();
+        events.forEach(function (event, index) {
+          const row = document.createElement("div");
+          row.className = "case";
+          row.style.margin = "10px 0";
+          const text = document.createElement("p");
+          text.textContent = (index + 1) + "．" + event.text;
+          row.appendChild(text);
+
+          const controls = document.createElement("div");
+          controls.className = "controls";
+          labels.forEach(function (label) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = label;
+            button.dataset.eventIndex = String(index);
+            button.dataset.label = label;
+            button.setAttribute("aria-pressed", label === event.answer ? "true" : "false");
+            button.addEventListener("click", function () {
+              events[index].answer = label;
+              controls.querySelectorAll("button").forEach(function (item) {
+                item.setAttribute("aria-pressed", item.dataset.label === label ? "true" : "false");
+              });
+              experimentFeedback.textContent = "";
+              experimentFeedback.className = "feedback";
+            });
+            controls.appendChild(button);
+          });
+          row.appendChild(controls);
+          eventList.appendChild(row);
+        });
+      }
+
+      document.getElementById("checkExperiment").addEventListener("click", function () {
+        const correct = events.every(function (event, index) {
+          return event.answer === ["发现", "认可", "传播"][index];
+        });
+        experimentFeedback.textContent = correct
+          ? "全对！注意是发现，价值判断是认可，扩散是传播。"
+          : "再对照“注意—价值—扩散”检查一下，三个环节各有分工。";
+        experimentFeedback.className = "feedback " + (correct ? "ok" : "bad");
+      });
+
+      document.getElementById("resetExperiment").addEventListener("click", function () {
+        events[0].answer = "";
+        events[1].answer = "";
+        events[2].answer = "";
+        experimentFeedback.textContent = "";
+        experimentFeedback.className = "feedback";
+        renderExperiment();
+      });
+      renderExperiment();
+
+      const quizMis = {
+        1: "MIS-SUC-103-01",
+        2: "MIS-SUC-103-01",
+        3: "MIS-SUC-103-01"
+      };
+      document.getElementById("submitQuiz").addEventListener("click", function () {
+        const selected = document.querySelector('input[name="quiz"]:checked');
+        const feedback = document.getElementById("quizFeedback");
+        if (!selected) {
+          feedback.textContent = "先选一个答案，再来核对。";
+          feedback.className = "feedback bad";
+          return;
+        }
+
+        const ok = selected.value === "0";
+        const misCode = ok ? null : (quizMis[selected.value] || "other");
+        feedback.textContent = ok
+          ? "答对了！发现、认可、传播分别对应注意、价值判断和扩散。"
+          : "还差一点：把事件分别对应到注意、价值判断和扩散。";
+        feedback.className = "feedback " + (ok ? "ok" : "bad");
+
+        document.dispatchEvent(new CustomEvent("course:answer", {
+          detail: {
+            activity_id: "ACT-S01-006",
+            result: ok,
+            misconception: misCode
+          }
+        }));
+      });
+    })();
+  </script>
+</body>
+</html>

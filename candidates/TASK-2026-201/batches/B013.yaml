@@ -1,0 +1,697 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 学术成果产生与公众成名可能存在时间差
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 根据教材指出爱因斯坦相对论论文发表与1919年首次见报之间的时间差。
+  - 区分成果产生时间与公众认可时间。
+  assessment: 用爱因斯坦相隔14年的论文发表与见报经历，说明为何不能把成果产生等同于立即成名。
+  source_pages: P219
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 卓越成果一经发表就会立即获得公众认可
+- id: KP-SUC-002
+  title: 研究获得验证可以成为公众关注的触发点
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 指出太阳附近光线弯曲的发现与相对论受到新闻关注之间的联系。
+  assessment: 1919年何种发现印证了相对论？这一事件在爱因斯坦受到关注的过程中起了什么作用？
+  source_pages: P219
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 新闻关注只能由论文发表本身触发
+- id: KP-SUC-003
+  title: 公众评价会受到身份标签与社会偏见影响
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 从教材识别影响爱因斯坦早期公众形象的言论传闻与身份标签。
+  - 区分对学术成果的评价和受社会偏见影响的人物评价。
+  assessment: 解释“最多12个人能懂”的传闻及欧洲精英、德国人、犹太人等身份为何会影响当时美国公众的接受程度。
+  source_pages: P219
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 公众对科学家的评价完全取决于科学成果
+  - code: MIS-SUC-003-02
+    name: 报道中的赞扬意味着不存在怀疑或敌意
+- id: KP-SUC-004
+  title: 可见的人群反应可以成为媒体判断人物重要性的线索
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明近两万人的欢迎场面对记者判断的影响。
+  - 区分记者观察到的热烈场面与对人物重要性的推断。
+  assessment: 重建“记者看到盛大欢迎场面—判断来访者是大人物”的推断过程，并指出推断依赖的线索。
+  source_pages: P220
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 媒体只根据人物的专业成果判断其重要性
+- id: KP-SUC-005
+  title: 直接接触能够改变既有公众形象
+  prerequisites:
+  - KP-SUC-003
+  difficulty: 入门
+  objectives:
+  - 对照记者原先期待的傲慢精英形象与接触后看到的形象。
+  - 指出支持形象转变的具体行为。
+  assessment: 从腼腆、风趣、不拘礼节及拉小提琴等细节中选取两项，说明它们如何改变记者对爱因斯坦的印象。
+  source_pages: P220-221
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 人物的媒体形象一旦形成便不会改变
+- id: KP-SUC-006
+  title: 公众声望不以公众理解专业成果为必要条件
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 解释卓别林关于两人受到欢呼原因的对比。
+  - 区分专业理解程度与公众知名度。
+  assessment: 卓别林说人们因“不懂”爱因斯坦而欢呼，这一对比说明了声望与专业理解之间怎样的关系？
+  source_pages: P221
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 只有理解某人的专业成果才会给予其声望
+- id: KP-SUC-007
+  title: 分析成功事件时需要核对关注的真实对象
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 区分欢迎复国主义代表团与专门欢迎爱因斯坦这两种解释。
+  - 利用不同报刊对人物角色的描述识别报道误置。
+  assessment: 对照《前进报》与《华盛顿邮报》的报道，说明为什么不能直接将欢迎人群视为爱因斯坦个人声望的证据。
+  source_pages: P221,P226
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 一个名人出现在盛大欢迎场面中就意味着人群专为他而来
+  - code: MIS-SUC-007-02
+    name: 头条人物必然就是事件的实际中心人物
+- id: KP-SUC-008
+  title: 偶然的媒体误置可以提供成名的初始推力
+  prerequisites:
+  - KP-SUC-007
+  difficulty: 进阶
+  objectives:
+  - 说明爱因斯坦被置于头条如何成为声望增长的起点。
+  - 区分获得初始曝光的偶然性与原有学术成就。
+  assessment: 用“随行访美—被误置于头条—获得巨大推力”的顺序解释教材所述成名转折。
+  source_pages: P226-227
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 名人获得最初曝光必然是精心计划的结果
+  - code: MIS-SUC-008-02
+    name: 承认成名中的偶然因素就是否认其专业成就
+- id: KP-SUC-009
+  title: 建立人脉是可以习得的技能
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 根据作者的学术会议经历说明人脉技能可以通过实践获得。
+  - 区分最初的羞涩与建立关系的能力。
+  assessment: 作者起初羞涩却在会议中建立了联系，这一经历如何反驳“人脉能力完全天生”的判断？
+  source_pages: P222-223
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 只有天生外向的人才能建立人脉
+- id: KP-SUC-010
+  title: 主动接触可以创造专业关系的机会
+  prerequisites:
+  - KP-SUC-009
+  difficulty: 入门
+  objectives:
+  - 从作者邀请敬仰的科学家的经历中识别主动建立联系的行为。
+  - 说明一次邀约未成功不等于关系机会彻底消失。
+  assessment: 作者午餐邀约被婉拒后又受邀共进晚餐，这一过程对解释一次接触的结果有何启示？
+  source_pages: P222-223
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 专业关系只能等待别人主动建立
+  - code: MIS-SUC-010-02
+    name: 一次邀约被拒绝就说明不可能建立联系
+- id: KP-SUC-011
+  title: 倾听与分享是建立专业联系的具体行为
+  prerequisites:
+  - KP-SUC-009
+  difficulty: 入门
+  objectives:
+  - 识别会议交往中的倾听、分享见解和交换联系方式等行为。
+  - 在模拟交流中展示倾听与分享。
+  assessment: 模拟一次会议交流，完成倾听对方观点、分享相关见解和提出保持联系三个动作。
+  source_pages: P223
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 建立人脉只是收集别人的联系方式
+- id: KP-SUC-012
+  title: 获得认可需要接触作出评价的人
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 解释为何具备能力仍不能回避评价者与认可者。
+  - 指出只做工作而完全回避专业交往的局限。
+  assessment: 依据教材评价“只要能力足够，就不必接触任何会评价自己工作的人”这一说法。
+  source_pages: P223
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 能力会自动被所有相关评价者发现
+- id: KP-SUC-013
+  title: 公开认可他人成就与关系中的给予和接受
+  prerequisites:
+  - KP-SUC-011
+  difficulty: 入门
+  objectives:
+  - 识别公开赞扬他人成就这一给予行为。
+  - 区分双向交往与单向索取。
+  assessment: 将一段只向他人索取帮助的交流，改写为包含对他人成就的具体认可及给予意愿的交流。
+  source_pages: P223
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 人脉的价值只在于别人能为自己提供什么
+- id: KP-SUC-014
+  title: 人脉不能替代长期成功所需的能力与社会适应度
+  prerequisites:
+  - KP-SUC-009
+  difficulty: 入门
+  objectives:
+  - 说明教材为何认为仅靠人脉会止步。
+  - 区分关系机会与长期取得成果所需的条件。
+  assessment: 对“认识足够多的人就能长期获胜”作出判断，并列出教材指出的缺失条件。
+  source_pages: P224
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 广泛的人脉可以永久替代能力和社会适应度
+- id: KP-SUC-015
+  title: 成功是社会认可层面的结果
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 解释“成功与你无关，与我们有关”的社会认可含义。
+  - 区分个人完成成果与成果获得集体认可。
+  assessment: 为什么教材把成功的解释指向“我们”而不只是个人？用爱因斯坦的公众声望说明。
+  source_pages: P227
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 成功只由个人对自己的满意程度决定
+  - code: MIS-SUC-015-02
+    name: 强调社会认可意味着个人能力毫无作用
+- id: KP-SUC-016
+  title: 第一定律中的能力表现驱动
+  prerequisites:
+  - KP-SUC-015
+  difficulty: 入门
+  objectives:
+  - 陈述能力表现在成功中的驱动作用。
+  - 指出爱因斯坦卓越科学成就与记者采访之间的关系。
+  assessment: 爱因斯坦成名含有偶然因素，为何教材仍强调卓越科学成就是记者采访他的首要原因？
+  source_pages: P227
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: 发现网络和偶然性的作用后就可以忽略能力表现
+- id: KP-SUC-017
+  title: 第一定律中能力不可测时的网络驱动
+  prerequisites:
+  - KP-SUC-016
+  difficulty: 进阶
+  objectives:
+  - 陈述能力表现不可测时社会网络驱动成功的条件。
+  - 区分该条件性判断与“所有成功都只靠关系”。
+  assessment: 补全并解释“能力表现驱动成功；当能力表现不可测时，____驱动成功”，指出其适用条件。
+  source_pages: P227
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 社会网络在任何情境中都完全取代能力表现
+  - code: MIS-SUC-017-02
+    name: 能力表现不可测就等于当事人没有能力
+- id: KP-SUC-018
+  title: 专业圈外的联系也能创造成功机会
+  prerequisites:
+  - KP-SUC-017
+  difficulty: 入门
+  objectives:
+  - 指出爱因斯坦与科学圈外事业的联系如何使其获得访美机会。
+  - 区分专业成果带来的资格与圈外联系提供的机会。
+  assessment: 根据爱因斯坦登上访美汽船的经历，说明为什么分析其成功不能只考察科学圈内的关系。
+  source_pages: P226-227
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: 对职业成功有用的联系只能来自本专业内部
+- id: KP-SUC-019
+  title: 第二定律中的能力表现有界
+  prerequisites:
+  - KP-SUC-016
+  difficulty: 入门
+  objectives:
+  - 陈述能力表现有界的判断。
+  - 用其他杰出物理学家的深远影响说明不能无限放大爱因斯坦的能力优势。
+  assessment: 教材列举牛顿、玻尔、普朗克和海森堡，对解释爱因斯坦的超高知名度起到什么限制作用？
+  source_pages: P227
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: 一个人知名度极高就说明其能力无限高于其他杰出者
+- id: KP-SUC-020
+  title: 第二定律中的成功无界
+  prerequisites:
+  - KP-SUC-019
+  difficulty: 进阶
+  objectives:
+  - 对照能力表现有界与成功无界。
+  - 说明公众知名度差异为何不能直接换算为能力差异。
+  assessment: 若街头公众更容易认出爱因斯坦而非其他贡献深远的物理学家，这能否证明其能力按同样比例更高？依据第二定律解释。
+  source_pages: P227
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 公众知名度与专业能力始终成正比
+  - code: MIS-SUC-020-02
+    name: 成功无界意味着每个人都必然获得无限成功
+- id: KP-SUC-021
+  title: 第三定律的乘法关系
+  prerequisites:
+  - KP-SUC-015
+  difficulty: 入门
+  objectives:
+  - 写出“初始成功×社会适应度＝未来成功”的关系。
+  - 分别识别关系中的两个输入因素。
+  assessment: 写出第三定律，并用爱因斯坦的头条曝光和专业卓越分别说明等式中的关键因素。
+  source_pages: P224,P227
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 未来成功只是初始成功与社会适应度的简单相加
+- id: KP-SUC-022
+  title: 乘法关系中单一因素缺失的限制
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 用乘以零的比喻解释为何不能只依赖既有成功或社会适应度。
+  - 识别只重视一个因素的策略缺陷。
+  assessment: 按教材的乘法模型，分别分析“有社会适应度但缺少初始成功”和“只有初始成功但缺少社会适应度”的局限。
+  source_pages: P224
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 一个因素足够强就可以完全弥补另一个因素为零
+- id: KP-SUC-023
+  title: 初始成功可以启动优先连接式的累积增长
+  prerequisites:
+  - KP-SUC-008
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 说明初始头条曝光如何成为声望雪球的起点。
+  - 区分初始推力与此后的累积增长。
+  assessment: 用爱因斯坦的报道经历说明“首推”与“雪球”分别对应成功过程的什么阶段。
+  source_pages: P226-227
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 每一次后续关注都与此前获得的成功无关
+- id: KP-SUC-024
+  title: 第四定律前半部分的团队多样性与平衡
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 指出教材回顾的团队成功要求包含多样性与平衡。
+  - 识别这部分定律针对团队情境而非所有个人成果。
+  assessment: 第四定律前半部分关注团队的哪两个特征？为什么不能直接用它解释独立完成的论文？
+  source_pages: P227-228
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 只要成员多样就不需要考虑团队平衡
+  - code: MIS-SUC-024-02
+    name: 关于团队结构的原则可以不加区分地套用于独立工作
+- id: KP-SUC-025
+  title: 第四定律后半部分的功劳集中
+  prerequisites:
+  - KP-SUC-015
+  difficulty: 入门
+  objectives:
+  - 陈述集体事件中的功劳可能集中到一人身上的判断。
+  - 用代表团经历识别事件参与者与公众关注中心的差异。
+  assessment: 爱因斯坦在复国主义代表团中并非中心角色，却成为报道焦点，这如何体现功劳集中？
+  source_pages: P226,P228
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: 集体行动的公众功劳必然平均分配给所有参与者
+- id: KP-SUC-026
+  title: 功劳归属取决于他人看法而不总与实际贡献一致
+  prerequisites:
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 区分实际角色、已有知名度与公众功劳归属。
+  - 说明错误归因如何影响成功叙事。
+  assessment: 比较爱因斯坦的随行角色与媒体对他的突出呈现，解释公众功劳归属为何可能偏离实际角色。
+  source_pages: P228
+  misconceptions:
+  - code: MIS-SUC-026-01
+    name: 最受关注的人一定是事件贡献最大的人
+- id: KP-SUC-027
+  title: 应逐部分检验定律对案例的适用性
+  prerequisites:
+  - KP-SUC-024
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 区分第四定律中适用于爱因斯坦故事与不适用的部分。
+  - 为适用性判断提供案例依据。
+  assessment: 为什么教材认为第四定律前半部分不适用于爱因斯坦多数论文，却认为后半部分适用于其声望故事？
+  source_pages: P227-228
+  misconceptions:
+  - code: MIS-SUC-027-01
+    name: 同一定律的一部分适用就意味着其全部内容都适用
+- id: KP-SUC-028
+  title: 第五定律中的年龄与成功机会
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 陈述坚持不懈条件下任何年龄都可能取得成功的判断。
+  - 用芬恩85岁领奖或爱因斯坦56岁发表论文的经历反驳固定年龄截止线。
+  assessment: 选择教材中的一个晚年成就案例，说明它如何挑战“超过某个年龄就不可能成功”的判断。
+  source_pages: P225,P228
+  misconceptions:
+  - code: MIS-SUC-028-01
+    name: 成功机会会在固定年龄后彻底消失
+  - code: MIS-SUC-028-02
+    name: 任何年龄皆可成功意味着不必持续行动
+- id: KP-SUC-029
+  title: 不能预先确定影响力何时出现或来自哪个项目
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 说明教材对影响力出现时间与最重要项目的不确定性判断。
+  - 区分事后辨认代表作与事前准确预测代表作。
+  assessment: 依据教材评价“只要足够了解自己，就能提前确定哪一个项目会成为最重要成果”。
+  source_pages: P224
+  misconceptions:
+  - code: MIS-SUC-029-01
+    name: 重大成果出现的时间和项目可以事先准确排定
+- id: KP-SUC-030
+  title: 认真对待当前项目是应对成果不确定性的工作态度
+  prerequisites:
+  - KP-SUC-029
+  difficulty: 入门
+  objectives:
+  - 解释“手头正在进行的项目总是最重要的”的行动含义。
+  - 区分认真投入当前项目与断言它必然产生最大影响。
+  assessment: 将“当前项目最重要”改写为一条工作行动原则，并说明它是否意味着能够预测项目最终影响力。
+  source_pages: P224
+  misconceptions:
+  - code: MIS-SUC-030-01
+    name: 当前项目最重要意味着当前项目必然成为个人最高成就
+- id: KP-SUC-031
+  title: 运气、产量与Q因子共同影响成果影响力
+  prerequisites:
+  - KP-SUC-029
+  difficulty: 入门
+  objectives:
+  - 列出教材指出的三个影响因素。
+  - 识别把影响力完全归结于单一因素的解释缺陷。
+  assessment: 分别指出“全靠运气”“只要高产”“有高Q因子即可”三种解释遗漏了哪些教材因素。
+  source_pages: P224
+  misconceptions:
+  - code: MIS-SUC-031-01
+    name: 成果影响力完全由运气决定
+  - code: MIS-SUC-031-02
+    name: 高产本身就能保证每项成果具有高影响力
+- id: KP-SUC-032
+  title: 增加尝试次数可以增加Q因子发挥作用的机会
+  prerequisites:
+  - KP-SUC-031
+  difficulty: 进阶
+  objectives:
+  - 解释持续产出如何增加取得高影响力成果的机会。
+  - 区分增加成功机会与保证每次成功。
+  assessment: 根据教材说明，为什么无法预测代表作并不意味着应当停止尝试？
+  source_pages: P224
+  misconceptions:
+  - code: MIS-SUC-032-01
+    name: 既然成果具有随机性，增加尝试就没有意义
+  - code: MIS-SUC-032-02
+    name: 尝试越多意味着每一次尝试的成果都更好
+- id: KP-SUC-033
+  title: 成果价值的社会认可可能长期延迟
+  prerequisites:
+  - KP-SUC-001
+  difficulty: 进阶
+  objectives:
+  - 概述爱因斯坦1935年论文从长期受质疑到后续受到重视的过程。
+  - 区分成果早期评价与长期影响。
+  assessment: 用1935年论文数十年间评价变化的经历，说明为什么早期冷遇不足以确定成果的最终影响。
+  source_pages: P225
+  misconceptions:
+  - code: MIS-SUC-033-01
+    name: 一项成果长期受质疑就不可能在后来获得重要地位
+- id: KP-SUC-034
+  title: 研究成果的后续用途可能不同于作者最初意图
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 对照1935年论文批评量子力学的初始意图与后续量子计算基础的用途。
+  - 说明研究影响不能只按作者最初目的判断。
+  assessment: 教材中的1935年论文原本意在指出什么问题，后来却产生了什么用途？这一变化说明什么？
+  source_pages: P225
+  misconceptions:
+  - code: MIS-SUC-034-01
+    name: 成果的长期用途必然与作者最初意图完全相同
+- id: KP-SUC-035
+  title: 后期成果的影响可以超过早期成名作品
+  prerequisites:
+  - KP-SUC-028
+  - KP-SUC-033
+  difficulty: 入门
+  objectives:
+  - 根据教材比较量子纠缠论文与早期论文的引用表现。
+  - 说明早期代表作不必构成个人成果影响的上限。
+  assessment: 教材为何用量子纠缠论文的引用量来支持第五定律？回答时区分后期创作与后续认可。
+  source_pages: P225,P228
+  misconceptions:
+  - code: MIS-SUC-035-01
+    name: 一个人最著名的早期作品必然也是终身影响最大的作品
+- id: KP-SUC-036
+  title: 坚持不懈需要与高Q因子的作用结合理解
+  prerequisites:
+  - KP-SUC-028
+  - KP-SUC-031
+  difficulty: 进阶
+  objectives:
+  - 陈述教材强调的坚持不懈与高Q因子的组合。
+  - 识别把持续行动解释为机械重复的误用。
+  assessment: 为什么不能把第五定律简化为“不论成果条件如何，只要反复做就一定成功”？
+  source_pages: P228
+  misconceptions:
+  - code: MIS-SUC-036-01
+    name: 坚持不懈可以完全替代Q因子的作用
+- id: KP-SUC-037
+  title: 五大定律被用于解释不同领域的成功
+  prerequisites:
+  - KP-SUC-017
+  - KP-SUC-020
+  - KP-SUC-021
+  - KP-SUC-025
+  - KP-SUC-028
+  difficulty: 进阶
+  objectives:
+  - 说明教材为何在科学家之外列举希尔顿、贾格尔和曼德拉。
+  - 区分跨领域解释主张与所有案例机制完全相同。
+  assessment: 教材列举不同领域人物旨在表达什么？这是否意味着每个人的成功都由完全相同的事件推动？
+  source_pages: P228
+  misconceptions:
+  - code: MIS-SUC-037-01
+    name: 五大定律只用于解释科学家的成功
+  - code: MIS-SUC-037-02
+    name: 定律具有普遍性就意味着成功经历完全相同
+- id: KP-SUC-038
+  title: 运用定律是调整选择而非改写规律
+  prerequisites:
+  - KP-SUC-037
+  difficulty: 入门
+  objectives:
+  - 区分规律本身与可以调整的行动选择。
+  - 说明认识规律为何不等于消极接受结果。
+  assessment: 教材将运用成功定律与依据运动定律造飞机类比，这一类比说明了怎样的行动态度？
+  source_pages: P229
+  misconceptions:
+  - code: MIS-SUC-038-01
+    name: 规律不能改写就意味着个人不能改善结果
+  - code: MIS-SUC-038-02
+    name: 运用定律就是设法让规律失效
+- id: KP-SUC-039
+  title: 判断能力表现本身是否足以获得成功
+  prerequisites:
+  - KP-SUC-016
+  - KP-SUC-017
+  difficulty: 进阶
+  objectives:
+  - 针对具体情境判断是否还需考虑网络与认可条件。
+  - 为判断提供与能力可评价性有关的理由。
+  assessment: 给定一个成果容易衡量和一个成果难以衡量的情境，分别说明应如何检查能力表现之外的成功条件。
+  source_pages: P229
+  misconceptions:
+  - code: MIS-SUC-039-01
+    name: 所有情境都可以采用只提升能力的同一种策略
+- id: KP-SUC-040
+  title: 在磨炼技能与建立网络之间分配精力
+  prerequisites:
+  - KP-SUC-014
+  - KP-SUC-039
+  difficulty: 进阶
+  objectives:
+  - 根据情境提出技能提升与关系建立的精力分配方案。
+  - 指出完全偏向任一方面的风险。
+  assessment: 为一位能力较强但缺少外部认可的行动者拟定两项行动，分别针对技能与网络，并解释分配依据。
+  source_pages: P229
+  misconceptions:
+  - code: MIS-SUC-040-01
+    name: 磨炼技能与建立网络只能二选一
+  - code: MIS-SUC-040-02
+    name: 所有人都应采用固定且相同的精力分配比例
+- id: KP-SUC-041
+  title: 战略性考虑合作中的功劳分配
+  prerequisites:
+  - KP-SUC-025
+  - KP-SUC-026
+  difficulty: 进阶
+  objectives:
+  - 在合作规划中明确识别功劳归属问题。
+  - 根据贡献与外界认知可能不一致的特点提出需要讨论的分配事项。
+  assessment: 为一次合作列出需要事先讨论的功劳归属问题，并说明为何不能假定公众会自动准确分配功劳。
+  source_pages: P229
+  misconceptions:
+  - code: MIS-SUC-041-01
+    name: 功劳分配无需规划，外界一定会准确识别每个人的贡献
+- id: KP-SUC-042
+  title: 以提升创造性为目标选择合作伙伴
+  prerequisites:
+  - KP-SUC-024
+  difficulty: 进阶
+  objectives:
+  - 将提升创造性列为选择合作伙伴的明确目标。
+  - 在伙伴选择中说明多样性与平衡的考虑。
+  assessment: 面对两种合作伙伴组合，说明如何从创造性目标及团队多样平衡角度作出选择，而非只看个人名气。
+  source_pages: P229
+  misconceptions:
+  - code: MIS-SUC-042-01
+    name: 合作伙伴越有名就越能保证团队创造性
+- id: KP-SUC-043
+  title: 区分成功过程中的可控与不可控因素
+  prerequisites:
+  - KP-SUC-029
+  - KP-SUC-038
+  difficulty: 进阶
+  objectives:
+  - 将教材中的行动选择与随机事件分别归类。
+  - 针对可控部分提出行动而不承诺控制全部结果。
+  assessment: 将持续尝试、建立联系、选择伙伴、偶然头条曝光和影响力出现时间分类为可主动调整或不能直接保证的因素，并说明理由。
+  source_pages: P229
+  misconceptions:
+  - code: MIS-SUC-043-01
+    name: 成功中的所有因素都能通过努力直接控制
+  - code: MIS-SUC-043-02
+    name: 存在不可控因素就意味着所有行动都没有作用
+- id: KP-SUC-044
+  title: 组合使用多条定律优化行动方案
+  prerequisites:
+  - KP-SUC-040
+  - KP-SUC-041
+  - KP-SUC-042
+  - KP-SUC-043
+  difficulty: 挑战
+  objectives:
+  - 在一个成功情境中识别至少两条相关定律。
+  - 将不同定律对应的行动整合为一致方案。
+  assessment: 为一位持续产出但认可度不足的合作者制定方案，至少结合两条定律，并标明各项行动针对的机制。
+  source_pages: P229
+  misconceptions:
+  - code: MIS-SUC-044-01
+    name: 任何成功问题只需套用一条定律即可解决
+- id: KP-SUC-045
+  title: 用定律剖析成功故事以消除英雄神秘化
+  prerequisites:
+  - KP-SUC-037
+  - KP-SUC-043
+  difficulty: 挑战
+  objectives:
+  - 将成功叙事拆分为能力、网络、初始推力、归因和持续尝试等因素。
+  - 区分案例证据与无法验证的天才化解释。
+  assessment: 以爱因斯坦故事为对象，写出一段基于具体事件的成功解释，至少指出一项个人因素、一项社会因素和一项偶然因素。
+  source_pages: P229
+  misconceptions:
+  - code: MIS-SUC-045-01
+    name: 把成功解释为天才就已说明其形成机制
+  - code: MIS-SUC-045-02
+    name: 消除英雄神秘化就是贬低当事人的成就
+- id: KP-SUC-046
+  title: 区分运气启动机会与Q因子把握机会
+  prerequisites:
+  - KP-SUC-023
+  - KP-SUC-031
+  difficulty: 进阶
+  objectives:
+  - 按教材区分运气在初始推力中的作用与Q因子在抓住机会中的作用。
+  - 说明获得偶然机会并不足以独立解释持续成功。
+  assessment: 用“启动优先连接”与“抓住机遇”两个阶段解释，为什么教材既承认运气又反对只等待运气。
+  source_pages: P229
+  misconceptions:
+  - code: MIS-SUC-046-01
+    name: 得到幸运的首推就不再需要Q因子
+  - code: MIS-SUC-046-02
+    name: 强调Q因子意味着成功没有任何偶然成分
+- id: KP-SUC-047
+  title: 为值得支持但可见度低的人创造连接
+  prerequisites:
+  - KP-SUC-017
+  - KP-SUC-023
+  difficulty: 进阶
+  objectives:
+  - 说明帮助低可见度节点建立连接的公平意义。
+  - 提出一项为值得支持者增加连接的行动。
+  assessment: 面对一位能力突出但缺少关注的人，依据教材提出帮助其建立连接的具体做法，并说明所针对的障碍。
+  source_pages: P230
+  misconceptions:
+  - code: MIS-SUC-047-01
+    name: 缺少关注就足以证明一个人不值得支持
+  - code: MIS-SUC-047-02
+    name: 建立连接只应服务于个人自身成功
+- id: KP-SUC-048
+  title: 识别并援助受到成长环境限制的儿童
+  prerequisites:
+  - KP-SUC-047
+  difficulty: 入门
+  objectives:
+  - 指出成长环境可能限制儿童获得机会。
+  - 提出一项针对环境限制而非责备个人的援助行动。
+  assessment: 为什么教材在公平社会的讨论中提出援助成长受环境限制的小朋友？说明援助应针对哪类障碍。
+  source_pages: P230
+  misconceptions:
+  - code: MIS-SUC-048-01
+    name: 儿童缺少成就或机会只能归因于个人能力不足
+- id: KP-SUC-049
+  title: 公平评价需要承认能力表现不是成功的唯一通路
+  prerequisites:
+  - KP-SUC-015
+  - KP-SUC-047
+  difficulty: 进阶
+  objectives:
+  - 区分观察到的成功程度与个人能力表现。
+  - 说明网络和机会因素为何应进入公平性分析。
+  assessment: 依据教材解释，为什么不能仅根据一个人当前是否成功，就断定其能力或应获支持的程度？
+  source_pages: P230
+  misconceptions:
+  - code: MIS-SUC-049-01
+    name: 当前成功排名就是个人能力的准确排名
+- id: KP-SUC-050
+  title: 显性理解成功定律可以指导个人与社会行动
+  prerequisites:
+  - KP-SUC-038
+  - KP-SUC-044
+  - KP-SUC-049
+  difficulty: 进阶
+  objectives:
+  - 区分成功者是否知道定律与其经历是否受到相关机制影响。
+  - 分别提出运用定律服务个人目标与社会目标的一项行动。
+  assessment: 教材说一些著名成功者并不知道荣誉背后的定律，这是否削弱学习定律的价值？分别用个人行动和助人行动作答。
+  source_pages: P230
+  misconceptions:
+  - code: MIS-SUC-050-01
+    name: 不知道定律的人能成功就说明学习定律没有价值
+  - code: MIS-SUC-050-02
+    name: 了解定律就能保证实现全部个人与社会目标

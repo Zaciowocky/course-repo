@@ -6,7 +6,10 @@
 
 页面约定：
 - 文件头注释 `<!-- pg: PG-S01-001 kp: KP-RAG-001 -->` 声明页面 ID 与主知识点；
+  一页多知识点时追加 `kps: KP-RAG-001, KP-RAG-002`（主知识点必须排在第一个）。
 - 页面内扩展节点用 `data-node-id="NODE-S01-001"` 标记；
+- 一页多知识点时，每个知识点一个 `<section data-kp="KP-...">`，里面放自己的 ACT；
+  没有 data-kp 的小节继承页面主知识点（兼容旧单知识点页面）。
 - 无头注释的 HTML（如 index.html）视为导航页，不进入 manifest。
 """
 import pathlib
@@ -20,9 +23,17 @@ MATERIALS = ROOT / "materials"
 MANIFEST = MATERIALS / "manifest.yaml"
 
 HEADER = re.compile(
-    r"<!--\s*pg:\s*(PG-S\d{2}-\d{3})\s+kp:\s*(KP-[A-Z]{3,4}-\d{3})\s*-->", re.I)
-NODE = re.compile(r'data-node-id="(NODE-S\d{2}-\d{3})"')
+    r"<!--\s*pg:\s*(PG-S\d{2}-\d{3})\s+kp:\s*(KP-[A-Z]{3,4}-\d{3})(.*?)-->", re.I | re.S)
+KPS_LIST = re.compile(r"kps:\s*((?:KP-[A-Z]{3,4}-\d{3})(?:\s*,\s*KP-[A-Z]{3,4}-\d{3})*)", re.I)
+SECTION = re.compile(r"<section\b([^>]*)>(.*?)</section>", re.S | re.I)
+NODE_ATTR = re.compile(r'data-node-id="(NODE-S\d{2}-\d{3})"')
+KP_ATTR = re.compile(r'data-kp="(KP-[A-Z]{3,4}-\d{3})"')
+ACT = re.compile(r"ACT-S\d{2}-\d{3}")
 TITLE = re.compile(r"<title>\s*(.*?)\s*</title>", re.S | re.I)
+
+
+def _ordered(values):
+    return list(dict.fromkeys(values))
 
 
 def scan_pages(root=None):
@@ -40,15 +51,36 @@ def scan_pages(root=None):
         head = HEADER.search(text)
         if not head:
             continue
-        nodes = list(dict.fromkeys(NODE.findall(text)))
+        primary = head.group(2)
+        declared = KPS_LIST.search(head.group(3) or "")
+        kps = _ordered([primary] + ([k.strip() for k in declared.group(1).split(",")]
+                                   if declared else []))
+        slots, activities, section_kps = [], [], []
+        for attrs, body in SECTION.findall(text):
+            node = NODE_ATTR.search(attrs)
+            if not node:
+                continue
+            slots.append(node.group(1))
+            kp_match = KP_ATTR.search(attrs)
+            kp = kp_match.group(1) if kp_match else primary
+            section_kps.append(kp)
+            for act in _ordered(ACT.findall(body)):
+                activities.append({"id": act, "kp": kp, "node": node.group(1)})
+        if not activities:  # 旧页面：ACT 可能只写在脚本里，归到主知识点
+            activities = [{"id": act, "kp": primary} for act in _ordered(ACT.findall(text))]
+        kps = _ordered(kps + [a["kp"] for a in activities] + section_kps)
         title = TITLE.search(text)
-        pages.append({
+        page = {
             "id": head.group(1),
             "file": html.relative_to(root).as_posix(),
-            "kp": head.group(2),
+            "kp": primary,
+            "kps": kps,
             "title": title.group(1) if title else "",
-            "slots": nodes,
-        })
+            "slots": _ordered(slots),
+        }
+        if activities:
+            page["activities"] = activities
+        pages.append(page)
     pages.sort(key=lambda p: p["id"])
     return pages
 

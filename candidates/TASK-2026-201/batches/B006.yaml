@@ -1,0 +1,875 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 竞赛奖励能够改变产品的市场机会
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明葡萄酒金奖如何通过提价机会影响酒厂的市场竞争与生存。
+  assessment: 根据教材案例，写出“获得金奖”影响酒厂经营的两个环节。
+  source_pages: P080-081
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 竞赛奖项只具有荣誉意义，不影响经济收益
+- id: KP-SUC-002
+  title: 同一对象的跨比赛结果差异
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 根据同款仙粉黛在不同比赛中的遭遇，指出获奖结果可能随评审情境变化。
+  assessment: 同款酒在一场比赛获金奖，在另一场被淘汰；这一现象对“奖项完全由酒质决定”的判断提出了什么问题？
+  source_pages: P080
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 同一款优质酒在不同比赛中必然获得相同评价
+- id: KP-SUC-003
+  title: 葡萄酒感官评价的主要维度
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 列出教材所述的甜度、酸度、丹宁、果香和酒体五个评价维度。
+  assessment: 写出教材中品酒师常规评价葡萄酒的五个方面。
+  source_pages: P081
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 葡萄酒评价只涉及香气和甜度
+- id: KP-SUC-004
+  title: 用随机重复呈送检验评分一致性
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 描述将同一款酒随机安排在三个呈送位置的实验设计。
+  - 指出该设计可以检验同一评委对同一对象的评分是否稳定。
+  assessment: 若要检验一位品酒师的评分稳定性，如何依据霍奇森的实验安排样品？
+  source_pages: P081
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 比较不同酒的分数就能直接检验同一对象的评分稳定性
+- id: KP-SUC-005
+  title: 同一评委的评分波动能够改变获奖结果
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 入门
+  objectives:
+  - 用同一款酒获得80分、90分和96分的例子，说明评分波动可能跨越金奖门槛。
+  assessment: 同一款酒被同一人打出80分、90分和96分，且96分足以获金奖；说明这种波动为什么具有实际后果。
+  source_pages: P081
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 同一评委的评分差异只影响数字，不影响奖项
+- id: KP-SUC-006
+  title: 获奖结果中的运气成分
+  prerequisites:
+  - KP-SUC-002
+  - KP-SUC-005
+  difficulty: 进阶
+  objectives:
+  - 根据重复品酒结果，解释教材为何认为葡萄酒奖励很大程度上与运气有关。
+  assessment: 使用重复品酒实验的一项证据，说明为什么不能把金奖完全归因于酒质。
+  source_pages: P080-081
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 获奖可以完全排除偶然因素
+- id: KP-SUC-007
+  title: 能力表现具有上界
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 解释能力表现“有界”的含义。
+  - 用短跑表现说明人类能力不能无限增长。
+  assessment: 教材为什么认为一个人不可能比普通人跑得快100倍？这一例子说明了什么概念？
+  source_pages: P082
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 只要足够努力，能力表现就能无限提高
+- id: KP-SUC-008
+  title: 顶尖竞争者的表现差距可能极小
+  prerequisites:
+  - KP-SUC-007
+  difficulty: 入门
+  objectives:
+  - 用博尔特与竞争者相差约0.11秒的例子，说明顶尖选手之间的相对差距。
+  assessment: 博尔特以约1%的差距取胜，这与“冠军远远强于所有对手”的说法有什么不同？
+  source_pages: P082
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 名次差异必然对应巨大的能力差异
+- id: KP-SUC-009
+  title: 区分优秀与普通比区分顶尖与顶尖容易
+  prerequisites:
+  - KP-SUC-007
+  - KP-SUC-008
+  difficulty: 入门
+  objectives:
+  - 比较能力差距较大与能力差距极小时的判别难度。
+  assessment: 为什么辨别快与慢容易，而辨别两个顶尖跑者或两款顶级酒更难？
+  source_pages: P082-084
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 对象越优秀，评判其相对高下就越容易
+- id: KP-SUC-010
+  title: 教材用钟形曲线描述能力表现的分布
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明教材所述的多数表现集中、极端表现较少的分布特征。
+  assessment: 根据教材对身高和智商的说明，描述钟形曲线所表达的集中与稀少关系。
+  source_pages: P082-083
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 各种水平的能力表现出现得同样频繁
+- id: KP-SUC-011
+  title: 接近能力上界会使顶尖表现趋于密集
+  prerequisites:
+  - KP-SUC-007
+  - KP-SUC-010
+  difficulty: 进阶
+  objectives:
+  - 解释顶尖竞争者为何会反复碰到相近的表现界限。
+  assessment: 当一批选手都接近能力上界时，为什么再进一步与拉开差距都很困难？
+  source_pages: P082-083
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 越接近顶峰，越容易与同水平竞争者拉开巨大差距
+- id: KP-SUC-012
+  title: 利用历史成绩趋势预测未来纪录
+  prerequisites:
+  - KP-SUC-010
+  difficulty: 进阶
+  objectives:
+  - 描述拉迪奇利用历届奥运纪录变化预测未来成绩的方法。
+  - 对照教材中的预测值与实际成绩说明预测结果。
+  assessment: 分别比较男子9.63±0.13秒、女子10.73±0.2秒的预测与9.63秒、10.75秒的实际成绩。
+  source_pages: P082-083
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 成绩预测只能凭直觉，无法利用历史纪录的变化规律
+- id: KP-SUC-013
+  title: 带有范围的预测不要求实际值恰好等于中心值
+  prerequisites:
+  - KP-SUC-012
+  difficulty: 进阶
+  objectives:
+  - 判断实际成绩是否落在教材给出的预测范围内。
+  assessment: 女子百米预测为10.73±0.2秒，实际为10.75秒；实际成绩是否符合预测范围？写出判断依据。
+  source_pages: P083
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 实际值只要不等于预测中心值，就说明预测失败
+- id: KP-SUC-014
+  title: 用纪录变化讨论能力上界
+  prerequisites:
+  - KP-SUC-007
+  - KP-SUC-012
+  difficulty: 进阶
+  objectives:
+  - 复述教材给出的百米极限估计8.28秒。
+  - 说明教材如何以纪录并未不断被轻易打破来支持能力有界的判断。
+  assessment: 结合8.28秒的极限估计和纪录突破的实际情况，说明教材关于能力上界的论证。
+  source_pages: P083
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 只要纪录曾被打破，就能证明表现没有上界
+  - code: MIS-SUC-014-02
+    name: 教材中的极限估计就是已经实现的比赛成绩
+- id: KP-SUC-015
+  title: 顶峰竞争中勤奋与资历可能不再形成明显区分
+  prerequisites:
+  - KP-SUC-011
+  difficulty: 进阶
+  objectives:
+  - 说明当竞争者同样非凡、勤奋且学历相当时，这些条件为何不足以单独解释胜负。
+  assessment: 一组选手都很勤奋、学历相当且表现接近上界，能否仅凭这些共同条件确定冠军？说明理由。
+  source_pages: P083
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 顶尖竞争中的失败者一定比获胜者不够勤奋
+- id: KP-SUC-016
+  title: 专家难以区分顶尖对象不等于缺乏专长
+  prerequisites:
+  - KP-SUC-009
+  difficulty: 进阶
+  objectives:
+  - 区分专家能力不足与评价对象差距过小这两种解释。
+  assessment: 教材为什么没有把品酒师难以稳定排序顶级酒直接归因于他们不懂酒？
+  source_pages: P084
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: 专家不能稳定区分两款顶级产品，就说明其完全没有专业能力
+- id: KP-SUC-017
+  title: 价格标签可能成为难以辨别质量时的选择依据
+  prerequisites:
+  - KP-SUC-009
+  difficulty: 入门
+  objectives:
+  - 根据作者挑选香槟的例子，识别价格标签在选择中的替代作用。
+  assessment: 作者无法区分两瓶优质香槟时依靠价格标签，这一行为说明他实际依据的是什么？
+  source_pages: P084
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 依据价格作出的选择等同于已经辨别出实际品质差异
+- id: KP-SUC-018
+  title: 接近完美并不保证获得回报
+  prerequisites:
+  - KP-SUC-011
+  - KP-SUC-015
+  difficulty: 入门
+  objectives:
+  - 说明“练习造就完美”为什么不足以保证近乎完美者获得奖励。
+  assessment: 多名竞争者都已接近完美时，为什么进一步练习不能单独保证获奖？
+  source_pages: P084-085
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: 只要练习到足够优秀，就必然获得相应奖项
+- id: KP-SUC-019
+  title: 缺少客观量尺使顶尖表现的排序更困难
+  prerequisites:
+  - KP-SUC-009
+  difficulty: 进阶
+  objectives:
+  - 区分有秒表的竞赛与缺少类似客观量尺的评选。
+  - 列举教材中的两个相关领域。
+  assessment: 小提琴比赛、文学奖与短跑比赛在比较顶尖表现时，有什么评价条件差异？
+  source_pages: P084-085
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: 所有领域都能像短跑一样用统一量尺直接确定高下
+- id: KP-SUC-020
+  title: 接近上界时能力表现不再单独决定成功
+  prerequisites:
+  - KP-SUC-011
+  - KP-SUC-019
+  difficulty: 进阶
+  objectives:
+  - 指出这一判断适用于竞争者表现已经接近上界的情境。
+  - 区分“能力不是决定性因素”与“能力没有作用”。
+  assessment: 如何准确解释教材“当我们接近上界，能力表现并不是成功的决定性因素”这句话？
+  source_pages: P084
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 能力在任何水平、任何竞争中都不重要
+- id: KP-SUC-021
+  title: 用多年重复试验检验单次实验发现
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 说明霍奇森连续四年重复试验所检验的是评分不稳定现象是否持续存在。
+  assessment: 与只进行一次重复品酒实验相比，连续四年开展试验能够进一步检验什么？
+  source_pages: P085-086
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 一次实验发现评分波动后，后续年份无需再检验
+- id: KP-SUC-022
+  title: 重复评分一致性可能随质量区间变化
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 复述教材报告的18%一致与82%波动结果。
+  - 指出一致评分主要出现在低分对象，而优质酒评分更不稳定。
+  assessment: 教材中的18%和82%分别描述什么？为什么不能据此说所有质量区间的评分都同样不稳定？
+  source_pages: P085
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 教材中的评分不一致在低分酒与优质酒之间完全相同
+- id: KP-SUC-023
+  title: 当年表现可靠不代表跨年持续可靠
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 区分品酒师当年的评分一致性与跨年的一致性。
+  - 说明教材中约10%的“金牌品酒师”为何不能据此认定具有稳定优势。
+  assessment: 某品酒师当年评分特别一致，能否依据教材认定其下一年仍然可靠？使用跨年比较结果回答。
+  source_pages: P085-086
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 一年内评分一致就证明拥有长期稳定的鉴别优势
+- id: KP-SUC-024
+  title: 声称存在可传授的鉴别技巧需要稳定表现支持
+  prerequisites:
+  - KP-SUC-023
+  difficulty: 挑战
+  objectives:
+  - 解释教材为何以跨年可靠性缺失质疑顶级酒评奖中的可打磨鉴别技巧。
+  - 将该质疑限定在教材讨论的顶级酒稳定评奖情境。
+  assessment: 教材用什么证据质疑品酒师能依靠稳定技巧辨别顶级酒高下？这一结论讨论的具体情境是什么？
+  source_pages: P085-086
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 教材已经证明任何酒类知识和感官训练都毫无用途
+- id: KP-SUC-025
+  title: 获奖者都是优质对象仍不代表奖项能够稳定排序
+  prerequisites:
+  - KP-SUC-006
+  - KP-SUC-022
+  difficulty: 进阶
+  objectives:
+  - 区分获奖酒品质良好与获奖酒必然优于其他优质酒。
+  assessment: “获奖酒都是优质酒”为什么不能直接推出“获奖酒必然是优质酒中最好的一款”？
+  source_pages: P085-086
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: 获奖者符合高质量标准就证明奖项准确区分了所有顶尖对象
+- id: KP-SUC-026
+  title: 分离声音与影像以检验冠军判断依据
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 描述只听录音、同时听看、只看无声视频三种实验条件。
+  - 说明这些条件用于比较不同信息对冠军判断的作用。
+  assessment: 若要检验观众判断音乐比赛冠军时依赖声音还是视觉，应如何依据蔡的实验设置对照条件？
+  source_pages: P086-087
+  misconceptions:
+  - code: MIS-SUC-026-01
+    name: 只让参与者观看完整演出就足以分离声音与视觉的影响
+- id: KP-SUC-027
+  title: 对判断依据的自信可能与实际判断表现不符
+  prerequisites:
+  - KP-SUC-026
+  difficulty: 进阶
+  objectives:
+  - 对照专家和新手对录音的信心与录音组的实际准确率。
+  assessment: 实验参与者相信只听录音最准确，但录音组准确率仅25%；这一对照说明什么？
+  source_pages: P086-087
+  misconceptions:
+  - code: MIS-SUC-027-01
+    name: 人们最有信心的信息来源必然带来最准确的判断
+- id: KP-SUC-028
+  title: 用随机猜测作为判断表现的比较基准
+  prerequisites:
+  - KP-SUC-026
+  difficulty: 入门
+  objectives:
+  - 将录音组25%的准确率与三选一随机猜测约三分之一的准确率进行比较。
+  assessment: 在三名候选人中选冠军，25%的准确率是否超过随机猜测水平？说明依据。
+  source_pages: P086-087
+  misconceptions:
+  - code: MIS-SUC-028-01
+    name: 只要判断准确率大于零，就说明优于随机猜测
+- id: KP-SUC-029
+  title: 无声视觉信息能够预测音乐比赛的实际冠军
+  prerequisites:
+  - KP-SUC-026
+  difficulty: 进阶
+  objectives:
+  - 比较无声视频组50%与录音组25%的准确率。
+  - 区分预测评奖结果与证明演奏质量更高。
+  assessment: 无声视频组准确率是录音组的两倍，这支持了什么结论？它能否直接证明获胜者的音乐演奏质量更高？
+  source_pages: P086-087
+  misconceptions:
+  - code: MIS-SUC-029-01
+    name: 能从无声视频预测冠军就证明冠军的声音表现更好
+- id: KP-SUC-030
+  title: 专业身份不保证在顶尖对象排序中优于新手
+  prerequisites:
+  - KP-SUC-026
+  - KP-SUC-016
+  difficulty: 进阶
+  objectives:
+  - 复述实验中专家并未比新手判断得更好的结果。
+  - 将结论限定在教材所述的冠军预测任务。
+  assessment: 蔡的实验对“专家预测冠军一定比新手准确”的看法提供了什么反证？
+  source_pages: P086-087
+  misconceptions:
+  - code: MIS-SUC-030-01
+    name: 只要具备专业身份，就必然更擅长所有相关判断任务
+- id: KP-SUC-031
+  title: 舞台表演方式能够影响对音乐家的评价
+  prerequisites:
+  - KP-SUC-029
+  difficulty: 入门
+  objectives:
+  - 识别身体动作、演奏风格、服装和面部表情等视觉线索。
+  - 说明教材如何用这些线索解释郎朗的舞台表现。
+  assessment: 依据教材，列举三种可能影响评委判断的视觉线索，并解释夸张动作可能具有的作用。
+  source_pages: P086-089
+  misconceptions:
+  - code: MIS-SUC-031-01
+    name: 音乐比赛的评价只受声音影响
+- id: KP-SUC-032
+  title: 个人细节能够成为候选人的记忆线索
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 用粉色袜子、玩笑或独特笑声说明候选人如何被记住。
+  assessment: 招聘者在合格候选人中记住某人的粉色袜子，这一细节在选择中发挥了什么作用？
+  source_pages: P088
+  misconceptions:
+  - code: MIS-SUC-032-01
+    name: 招聘者只能记住履历中的正式资历
+- id: KP-SUC-033
+  title: 候选人同样合格时细微差异可能影响取舍
+  prerequisites:
+  - KP-SUC-032
+  - KP-SUC-015
+  difficulty: 进阶
+  objectives:
+  - 指出细节影响选择的教材前提是候选人的基本条件都已合格。
+  assessment: 粉色袜子案例为什么不能被解释为“只要穿得特别，就不需要满足岗位要求”？
+  source_pages: P088
+  misconceptions:
+  - code: MIS-SUC-033-01
+    name: 醒目的个人细节可以替代岗位所需的基本能力
+- id: KP-SUC-034
+  title: 面试中展示真实自我以形成可辨识印象
+  prerequisites:
+  - KP-SUC-032
+  difficulty: 入门
+  objectives:
+  - 根据教材建议，选择能够真实体现个人特点的回答或表达。
+  assessment: 为一位已经满足岗位要求的候选人写出一种真实展示个人特点的做法，并说明它如何帮助形成印象。
+  source_pages: P088
+  misconceptions:
+  - code: MIS-SUC-034-01
+    name: 面试只能使用标准化套话，个人特点应全部隐藏
+- id: KP-SUC-035
+  title: 刻意求异存在弄巧成拙的风险
+  prerequisites:
+  - KP-SUC-034
+  difficulty: 进阶
+  objectives:
+  - 区分自然呈现个人特点与虚情假意地制造亮点。
+  assessment: 某候选人为模仿粉色袜子案例而编造怪技能，如何依据教材评价这种做法？
+  source_pages: P088
+  misconceptions:
+  - code: MIS-SUC-035-01
+    name: 只要足够引人注目，就一定能增加录用机会
+- id: KP-SUC-036
+  title: 缺少硬数据时细微且无意识的线索可能影响决策
+  prerequisites:
+  - KP-SUC-019
+  - KP-SUC-031
+  - KP-SUC-033
+  difficulty: 进阶
+  objectives:
+  - 说明缺少清晰客观差异时，决策者为何可能依靠细节作出取舍。
+  assessment: 比较招聘与音乐评选，说明两者在什么条件下都可能受到细微线索影响。
+  source_pages: P088-089
+  misconceptions:
+  - code: MIS-SUC-036-01
+    name: 决策者能够清楚意识到影响判断的全部因素
+- id: KP-SUC-037
+  title: 高回报竞赛使排名具有职业后果
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 根据伊丽莎白女王国际音乐大赛的奖项，说明获奖如何带来后续职业机会。
+  assessment: 从奖金、名琴使用权、音乐厅机会和录音合同中，区分直接奖励与后续发展机会。
+  source_pages: P089
+  misconceptions:
+  - code: MIS-SUC-037-01
+    name: 音乐比赛排名只影响一次演出的荣誉
+- id: KP-SUC-038
+  title: 用相同曲目控制比赛任务差异
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明决赛演奏同一首专门创作的协奏曲所控制的比较条件。
+  assessment: 决赛要求所有人演奏同一首协奏曲，有助于减少哪一类选手间差异？
+  source_pages: P089
+  misconceptions:
+  - code: MIS-SUC-038-01
+    name: 使用相同曲目就能自动消除所有评判偏差
+- id: KP-SUC-039
+  title: 用错开发谱保证相同准备时间
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 解释交错发放乐谱如何使每位选手恰有一星期练习时间。
+  assessment: 选手在不同日期演出时，为什么不能简单地在同一天向所有人发谱？
+  source_pages: P089
+  misconceptions:
+  - code: MIS-SUC-039-01
+    name: 同一天发谱必然意味着每人的准备时间相同
+- id: KP-SUC-040
+  title: 抽签分配顺序与消除顺序影响是不同问题
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 说明随机抽签可以分配出场位置，但不能证明不同位置没有评价差异。
+  assessment: 某比赛以抽签决定出场顺序，是否足以证明出场顺序不会影响结果？说明理由。
+  source_pages: P089-091
+  misconceptions:
+  - code: MIS-SUC-040-01
+    name: 顺序由抽签产生就意味着顺序不会影响结果
+- id: KP-SUC-041
+  title: 独立评分与禁止改分仍可能留下系统偏差
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 描述评委不得商量、交表后不得改分的规则。
+  - 说明这些规则不足以单独保证结果不受顺序影响。
+  assessment: 伊丽莎白女王国际音乐大赛的独立评分与不可改分规则，为什么没有使后续顺序研究失去必要性？
+  source_pages: P089-091
+  misconceptions:
+  - code: MIS-SUC-041-01
+    name: 评委互不商量且不能改分就能保证评选完全公正
+- id: KP-SUC-042
+  title: 在相同规则的多届比赛中检查获奖分布
+  prerequisites:
+  - KP-SUC-040
+  difficulty: 进阶
+  objectives:
+  - 描述研究者如何利用1952至1991年的11场钢琴比赛比较不同日期的获奖情况。
+  - 指出第1天无人获奖与第5天集中获奖的分布现象。
+  assessment: 为什么教材把同规则举办的11场比赛放在一起观察，而不只列举一场比赛的冠军？
+  source_pages: P089-090
+  misconceptions:
+  - code: MIS-SUC-042-01
+    name: 一场比赛的冠军出场日期就足以完整说明长期顺序规律
+- id: KP-SUC-043
+  title: 直觉上特殊的随机序列不一定更不可能
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 说明教材中连续六个6与任一事先指定的六次骰子结果序列具有相同概率的类比。
+  - 区分一个指定序列与一类序列。
+  assessment: 比较“连续六次都是6”与“事先指定的1、2、3、4、5、6序列”的概率；为什么不能把后者偷换成“任何不是连续六个6的结果”？
+  source_pages: P090
+  misconceptions:
+  - code: MIS-SUC-043-01
+    name: 看起来更整齐的指定随机序列必然更难出现
+  - code: MIS-SUC-043-02
+    name: 一个指定序列的概率等于所有其他序列合计的概率
+- id: KP-SUC-044
+  title: 不能只凭获奖分布显眼就排除巧合
+  prerequisites:
+  - KP-SUC-042
+  - KP-SUC-043
+  difficulty: 挑战
+  objectives:
+  - 区分观察到显眼分布与进一步统计比较这两个步骤。
+  assessment: 看到第5天获奖者较多后，为什么还需要比较出场日期与名次的统计关系？
+  source_pages: P090
+  misconceptions:
+  - code: MIS-SUC-044-01
+    name: 只要结果看起来不寻常，就已经证明存在顺序偏差
+- id: KP-SUC-045
+  title: 比赛日期与平均名次存在系统差异
+  prerequisites:
+  - KP-SUC-042
+  difficulty: 进阶
+  objectives:
+  - 复述第1天选手平均排名比第5天低3个名次的研究结果。
+  - 区分平均差异与对每位选手的必然预测。
+  assessment: “第1天平均比第5天低3名”是否意味着任意第1天选手都必然输给第5天选手？解释这一统计结果。
+  source_pages: P090
+  misconceptions:
+  - code: MIS-SUC-045-01
+    name: 平均名次差异就是每一对选手之间的固定差异
+- id: KP-SUC-046
+  title: 同晚出场位置也可能影响平均名次
+  prerequisites:
+  - KP-SUC-045
+  difficulty: 入门
+  objectives:
+  - 复述同晚第2位选手平均比开场者高1个名次的结果。
+  assessment: 即使两人同一天比赛，教材中的研究是否发现他们的出场位置仍与名次有关？写出结果。
+  source_pages: P090
+  misconceptions:
+  - code: MIS-SUC-046-01
+    name: 只要比赛日期相同，出场先后就不会影响评价
+- id: KP-SUC-047
+  title: 性别可能成为与表现无关的排名影响因素
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 复述教材中男性平均比女性高2个名次的结果。
+  - 指出该结果不能直接当作男性演奏能力更强的证明。
+  assessment: 教材为何把男性平均高2名作为评选问题讨论，而不是直接解释为男性更有天赋？
+  source_pages: P090-094
+  misconceptions:
+  - code: MIS-SUC-047-01
+    name: 某群体平均排名更高就证明该群体具有更高天赋
+- id: KP-SUC-048
+  title: 多个评价劣势可能叠加
+  prerequisites:
+  - KP-SUC-045
+  - KP-SUC-046
+  - KP-SUC-047
+  difficulty: 进阶
+  objectives:
+  - 根据日期、同晚位置和性别的平均差异，解释教材中6个名次的比较。
+  assessment: 按教材提供的差异，说明为什么“第1天第1位女性”与同天赋的“第5天第2位男性”可能相差6个名次。
+  source_pages: P090-091
+  misconceptions:
+  - code: MIS-SUC-048-01
+    name: 不同来源的不利评价因素彼此不会叠加
+- id: KP-SUC-049
+  title: 对新作品的熟悉程度可能随评审进程提高
+  prerequisites:
+  - KP-SUC-038
+  difficulty: 进阶
+  objectives:
+  - 说明评委初听新协奏曲时可能难以理解精妙之处。
+  - 解释反复聆听为何可能使后出场者受益。
+  assessment: 所有人演奏同一首新曲，为什么仍可能出现先出场者吃亏的情况？
+  source_pages: P090-091
+  misconceptions:
+  - code: MIS-SUC-049-01
+    name: 曲目相同就意味着评委对每次演奏拥有相同的熟悉程度
+- id: KP-SUC-050
+  title: 不可修改评分可能促使评委保留早期高分
+  prerequisites:
+  - KP-SUC-041
+  difficulty: 进阶
+  objectives:
+  - 解释评委担心后面出现更好选手时，为何可能不愿给首演者最高分。
+  assessment: 交表后不能改分的规则，如何可能对最早出场者产生不利影响？
+  source_pages: P090-091
+  misconceptions:
+  - code: MIS-SUC-050-01
+    name: 禁止改分只会提高公平性，不会改变早期评分策略
+- id: KP-SUC-051
+  title: 评分宽严可能随评审过程发生变化
+  prerequisites:
+  - KP-SUC-049
+  - KP-SUC-050
+  difficulty: 进阶
+  objectives:
+  - 说明教材所述评委越听越熟、越放松并越慷慨的变化。
+  assessment: 为什么不能假定同一组评委从比赛开始到结束始终使用完全相同的宽严尺度？
+  source_pages: P091
+  misconceptions:
+  - code: MIS-SUC-051-01
+    name: 只要评委没有更换，评分尺度就必然保持不变
+- id: KP-SUC-052
+  title: 即时偏差使较晚出场者更容易脱颖而出
+  prerequisites:
+  - KP-SUC-045
+  - KP-SUC-046
+  difficulty: 入门
+  objectives:
+  - 按教材定义解释“即时偏差”与较晚出场的关系。
+  assessment: 用一句话定义本章的“即时偏差”，并指出它通常使哪一类出场位置受益。
+  source_pages: P091
+  misconceptions:
+  - code: MIS-SUC-052-01
+    name: 即时偏差指较早出场者总是更容易被选中
+- id: KP-SUC-053
+  title: 顺序相关的评价差异可能跨领域出现
+  prerequisites:
+  - KP-SUC-052
+  difficulty: 进阶
+  objectives:
+  - 用欧歌赛和花样滑冰说明较晚出场与较高得分或获奖概率的关系。
+  assessment: 除古典音乐比赛外，教材还在哪两个领域报告了较晚出场者更有利的现象？
+  source_pages: P091
+  misconceptions:
+  - code: MIS-SUC-053-01
+    name: 出场顺序问题只存在于某一项古典音乐比赛
+- id: KP-SUC-054
+  title: 领域深奥可能促使人们盲从专家
+  prerequisites:
+  - KP-SUC-016
+  difficulty: 进阶
+  objectives:
+  - 根据教材中的复杂品酒评语，识别以专业化表达替代可靠性证据的风险。
+  assessment: 面对自己不熟悉的“融化的焦油味”等评语，为什么不能仅凭表达专业就认定评奖可靠？
+  source_pages: P091
+  misconceptions:
+  - code: MIS-SUC-054-01
+    name: 专家描述越深奥，评价结果就必然越可靠
+- id: KP-SUC-055
+  title: 随机安排考试日期仍可能产生通过率差异
+  prerequisites:
+  - KP-SUC-040
+  - KP-SUC-052
+  difficulty: 进阶
+  objectives:
+  - 对照西班牙法官口试星期一约50%与星期五约75%的通过率。
+  - 指出教材认为这种差异与知识、准备和专业特长无关。
+  assessment: 法官口试日期由抽签决定，但星期一与星期五通过率不同；这说明公平分配日期与什么问题仍需区分？
+  source_pages: P093
+  misconceptions:
+  - code: MIS-SUC-055-01
+    name: 考试日期随机分配后，通过率差异就只能来自考生能力
+- id: KP-SUC-056
+  title: 较早发言者能够设定讨论框架
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 根据FDA审批会议案例，解释最先发言者如何为讨论定调并锁定问题框架。
+  assessment: 在依次发言的审批会上，最先发言的几人为什么可能影响最终是否批准器械入市？
+  source_pages: P093-094
+  misconceptions:
+  - code: MIS-SUC-056-01
+    name: 发言顺序只影响表达机会，不影响讨论的问题框架
+- id: KP-SUC-057
+  title: 已形成的一致意见会增加提出异议的阻力
+  prerequisites:
+  - KP-SUC-056
+  difficulty: 入门
+  objectives:
+  - 解释作者以“迎浪游泳”描述委员会中唱反调的含义。
+  assessment: 当委员会已形成一致方向时，后续成员为什么可能更难提出不同意见？
+  source_pages: P093-094
+  misconceptions:
+  - code: MIS-SUC-057-01
+    name: 前面形成的共识不会影响后续成员表达不同判断
+- id: KP-SUC-058
+  title: 顺序优势的方向取决于决策过程
+  prerequisites:
+  - KP-SUC-052
+  - KP-SUC-056
+  difficulty: 挑战
+  objectives:
+  - 区分较晚出场的评价优势与较早发言的定调优势。
+  - 根据任务是接受评判还是组织讨论，说明可能有利的顺序位置。
+  assessment: 为什么音乐比赛中靠后出场可能有利，而委员会中最先发言也可能有影响力？分别说明作用机制。
+  source_pages: P090-094
+  misconceptions:
+  - code: MIS-SUC-058-01
+    name: 在所有情境中，越靠后出现都越有利
+- id: KP-SUC-059
+  title: 为公平设计的程序可能产生相反效果
+  prerequisites:
+  - KP-SUC-040
+  - KP-SUC-050
+  - KP-SUC-055
+  difficulty: 挑战
+  objectives:
+  - 用抽签或禁止改分的例子，区分程序的公平意图与实际评价效果。
+  assessment: 选择本章一项旨在保证公平的规则，说明它为什么仍可能留下偏差或带来不利后果。
+  source_pages: P089-094
+  misconceptions:
+  - code: MIS-SUC-059-01
+    name: 规则的设计意图是公平，就足以证明实施结果公平
+- id: KP-SUC-060
+  title: 无法可靠区分顶尖对象时可以减少强制排序
+  prerequisites:
+  - KP-SUC-020
+  - KP-SUC-059
+  difficulty: 挑战
+  objectives:
+  - 解释教材提出将最优秀的10人都授予大奖的理由。
+  - 将这一建议与顶尖差异难以可靠识别的条件联系起来。
+  assessment: 当评委无法可靠区分十位顶尖选手时，与强行排出唯一冠军相比，共同授奖可能改善什么问题？
+  source_pages: P093-094
+  misconceptions:
+  - code: MIS-SUC-060-01
+    name: 不论能否可靠区分，强行排出精确名次总是更公平
+- id: KP-SUC-061
+  title: 精确名次可能反映与目标能力无关的变量
+  prerequisites:
+  - KP-SUC-045
+  - KP-SUC-047
+  - KP-SUC-059
+  difficulty: 进阶
+  objectives:
+  - 识别出场时间与性别等可能进入排名的无关变量。
+  - 说明不能仅凭名次倒推出精确的能力差距。
+  assessment: 一位选手比另一位高数个名次，为什么还需要检查出场时间和性别等因素，才能解释这一差异？
+  source_pages: P090-094
+  misconceptions:
+  - code: MIS-SUC-061-01
+    name: 名次越精确，就越能精确反映能力差距
+- id: KP-SUC-062
+  title: 求职安排应关注面试的时间位置
+  prerequisites:
+  - KP-SUC-052
+  - KP-SUC-055
+  difficulty: 入门
+  objectives:
+  - 根据教材建议，在求职安排中主动询问面试时间及其所处阶段。
+  assessment: 按照作者给学生的建议，获知面试机会后应优先追问什么时间信息？为什么？
+  source_pages: P094-095
+  misconceptions:
+  - code: MIS-SUC-062-01
+    name: 面试只需准备内容，安排在何时完全无关紧要
+- id: KP-SUC-063
+  title: 尽可能争取靠近最终决策期限的面试
+  prerequisites:
+  - KP-SUC-062
+  - KP-SUC-051
+  difficulty: 进阶
+  objectives:
+  - 复述教材关于尽可能推迟面试、靠近最后决定期限的建议。
+  - 解释教材以决策者临尾更宽松支持这一建议的理由。
+  assessment: 在教材所述情境下，若可选择较早或靠近最终决定期限的面试，应如何选择？说明教材给出的依据。
+  source_pages: P094-095
+  misconceptions:
+  - code: MIS-SUC-063-01
+    name: 选择较晚面试就能保证被录用
+- id: KP-SUC-064
+  title: 个人失败不一定来自能力短处
+  prerequisites:
+  - KP-SUC-006
+  - KP-SUC-055
+  difficulty: 入门
+  objectives:
+  - 在失败分析中识别时间安排等偶然因素。
+  - 区分可能的个人原因与情境原因。
+  assessment: 一位准备充分的求职者落选后认定自己毫无能力；依据本章，指出至少一种需要同时检查的情境因素。
+  source_pages: P094-096
+  misconceptions:
+  - code: MIS-SUC-064-01
+    name: 每次失败都能直接证明自己存在能力缺陷
+- id: KP-SUC-065
+  title: 成功案例不能只按资历优势解释
+  prerequisites:
+  - KP-SUC-062
+  difficulty: 进阶
+  objectives:
+  - 根据作者资历最浅却在最后面试后获聘的经历，识别资历之外的可能影响因素。
+  assessment: 作者在圣母大学求职时经验最少却获得职位，这个案例为什么提示不能只用资历解释录用结果？
+  source_pages: P094-095
+  misconceptions:
+  - code: MIS-SUC-065-01
+    name: 获得职位本身就证明获聘者的资历一定最强
+- id: KP-SUC-066
+  title: 用增加尝试次数扩大成功机会
+  prerequisites:
+  - KP-SUC-006
+  - KP-SUC-064
+  difficulty: 入门
+  objectives:
+  - 把教材的数字游戏思路转化为多参赛、多投简历或多试演的行动。
+  - 区分增加机会与保证每次成功。
+  assessment: 根据本章，为一次试演失败者提出一项后续行动，并解释为什么增加尝试有意义。
+  source_pages: P096
+  misconceptions:
+  - code: MIS-SUC-066-01
+    name: 一次失败已经充分证明以后继续尝试没有意义
+  - code: MIS-SUC-066-02
+    name: 增加尝试次数就能保证每次尝试都成功
+- id: KP-SUC-067
+  title: 首次成功可能带来后续成功
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 复述教材“成功才是成功之母”所表达的前次成功与后续成功之间的关系。
+  assessment: 本章为何用“成功才是成功之母”替代“失败是成功之母”？它强调的是怎样的连续关系？
+  source_pages: P096
+  misconceptions:
+  - code: MIS-SUC-067-01
+    name: 每次成功都与此前是否成功完全无关
+- id: KP-SUC-068
+  title: 成功具有自我强化特征
+  prerequisites:
+  - KP-SUC-067
+  difficulty: 进阶
+  objectives:
+  - 根据教材描述，说明成功能够自我繁殖并随已有成功次数增长的含义。
+  assessment: 画出“已有成功—更多后续成功”的关系，并解释它为何属于自我强化。
+  source_pages: P096
+  misconceptions:
+  - code: MIS-SUC-068-01
+    name: 成功只能带来一次孤立的结果，不会影响后续成功机会
+- id: KP-SUC-069
+  title: 区分成功累积的机制提示与已展开的证据
+  prerequisites:
+  - KP-SUC-067
+  - KP-SUC-068
+  difficulty: 挑战
+  objectives:
+  - 指出教材将后续成功的秘诀归于“奖励的无意识转移”。
+  - 识别本批尚未展开该机制的数据与具体过程。
+  assessment: 本批对连续成功提出了什么机制提示？哪些具体解释仍被留给后文，不能据本批自行补出？
+  source_pages: P096
+  misconceptions:
+  - code: MIS-SUC-069-01
+    name: 本批已经完整证明了奖励无意识转移的具体过程
+  - code: MIS-SUC-069-02
+    name: 可以把教材尚未展开的机制用个人猜测补成已知事实

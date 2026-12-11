@@ -1,0 +1,689 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 众筹目标达成与后续超额筹资是不同结果
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 区分达到众筹目标与达到目标后的资金持续累积。
+  - 用爆炸猫的筹资过程说明两者的差异。
+  assessment: 根据爆炸猫目标1万美元、8分钟达标、最终筹得880万美元的资料，指出哪些事实说明达标，哪些事实需要解释后续增长。
+  source_pages: P119-120
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 项目达到众筹目标后就不会继续吸引资金
+- id: KP-SUC-002
+  title: 众筹成功案例不能代表众筹项目的总体处境
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 根据教材中多达70%的项目失败这一信息，识别以爆款代表总体的判断错误。
+  - 区分开展社交推广与获得筹资成功。
+  assessment: 解释为什么不能从爆炸猫的成功推断，只要同样求赞和求分享，众筹项目就能成功。
+  source_pages: P120-121
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 著名众筹案例的表现就是普通项目的典型表现
+  - code: MIS-SUC-002-02
+    name: 采用相同宣传动作就会取得相同筹资结果
+- id: KP-SUC-003
+  title: 用随机对照实验识别首笔捐款的作用
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 描述里特从200个零资金新项目中随机给予一半少量捐款的实验设计。
+  - 指出实验组、对照组和后续观察结果。
+  assessment: 复述该实验，并解释为什么不能只比较自然获得首笔捐款与未获捐款的项目。
+  source_pages: P120-121
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 随机接受捐款的项目是研究者挑出的优质项目
+  - code: MIS-SUC-003-02
+    name: 实验组和对照组都应先得到研究者的捐款
+- id: KP-SUC-004
+  title: 首笔随机捐款能提高后续获捐概率
+  prerequisites:
+  - KP-SUC-003
+  difficulty: 入门
+  objectives:
+  - 陈述教材中获得首笔捐款的项目再获捐概率增加两倍多的结果。
+  - 区分后续获捐概率上升与最终筹资成功得到保证。
+  assessment: 判断“随机首捐使再获捐概率提高，因此每个受助项目都会成功”是否成立，并说明理由。
+  source_pages: P120-121
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 小额首捐只能增加当前金额，不能影响后来者
+  - code: MIS-SUC-004-02
+    name: 再获捐概率提高等于每个项目必定达标
+- id: KP-SUC-005
+  title: 优先连接的定义
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 将优先连接解释为已有成功吸引更多成功的过程。
+  - 从案例中识别被视为成功者因此获得更多机会的现象。
+  assessment: 分别举出一个资金累积和一个荣誉累积的教材案例，指出其中“已有成功”与“后续成功”的对应关系。
+  source_pages: P122
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 优先连接仅指主动结识地位较高的人
+  - code: MIS-SUC-005-02
+    name: 优先连接要求成功者的能力每次都同步提高
+- id: KP-SUC-006
+  title: 马太效应与优先连接的概念联系
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 入门
+  objectives:
+  - 说明教材如何用马太效应表达已有优势继续累积的现象。
+  - 区分巴拉巴西提出的优先连接术语与默顿命名的马太效应。
+  assessment: 将“富者越富”和“成功带来成功”与两个概念对应，并说明它们在本章讨论中的共同含义。
+  source_pages: P122
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 马太效应与优先连接描述的是完全相反的过程
+  - code: MIS-SUC-006-02
+    name: 优先连接术语出现时，人们才首次发现优势累积现象
+- id: KP-SUC-007
+  title: 网络开放不等于注意力分配均等
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 入门
+  objectives:
+  - 区分网站能够加入互联网与网站能够被大量用户看见。
+  - 描述多数网站少人问津、少数网站成为链接核心的分布。
+  assessment: 用教材中的互联网观察反驳“所有网站都能发布内容，所以都拥有相同可见度”。
+  source_pages: P122-123
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 接入同一平台就意味着拥有相同曝光机会
+- id: KP-SUC-008
+  title: 链接、可见度与新增链接形成正反馈
+  prerequisites:
+  - KP-SUC-005
+  - KP-SUC-007
+  difficulty: 进阶
+  objectives:
+  - 绘出链接增多、搜索可见度提高、获得更多链接的反馈链。
+  - 指出按链接数排序如何参与优势放大。
+  assessment: 补全“已有链接较多→______→______→已有链接进一步增多”，并解释各环节。
+  source_pages: P123
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 链接数只记录过去，不会影响未来曝光
+  - code: MIS-SUC-008-02
+    name: 网站可见度完全独立于排序方式
+- id: KP-SUC-009
+  title: 客户推荐构成业务增长的累积机制
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 入门
+  objectives:
+  - 说明已有委托人如何带来新的委托人推荐。
+  - 用缺少初始委托人解释业务起步困难。
+  assessment: 比较两位能力相近、但已有客户数量不同的房产经纪人，说明教材预期的推荐机会差异。
+  source_pages: P123
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 起步阶段客户少只可能是业务能力差
+- id: KP-SUC-010
+  title: 角色机会与曝光形成演艺事业的累积链
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 入门
+  objectives:
+  - 解释喝彩、角色机会、曝光和新片约之间的连续关系。
+  - 在该链条中区分已有认可与新增机会。
+  assessment: 用“喝彩、曝光、角色、新片约”组织一条体现优先连接的因果链。
+  source_pages: P123
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 每次片约都是与过去曝光完全无关的独立判断
+- id: KP-SUC-011
+  title: 优先连接解释成功规模为何不受能力表现同样的上限约束
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 进阶
+  objectives:
+  - 区分能力表现的边界与粉丝、链接、捐款等社会性成功的累积规模。
+  - 说明优先连接如何推动超级明星成为网络枢纽。
+  assessment: 解释为什么爆炸猫的筹资规模不能简单理解为其产品能力按同等倍数超过其他项目。
+  source_pages: P123-124
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 成功规模扩大多少倍，能力就必定高出多少倍
+  - code: MIS-SUC-011-02
+    name: 粉丝数量必然存在一个与个人能力对应的固定上限
+- id: KP-SUC-012
+  title: 阅读接触不足会形成学习困难的反馈环
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明少读书、词语接触少、语言理解力低与读写基础薄弱的联系。
+  - 指出学习挫折如何使原有劣势延续。
+  assessment: 根据教材补全一个从阅读接触不足开始、以阅读学习更加困难结束的反馈环。
+  source_pages: P124
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 早期阅读接触差异不会影响后续理解和读写学习
+  - code: MIS-SUC-012-02
+    name: 阅读困难只影响当次任务，不会累积
+- id: KP-SUC-013
+  title: 知识、技能与专长具有自我增强作用
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 入门
+  objectives:
+  - 解释“知识生成知识，技能孕育技能，专长增强专长”的累积含义。
+  - 用已有学习基础促进进一步学习说明这一机制。
+  assessment: 说明为什么相同的新增学习机会，不一定使基础不同的学习者消除原有差距。
+  source_pages: P125
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 每次学习都从零开始，与已有知识技能无关
+- id: KP-SUC-014
+  title: 早期学习认可可以带来后续认可
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 入门
+  objectives:
+  - 从伊莎贝拉的阅读经历中识别早期表扬与后续认可的累积关系。
+  - 区分阅读能力本身与围绕阅读形成的社会认可。
+  assessment: 指出教材中一年级起获得表扬的经历体现了哪一种反馈，并说明它与阅读量事实的区别。
+  source_pages: P124-125
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 表扬只是对过去的记录，不可能参与未来的发展
+- id: KP-SUC-015
+  title: 教育中的优先连接可能扩大初始差距
+  prerequisites:
+  - KP-SUC-012
+  - KP-SUC-013
+  difficulty: 进阶
+  objectives:
+  - 解释早期阅读资源差异如何通过长期累积扩大教育差距。
+  - 区分可能长期落后与注定永远无法追赶。
+  assessment: 对比有早期阅读支持与缺少阅读支持的两条发展路径，指出差距被放大的环节。
+  source_pages: P124-125
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 初始差距会随着时间自然消失
+  - code: MIS-SUC-015-02
+    name: 教材认为起点落后的孩子必然永远无法进步
+- id: KP-SUC-016
+  title: 通过早期资源与初始成功支持学习发展
+  prerequisites:
+  - KP-SUC-015
+  difficulty: 进阶
+  objectives:
+  - 说明医生赠书和建议每日共读如何介入早期阅读资源不足。
+  - 提出符合教材原则的初始学习支持措施。
+  assessment: 为缺少童书的家庭设计一项基于本章的支持措施，并指出它要改变反馈链中的哪个环节。
+  source_pages: P124-125
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: 必须等学习差距充分形成后才值得提供支持
+  - code: MIS-SUC-016-02
+    name: 初始的小成功没有长期意义
+- id: KP-SUC-017
+  title: 经验要求与经验获取之间的起步悖论
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 用“工作要求经验，而经验需要工作机会”表述经验悖论。
+  - 识别同类的首位客户或首个机会困境。
+  assessment: 说明无经验学生应聘服务员的故事为何属于循环性门槛，而不只是一次普通拒聘。
+  source_pages: P125-126
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 有经验才能获得机会的要求不会妨碍新进入者积累经验
+- id: KP-SUC-018
+  title: 区分成功累积与能力、资源差异的解释
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 进阶
+  objectives:
+  - 列出成功者继续成功可能涉及的能力、资源和先前成功三种解释。
+  - 说明仅观察连续成功不足以区分这些解释。
+  assessment: 对“获奖者后来又获奖，所以一定存在优先连接”的推断提出教材所讨论的替代解释。
+  source_pages: P126
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: 连续获奖本身就足以证明与能力无关的累积效应
+- id: KP-SUC-019
+  title: 用随机公开奖励检验认可本身的影响
+  prerequisites:
+  - KP-SUC-018
+  difficulty: 进阶
+  objectives:
+  - 描述从活跃维基百科编者中抽取200人并分为两组的设计。
+  - 说明只有一组获得谷穗五星如何用于检验公开认可的作用。
+  assessment: 指出维基百科实验中的样本来源、分组方式、处理条件，以及为何要比较能力和贡献相近的人。
+  source_pages: P126-127
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: 实验中的五星是评委评选出最优秀者后颁发的
+  - code: MIS-SUC-019-02
+    name: 实验比较的是活跃编者与完全不参与编辑的人
+- id: KP-SUC-020
+  title: 公开奖励可以促进后续贡献
+  prerequisites:
+  - KP-SUC-019
+  difficulty: 入门
+  objectives:
+  - 陈述获奖组产出较对照组增加60%的实验结果。
+  - 区分产出增加这一结果与后续获奖增加这一结果。
+  assessment: 说明“获奖后更加积极”在维基百科实验中对应哪个观察指标。
+  source_pages: P127
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 奖励只改变声誉，不可能影响贡献行为
+  - code: MIS-SUC-020-02
+    name: 产出增加60%就是再获奖概率增加60%
+- id: KP-SUC-021
+  title: 初次获奖提高再次获奖的机会
+  prerequisites:
+  - KP-SUC-019
+  difficulty: 入门
+  objectives:
+  - 对比三个月内获奖组12人再获奖与对照组2人获奖的结果。
+  - 解释首次奖励如何使一个人被视为可再次奖励者。
+  assessment: 用维基百科实验数据说明“奖励带来奖励”，并指出比较的两组各有什么初始条件。
+  source_pages: P127-128
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 第二次奖励完全不受首次公开奖励影响
+- id: KP-SUC-022
+  title: 检验更多奖励是否仅由更多努力造成
+  prerequisites:
+  - KP-SUC-020
+  - KP-SUC-021
+  difficulty: 挑战
+  objectives:
+  - 提出“奖励促进努力，努力再带来奖励”的替代解释。
+  - 用多次获奖者并未产出更多的观察说明教材如何检验该解释。
+  assessment: 为什么已经观察到获奖组产出增加，仍需检查多次获奖者的产出？请说明这一检查针对的解释。
+  source_pages: P127-128
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 只要奖励能增加努力，后续所有奖励就都能由努力增加解释
+  - code: MIS-SUC-022-02
+    name: 该实验结论是能力和贡献在任何奖励中都毫无作用
+- id: KP-SUC-023
+  title: 荣誉史通过信心与信任降低评价疑虑
+  prerequisites:
+  - KP-SUC-021
+  difficulty: 进阶
+  objectives:
+  - 区分荣誉史对获奖者自身信心与对他人信任的作用。
+  - 说明已有奖励如何被当作实力的信号。
+  assessment: 分析“他已经获过奖，所以这次选他更可靠”包含的判断机制。
+  source_pages: P128
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 荣誉只影响获奖者情绪，不影响他人的判断
+  - code: MIS-SUC-023-02
+    name: 以往获奖能够完全消除对实际能力的检验需要
+- id: KP-SUC-024
+  title: 难分伯仲者的竞赛排名可能受到偶然性与偏向性影响
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 区分进入高水平决赛的能力筛选与决赛内部名次的形成。
+  - 说明排名差异为何不必代表同等幅度的才华差异。
+  assessment: 根据伊丽莎白女王国际音乐大赛的讨论，解释为什么不能把第一名与其他决赛选手的名次差直接换算为才华差。
+  source_pages: P128-129
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 决赛名次精确反映了选手之间的才华差距
+  - code: MIS-SUC-024-02
+    name: 决赛排名受偶然性影响意味着进入决赛也不需要才华
+- id: KP-SUC-025
+  title: 用多种赛后指标观察职业成功
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 列出教材使用的唱片录制数量、唱片目录或榜单资料及评论家评分。
+  - 区分比赛名次与赛后职业成就的测量。
+  assessment: 如果研究比赛名次的长期影响，应记录哪些教材中使用的赛后资料，而不是只重复记录比赛结果？
+  source_pages: P128-129
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: 比赛名次本身就足以测量所有赛后职业成就
+- id: KP-SUC-026
+  title: 竞赛排名借由可见度产生长期累积优势
+  prerequisites:
+  - KP-SUC-005
+  - KP-SUC-024
+  - KP-SUC-025
+  difficulty: 进阶
+  objectives:
+  - 说明高排名如何经由可见度带来录音、入榜与赞誉机会。
+  - 解释初始排名中的偶然差异为何可能留下持久影响。
+  assessment: 绘出“较高比赛排名”通向“数年后更多职业成就”的教材机制链。
+  source_pages: P128-129
+  misconceptions:
+  - code: MIS-SUC-026-01
+    name: 偶然形成的排名差异会在比赛结束后自动消失
+- id: KP-SUC-027
+  title: 他人的聚集可以改变关注与价值判断
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 入门
+  objectives:
+  - 用农贸市场例子说明已有围观者如何吸引更多人。
+  - 区分产品实际品质与人群引发的品质印象。
+  assessment: 为什么同样的胡萝卜，在摊前有人聚集时可能显得更值得购买？指出教材描述的两个影响环节。
+  source_pages: P129
+  misconceptions:
+  - code: MIS-SUC-027-01
+    name: 排队人数多足以证明产品一定比邻摊更好
+- id: KP-SUC-028
+  title: 社交分享与反复出现影响请愿支持判断
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明多人分享和签名如何提示一项请愿值得支持。
+  - 识别同一请愿反复出现对价值判断的影响。
+  assessment: 分析“看见朋友们多次分享后才认为请愿重要”与单独评估议题内容有何不同。
+  source_pages: P129-130
+  misconceptions:
+  - code: MIS-SUC-028-01
+    name: 是否签名只由议题内容决定，与他人行为和接触次数无关
+- id: KP-SUC-029
+  title: 随机初始签名能够助推后续请愿支持
+  prerequisites:
+  - KP-SUC-003
+  - KP-SUC-028
+  difficulty: 进阶
+  objectives:
+  - 描述200个早期请愿中随机100个获得十来个签名的实验。
+  - 说明后续签名增长为何不能仅归因于议题的道德紧迫性。
+  assessment: 指出请愿实验操控了什么，并解释其结果对“签名多完全因为议题更重要”的判断有何影响。
+  source_pages: P130
+  misconceptions:
+  - code: MIS-SUC-029-01
+    name: 初始签名是根据请愿的道德价值高低分配的
+  - code: MIS-SUC-029-02
+    name: 请愿签名数量可以直接作为道德紧迫性的排名
+- id: KP-SUC-030
+  title: 缺少早期助推可能使项目无法进入潜在支持者视野
+  prerequisites:
+  - KP-SUC-008
+  - KP-SUC-029
+  difficulty: 进阶
+  objectives:
+  - 区分支持者看见后拒绝支持与项目根本未被看见。
+  - 说明初始支持如何影响后续被考虑的机会。
+  assessment: 对“这项请愿签名少，所以大家看过后都不认同它”提出教材支持的另一种解释。
+  source_pages: P130
+  misconceptions:
+  - code: MIS-SUC-030-01
+    name: 没有得到支持就说明已经被公众充分审视并否定
+- id: KP-SUC-031
+  title: 马甲是以虚假身份操纵评价的做法
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 定义教材中的马甲，并识别假身份自赞与贬低竞争者两种行为。
+  - 区分普通笔名使用与伪装成独立评价者。
+  assessment: 为什么埃洛里以另一身份评论自己的小说属于教材所说的马甲，而不仅是使用笔名？
+  source_pages: P131-132
+  misconceptions:
+  - code: MIS-SUC-031-01
+    name: 所有使用笔名的行为都属于操纵评价
+  - code: MIS-SUC-031-02
+    name: 作者用假身份写的自赞仍可视为独立读者意见
+- id: KP-SUC-032
+  title: 初始书评可以成为作品成功的启动信号
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 入门
+  objectives:
+  - 说明读者参考他人评价时，早期好评如何影响后续选择。
+  - 区分早期认可的助推作用与作品销量的唯一原因。
+  assessment: 用埃洛里小说的案例说明初始书评可能发挥的作用，并指出为什么不能据此把百万销量全部归因于一条评论。
+  source_pages: P131-132
+  misconceptions:
+  - code: MIS-SUC-032-01
+    name: 初始书评在尚无大量评价时不会产生影响
+  - code: MIS-SUC-032-02
+    name: 案例足以证明单条自赞评论独自造成了全部销量
+- id: KP-SUC-033
+  title: 随机初始赞成票影响后续评价方向
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 进阶
+  objectives:
+  - 描述阿拉尔通过操控新闻网站评论的初始投票来观察后续投票的方法。
+  - 陈述初始上行票提高后续获得上行票可能性的结果。
+  assessment: 说明该实验怎样把“评论内容本身受欢迎”与“已有赞成票带来更多赞成票”加以区分。
+  source_pages: P133
+  misconceptions:
+  - code: MIS-SUC-033-01
+    name: 评论获得的每一票都与此前显示的投票无关
+- id: KP-SUC-034
+  title: 初始正面与负面评价的效应不必对称
+  prerequisites:
+  - KP-SUC-033
+  difficulty: 进阶
+  objectives:
+  - 对比教材实验中的正面累积与负面评价被后续上行票纠正的结果。
+  - 说明为什么不能从优先连接直接推出同样强的负面连锁反应。
+  assessment: 判断“一个初始差评必然像初始好评那样不断自我放大”是否符合阿拉尔实验，并说明观察到的纠正过程。
+  source_pages: P133
+  misconceptions:
+  - code: MIS-SUC-034-01
+    name: 好评会滚雪球，所以差评也必定同等滚雪球
+  - code: MIS-SUC-034-02
+    name: 该实验可以证明任何情境中的负面评价都绝不会造成伤害
+- id: KP-SUC-035
+  title: 把已有赞许转化为公开初始支持
+  prerequisites:
+  - KP-SUC-005
+  difficulty: 进阶
+  objectives:
+  - 将鼓励已赞扬者公开点赞转化为具体启动措施。
+  - 区分私下认可与后来者能够看见的支持。
+  assessment: 一个项目已获得数位熟人的私下称赞，依据教材提出一项不使用虚假身份的启动行动，并说明作用。
+  source_pages: P134
+  misconceptions:
+  - code: MIS-SUC-035-01
+    name: 私下赞许与公开支持对后来者提供的信息完全相同
+  - code: MIS-SUC-035-02
+    name: 制造初始推力就必须伪造评价
+- id: KP-SUC-036
+  title: 初始支持不必来自特殊身份者才能起作用
+  prerequisites:
+  - KP-SUC-004
+  - KP-SUC-035
+  difficulty: 入门
+  objectives:
+  - 说明教材为何强调有人提供初始支持比支持者身份更关键。
+  - 用随机捐助案例反驳只有名人支持才能启动累积的说法。
+  assessment: 没有名人愿意支持的项目是否就无法获得初始推力？结合教材实验作答。
+  source_pages: P134
+  misconceptions:
+  - code: MIS-SUC-036-01
+    name: 只有名人或权威的首笔支持才可能影响后来者
+- id: KP-SUC-037
+  title: 增加初始支持次数可以进一步降低失败比例
+  prerequisites:
+  - KP-SUC-004
+  difficulty: 进阶
+  objectives:
+  - 对比未获捐、获一次捐助与获四次捐助时68%、26%、13%的失败或受挫比例。
+  - 区分成功可能性显著提高与绝对保证成功。
+  assessment: 按教材数据说明增加初始捐助的效果，并解释为什么“多次支持保证每个项目成功”仍不是准确表述。
+  source_pages: P134
+  misconceptions:
+  - code: MIS-SUC-037-01
+    name: 有过一次支持以后，额外初始支持完全无效
+  - code: MIS-SUC-037-02
+    name: 获得四次捐助的项目失败率为零
+- id: KP-SUC-038
+  title: 初始支持对新增支持者的回馈递减
+  prerequisites:
+  - KP-SUC-037
+  difficulty: 进阶
+  objectives:
+  - 比较首位捐助者吸引4.3位额外捐助者与随后三位各吸引1.7位的差异。
+  - 区分总支持继续增加与每次支持的边际效果下降。
+  assessment: 利用4.3与1.7两个数字说明，为什么更多初始支持有用却不意味着每次效果一样大。
+  source_pages: P134-135
+  misconceptions:
+  - code: MIS-SUC-038-01
+    name: 回馈递减意味着增加支持会减少总支持人数
+  - code: MIS-SUC-038-02
+    name: 每位初始捐助者都能吸引同样多的后来者
+- id: KP-SUC-039
+  title: 初始捐资对追加金额的回馈也会递减
+  prerequisites:
+  - KP-SUC-038
+  difficulty: 进阶
+  objectives:
+  - 解释24.52美元初始捐资平均带来191美元追加的结果。
+  - 对比后续每次干预平均带来89.57美元追加的较低回馈。
+  assessment: 用教材金额数据判断，是否可以把首次助捐效果直接乘以干预次数来预测追加筹资。
+  source_pages: P134-135
+  misconceptions:
+  - code: MIS-SUC-039-01
+    name: 首次助捐的平均追加金额适用于每一次后续助捐
+  - code: MIS-SUC-039-02
+    name: 实验中的平均回馈是每个项目都能收到的固定金额
+- id: KP-SUC-040
+  title: 第一笔交易的意义超出当笔收入
+  prerequisites:
+  - KP-SUC-005
+  - KP-SUC-038
+  difficulty: 入门
+  objectives:
+  - 说明首位顾客或首次注资如何启动后续认可。
+  - 用商店装框保存首张钞票的例子解释第一笔交易的象征与累积意义。
+  assessment: 为什么教材把初始顾客的一笔付款称为对商店未来的投资，而不只是当日收入？
+  source_pages: P135
+  misconceptions:
+  - code: MIS-SUC-040-01
+    name: 只要金额相同，第一笔交易与任何后续交易的启动价值都完全相同
+- id: KP-SUC-041
+  title: 通过早期识别和支持人才改善成功机会
+  prerequisites:
+  - KP-SUC-005
+  - KP-SUC-040
+  difficulty: 进阶
+  objectives:
+  - 说明尽早识别、承认和支持有才华者的公平意义。
+  - 区分支持尚未被看见的人与只追加奖励给已有成功者。
+  assessment: 在只能提供一次初始支持的情境中，提出符合教材公平原则的选择思路，并解释其针对的累积机制。
+  source_pages: P135
+  misconceptions:
+  - code: MIS-SUC-041-01
+    name: 改善成功公平性只能等到最终结果出现后再调整
+  - code: MIS-SUC-041-02
+    name: 支持人才应当一律等其已经广受认可后再进行
+- id: KP-SUC-042
+  title: 规避风险会推动人们选择已有成功者
+  prerequisites:
+  - KP-SUC-023
+  difficulty: 进阶
+  objectives:
+  - 解释对冒险的疑虑如何使人依附已有成功范例。
+  - 用继续支持已足额筹资项目说明被感知的风险降低。
+  assessment: 为什么一个已经筹足资金的项目仍可能比尚未起步的项目更容易获得捐助？
+  source_pages: P135-136
+  misconceptions:
+  - code: MIS-SUC-042-01
+    name: 人们总会优先把支持分给最缺少资源的项目
+  - code: MIS-SUC-042-02
+    name: 已有成功只显示过去表现，不影响支持者的风险判断
+- id: KP-SUC-043
+  title: 成功是由群体选择共同形成的集合现象
+  prerequisites:
+  - KP-SUC-005
+  - KP-SUC-042
+  difficulty: 进阶
+  objectives:
+  - 说明捐助、购买、投票和授奖等个体行为如何共同塑造成功。
+  - 指出支持者并非成功分布之外的被动旁观者。
+  assessment: 选择本章一个案例，列出至少两类参与者的行为，并解释它们如何共同形成成功结果。
+  source_pages: P136
+  misconceptions:
+  - code: MIS-SUC-043-01
+    name: 成功完全是个人内部属性，与他人的选择无关
+- id: KP-SUC-044
+  title: 群体判断可能放大而非消除既有不公平
+  prerequisites:
+  - KP-SUC-043
+  difficulty: 进阶
+  objectives:
+  - 解释许多人依赖已有认可时，为什么会放大原有优势。
+  - 区分参与人数多与评价结果必然公平。
+  assessment: 反驳“只要投票、捐助或评价的人足够多，初始偶然优势就必然被纠正”的说法。
+  source_pages: P136
+  misconceptions:
+  - code: MIS-SUC-044-01
+    name: 群体智慧必然抵消所有初始偏差
+  - code: MIS-SUC-044-02
+    name: 每个人都在降低自己的风险，最终资源分配就一定公平
+- id: KP-SUC-045
+  title: 既有粉丝群可以成为新项目的初始支持来源
+  prerequisites:
+  - KP-SUC-005
+  - KP-SUC-035
+  difficulty: 入门
+  objectives:
+  - 指出爆炸猫首批快速付款者来自因曼的既有粉丝。
+  - 解释项目上线前已经形成的受众如何帮助项目启动。
+  assessment: 爆炸猫的网页虽然刚上线，为什么不能把它看成完全没有初始社会资源的新起点？
+  source_pages: P136-137
+  misconceptions:
+  - code: MIS-SUC-045-01
+    name: 新项目上线就意味着所有发起者都从零受众开始
+  - code: MIS-SUC-045-02
+    name: 爆炸猫的初始付款者都是随机路过网页的陌生人
+- id: KP-SUC-046
+  title: 与拥有大量追随者的枢纽节点合作
+  prerequisites:
+  - KP-SUC-011
+  - KP-SUC-045
+  difficulty: 进阶
+  objectives:
+  - 说明艾伦与因曼合作如何将既有追随者引向爆炸猫。
+  - 区分借助真实社群合作与利用马甲伪造支持。
+  assessment: 根据本章提出一种为新项目获得初始支持的合作方式，并说明它为什么不需要操纵捐助者身份。
+  source_pages: P137
+  misconceptions:
+  - code: MIS-SUC-046-01
+    name: 获取已有网络的支持只能依靠虚假评价
+  - code: MIS-SUC-046-02
+    name: 合作者的受众关系与新项目启动无关
+- id: KP-SUC-047
+  title: 未经体验的早期支持不能等同于产品价值验证
+  prerequisites:
+  - KP-SUC-045
+  difficulty: 进阶
+  objectives:
+  - 区分基于实际试玩的评价与基于创作者粉丝关系的捐助。
+  - 指出爆炸猫首批支持不能直接证明支持者已验证游戏体验。
+  assessment: 对“上线数秒就有人付款，说明这些人已经证实游戏极其好玩”的推断指出事实缺口。
+  source_pages: P136-137
+  misconceptions:
+  - code: MIS-SUC-047-01
+    name: 首批捐助者付款就说明他们已亲自验证产品质量
+  - code: MIS-SUC-047-02
+    name: 早期支持来自粉丝就能反过来证明产品质量差
+- id: KP-SUC-048
+  title: 解释成功时需要区分作品优秀与社会累积机制
+  prerequisites:
+  - KP-SUC-005
+  - KP-SUC-047
+  difficulty: 进阶
+  objectives:
+  - 用《哈利·波特》的讨论说明作品优秀与广泛流行可以同时存在。
+  - 指出本批只提出优先连接与优秀作品结合的问题，尚未展开适应度机制。
+  assessment: 面对“作品成功不是因为优秀，就是因为优先连接”的二选一说法，依据章末讨论指出其问题，并说明本批证据的边界。
+  source_pages: P137-138
+  misconceptions:
+  - code: MIS-SUC-048-01
+    name: 承认优先连接就必须否认作品本身优秀
+  - code: MIS-SUC-048-02
+    name: 本批章末已经完整定义并验证了适应度机制

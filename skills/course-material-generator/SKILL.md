@@ -1,11 +1,12 @@
 ---
 name: course-material-generator
 description: 依据已冻结的课程规范与可信来源，生成一节课的 HTML 课件、交互实验与练习，并输出可回查的来源与知识点标识。用于教师端课程生产，不判断课程标准。
-version: 0.1.0
+version: 0.2.0
 license: Apache-2.0
 metadata:
   owner: 邢家鑫
   contracts: [contracts/ids.yaml, contracts/knowledge.schema.json, contracts/manifest.schema.json]
+  style: skills/courseware-style/SKILL.md
   tool: codex
 ---
 
@@ -35,6 +36,12 @@ metadata:
 4. 生成练习：课堂活动 ID 用契约里的 `ACT-S<课节>-<序号>`；每题带知识点 ID、
    答案要点与解析，易错点对齐该知识点登记的误区编码。
 5. 运行 `python tools/build_manifest.py` 反向生成 manifest，自检后输出改动摘要，交教师审阅。
+
+## 视觉风格（必须遵守）
+
+页面视觉统一走 `skills/courseware-style/`：暖纸底、紫色强调、卡片式教学页。`tools/generate_page.py` 会自动把该 Skill 的 `style-spec.md` 注入系统提示词，所以走工具生成时不需要额外提醒；手工/其他 Agent 生成时按 `courseware-style/SKILL.md` 的令牌与组件写。
+
+风格只管“长什么样”，页面骨架、知识点、来源与检查仍以本 Skill 为准。
 
 ## 输出
 

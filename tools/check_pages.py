@@ -28,7 +28,10 @@ P_PAGE = r"^PG-S\d{2}-\d{3}$"
 P_NODE = r"^NODE-S\d{2}-\d{3}$"
 P_ACT = r"^ACT-S\d{2}-\d{3}$"
 
-HEADER = re.compile(r"<!--\s*pg:\s*(\S+)\s+kp:\s*(\S+)\s*-->", re.I)
+HEADER = re.compile(r"<!--\s*pg:\s*(\S+)\s+kp:\s*(\S+)(.*?)-->", re.I | re.S)
+KPS_LIST = re.compile(r"kps:\s*((?:KP-[A-Z]{3,4}-\d{3})(?:\s*,\s*KP-[A-Z]{3,4}-\d{3})*)", re.I)
+SECTION = re.compile(r"<section\b([^>]*)>(.*?)</section>", re.S | re.I)
+KP_ATTR = re.compile(r'data-kp="(KP-[A-Z]{3,4}-\d{3})"')
 NODE = re.compile(r'data-node-id="([^"]+)"')
 BODYKP = re.compile(r"<body[^>]*data-kp=\"([^\"]+)\"")
 ACT = re.compile(r"ACT-S\d{2}-\d{3}")
@@ -65,6 +68,15 @@ def static_checks():
         if not body or body.group(1) != pkp:
             errors.append(f"{pid}：<body data-kp> 缺失或与 manifest 不一致（{pkp}）")
 
+        page_kps = list(page.get("kps") or [pkp])
+        if pkp not in page_kps:
+            errors.append(f"{pid}：主知识点 {pkp} 不在 kps 里")
+        declared = KPS_LIST.search(head.group(3) or "") if head else None
+        declared_kps = ([k.strip() for k in declared.group(1).split(",")] if declared else [pkp])
+        if declared_kps != page_kps:
+            errors.append(f"{pid}：头注释 kps 与 manifest 不一致（{declared_kps} != {page_kps}）")
+        activities = {a["id"]: a["kp"] for a in (page.get("activities") or [])}
+
         nodes = NODE.findall(text)
         for n in nodes:
             if not re.match(P_NODE, n):
@@ -73,6 +85,19 @@ def static_checks():
             errors.append(f"{pid}：data-node-id 页内重复")
         if sorted(nodes) != sorted(page.get("slots") or []):
             errors.append(f"{pid}：节点与 manifest slots 不一致（请重跑 build_manifest.py）")
+
+        for attrs, chunk in SECTION.findall(text):
+            kp_match = KP_ATTR.search(attrs)
+            section_kp = kp_match.group(1) if kp_match else pkp
+            if section_kp not in page_kps:
+                errors.append(f"{pid}：小节 data-kp {section_kp} 不在页面 kps 里")
+            for act in dict.fromkeys(ACT.findall(chunk)):
+                if activities and activities.get(act) != section_kp:
+                    errors.append(
+                        f"{pid}：活动 {act} 归到 {activities.get(act)}，但所在小节是 {section_kp}")
+        for kp in page_kps:
+            if activities and kp not in activities.values():
+                errors.append(f"{pid}：知识点 {kp} 没有自己的即学即测活动")
 
         if EXTERNAL_ATTR.search(text) or EXTERNAL_JS.search(text):
             errors.append(f"{pid}：存在外部资源依赖（页面必须自包含）")
@@ -83,6 +108,8 @@ def static_checks():
         for a in acts:
             if not re.match(P_ACT, a):
                 errors.append(f"{pid}：活动 {a} 不符合 ACT-Sxx-xxx 规范")
+        if acts and "course:answer" not in text:
+            errors.append(f"{pid}：即学即测没有派发 course:answer，学生端工作台拿不到作答")
 
         for ref in set(REF_SRC.findall(text)):
             if ref not in src_ids:
@@ -141,7 +168,11 @@ def browser_checks():
 
 
 def main():
-    use_browser = "--browser" in sys.argv
+    global ROOT
+    args = sys.argv[1:]
+    if "--root" in args:
+        ROOT = pathlib.Path(args[args.index("--root") + 1]).resolve()
+    use_browser = "--browser" in args
     errors, warnings = static_checks()
     if use_browser:
         errors += browser_checks()

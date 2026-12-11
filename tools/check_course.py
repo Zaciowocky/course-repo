@@ -22,6 +22,7 @@ P = {
     "page": r"^PG-S[0-9]{2}-[0-9]{3}$",
     "src": r"^SRC-[0-9]{3}$",
     "mis": r"^MIS-[A-Z]{3,4}-[0-9]{3}-[0-9]{2}$",
+    "activity": r"^ACT-S[0-9]{2}-[0-9]{3}$",
 }
 
 errors = []
@@ -149,10 +150,22 @@ def visit(node, stack):
 for node in graph:
     visit(node, [])
 
+act_seen = {}
 for page in pages:
     kp = page.get("kp")
-    if kp and kp not in kp_ids:
-        errors.append(f"页面 {page.get('id')}：知识点 {kp} 不存在")
+    page_kps = list(page.get("kps") or ([kp] if kp else []))
+    if kp and kp not in page_kps:
+        errors.append(f"页面 {page.get('id')}：主知识点 {kp} 不在 kps 里")
+    for item in page_kps:
+        if item not in kp_ids:
+            errors.append(f"页面 {page.get('id')}：知识点 {item} 不存在")
+    for act in page.get("activities") or []:
+        check_id(act.get("id"), "activity", f"页面 {page.get('id')} 的活动")
+        if act.get("kp") not in page_kps:
+            errors.append(f"页面 {page.get('id')}：活动 {act.get('id')} 的知识点 {act.get('kp')} 不在页面 kps 里")
+        if act.get("id") in act_seen:
+            errors.append(f"活动 {act.get('id')} 重复（{act_seen[act.get('id')]} 与 {page.get('id')}）")
+        act_seen[act.get("id")] = page.get("id")
     rel = page.get("file")
     if rel and not (ROOT / rel).exists():
         errors.append(f"页面 {page.get('id')}：文件 {rel} 不存在")

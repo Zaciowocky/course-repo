@@ -1,0 +1,354 @@
+knowledge_points:
+- id: KP-SUC-001
+  title: 网络研究从随机网络假设转向无标度网络模型
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说出教材所述的复杂网络研究中常见的随机网络假设。
+  - 说明巴拉巴西1999年提出的无标度网络模型对后续研究的意义。
+  assessment: 简述教材所述的随机网络旧论，以及无标度网络模型为何成为后续研究的理论基础。
+  source_pages: P005-006
+  misconceptions:
+  - code: MIS-SUC-001-01
+    name: 认为教材所述早期复杂网络研究已经普遍采用无标度网络模型
+  - code: MIS-SUC-001-02
+    name: 认为巴拉巴西的首篇网络论文发表后立即得到核心期刊认可
+- id: KP-SUC-002
+  title: 互联网链接数分布的不均衡
+  prerequisites:
+  - KP-SUC-001
+  difficulty: 入门
+  objectives:
+  - 描述教材所举互联网页面链接数分布的两个数量特征。
+  - 根据教材所举数据解释互联网并非简单的随机网络。
+  assessment: 利用“80%以上页面的链接数不到4个”和“不到万分之一的节点拥有1000个以上链接”说明链接分布的特征。
+  source_pages: P006
+  misconceptions:
+  - code: MIS-SUC-002-01
+    name: 认为大多数页面都拥有上千个链接
+  - code: MIS-SUC-002-02
+    name: 认为教材所述互联网节点的链接数分布十分均匀
+- id: KP-SUC-003
+  title: 用大量数据分解研究成功
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明教材作者如何利用人类成功的大量数据研究成功。
+  - 说出教材声称从研究中揭示了五大普适定律。
+  assessment: 描述教材作者研究成功的基本思路，并说出其研究所概括的定律数量。
+  source_pages: P007
+  misconceptions:
+  - code: MIS-SUC-003-01
+    name: 认为教材作者仅凭少数成功故事归纳定律
+  - code: MIS-SUC-003-02
+    name: 认为教材把成功当作不可分解和研究的整体
+- id: KP-SUC-004
+  title: 科学定律的可总结性与应用边界
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 解释译者为何将本书比作教科书。
+  - 区分理解一条定律与凭此直接做出实际成果。
+  assessment: 用教材中的中学物理课本类比，解释为什么理解成功定律不等于立即获得成功。
+  source_pages: P010-011
+  misconceptions:
+  - code: MIS-SUC-004-01
+    name: 认为知道成功定律就能直接保证成功
+  - code: MIS-SUC-004-02
+    name: 认为成功现象不存在可总结的规律
+- id: KP-SUC-005
+  title: 第五定律对持续努力者的启示
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说出译者对第五定律给予埋头苦干者的启示。
+  assessment: 按译者序的表述，说明第五定律给持续努力者带来什么启示。
+  source_pages: P011
+  misconceptions:
+  - code: MIS-SUC-005-01
+    name: 认为第五定律对持续努力没有任何积极启示
+  - code: MIS-SUC-005-02
+    name: 将译者的鼓励表述误当成对具体成功时间的精确预测
+- id: KP-SUC-006
+  title: 第四定律对团队功劳归属的警示
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明团队中工作量与功劳荣誉归属可能不一致。
+  - 说出译者对团队成员独立创新的提醒。
+  assessment: 某团队成员完成了最多工作，却没有获得主要荣誉。依据译者对第四定律的解读，解释这一情况并说出给成员的提醒。
+  source_pages: P011
+  misconceptions:
+  - code: MIS-SUC-006-01
+    name: 认为团队中工作最多的人必然获得主要功劳和荣誉
+  - code: MIS-SUC-006-02
+    name: 认为译者对团队成员的提醒与独立创新无关
+- id: KP-SUC-007
+  title: 第三定律中的关系网络与社会适应度
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 说明关系网络可能带来初始成功红利。
+  - 说明缺少社会适应度支撑可能限制后续成功。
+  assessment: 某IP借助关系网络获得初始关注，之后发展停滞。依据译者对第三定律的解读，说明一种可能原因。
+  source_pages: P011
+  misconceptions:
+  - code: MIS-SUC-007-01
+    name: 认为关系网络不能带来初始成功红利
+  - code: MIS-SUC-007-02
+    name: 认为有初始关系网络红利就不再需要社会适应度支撑
+- id: KP-SUC-008
+  title: 第二定律对竞争差距的启示
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明译者如何描述竞争对手之间可能很小的差距。
+  - 解释细微差距下竞争结果仍可能未定。
+  assessment: 按译者对第二定律的解读，说明为什么与对手存在细微差距时仍可保持冷静和乐观。
+  source_pages: P011
+  misconceptions:
+  - code: MIS-SUC-008-01
+    name: 认为竞争对手之间只要存在细微差距结果就已确定
+  - code: MIS-SUC-008-02
+    name: 认为译者把所有竞争对手的差距都描述为巨大
+- id: KP-SUC-009
+  title: 修正面试排名体系以促进公平
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说出译者提出的修正面试排名体系的目的。
+  assessment: 译者认为修正面试排名体系可以改善什么问题？
+  source_pages: P011
+  misconceptions:
+  - code: MIS-SUC-009-01
+    name: 认为译者提出修正排名体系与选手待遇无关
+  - code: MIS-SUC-009-02
+    name: 认为教材在此给出了具体排名修正公式
+- id: KP-SUC-010
+  title: 优秀者之间难以区分与扩大资助奖励范围
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 说明教材将优秀者之间难以区分与更广泛资助奖励联系起来的理由。
+  assessment: 当多个候选人都很优秀且难以区分时，教材提出怎样的资助奖励方向？其理由是什么？
+  source_pages: P011
+  misconceptions:
+  - code: MIS-SUC-010-01
+    name: 认为优秀候选人之间总能被轻易而准确地区分
+  - code: MIS-SUC-010-02
+    name: 认为教材因此主张只奖励排名最高的一人
+- id: KP-SUC-011
+  title: 区分产品流行度与适应度
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 说明流行度不能直接代表适应度。
+  - 说明教材为何主张推崇适应度。
+  assessment: 某产品很流行，能否仅凭这一点认定其适应度高？依据教材说明理由及其对产品评价的启示。
+  source_pages: P011
+  misconceptions:
+  - code: MIS-SUC-011-01
+    name: 认为流行度与适应度是同一个指标
+  - code: MIS-SUC-011-02
+    name: 认为教材主张仅按流行度判断优秀产品
+- id: KP-SUC-012
+  title: 本书对成功的操作性定义
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说出教材将成功定义为外界对成果或成绩的反馈总和。
+  - 说明这一成功概念强调成果对外界的影响力以及结果的可测量性。
+  assessment: 按译者序二的定义解释“成功”，并指出该定义关注的对象。
+  source_pages: P012
+  misconceptions:
+  - code: MIS-SUC-012-01
+    name: 认为本书所定义的成功仅指个人的主观满足感
+  - code: MIS-SUC-012-02
+    name: 认为本书定义的成功与成果对外界的影响无关
+- id: KP-SUC-013
+  title: 区分外部成功与个人心路历程
+  prerequisites:
+  - KP-SUC-012
+  difficulty: 入门
+  objectives:
+  - 区分外界反馈构成的成功与个人克服困难的心路历程。
+  assessment: 一个孩子克服恐惧首次站上讲台。按译者序二的区分，指出其内心经历与本书所定义的成功分别关注什么。
+  source_pages: P012
+  misconceptions:
+  - code: MIS-SUC-013-01
+    name: 认为克服内心恐惧的主观历程本身就是本书对成功的定义
+  - code: MIS-SUC-013-02
+    name: 认为区分心路历程和外部成功意味着个人成长毫无价值
+- id: KP-SUC-014
+  title: 众筹实验中的随机分组与干预
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 描述众筹实验的研究对象、随机分组和两组处理方式。
+  - 指出实验中试验组与控制组的关键差异。
+  assessment: 复述200个众筹项目实验的分组方式，并说明试验组与控制组分别接受了什么处理。
+  source_pages: P012
+  misconceptions:
+  - code: MIS-SUC-014-01
+    name: 认为实验只观察了已获得大量资金的项目
+  - code: MIS-SUC-014-02
+    name: 认为控制组也被研究者注入了第一笔支持经费
+- id: KP-SUC-015
+  title: 众筹实验中的早期支持效应
+  prerequisites:
+  - KP-SUC-014
+  difficulty: 进阶
+  objectives:
+  - 说出试验组获得20多美元初始支持后，完成众筹目标的概率相对于控制组的变化。
+  - 用该实验说明极早期的微小差异可能与后续结果的巨大差异相关。
+  assessment: 众筹实验中试验组的完成目标概率与控制组相比如何？这一结果体现了什么早期差异效应？
+  source_pages: P012
+  misconceptions:
+  - code: MIS-SUC-015-01
+    name: 认为20多美元的初始支持使每个项目都必然完成目标
+  - code: MIS-SUC-015-02
+    name: 将概率高出一倍左右误读为增加了一倍左右的百分点
+- id: KP-SUC-016
+  title: 难以客观衡量表现的领域中的成功因素
+  prerequisites: []
+  difficulty: 进阶
+  objectives:
+  - 说明教材以艺术为代表讨论的领域中，能力表现可能难以客观衡量。
+  - 列举教材所说除作品质量外可能影响成功的因素。
+  assessment: 在教材所述艺术领域，除作品质量外，还有哪些因素可能影响成功？列举两项。
+  source_pages: P012
+  misconceptions:
+  - code: MIS-SUC-016-01
+    name: 认为在教材所述艺术领域成功完全由作品质量决定
+  - code: MIS-SUC-016-02
+    name: 认为教材列举的外部因素只能是作品被盗
+- id: KP-SUC-017
+  title: 利用社交网络建立关系
+  prerequisites:
+  - KP-SUC-016
+  difficulty: 入门
+  objectives:
+  - 说出教材针对成功中的“缘”提出的关系建立方法。
+  assessment: 按译者序二，个人可以怎样利用社交网络为自己的工作建立关系？
+  source_pages: P012
+  misconceptions:
+  - code: MIS-SUC-017-01
+    name: 认为教材要求完全回避与他人的互动
+  - code: MIS-SUC-017-02
+    name: 认为建立关系就能保证成功
+- id: KP-SUC-018
+  title: 以数据和可重复分析研究成功
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明教材所强调的海量数据与可重复分析方法在研究成功中的作用。
+  - 区分依靠故事灌输主观臆断与使用数据和分析方法支持结论。
+  assessment: 比较“用故事支持主观判断”和“用数据与可重复分析研究成功”这两种做法。
+  source_pages: P013
+  misconceptions:
+  - code: MIS-SUC-018-01
+    name: 认为只要故事动人就等同于提供了可重复的科学分析
+  - code: MIS-SUC-018-02
+    name: 认为教材所述科学研究只依靠主观臆断
+- id: KP-SUC-019
+  title: 葡萄酒重复品评揭示评分波动
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 描述霍奇森让评委重复品评同一种酒的做法。
+  - 说出评委对同一种酒的评分出现较大差异这一观察结果。
+  assessment: 霍奇森如何安排葡萄酒品评？评委对同一种酒的评分出现了什么现象？
+  source_pages: P013
+  misconceptions:
+  - code: MIS-SUC-019-01
+    name: 认为评委对同一种酒的多次评分完全一致
+  - code: MIS-SUC-019-02
+    name: 认为实验比较的每次都是不同的酒
+- id: KP-SUC-020
+  title: 从优秀者中选拔杰出的困难
+  prerequisites:
+  - KP-SUC-019
+  difficulty: 进阶
+  objectives:
+  - 利用品评评分波动解释从优秀中选拔杰出的困难。
+  - 说明高水平群体中的名次可能发生波动。
+  assessment: 结合葡萄酒品评和译者的求学经历，说明为什么从优秀者中精确选拔杰出者可能很困难。
+  source_pages: P013
+  misconceptions:
+  - code: MIS-SUC-020-01
+    name: 认为高水平选拔的评分或名次必然稳定
+  - code: MIS-SUC-020-02
+    name: 认为名次发生波动就说明参与者都不优秀
+- id: KP-SUC-021
+  title: 面对高水平选拔中的随机性与过度付出风险
+  prerequisites:
+  - KP-SUC-020
+  difficulty: 进阶
+  objectives:
+  - 识别教材所说从优秀到杰出的选拔中存在的随机性。
+  - 说明译者对面对名次波动和过度付出风险的心态建议。
+  assessment: 某学生在优秀群体中名次小幅波动，为提高一两名不断增加投入。依据教材，说明应如何认识这一处境。
+  source_pages: P013
+  misconceptions:
+  - code: MIS-SUC-021-01
+    name: 认为优秀群体中的每一次名次变化都只能归因于能力变化
+  - code: MIS-SUC-021-02
+    name: 认为教材建议不考虑过度付出的风险
+- id: KP-SUC-022
+  title: 成功机会与年龄
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说出教材关于成功可以出现在任何年龄的观点。
+  - 说明译者如何转述巴拉巴西对其今后各项工作成功可能性的研究启示。
+  assessment: 按译者序二，年龄增长是否意味着以后工作的成功机会必然消失？说明教材给出的研究启示。
+  source_pages: P013
+  misconceptions:
+  - code: MIS-SUC-022-01
+    name: 认为成功只能出现在年轻时
+  - code: MIS-SUC-022-02
+    name: 认为教材所述每项工作成功的可能性相同意味着每项工作都会成功
+- id: KP-SUC-023
+  title: 成功中的偶然性和不确定性
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说明教材认为数据和案例同时呈现了成功的偶然性与不确定性。
+  - 说出译者据此提出的努力与释然并存的态度。
+  assessment: 如果一项认真完成的工作没有获得成功，依据教材对偶然性与不确定性的讨论，可以怎样理解和面对这一结果？
+  source_pages: P013
+  misconceptions:
+  - code: MIS-SUC-023-01
+    name: 认为成功结果完全确定且没有偶然性
+  - code: MIS-SUC-023-02
+    name: 认为承认不确定性就意味着不必努力
+- id: KP-SUC-024
+  title: 将每项工作作为作品完成
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说出译者提出的对待每一项工作的方式。
+  - 描述这种方式与坚持不懈之间的联系。
+  assessment: 按译者序结语，面对日常工作应如何看待和完成每一项工作？
+  source_pages: P014
+  misconceptions:
+  - code: MIS-SUC-024-01
+    name: 认为译者主张把工作仅仅当作需要敷衍完成的任务
+  - code: MIS-SUC-024-02
+    name: 认为教材在此建议只对获得外界关注的工作投入坚持
+- id: KP-SUC-025
+  title: 内心圆满与本书所定义的外部成功
+  prerequisites:
+  - KP-SUC-012
+  - KP-SUC-024
+  difficulty: 进阶
+  objectives:
+  - 区分译者结语中的内心圆满与本书所定义的外部成功。
+  - 说明译者认为坚持完成作品可能带来的内在收获。
+  assessment: 某人认真完成一项作品，外界反馈有限，但个人感到充实。依据译者序，分别说明外部成功与内心圆满在此例中的含义。
+  source_pages: P012,P014
+  misconceptions:
+  - code: MIS-SUC-025-01
+    name: 认为内心圆满与外界反馈总和在教材中完全同义
+  - code: MIS-SUC-025-02
+    name: 认为外界反馈有限就不可能获得内在圆满
