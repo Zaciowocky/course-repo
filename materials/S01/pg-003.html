@@ -152,11 +152,13 @@ const quiz={opts:[
  'B. 0 和 −1',
  'C. 1 和 0',
  'D. 0.5 和 −0.5'],ans:1};
+const quizMis={0:'MIS-RAG-003-02'};
 const qz=document.getElementById('quiz'),qfb=document.getElementById('quizFb');
 quiz.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='ghost';
   b.style.display='block';b.style.margin='6px 0';b.style.textAlign='left';b.textContent=o;
-  b.onclick=()=>{qfb.className='feedback '+(i===quiz.ans?'ok':'bad');
-    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想：代入公式 cos(q,d)=(q·d)/(|q||d|) 手算一遍';};
+  b.onclick=()=>{const ok=i===quiz.ans;qfb.className='feedback '+(ok?'ok':'bad');
+    qfb.textContent=ok?'✓ 回答正确':'✗ 再想想：代入公式 cos(q,d)=(q·d)/(|q||d|) 手算一遍';
+    document.dispatchEvent(new CustomEvent('course:answer',{detail:{activity_id:'ACT-S01-003',result:ok,misconception:ok?null:(quizMis[i]||'other')}}));};
   qz.appendChild(b);});
 const misQuiz={opts:[
  'A. d 与 q 表达的意思完全相同，可以直接照抄进回答',

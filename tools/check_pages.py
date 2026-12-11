@@ -83,6 +83,8 @@ def static_checks():
         for a in acts:
             if not re.match(P_ACT, a):
                 errors.append(f"{pid}：活动 {a} 不符合 ACT-Sxx-xxx 规范")
+        if acts and "course:answer" not in text:
+            errors.append(f"{pid}：即学即测没有派发 course:answer，学生端工作台拿不到作答")
 
         for ref in set(REF_SRC.findall(text)):
             if ref not in src_ids:

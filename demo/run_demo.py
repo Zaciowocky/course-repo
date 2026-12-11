@@ -204,6 +204,8 @@ def main() -> int:
     ap.add_argument("--workbench-port", type=int, default=18090)
     ap.add_argument("--no-teacher-ui", action="store_true")
     ap.add_argument("--no-workbench", action="store_true")
+    ap.add_argument("--no-standin", action="store_true",
+                    help="不启用替身学伴（真 Hermes 接上后用它）")
     ap.add_argument("--check", action="store_true", help="起来、灌完数据、自检后立刻退出（给 CI / 彩排用）")
     args = ap.parse_args()
 
@@ -240,6 +242,7 @@ def main() -> int:
             urls["教师端"] = "http://127.0.0.1:8788"
 
         workbench = REPO / "student" / "workbench" / "workbench.py"
+        standin = False
         if not args.no_workbench and workbench.exists():
             wb_args = [str(workbench), "--port", str(args.workbench_port),
                        "--data", str(DATA / "student")]
@@ -248,6 +251,11 @@ def main() -> int:
             else:
                 state.setdefault("warnings", []).append(
                     "这个版本的工作台还不能连中枢（缺 --hub，陈奕霖的 task/74 起才有），只能本地学习。")
+            if supports_flag(workbench, "--demo"):
+                wb_args.append("--demo")
+            if not args.no_standin and supports_flag(workbench, "--standin"):
+                wb_args.append("--standin")
+                standin = True
             proc = stack.start("workbench", wb_args, workbench.parent)
             wait_ready(f"http://127.0.0.1:{args.workbench_port}/", proc, "workbench")
             urls["学生工作台"] = f"http://127.0.0.1:{args.workbench_port}"
@@ -258,6 +266,8 @@ def main() -> int:
         print(f"\n  教师账号   {TEACHER[0]} / {TEACHER[1]}")
         print(f"  现场同学   学号 {LIVE_ID} / 初始密码 {state.get('live_password') or '（已改过）'}")
         print(f"  模拟同学   2026001–2026005 / {SIM_PASSWORD}")
+        if standin:
+            print("  学伴       替身模式（页面标「替身」，回答由模板生成，不连模型）")
         for w in state.get("warnings", []):
             print(f"\n  ⚠ {w}")
         print("=" * 64 + "\n讲稿见 demo/讲稿.md。按 Ctrl+C 结束。", flush=True)

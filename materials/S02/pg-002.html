@@ -114,10 +114,12 @@ const quiz={opts:[
  'B. 问题是引用了中文来源',
  'C. 问题是引用编号应该用字母',
  'D. 来源与话题相关，但不支撑“一定消除幻觉”这个绝对化结论'],ans:3};
+const quizMis={0:'MIS-RAG-006-01'};
 const qz=document.getElementById('quiz'),qfb=document.getElementById('quizFb');
 quiz.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='ghost';b.textContent=o;
-  b.onclick=()=>{qfb.className='feedback '+(i===quiz.ans?'ok':'bad');
-    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想：核查的标准是“支撑”而不是“相关”';};
+  b.onclick=()=>{const ok=i===quiz.ans;qfb.className='feedback '+(ok?'ok':'bad');
+    qfb.textContent=i===quiz.ans?'✓ 回答正确':'✗ 再想想：核查的标准是“支撑”而不是“相关”';
+    document.dispatchEvent(new CustomEvent('course:answer',{detail:{activity_id:'ACT-S02-002',result:ok,misconception:ok?null:(quizMis[i]||'other')}}));};
   qz.appendChild(b);});
 </script>
 </body>
