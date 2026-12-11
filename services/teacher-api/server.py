@@ -39,7 +39,7 @@ COURSE_ID = os.environ.get("COURSE_MCP_COURSE_ID", "RAG")
 TEACHER_UI_BASE = os.environ.get("TEACHER_UI_BASE", "http://127.0.0.1:8788").rstrip("/")
 API_TOKEN = os.environ.get("TEACHER_API_TOKEN", "")
 DB_PATH = Path(os.environ.get("TEACHER_API_DB", Path(__file__).resolve().parent / "approvals.db"))
-APPROVAL_TTL_MIN = 10
+APPROVAL_TTL_MIN = int(os.environ.get("TEACHER_APPROVAL_TTL_MIN", "30"))
 ALLOWED_ACTIONS = {"send_issue_reply", "publish_course", "revise_page"}
 
 app = FastAPI(title="教师副驾 API")

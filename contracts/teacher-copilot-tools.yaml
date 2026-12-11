@@ -15,7 +15,7 @@ auth:
   agent: 仅持有“起草/准备”权限；执行类工具必须带 approval_token
 approval:
   channel: 企业微信卡片或编号回复
-  token_ttl: 10 分钟
+  token_ttl: 30 分钟
   one_time: true
   audit: 记录 teacher_id、tool、参数摘要、approval_id、时间、结果
 red_lines:

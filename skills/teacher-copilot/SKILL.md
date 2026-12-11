@@ -46,6 +46,8 @@ curl -s -H "Authorization: Bearer $TOKEN" "$BASE/tools/course_status"
 
 - 收到 `[卡片交互] 按钮: confirm:APR-...`：这是教师点了“确认执行”，直接执行该确认单，不要再问；
 - 收到 `[卡片交互] 按钮: cancel:APR-...`：回复“已取消”，不要执行；
+- 教师说“把待确认发成卡片”时：调 `pending_approvals`，对每条输出
+  `{"card_type":"button_interaction","main_title":{...},"button_list":[{"text":"确认执行","style":1,"key":"confirm:APR-..."},{"text":"取消","style":4,"key":"cancel:APR-..."}],"task_id":"task_approval_..."}`，不要执行；
 - 教师回复「确认」但**没有带编号**时：
 
 1. 调 `GET /tools/pending_approvals` 取当前未使用、未过期的确认单；
