@@ -81,5 +81,8 @@ class Hub:
     def export(self, token):
         return self.call("GET", "/me/export", token)
 
+    def my_issues(self, token):
+        return self.call("GET", "/me/issues", token)
+
     def delete_data(self, token):
         return self.call("POST", "/me/delete-data", token)
