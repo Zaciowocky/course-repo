@@ -44,7 +44,9 @@ curl -s -H "Authorization: Bearer $TOKEN" "$BASE/tools/course_status"
 
 ## 教师确认（重要）
 
-教师回复「确认」但**没有带编号**时：
+- 收到 `[卡片交互] 按钮: confirm:APR-...`：这是教师点了“确认执行”，直接执行该确认单，不要再问；
+- 收到 `[卡片交互] 按钮: cancel:APR-...`：回复“已取消”，不要执行；
+- 教师回复「确认」但**没有带编号**时：
 
 1. 调 `GET /tools/pending_approvals` 取当前未使用、未过期的确认单；
 2. 只有 1 条 → 直接用它的 `approval_id` 执行；
@@ -82,11 +84,11 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
   "$BASE/tools/create_approval"
 ```
 
-4. 把返回的 `card_text` 原样发给教师，并列出草稿与依据。等教师回复：
+4. 把返回的 `card` 原样放进 ` ```json ` 代码块输出，企业微信插件会自动发成按钮卡片；同时用一句话说明草稿与依据。等教师点按钮或回复：
 
-- `确认`：按上面「教师确认」规则执行；
-- `改：<意见>`：重写后重新创建确认单；
-- `取消`：作废，不发送。
+- 点击 `确认执行`：你会收到 `[卡片交互] 按钮: confirm:APR-...`，直接按「教师确认」规则执行；
+- 点击 `取消`：回复“已取消”，不发送；
+- `改：<意见>`：重写后重新创建确认单。
 
 5. 教师确认后执行（一次性、10 分钟有效）：
 
@@ -117,10 +119,10 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
   "$BASE/tools/create_approval"
 ```
 
-3. 把 `card_text` 发给教师，并列出：变更文件数、版本、检查结果、预览链接。等教师回复：
+3. 把返回的 `card` 原样放进 ` ```json ` 代码块输出（插件自动发按钮卡片），并列出：变更文件数、版本、检查结果、预览链接。等教师点按钮或回复：
 
-- `确认`：按上面「教师确认」规则执行；
-- `取消`：作废。
+- 点 `确认执行`：收到 `confirm:APR-...`，直接执行；
+- 点 `取消`：回复“已取消”。
 
 4. 教师确认后执行（只 push 独立分支，不合并）：
 

@@ -245,8 +245,18 @@ def create_approval(body: ApprovalIn, authorization: str | None = Header(default
     card = (f"【待确认 {approval_id}】{body.summary}\n"
             f"- 直接回复「确认」执行；多条待确认时回复「确认 {approval_id}」\n"
             f"- {APPROVAL_TTL_MIN} 分钟内有效；详情：{TEACHER_UI_BASE}/?course={COURSE_ID}#{section}")
+    card_json = {
+        "card_type": "button_interaction",
+        "main_title": {"title": body.summary[:60],
+                       "desc": f"{body.action} · 有效期至 {expires:%H:%M}"},
+        "button_list": [
+            {"text": "确认执行", "style": 1, "key": f"confirm:{approval_id}"},
+            {"text": "取消", "style": 4, "key": f"cancel:{approval_id}"},
+        ],
+        "task_id": f"task_approval_{approval_id.replace('-', '_')}",
+    }
     return {"approval_id": approval_id, "expires_at": expires.isoformat(timespec="seconds"),
-            "card_text": card}
+            "card_text": card, "card": card_json}
 
 
 @app.get("/tools/pending_approvals")
