@@ -1370,6 +1370,17 @@ function watchTask(tid) {
 loadCourses();
 refreshHubInfo();
 initTasks();
+
+/* 深链：/?course=RAG#class / #issues / #publish 直接打开班级页 */
+(async () => {
+  await loadCourses();
+  const hash = (location.hash || '').replace('#', '');
+  if (hash === 'class' || hash === 'issues' || hash === 'publish') {
+    await showTab(3);
+    if (hash === 'issues') document.getElementById('issueList')?.scrollIntoView({ block: 'start' });
+    if (hash === 'publish') document.getElementById('newVersionTag')?.scrollIntoView({ block: 'start' });
+  }
+})();
 </script>
 </body>
 </html>
