@@ -84,6 +84,7 @@ def plan(learner, store, course, page_id, node_id=None, reason=None, kind=None):
         "objectives": {i: text for i, text in enumerate(kp["objectives"], 1)},
         "must_cover": shell["targets"] if kp.get("core") else [],
         "misconception": {"code": code, "name": names.get(code, "知识库里没登记的误区")} if code else None,
+        "misconceptions": names,                  # 练习题的错误选项只能对着这些
         "sources": [s for s in kp.get("sources", []) if s in course.sources],
         "block_types": ["html", "steps", "reveal", "choice"],
         "max_blocks": co.SCHEMA["properties"]["blocks"]["maxItems"],

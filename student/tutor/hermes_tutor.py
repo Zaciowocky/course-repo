@@ -65,7 +65,8 @@ def background(body):
     if page.get("title"):
         lines.append(f"学生在看的页面：{page['title']}。")
     if page.get("activity"):
-        lines.append(f"本页的即学即测（含答案要点，没到答案讲解不能透露答案）：{page['activity']}")
+        told = "含答案要点" if ctx["hint_level"] >= 4 else "只有题目，答案要点到答案讲解这一级才给你，现在不要猜答案是哪个选项"
+        lines.append(f"本页的即学即测（{told}）：{page['activity']}")
     recent = ctx.get("recent_answers") or []
     if recent:
         wrong = [r for r in recent if r["result"] in ("incorrect", "partial")]
@@ -90,7 +91,7 @@ def meta_prompt(body, answer):
 
 
 CHOICE_FORMAT = ('{"type": "choice", "item_kind": "<照要求>", "is_transfer": true/false, "stem": "题干", '
-                 '"options": [{"text": "选项", "correct": true/false, "feedback": "选了之后看到的一句话", "misconception": "误区编码（只给错误选项，可省）"}], '
+                 '"options": [{"text": "选项", "correct": true/false, "feedback": "选了之后看到的一句话", "misconception": "误区编码（只给错误选项，只能填材料里 misconceptions 登记过的，对不上就省略）"}], '
                  '"explanation": "<p>讲解</p>"}（options 里每一项都是对象，不能是字符串；没有 answer、explain 这类字段）')
 WRITE_RULES = {
     "choice": ("输出一道单选题，JSON 格式：" + CHOICE_FORMAT + "。"
