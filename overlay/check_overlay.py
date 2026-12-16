@@ -122,6 +122,7 @@ class Course:
 
     def __init__(self, root=ROOT):
         root = pathlib.Path(root)
+        self.root = root
         course = _yaml(root / "course/syllabus.yaml")["course"]
         self.id, self.version = course["id"], course["version"]
         manifest = _yaml(root / "materials/manifest.yaml")

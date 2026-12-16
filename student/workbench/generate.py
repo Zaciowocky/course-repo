@@ -4,6 +4,7 @@
 学伴只写内容（title、blocks、sources）；挂在哪个节点、补哪个知识点的哪几条目标、为什么补，都由这里按画像定好，学伴改不了。
 """
 import logging
+import re
 
 import check_overlay as co
 
@@ -123,15 +124,20 @@ def _plan_reading(learner, store, course, page, node_id, kind):
     if max(used, default=0) >= 99:
         return {"action": "hint", "why": f"{page['id']} 上 {prefix}xx 的编号用完了"}
     shell = {"id": f"{prefix}{max(used, default=0) + 1:02d}", **shell}
-    names = {m["code"]: m["name"] for m in kp.get("misconceptions", [])}
-    return {"action": "write", "brief": {"task": "overlay", "overlay": shell, "profile": profile, "write": {
+    text = " ".join("".join(node["text"]) for node in co._Nodes((course.root / page["file"]).read_text(encoding="utf8")).nodes.values())
+    text = re.sub(r"\s+", " ", text).strip()[:6000]
+    return {"action": "write", "brief": {"task": "overlay", "overlay": shell, "profile": profile,
+        "purpose": "根据学生画像给这一页写纯阅读补充；不要出题、不要选项、不要追问；只帮助理解这一页。",
+        "write": {
         "fields": list(WRITES),
         "kp_title": kp["title"],
+        "page": {"id": page["id"], "title": page.get("title", ""), "text": text},
         "objectives": {i: text for i, text in enumerate(kp["objectives"], 1)},
         "must_cover": shell["targets"] if kp.get("core") else [],
         "misconception": None,
         "sources": [s for s in kp.get("sources", []) if s in course.sources],
-        "block_types": ["html", "steps", "reveal", "choice"],
+        "block_types": ["html", "steps", "reveal"],
+        "no_choice": True,
         "max_blocks": co.SCHEMA["properties"]["blocks"]["maxItems"],
         "html_tags": co.RULES["html"]["tags"],
         "profile": profile,
