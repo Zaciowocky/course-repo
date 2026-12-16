@@ -113,8 +113,15 @@ WRITE_RULES = {
 def write_prompt(brief, retry=None):
     kind = "overlay" if brief["task"] == "overlay" else "choice"
     tags = "、".join(brief["write"].get("html_tags", []))
+    rule = WRITE_RULES[kind].replace("{tags}", tags)
+    if kind == "overlay" and brief["write"].get("no_choice"):
+        rule = rule.replace("单选练习 " + CHOICE_FORMAT + "（item_kind 填 followup，可加 covers）。", "")
+        rule = rule.replace(
+            "最后放一道单选练习。",
+            "本页是纯阅读补充：不要出选择题、不要选项、不要追问；"
+            "按 profile 的 goal、depth、explain_pref、pace 调整深浅、例子和节奏，只写帮助理解这一页的讲解。")
     text = (f"任务：{brief.get('purpose') or brief['task']}\n"
-            + WRITE_RULES[kind].replace("{tags}", tags)
+            + rule
             + "\n只输出这一个 JSON 对象，不要别的文字。\n要求和材料：\n" + json.dumps(brief, ensure_ascii=False))
     if retry:
         text += ("\n\n你上次写的是：\n" + json.dumps(retry.get("block"), ensure_ascii=False)
