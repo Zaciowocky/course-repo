@@ -109,7 +109,8 @@ def extract_html(text: str) -> str:
 def check_html(html: str, expect_pg: str, expect_kp: str,
                expect_kps: list[str] | None = None,
                used_nodes: set[str] | None = None,
-               expect_acts: dict[str, str] | None = None) -> list[str]:
+               expect_acts: dict[str, str] | None = None,
+               reading: bool = False) -> list[str]:
     """静态自检，返回问题列表（空 = 通过）。规则与 tools/page_skeleton.md 一致。"""
     expect_kps = expect_kps or [expect_kp]
     errors = []
@@ -137,9 +138,9 @@ def check_html(html: str, expect_pg: str, expect_kp: str,
         kp = kp_match.group(1)
         if kp not in expect_kps:
             errors.append(f"小节 data-kp={kp} 不在本次范围里")
-        if not ACT_RE.search(chunk):
+        if not reading and not ACT_RE.search(chunk):
             errors.append(f"知识点小节 {kp} 没有自己的即学即测（ACT）")
-        elif expect_acts and kp in expect_acts and expect_acts[kp] not in chunk:
+        elif not reading and expect_acts and kp in expect_acts and expect_acts[kp] not in chunk:
             errors.append(f"知识点小节 {kp} 没有使用分配的活动 {expect_acts[kp]}")
     nodes = NODE_RE.findall(html)
     if not nodes:
@@ -150,15 +151,16 @@ def check_html(html: str, expect_pg: str, expect_kp: str,
             errors.append(f"节点 {node} 的课节号与页面 {expect_pg} 不一致")
         if used_nodes and node in used_nodes:
             errors.append(f"节点 {node} 已被现有页面占用（manifest 冲突）")
-    for section_name in ("概念", "即学即测"):
-        if section_name not in html:
-            errors.append(f"缺少必备环节：{section_name}")
-    if not ACT_RE.search(html):
-        errors.append("缺少即学即测编号（ACT-Sxx-xxx）")
-    if "MIS-" not in html:
-        errors.append("即学即测解析未标注误区编码（MIS-...）")
-    if "<script" not in html:
-        errors.append("没有内联交互脚本（交互实验为必备环节）")
+    if not reading:
+        for section_name in ("概念", "即学即测"):
+            if section_name not in html:
+                errors.append(f"缺少必备环节：{section_name}")
+        if not ACT_RE.search(html):
+            errors.append("缺少即学即测编号（ACT-Sxx-xxx）")
+        if "MIS-" not in html:
+            errors.append("即学即测解析未标注误区编码（MIS-...）")
+        if "<script" not in html:
+            errors.append("没有内联交互脚本（交互实验为必备环节）")
     for pattern, msg in FORBIDDEN:
         if pattern.search(html):
             errors.append(msg)

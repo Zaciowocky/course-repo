@@ -9,11 +9,13 @@ from pathlib import Path
 import yaml
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(REPO / "overlay"), str(REPO / "student/workbench"), str(REPO / "student")]
+sys.path[:0] = [str(REPO / "overlay"), str(REPO / "student/workbench"), str(REPO / "student"), str(REPO / "tools")]
 
 import check_overlay as co  # noqa: E402
 import generate  # noqa: E402
+import generate_page  # noqa: E402
 import report  # noqa: E402
+import revise_page  # noqa: E402
 from learner.knowledge import load_knowledge  # noqa: E402
 from learner.store import Learner  # noqa: E402
 
@@ -92,6 +94,14 @@ def test_reading_mode_generates_hidden_overlay_without_answer_evidence(tmp_path)
     assert overlay["trigger"] == {"reason": "reading", "state": "reading", "event_ids": [],
                                   "profile": learner.get_profile()}
     assert plan["brief"]["profile"] == learner.get_profile()
+
+
+def test_reading_revision_skips_act_requirements(tmp_path):
+    assert generate_page.check_html(PAGE, "PG-S01-001", "KP-RDG-001", reading=True) == []
+    brief = revise_page.build_brief(
+        {"id": "PG-S01-001", "kp": "KP-RDG-001", "kps": ["KP-RDG-001"], "slots": ["NODE-S01-001"]},
+        PAGE, "把这句话讲得更清楚", reading=True)
+    assert "纯阅读页" in brief and "不要新增 ACT" in brief
 
 
 def test_reading_reveal_goes_into_report(tmp_path):

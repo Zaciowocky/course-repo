@@ -21,6 +21,7 @@
   `_overlay/<course>/<page>/<OV-id>.json`；
 - 生成不要求作答证据：`trigger = {reason: "reading", state: "reading", event_ids: [],
   profile: <画像快照>}`，`kind = extend_reading`；
+- 生成 brief 里带当前页标题和页面正文（截断 6000 字），并明确要求**纯阅读补充、不出题**；
 - 补充默认**折叠**：页面首次只显示原 HTML，页面底部出现“有疑惑？展开补充”按钮；
 - 点按钮才展开；同一学生同一页已有补充时优先复用，不重复生成；
 - 这是按页懒生成，不预生成全部页面；
@@ -50,7 +51,14 @@ python -m pytest -q        # 全量
 - 课程服务的 `reading_view` 能按学生聚合展开次数；
 - 浏览器里补充默认不可见，点“有疑惑？展开补充”后可见并记录事件。
 
-## 5. 当前边界
+## 5. 教师改课
+
+`tools/revise_page.py` 识别 `mode: reading` 后：
+- 静态自检跳过 ACT / 即学即测 / 交互脚本要求；
+- 修订提示明确“纯阅读页不要新增 ACT、即学即测、course:answer、MIS 或交互题”；
+- 原有的 `data-node-id` 仍然必须全部保留，仓库级 `build_manifest + check_course` 质检照常。
+
+## 6. 当前边界
 
 - 真实 Hermes/DeepSeek 生成要在学生机器上跑；本机只验证了替身 tutor 的链路；
 - 纯阅读模式还没有测验/掌握度；画像来自本机已有的学生画像，展开事件目前只作为教师端
