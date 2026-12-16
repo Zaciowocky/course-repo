@@ -29,6 +29,15 @@
 - 点“有疑惑？展开补充”才展开，第一次展开记 `overlay_reveal`；
 - 教师端班级视图显示“阅读页展开/求助”，可根据求助展开次数和页码决定讲哪一页、改哪一页。
 
+## 教师端本地验证
+
+中枢启动时用 `COURSE_MCP_COURSE_ID=LLM`，并可用
+`COURSE_MCP_INITIAL_CHANGELOG="首版：从大模型到 ChatGPT 完整 HTML 课件"` 覆盖默认首版说明
+（默认说明还是 RAG 的）。把 `TEACHER_COURSE_ROOT` 指到 `courses/llm-chatgpt`，再起 teacher-api 与 teacher-ui。
+
+班级视图会显示“阅读页展开/求助（少于3人也统计）”，显示每页的学生数、展开次数和浏览数；
+纯阅读课程没有测验统计，因此知识点区会显示“纯阅读课程没有测验统计”。
+
 ## 学生画像 / 真实模型
 
 真实 Hermes + DeepSeek 生成在学生机器上跑；本机可以用 `--standin` 验证链路。
