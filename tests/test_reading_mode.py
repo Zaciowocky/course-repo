@@ -115,6 +115,16 @@ def test_reading_revision_skips_act_requirements(tmp_path):
     assert "纯阅读页" in brief and "不要新增 ACT" in brief
 
 
+def test_reading_revision_rewrites_without_act(tmp_path):
+    root = make_course(tmp_path)
+    assert run("build_manifest.py", root).returncode == 0
+    changed = PAGE.replace("This page has no activity.", "This page was revised by the teacher.")
+    code = revise_page.revise(root, "PG-S01-001", "补一句话", caller=lambda brief, system=None: (
+        changed, {"model": "fake", "usage": {}}))
+    assert code == 0
+    assert "revised by the teacher" in (root / "materials/S01/pg-001.html").read_text(encoding="utf-8")
+
+
 def test_reading_reveal_goes_into_report(tmp_path):
     root = make_course(tmp_path)
     assert run("build_manifest.py", root).returncode == 0
