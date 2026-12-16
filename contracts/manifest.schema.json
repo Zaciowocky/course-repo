@@ -10,6 +10,11 @@
     "version": {
       "type": "string"
     },
+    "mode": {
+      "type": "string",
+      "enum": ["reading"],
+      "description": "reading：纯阅读课程；页面不要求即学即测，学习证据来自 overlay 展开。"
+    },
     "pages": {
       "type": "array",
       "items": {

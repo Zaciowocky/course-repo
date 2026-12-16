@@ -590,6 +590,20 @@ class Learner:
         rows = self._rows(f"SELECT {', '.join(BASIC)}, updated_at FROM student_profile WHERE id = 1")
         return rows[0] if rows else {**dict.fromkeys(BASIC), "prior_self": {}, "explain_pref": [], "updated_at": None}
 
+    def reading_stats(self, course_id, version, session_id):
+        """纯阅读页的浏览与展开次数；overlay_reveal 是学生按“有疑惑”按钮留下的信号。"""
+        rows = self.con.execute(
+            "SELECT page_id, op, COUNT(*) AS n FROM events "
+            "WHERE course_id = ? AND version = ? AND session_id = ? AND page_id IS NOT NULL "
+            "AND op IN ('page_enter', 'overlay_reveal') GROUP BY page_id, op",
+            (course_id, version, session_id),
+        ).fetchall()
+        pages = {}
+        for row in rows:
+            page = pages.setdefault(row["page_id"], {"page_id": row["page_id"], "visits": 0, "reveals": 0})
+            page["visits" if row["op"] == "page_enter" else "reveals"] = row["n"]
+        return sorted(pages.values(), key=lambda p: p["page_id"])
+
     def set_profile(self, **fields):
         """学生填或改初问卷：只改给了的几项，给 None 清空（prior_self、explain_pref 给空的）。"""
         def ok(k, v):

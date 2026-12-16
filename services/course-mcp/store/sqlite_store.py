@@ -45,6 +45,7 @@ class Store(Protocol):
     def add_report(self, report: dict, student_id: str, received_at: str) -> bool: ...
     def latest_per_student(self) -> list[dict]: ...
     def content_gap_students(self) -> list[dict]: ...
+    def reading_view(self, course_id: str) -> list[dict]: ...
 
     # 其它
     def add_issue(self, issue: dict) -> None: ...
@@ -235,6 +236,28 @@ class SqliteStore:
             ORDER BY cg.page_id
         """
         return [dict(r) for r in self.conn.execute(sql)]
+
+    def reading_view(self, course_id: str) -> list[dict]:
+        """纯阅读页的展开/浏览统计：取每名学生最新一份报告里的 reading.pages。"""
+        rows = self.conn.execute(
+            "SELECT student_id, payload FROM reports WHERE course_id = ? ORDER BY received_at", (course_id,)
+        ).fetchall()
+        latest = {row["student_id"]: row["payload"] for row in rows}
+        pages: dict[tuple[str, str], dict] = {}
+        for student_id, raw in latest.items():
+            report = json.loads(raw)
+            for item in (report.get("reading") or {}).get("pages", []):
+                key = (item["page_id"], item["kp_id"])
+                row = pages.setdefault(key, {"page_id": item["page_id"], "kp_id": item["kp_id"],
+                                             "students": set(), "visits": 0, "reveals": 0})
+                row["students"].add(student_id)
+                row["visits"] += item.get("visits", 0)
+                row["reveals"] += item.get("reveals", 0)
+        out = []
+        for row in pages.values():
+            row["students"] = len(row["students"])
+            out.append(row)
+        return out
 
     # ---------- 其它 ----------
     def add_issue(self, issue: dict) -> None:

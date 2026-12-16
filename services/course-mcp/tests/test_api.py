@@ -137,6 +137,18 @@ def test_class_view_counts_content_gaps(client, teacher_token):
     assert gaps[0]["page_id"] == "PG-S01-001" and gaps[0]["students"] == 3
 
 
+def test_class_view_shows_reading_pages(client, teacher_token):
+    created = import_students(client, teacher_token, 2)
+    for i, item in enumerate(created, start=1):
+        token = student_token(client, item["username"], item["initial_password"])
+        payload = report_payload(n=i, kp_stats=[], reading={"pages": [
+            {"page_id": "PG-S01-001", "kp_id": "KP-RAG-001", "visits": 2, "reveals": i}]})
+        client.post("/tools/report_progress", json=payload, headers=auth(token))
+    rows = client.get("/tools/get_class_view", headers=auth(teacher_token)).json()["reading_pages"]
+    assert rows == [{"page_id": "PG-S01-001", "kp_id": "KP-RAG-001",
+                     "students": 2, "visits": 4, "reveals": 3}]
+
+
 def test_class_view_uses_latest_per_student(client, teacher_token, one_student):
     for i, state in enumerate(["gap", "partial"], start=1):
         payload = report_payload(n=i, state=state)

@@ -233,6 +233,30 @@ class PgStore:
         cur.close()
         return rows
 
+    def reading_view(self, course_id: str) -> list[dict]:
+        cur = self.conn.cursor()
+        cur.execute(
+            "SELECT student_id, payload FROM reports WHERE course_id = %s ORDER BY received_at",
+            (course_id,),
+        )
+        latest = {row["student_id"]: row["payload"] for row in _rows(cur)}
+        cur.close()
+        pages: dict[tuple[str, str], dict] = {}
+        for student_id, raw in latest.items():
+            report = json.loads(raw)
+            for item in (report.get("reading") or {}).get("pages", []):
+                key = (item["page_id"], item["kp_id"])
+                row = pages.setdefault(key, {"page_id": item["page_id"], "kp_id": item["kp_id"],
+                                             "students": set(), "visits": 0, "reveals": 0})
+                row["students"].add(student_id)
+                row["visits"] += item.get("visits", 0)
+                row["reveals"] += item.get("reveals", 0)
+        out = []
+        for row in pages.values():
+            row["students"] = len(row["students"])
+            out.append(row)
+        return out
+
     # ---------- 其它 ----------
     def add_issue(self, issue: dict) -> None:
         cur = self.conn.cursor()

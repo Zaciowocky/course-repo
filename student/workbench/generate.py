@@ -4,6 +4,7 @@
 学伴只写内容（title、blocks、sources）；挂在哪个节点、补哪个知识点的哪几条目标、为什么补，都由这里按画像定好，学伴改不了。
 """
 import logging
+import re
 
 import check_overlay as co
 
@@ -36,6 +37,8 @@ def plan(learner, store, course, page_id, node_id=None, reason=None, kind=None):
     write     交给学伴写，brief 里是定好的外壳和写作要求
     """
     page = course.pages[page_id]
+    if getattr(course, "mode", "normal") == "reading":
+        return _plan_reading(learner, store, course, page, node_id, kind)
     state = learner.get_kp_state(kp_ids=[page["kp"]])["items"][0]
     if state["pending"]:
         return {"action": "diagnose", "why": f"{page['kp']} 待确认（{state['pending_reason']}），只做诊断"}
@@ -92,9 +95,65 @@ def plan(learner, store, course, page_id, node_id=None, reason=None, kind=None):
     }}}
 
 
+def _plan_reading(learner, store, course, page, node_id, kind):
+    """纯阅读课程：不要求作答证据，按学生画像为这一页生成一份“展开才看”的补充。"""
+    kp_id = page["kp"]
+    kp = course.kps[kp_id]
+    slots = page.get("slots") or []
+    if not slots:
+        return {"action": "hint", "why": f"{page['id']} 没有可用于挂载补充的节点"}
+    node_id = node_id or slots[-1]
+    if node_id not in slots:
+        return {"action": "hint", "why": f"{node_id} 不是这一页的挂点"}
+    kind = kind or "extend_reading"
+    if kind != "extend_reading":
+        return {"action": "hint", "why": "纯阅读页只生成 extend_reading 类型补充"}
+    profile = learner.get_profile()
+    trigger = {"reason": "reading", "state": "reading", "event_ids": [], "profile": profile}
+    shell = {"version": "overlay.v0.1", "course_id": course.id, "course_version": course.version,
+             "kp_id": kp_id, "kp_rev": co.kp_rev(kp), "page_id": page["id"], "node_id": node_id,
+             "node_rev": course.node(page["id"], node_id)["rev"], "kind": kind, "trigger": trigger,
+             "targets": list(range(1, len(kp["objectives"]) + 1))}
+    shown = store.load(course, page["id"])[0]
+    same = next((ov for ov in shown if all(_field(ov, k) == _field(shell, k) for k in co.RULES["reuse"]["key"])), None)
+    if same:
+        return {"action": "reuse", "overlay": same}
+    if sum(ov["node_id"] == node_id for ov in shown) >= LIMIT:
+        return {"action": "hint", "why": f"{node_id} 的补充已经到上限 {LIMIT} 份"}
+    prefix = f"OV-{kp_id.split('-')[2]}-"
+    used = [int(p.stem[-2:]) for p in store.folder(course, page["id"]).glob(f"{prefix}[0-9][0-9].json")]
+    if max(used, default=0) >= 99:
+        return {"action": "hint", "why": f"{page['id']} 上 {prefix}xx 的编号用完了"}
+    shell = {"id": f"{prefix}{max(used, default=0) + 1:02d}", **shell}
+    text = " ".join("".join(node["text"]) for node in co._Nodes((course.root / page["file"]).read_text(encoding="utf8")).nodes.values())
+    text = re.sub(r"\s+", " ", text).strip()[:6000]
+    return {"action": "write", "brief": {"task": "overlay", "overlay": shell, "profile": profile,
+        "purpose": "根据学生画像给这一页写纯阅读补充；不要出题、不要选项、不要追问；只帮助理解这一页。",
+        "write": {
+        "fields": list(WRITES),
+        "kp_title": kp["title"],
+        "page": {"id": page["id"], "title": page.get("title", ""), "text": text},
+        "objectives": {i: text for i, text in enumerate(kp["objectives"], 1)},
+        "must_cover": shell["targets"] if kp.get("core") else [],
+        "misconception": None,
+        "sources": [s for s in kp.get("sources", []) if s in course.sources],
+        "block_types": ["html", "steps", "reveal"],
+        "no_choice": True,
+        "max_blocks": co.SCHEMA["properties"]["blocks"]["maxItems"],
+        "html_tags": co.RULES["html"]["tags"],
+        "profile": profile,
+    }}}
+
+
 def _gate(learner, store, course, ov):
     """学伴写的这段时间画像可能变了：写入前按当前档位再核一次。"""
     page = course.pages[ov["page_id"]]
+    if getattr(course, "mode", "normal") == "reading":
+        if ov["trigger"].get("state") != "reading" or ov["kind"] != "extend_reading":
+            return [f"gate: 纯阅读页不能生成 {ov['trigger'].get('state')} / {ov['kind']}"]
+        if (store.folder(course, ov["page_id"]) / f"{ov['id']}.json").exists():
+            return [f"id: {ov['id']} 已被占用"]
+        return []
     state = learner.get_kp_state(kp_ids=[page["kp"]])["items"][0]
     if state["pending"] or state["state"] != ov["trigger"]["state"]:
         return [f"gate: {page['kp']} 现在是 {state['state']}{'（待确认）' if state['pending'] else ''}，与生成时不同"]
@@ -110,6 +169,9 @@ def accept(learner, store, course, brief, content):
     if not isinstance(content, dict) or set(content) != set(WRITES):
         store.count(brief["overlay"]["page_id"], "degraded_to_hint")
         return None, [f"content: 学伴只能写 {', '.join(WRITES)} 三个字段"]
+    if getattr(course, "mode", "normal") == "reading":
+        # 纯阅读补充公开承诺不出题：学伴即使多给了选择题，也不展示、不写入。
+        content = {**content, "blocks": [b for b in content.get("blocks", []) if b.get("type") != "choice"]}
     ov = {**brief["overlay"], **content, "generated_at": learner.now(), "status": "active"}
     problems = _gate(learner, store, course, ov)
     if problems:

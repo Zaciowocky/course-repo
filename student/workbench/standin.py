@@ -38,8 +38,11 @@ def write(brief):
         html = (f"<p>（替身写的{KIND_NAMES.get(ov['kind'], '补充')}）「{w['kp_title']}」要做到这几条：</p><ul>{items}</ul>"
                 + (f"<p>小心一个常见的错：<strong>{mis['name']}</strong>。</p>" if names else ""))
         practice = _choice(w["kp_title"], goals, names, "followup", mis.get("code"), 1, transfer=ov["kind"] == "variant_practice")
+        blocks = [{"type": "html", "html": html, "covers": list(w["must_cover"] or w["objectives"])}]
+        if not w.get("no_choice"):
+            blocks.append(practice)
         return {"title": f"{KIND_NAMES.get(ov['kind'], '补充')}：{w['kp_title']}"[:40], "sources": w["sources"][:1],
-                "blocks": [{"type": "html", "html": html, "covers": list(w["must_cover"] or w["objectives"])}, practice]}
+                "blocks": blocks}
     n = len(w["avoid_item_hashes"]) + 1
     if brief["task"] == "diagnostic":
         kp = brief["kp"]

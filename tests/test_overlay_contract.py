@@ -37,8 +37,8 @@ def test_kinds_follow_state_gate():
     for rule in SCHEMA["allOf"]:
         state = rule["if"]["properties"]["trigger"]["properties"]["state"]["const"]
         bound[state] = rule["then"]["properties"]["kind"]["enum"]
-    assert bound == {s: v["overlay_kinds"] for s, v in states.items()}
-    assert set(PROPS["trigger"]["properties"]["state"]["enum"]) == set(states)
+    assert bound == {**{s: v["overlay_kinds"] for s, v in states.items()}, "reading": ["extend_reading"]}
+    assert set(PROPS["trigger"]["properties"]["state"]["enum"]) == set(states) | {"reading"}
     assert set(PROPS["kind"]["enum"]) == {k for v in bound.values() for k in v}
 
 

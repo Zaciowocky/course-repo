@@ -1283,6 +1283,7 @@ async function loadClassView() {
   box.innerHTML = '<div class="muted">加载班级视图……</div>';
   try {
     const r = await api('/api/hub/class-view');
+    const readingMode = (r.reading_pages || []).length > 0;
     const cards = (r.kp_stats || []).map(k => {
       if (k.suppressed) {
         return `<div class="card tight"><b>${esc(k.kp_id)}</b>
@@ -1300,10 +1301,16 @@ async function loadClassView() {
         <div class="muted">${k.students} 名学生 · 未掌握比例 ${Math.round((k.unmastered_ratio || 0) * 100)}%</div>
         <div style="margin-top:6px">${tags}</div>
         <div style="margin-top:6px">${mis}</div></div>`;
-    }).join('') || '<div class="muted">还没有上报数据</div>';
+    }).join('') || (readingMode
+      ? '<div class="muted">纯阅读课程没有测验统计，学习信号见下方“阅读页展开/求助”。</div>'
+      : '<div class="muted">还没有上报数据</div>');
     const gaps = (r.content_gaps || []).map(g =>
       `<span class="chip">${esc(g.page_id || g.kp_id || '')} · ${g.students} 人${g.mentions ? ' · 提及 ' + g.mentions : ''}</span>`).join('');
-    box.innerHTML = cards + (gaps
+    const reads = (r.reading_pages || []).map(p =>
+      `<span class="chip">${esc(p.page_id)} · ${p.students} 人 · 展开 ${p.reveals} 次${p.visits ? ' · 浏览 ' + p.visits : ''}</span>`).join('');
+    box.innerHTML = cards + (reads
+      ? `<div class="card tight"><b>阅读页展开/求助（少于3人也统计）</b><div style="margin-top:6px">${reads}</div></div>` : '')
+      + (gaps
       ? `<div class="card tight"><b>内容缺口（≥3 人）</b><div style="margin-top:6px">${gaps}</div></div>` : '');
   } catch (e) {
     box.innerHTML = `<span class="pill err">${esc(e.message)}</span>`;
