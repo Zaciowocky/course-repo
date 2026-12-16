@@ -155,7 +155,10 @@
       visible = !visible;
       hosts.forEach((x) => { x.style.display = visible ? "" : "none"; });
       reveal.textContent = visible ? "收起补充" : "有疑惑？展开补充";
-      if (visible) recordReveal();
+      if (visible) {
+        recordReveal();
+        setTimeout(() => hosts[0] && hosts[0].scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+      }
     } });
     const toggle = h("button", { type: "button", text: "隐藏", onclick: () => {
       visible = !visible;
