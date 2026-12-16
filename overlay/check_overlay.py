@@ -124,10 +124,12 @@ class Course:
         root = pathlib.Path(root)
         course = _yaml(root / "course/syllabus.yaml")["course"]
         self.id, self.version = course["id"], course["version"]
+        manifest = _yaml(root / "materials/manifest.yaml")
+        self.mode = manifest.get("mode", "normal")
         self.kps = {k["id"]: k for k in _yaml(root / "course/knowledge/knowledge_points.yaml")["knowledge_points"]}
         self.sources = {s["id"] for s in _yaml(root / "course/knowledge/sources.yaml")["sources"]}
         self.pages = {}
-        for page in _yaml(root / "materials/manifest.yaml")["pages"]:
+        for page in manifest["pages"]:
             nodes, errors = page_nodes((root / page["file"]).read_text(encoding="utf8"))
             self.pages[page["id"]] = {**page, "nodes": nodes, "errors": errors}
 

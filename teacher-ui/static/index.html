@@ -1277,7 +1277,11 @@ async function loadClassView() {
     }).join('') || '<div class="muted">还没有上报数据</div>';
     const gaps = (r.content_gaps || []).map(g =>
       `<span class="chip">${esc(g.page_id || g.kp_id || '')} · ${g.students} 人${g.mentions ? ' · 提及 ' + g.mentions : ''}</span>`).join('');
-    box.innerHTML = cards + (gaps
+    const reads = (r.reading_pages || []).map(p =>
+      `<span class="chip">${esc(p.page_id)} · ${p.students} 人 · 展开 ${p.reveals} 次${p.visits ? ' · 浏览 ' + p.visits : ''}</span>`).join('');
+    box.innerHTML = cards + (reads
+      ? `<div class="card tight"><b>阅读页展开/求助（少于3人也统计）</b><div style="margin-top:6px">${reads}</div></div>` : '')
+      + (gaps
       ? `<div class="card tight"><b>内容缺口（≥3 人）</b><div style="margin-top:6px">${gaps}</div></div>` : '');
   } catch (e) {
     box.innerHTML = `<span class="pill err">${esc(e.message)}</span>`;

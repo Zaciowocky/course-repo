@@ -102,6 +102,12 @@ def main(argv=None):
         # 契约：本文件由 tools/build_manifest.py 扫描生成，禁止手改
         "pages": pages,
     }
+    syllabus_path = root / "course" / "syllabus.yaml"
+    if syllabus_path.exists():
+        syllabus = yaml.safe_load(syllabus_path.read_text(encoding="utf8")) or {}
+        mode = (syllabus.get("course") or {}).get("mode")
+        if mode:
+            doc["mode"] = mode
     manifest_path.write_text(
         "# 由 tools/build_manifest.py 扫描生成，请勿手写；改动请改页面后重新生成\n"
         + yaml.safe_dump(doc, allow_unicode=True, sort_keys=False),

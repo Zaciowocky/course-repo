@@ -23,10 +23,11 @@
       "additionalProperties": false,
       "required": ["reason", "state", "event_ids"],
       "properties": {
-        "reason": {"enum": ["gap", "misconception", "ask", "hint", "review"]},
-        "state": {"enum": ["gap", "partial", "transfer"], "description": "生成时该学生在页面知识点上的档位（state-gate.yaml 按它放行）；unseen 不生成补充。"},
-        "event_ids": {"type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}},
-        "misconception": {"$ref": "#/definitions/misconception"}
+        "reason": {"enum": ["gap", "misconception", "ask", "hint", "review", "reading"]},
+        "state": {"enum": ["gap", "partial", "transfer", "reading"], "description": "生成时该学生在页面知识点上的档位（state-gate.yaml 按它放行）；unseen 不生成补充。reading 表示纯阅读页按学生画像预生成的补充。"},
+        "event_ids": {"type": "array", "minItems": 0, "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}},
+        "misconception": {"$ref": "#/definitions/misconception"},
+        "profile": {"type": "object", "description": "reading 模式生成时的学生画像快照（goal/depth/pace/explain_pref）"}
       },
       "if": {"properties": {"reason": {"const": "misconception"}}},
       "then": {"required": ["misconception"]}
@@ -47,7 +48,8 @@
   "allOf": [
     {"if": {"properties": {"trigger": {"properties": {"state": {"const": "gap"}}}}}, "then": {"properties": {"kind": {"enum": ["prerequisite_patch", "worked_example"]}}}},
     {"if": {"properties": {"trigger": {"properties": {"state": {"const": "partial"}}}}}, "then": {"properties": {"kind": {"enum": ["variant_practice"]}}}},
-    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "transfer"}}}}}, "then": {"properties": {"kind": {"enum": ["transfer_task", "extend_reading"]}}}}
+    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "transfer"}}}}}, "then": {"properties": {"kind": {"enum": ["transfer_task", "extend_reading"]}}}},
+    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "reading"}}}}}, "then": {"properties": {"kind": {"enum": ["extend_reading"]}}}}
   ],
   "definitions": {
     "hash16": {"type": "string", "pattern": "^[0-9a-f]{16}$"},

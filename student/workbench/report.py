@@ -120,6 +120,14 @@ def build(learner, course, course_dir, session_id, tier, counts):
               "tier": tier, "period": {"from": min(day(learner, first), today), "to": today}, "progress": progress, "kp_stats": stats}
     if tier == "standard":
         report["overlay_stats"] = {k: counts[k] for k in COUNTS}
+    if getattr(course, "mode", "normal") == "reading":
+        report["kp_stats"] = []
+        pages_seen = []
+        for p in learner.reading_stats(course.id, course.version, session_id):
+            page = course.pages.get(p["page_id"])
+            if page:
+                pages_seen.append({**p, "kp_id": page["kp"]})
+        report["reading"] = {"pages": pages_seen}
     error = next(VALIDATOR.iter_errors(report), None)
     if error:
         raise LocalError("LOCAL-422-01", f"报告不合契约（{'/'.join(map(str, error.path)) or '整体'}：{error.message}），没生成")
@@ -156,4 +164,7 @@ def preview(report, course):
     if standard:
         o = report["overlay_stats"]
         lines.append(f"个性化补充：生成 {o['generated']} 份，降级为提示 {o['degraded_to_hint']} 次")
+    if "reading" in report:
+        reads = report["reading"]["pages"]
+        lines.append(f"阅读页展开：{len(reads)} 页有记录，共展开补充 {sum(p['reveals'] for p in reads)} 次")
     return {"report_id": report["report_id"], "lines": lines, "kps": kps, "withheld": f"不会发出去：{WITHHELD}"}

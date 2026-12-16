@@ -589,6 +589,7 @@ def tool_get_class_view(course_id: str, user: dict) -> dict:
         "min_sample": MIN_SAMPLE,
         "kp_stats": kp_stats,
         "content_gaps": gaps,
+        "reading_pages": store.reading_view(course_id),
     }
 
 
