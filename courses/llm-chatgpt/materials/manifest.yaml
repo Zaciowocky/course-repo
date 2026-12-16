@@ -1,0 +1,1060 @@
+# 由 tools/build_manifest.py 扫描生成，请勿手写；改动请改页面后重新生成
+version: 0.1.0
+pages:
+- id: PG-S01-001
+  file: materials/S01/pg-001.html
+  kp: KP-LLM-001
+  kps:
+  - KP-LLM-001
+  title: 第 1 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-001
+- id: PG-S01-002
+  file: materials/S01/pg-002.html
+  kp: KP-LLM-001
+  kps:
+  - KP-LLM-001
+  title: 同一句话，两个模型，两种反应 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-002
+- id: PG-S01-003
+  file: materials/S01/pg-003.html
+  kp: KP-LLM-001
+  kps:
+  - KP-LLM-001
+  title: 你以为你在跟&quot;它&quot;说话 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-003
+- id: PG-S01-004
+  file: materials/S01/pg-004.html
+  kp: KP-LLM-001
+  kps:
+  - KP-LLM-001
+  title: 主线：模型是一个无状态的纯函数 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-004
+- id: PG-S01-005
+  file: materials/S01/pg-005.html
+  kp: KP-LLM-001
+  kps:
+  - KP-LLM-001
+  title: 这 8 个能力，哪些是模型自带的？ · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-005
+- id: PG-S01-006
+  file: materials/S01/pg-006.html
+  kp: KP-LLM-001
+  kps:
+  - KP-LLM-001
+  title: 今天走这六站 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-006
+- id: PG-S01-007
+  file: materials/S01/pg-007.html
+  kp: KP-LLM-001
+  kps:
+  - KP-LLM-001
+  title: 第 7 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-007
+- id: PG-S01-008
+  file: materials/S01/pg-008.html
+  kp: KP-LLM-001
+  kps:
+  - KP-LLM-001
+  title: 它对外只开了一个口子 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-008
+- id: PG-S01-009
+  file: materials/S01/pg-009.html
+  kp: KP-LLM-001
+  kps:
+  - KP-LLM-001
+  title: '&quot;无状态&quot;到底多严重 · 从大模型到 ChatGPT'
+  slots:
+  - NODE-S01-009
+- id: PG-S01-010
+  file: materials/S01/pg-010.html
+  kp: KP-LLM-001
+  kps:
+  - KP-LLM-001
+  title: 聊得越久，每一句话就越贵 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-010
+- id: PG-S01-011
+  file: materials/S01/pg-011.html
+  kp: KP-LLM-001
+  kps:
+  - KP-LLM-001
+  title: 所以一次&quot;对话请求&quot;，其实是这样 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-011
+- id: PG-S01-012
+  file: materials/S01/pg-012.html
+  kp: KP-LLM-001
+  kps:
+  - KP-LLM-001
+  title: 我们手上的原料，就这么多 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-012
+- id: PG-S01-013
+  file: materials/S01/pg-013.html
+  kp: KP-LLM-002
+  kps:
+  - KP-LLM-002
+  title: 第 13 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-013
+- id: PG-S01-014
+  file: materials/S01/pg-014.html
+  kp: KP-LLM-002
+  kps:
+  - KP-LLM-002
+  title: 既然它只会续写，那就给它一段写了一半的剧本 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-014
+- id: PG-S01-015
+  file: materials/S01/pg-015.html
+  kp: KP-LLM-002
+  kps:
+  - KP-LLM-002
+  title: 用几个&quot;用户永远打不出来的字符&quot;当分隔符 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-015
+- id: PG-S01-016
+  file: materials/S01/pg-016.html
+  kp: KP-LLM-002
+  kps:
+  - KP-LLM-002
+  title: 你的 messages，最后变成了什么 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-016
+- id: PG-S01-017
+  file: materials/S01/pg-017.html
+  kp: KP-LLM-002
+  kps:
+  - KP-LLM-002
+  title: system prompt 没有任何特权 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-017
+- id: PG-S01-018
+  file: materials/S01/pg-018.html
+  kp: KP-LLM-002
+  kps:
+  - KP-LLM-002
+  title: 漏洞②：它为什么不把两边的台词都演完？ · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-018
+- id: PG-S01-019
+  file: materials/S01/pg-019.html
+  kp: KP-LLM-002
+  kps:
+  - KP-LLM-002
+  title: 从 10 万个概率里挑一个词——这一步在模型外面 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-019
+- id: PG-S01-020
+  file: materials/S01/pg-020.html
+  kp: KP-LLM-002
+  kps:
+  - KP-LLM-002
+  title: 为什么是一个字一个字蹦出来的 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-020
+- id: PG-S01-021
+  file: materials/S01/pg-021.html
+  kp: KP-LLM-002
+  kps:
+  - KP-LLM-002
+  title: '&quot;对话&quot;这件事，一行模型代码都没改 · 从大模型到 ChatGPT'
+  slots:
+  - NODE-S01-021
+- id: PG-S01-022
+  file: materials/S01/pg-022.html
+  kp: KP-LLM-003
+  kps:
+  - KP-LLM-003
+  title: 第 22 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-022
+- id: PG-S01-023
+  file: materials/S01/pg-023.html
+  kp: KP-LLM-003
+  kps:
+  - KP-LLM-003
+  title: 上下文窗口：这不是&quot;容易忘&quot;，是物理上放不进去 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-023
+- id: PG-S01-024
+  file: materials/S01/pg-024.html
+  kp: KP-LLM-003
+  kps:
+  - KP-LLM-003
+  title: 撞墙之后，只有三种办法（外加它们的混合） · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-024
+- id: PG-S01-025
+  file: materials/S01/pg-025.html
+  kp: KP-LLM-003
+  kps:
+  - KP-LLM-003
+  title: 上下文是一块要抢的地皮 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-025
+- id: PG-S01-026
+  file: materials/S01/pg-026.html
+  kp: KP-LLM-003
+  kps:
+  - KP-LLM-003
+  title: '&quot;它记得我是素食者&quot;——谁在记？ · 从大模型到 ChatGPT'
+  slots:
+  - NODE-S01-026
+- id: PG-S01-027
+  file: materials/S01/pg-027.html
+  kp: KP-LLM-003
+  kps:
+  - KP-LLM-003
+  title: 检索这件事，发生在模型被调用之前 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-027
+- id: PG-S01-028
+  file: materials/S01/pg-028.html
+  kp: KP-LLM-003
+  kps:
+  - KP-LLM-003
+  title: 那把窗口做到一百万，不就都解决了？ · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-028
+- id: PG-S01-029
+  file: materials/S01/pg-029.html
+  kp: KP-LLM-003
+  kps:
+  - KP-LLM-003
+  title: '&quot;记忆&quot;是一次次的检索加拼接 · 从大模型到 ChatGPT'
+  slots:
+  - NODE-S01-029
+- id: PG-S01-030
+  file: materials/S01/pg-030.html
+  kp: KP-LLM-004
+  kps:
+  - KP-LLM-004
+  title: 第 30 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-030
+- id: PG-S01-031
+  file: materials/S01/pg-031.html
+  kp: KP-LLM-004
+  kps:
+  - KP-LLM-004
+  title: 三个它一定做不到的事 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-031
+- id: PG-S01-032
+  file: materials/S01/pg-032.html
+  kp: KP-LLM-004
+  kps:
+  - KP-LLM-004
+  title: 别让它去做，让它说出它想做什么 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-032
+- id: PG-S01-033
+  file: materials/S01/pg-033.html
+  kp: KP-LLM-004
+  kps:
+  - KP-LLM-004
+  title: 所谓&quot;函数调用&quot;，仍然只是续写 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-033
+- id: PG-S01-034
+  file: materials/S01/pg-034.html
+  kp: KP-LLM-004
+  kps:
+  - KP-LLM-004
+  title: 把这一步反复做，就成了&quot;智能体&quot; · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-034
+- id: PG-S01-035
+  file: materials/S01/pg-035.html
+  kp: KP-LLM-004
+  kps:
+  - KP-LLM-004
+  title: 一次提问，其实调了三次模型 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-035
+- id: PG-S01-036
+  file: materials/S01/pg-036.html
+  kp: KP-LLM-004
+  kps:
+  - KP-LLM-004
+  title: 一个 while 循环，最怕的就是停不下来 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-036
+- id: PG-S01-037
+  file: materials/S01/pg-037.html
+  kp: KP-LLM-004
+  kps:
+  - KP-LLM-004
+  title: 工具选得对不对，取决于你把说明书写得好不好 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-037
+- id: PG-S01-038
+  file: materials/S01/pg-038.html
+  kp: KP-LLM-004
+  kps:
+  - KP-LLM-004
+  title: 它开始读外面的东西了——那外面的东西也能对它说话 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-038
+- id: PG-S01-039
+  file: materials/S01/pg-039.html
+  kp: KP-LLM-004
+  kps:
+  - KP-LLM-004
+  title: 最后一个零件：让工具不用为每个产品重写一遍 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-039
+- id: PG-S01-040
+  file: materials/S01/pg-040.html
+  kp: KP-LLM-005
+  kps:
+  - KP-LLM-005
+  title: 第 40 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-040
+- id: PG-S01-041
+  file: materials/S01/pg-041.html
+  kp: KP-LLM-005
+  kps:
+  - KP-LLM-005
+  title: 一次典型请求的时间都花在哪 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-041
+- id: PG-S01-042
+  file: materials/S01/pg-042.html
+  kp: KP-LLM-005
+  kps:
+  - KP-LLM-005
+  title: 文本 → 整数：这一步就决定了你要付多少钱 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-042
+- id: PG-S01-043
+  file: materials/S01/pg-043.html
+  kp: KP-LLM-005
+  kps:
+  - KP-LLM-005
+  title: 生成分两段，而它们的脾气完全相反 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-043
+- id: PG-S01-044
+  file: materials/S01/pg-044.html
+  kp: KP-LLM-005
+  kps:
+  - KP-LLM-005
+  title: 最重要的一个工程技巧：把算过的存下来 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-044
+- id: PG-S01-045
+  file: materials/S01/pg-045.html
+  kp: KP-LLM-005
+  kps:
+  - KP-LLM-005
+  title: 如果没有 KV cache，要多算多少次？ · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-045
+- id: PG-S01-046
+  file: materials/S01/pg-046.html
+  kp: KP-LLM-005
+  kps:
+  - KP-LLM-005
+  title: 这堆缓存到底有多大？自己算一遍 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-046
+- id: PG-S01-047
+  file: materials/S01/pg-047.html
+  kp: KP-LLM-005
+  kps:
+  - KP-LLM-005
+  title: 一张卡怎么同时伺候几百个人 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-047
+- id: PG-S01-048
+  file: materials/S01/pg-048.html
+  kp: KP-LLM-005
+  kps:
+  - KP-LLM-005
+  title: 批次越大越省钱，可每个人都变慢了 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-048
+- id: PG-S01-049
+  file: materials/S01/pg-049.html
+  kp: KP-LLM-005
+  kps:
+  - KP-LLM-005
+  title: 多轮对话里，有一大段是一模一样的 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-049
+- id: PG-S01-050
+  file: materials/S01/pg-050.html
+  kp: KP-LLM-005
+  kps:
+  - KP-LLM-005
+  title: 为什么输出 token 比输入 token 贵好几倍 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-050
+- id: PG-S01-051
+  file: materials/S01/pg-051.html
+  kp: KP-LLM-005
+  kps:
+  - KP-LLM-005
+  title: 那一秒里发生的事，一句话一件 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-051
+- id: PG-S01-052
+  file: materials/S01/pg-052.html
+  kp: KP-LLM-006
+  kps:
+  - KP-LLM-006
+  title: 第 52 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-052
+- id: PG-S01-053
+  file: materials/S01/pg-053.html
+  kp: KP-LLM-006
+  kps:
+  - KP-LLM-006
+  title: 把今天所有零件拼回一张图 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-053
+- id: PG-S01-054
+  file: materials/S01/pg-054.html
+  kp: KP-LLM-006
+  kps:
+  - KP-LLM-006
+  title: '&quot;不该说的话&quot;，其实是外面拦下来的 · 从大模型到 ChatGPT'
+  slots:
+  - NODE-S01-054
+- id: PG-S01-055
+  file: materials/S01/pg-055.html
+  kp: KP-LLM-006
+  kps:
+  - KP-LLM-006
+  title: 不是每个问题都值得动用最大的模型 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-055
+- id: PG-S01-056
+  file: materials/S01/pg-056.html
+  kp: KP-LLM-006
+  kps:
+  - KP-LLM-006
+  title: 这 6 个请求，各走哪条路？ · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-056
+- id: PG-S01-057
+  file: materials/S01/pg-057.html
+  kp: KP-LLM-006
+  kps:
+  - KP-LLM-006
+  title: 你改了一句提示词。凭什么说它变好了？ · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-057
+- id: PG-S01-058
+  file: materials/S01/pg-058.html
+  kp: KP-LLM-006
+  kps:
+  - KP-LLM-006
+  title: 你点的那个&quot;踩&quot;，最后去了哪里 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-058
+- id: PG-S01-059
+  file: materials/S01/pg-059.html
+  kp: KP-LLM-006
+  kps:
+  - KP-LLM-006
+  title: 回到那个唯一的问题：这个能力，是哪一层给的？ · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-059
+- id: PG-S01-060
+  file: materials/S01/pg-060.html
+  kp: KP-LLM-007
+  kps:
+  - KP-LLM-007
+  title: 第 60 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-060
+- id: PG-S01-061
+  file: materials/S01/pg-061.html
+  kp: KP-LLM-007
+  kps:
+  - KP-LLM-007
+  title: 先看它们各自站在哪 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-061
+- id: PG-S01-062
+  file: materials/S01/pg-062.html
+  kp: KP-LLM-007
+  kps:
+  - KP-LLM-007
+  title: 同一张表，一次说清四个词的分工 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-062
+- id: PG-S01-063
+  file: materials/S01/pg-063.html
+  kp: KP-LLM-007
+  kps:
+  - KP-LLM-007
+  title: 在往下讲之前，先把四句错话划掉 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-063
+- id: PG-S01-064
+  file: materials/S01/pg-064.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: 第 64 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-064
+- id: PG-S01-065
+  file: materials/S01/pg-065.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: 一句话，在你的程序和模型之间来回了四趟 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-065
+- id: PG-S01-066
+  file: materials/S01/pg-066.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: 先给它两张&quot;表格&quot;：每个字段都在对不同的读者说话 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-066
+- id: PG-S01-067
+  file: materials/S01/pg-067.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: 你传的 tools 数组，最后躺在上下文的哪一段 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-067
+- id: PG-S01-068
+  file: materials/S01/pg-068.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: 第 1 轮：它没有&quot;调用&quot;任何东西，只是写了一段字 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-068
+- id: PG-S01-069
+  file: materials/S01/pg-069.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: 上一页那段 {&quot;city&quot;:&quot;北京&quot;}，凭什么一定合法？ · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-069
+- id: PG-S01-070
+  file: materials/S01/pg-070.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: 轮到你的程序：解析、校验、执行，再问一轮 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-070
+- id: PG-S01-071
+  file: materials/S01/pg-071.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: 第 1 轮结束时，messages 里多了两条 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-071
+- id: PG-S01-072
+  file: materials/S01/pg-072.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: 第 2 轮：它看到&quot;小雨&quot;，决定改日程——然后编了一个 ID · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-072
+- id: PG-S01-073
+  file: materials/S01/pg-073.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: 工具报错了，别 throw——把错误念给它听 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-073
+- id: PG-S01-074
+  file: materials/S01/pg-074.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: 全程回放：一句话，8 条消息，4 次模型调用 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-074
+- id: PG-S01-075
+  file: materials/S01/pg-075.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: 两条经验：让它选对；别把该写死的流程交给它去&quot;决定&quot; · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-075
+- id: PG-S01-076
+  file: materials/S01/pg-076.html
+  kp: KP-LLM-008
+  kps:
+  - KP-LLM-008
+  title: Function Calling：一张你出的表格，它来填空 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-076
+- id: PG-S01-077
+  file: materials/S01/pg-077.html
+  kp: KP-LLM-009
+  kps:
+  - KP-LLM-009
+  title: 第 77 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-077
+- id: PG-S01-078
+  file: materials/S01/pg-078.html
+  kp: KP-LLM-009
+  kps:
+  - KP-LLM-009
+  title: M × N 到底有多疼 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-078
+- id: PG-S01-079
+  file: materials/S01/pg-079.html
+  kp: KP-LLM-009
+  kps:
+  - KP-LLM-009
+  title: 最关键的一张图：模型根本不知道 MCP 存在 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-079
+- id: PG-S01-080
+  file: materials/S01/pg-080.html
+  kp: KP-LLM-009
+  kps:
+  - KP-LLM-009
+  title: 把上一站那两个工具，装进一个 MCP 服务器 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-080
+- id: PG-S01-081
+  file: materials/S01/pg-081.html
+  kp: KP-LLM-009
+  kps:
+  - KP-LLM-009
+  title: 两种连法，对应两种完全不同的信任关系 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-081
+- id: PG-S01-082
+  file: materials/S01/pg-082.html
+  kp: KP-LLM-009
+  kps:
+  - KP-LLM-009
+  title: 从连上服务器，到模型吐出答案，一共十步 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-082
+- id: PG-S01-083
+  file: materials/S01/pg-083.html
+  kp: KP-LLM-009
+  kps:
+  - KP-LLM-009
+  title: tools/list 拿回来的东西，就是第 66 页那份 Schema · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-083
+- id: PG-S01-084
+  file: materials/S01/pg-084.html
+  kp: KP-LLM-009
+  kps:
+  - KP-LLM-009
+  title: 一个服务器能提供三种东西，按&quot;谁来决定用它&quot;划分 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-084
+- id: PG-S01-085
+  file: materials/S01/pg-085.html
+  kp: KP-LLM-009
+  kps:
+  - KP-LLM-009
+  title: 协议还留了几条&quot;从服务器打回来&quot;的路 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-085
+- id: PG-S01-086
+  file: materials/S01/pg-086.html
+  kp: KP-LLM-009
+  kps:
+  - KP-LLM-009
+  title: 接进来一个第三方服务器，你请进来的是什么 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-086
+- id: PG-S01-087
+  file: materials/S01/pg-087.html
+  kp: KP-LLM-009
+  kps:
+  - KP-LLM-009
+  title: 真接起来：三堵墙，以及什么时候干脆别接 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-087
+- id: PG-S01-088
+  file: materials/S01/pg-088.html
+  kp: KP-LLM-009
+  kps:
+  - KP-LLM-009
+  title: MCP：一个关于&quot;接线&quot;的协议，不是关于&quot;智能&quot;的 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-088
+- id: PG-S01-089
+  file: materials/S01/pg-089.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: 第 89 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-089
+- id: PG-S01-090
+  file: materials/S01/pg-090.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: 你的 system prompt 正在失控 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-090
+- id: PG-S01-091
+  file: materials/S01/pg-091.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: 一个文件夹，一份说明书，外加几件随身工具 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-091
+- id: PG-S01-092
+  file: materials/S01/pg-092.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: 整个机制只有一句话：用得上才展开 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-092
+- id: PG-S01-093
+  file: materials/S01/pg-093.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: 20 套工作流程，两种放法，差多少 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-093
+- id: PG-S01-094
+  file: materials/S01/pg-094.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: 写不好这一行，后面那两千字永远没人看 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-094
+- id: PG-S01-095
+  file: materials/S01/pg-095.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: 正文是写给&quot;一个很聪明但第一天上班的新人&quot;看的 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-095
+- id: PG-S01-096
+  file: materials/S01/pg-096.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: 同一件事，该做成 Skill、工具，还是 RAG？ · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-096
+- id: PG-S01-097
+  file: materials/S01/pg-097.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: 一句&quot;帮我把这周做的事整理一下发给老板&quot;，Skill 是怎么一层层展开的 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-097
+- id: PG-S01-098
+  file: materials/S01/pg-098.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: 说明书里可以夹一把螺丝刀 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-098
+- id: PG-S01-099
+  file: materials/S01/pg-099.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: 要教会它一套工作流程，一共有三条路 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-099
+- id: PG-S01-100
+  file: materials/S01/pg-100.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: 它有几个改不掉的软肋 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-100
+- id: PG-S01-101
+  file: materials/S01/pg-101.html
+  kp: KP-LLM-010
+  kps:
+  - KP-LLM-010
+  title: Skill：把&quot;怎么做&quot;从常驻改成按需 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-101
+- id: PG-S01-102
+  file: materials/S01/pg-102.html
+  kp: KP-LLM-011
+  kps:
+  - KP-LLM-011
+  title: 第 102 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-102
+- id: PG-S01-103
+  file: materials/S01/pg-103.html
+  kp: KP-LLM-011
+  kps:
+  - KP-LLM-011
+  title: 要让它知道你们公司的事，也有三条路 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-103
+- id: PG-S01-104
+  file: materials/S01/pg-104.html
+  kp: KP-LLM-011
+  kps:
+  - KP-LLM-011
+  title: 一条 RAG，其实是两条线：用户来之前一条，每次提问一条 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-104
+- id: PG-S01-105
+  file: materials/S01/pg-105.html
+  kp: KP-LLM-011
+  kps:
+  - KP-LLM-011
+  title: 最被低估的一步：怎么把长文档剪开 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-105
+- id: PG-S01-106
+  file: materials/S01/pg-106.html
+  kp: KP-LLM-011
+  kps:
+  - KP-LLM-011
+  title: 这段话被剪断了吗？ · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-106
+- id: PG-S01-107
+  file: materials/S01/pg-107.html
+  kp: KP-LLM-011
+  kps:
+  - KP-LLM-011
+  title: 把一段话变成一个方向 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-107
+- id: PG-S01-108
+  file: materials/S01/pg-108.html
+  kp: KP-LLM-011
+  kps:
+  - KP-LLM-011
+  title: 100 万个块，怎么在几十毫秒里比完 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-108
+- id: PG-S01-109
+  file: materials/S01/pg-109.html
+  kp: KP-LLM-012
+  kps:
+  - KP-LLM-012
+  title: 纯向量检索有一个天生的盲区 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-109
+- id: PG-S01-110
+  file: materials/S01/pg-110.html
+  kp: KP-LLM-012
+  kps:
+  - KP-LLM-012
+  title: 先粗后精：捞 50 条回来，只留 5 条 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-110
+- id: PG-S01-111
+  file: materials/S01/pg-111.html
+  kp: KP-LLM-012
+  kps:
+  - KP-LLM-012
+  title: 回到链路最前面：用户问的那句话，往往不适合直接拿去检索 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-111
+- id: PG-S01-112
+  file: materials/S01/pg-112.html
+  kp: KP-LLM-012
+  kps:
+  - KP-LLM-012
+  title: 资料捞对了，还有一半会在这里坏掉 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-112
+- id: PG-S01-113
+  file: materials/S01/pg-113.html
+  kp: KP-LLM-012
+  kps:
+  - KP-LLM-012
+  title: 它答错了。是检索的锅，还是生成的锅？ · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-113
+- id: PG-S01-114
+  file: materials/S01/pg-114.html
+  kp: KP-LLM-012
+  kps:
+  - KP-LLM-012
+  title: 六种典型故障，以及该去改哪一环 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-114
+- id: PG-S01-115
+  file: materials/S01/pg-115.html
+  kp: KP-LLM-012
+  kps:
+  - KP-LLM-012
+  title: 从&quot;检索一次&quot;，变成&quot;一个会自己找的过程&quot; · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-115
+- id: PG-S01-116
+  file: materials/S01/pg-116.html
+  kp: KP-LLM-012
+  kps:
+  - KP-LLM-012
+  title: RAG：一条很长的链，每一环都能单独坏 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-116
+- id: PG-S01-117
+  file: materials/S01/pg-117.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: 第 117 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-117
+- id: PG-S01-118
+  file: materials/S01/pg-118.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: 它不是第五个零件，它是装零件的箱子 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-118
+- id: PG-S01-119
+  file: materials/S01/pg-119.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: 2023 年那批&quot;插件&quot;，其实是跑在 HTTP 上的 function calling · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-119
+- id: PG-S01-120
+  file: materials/S01/pg-120.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: 拆开一个&quot;团队周报 plugin&quot;：里面通常有五样 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-120
+- id: PG-S01-121
+  file: materials/S01/pg-121.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: 斜杠命令：用户敲一个&quot;/&quot;，展开成一整段写好的提示词 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-121
+- id: PG-S01-122
+  file: materials/S01/pg-122.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: 子代理：派一个助手另开一张白纸去干脏活，只把结论带回来 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-122
+- id: PG-S01-123
+  file: materials/S01/pg-123.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: 全课讲到第 123 页，才第一次出现&quot;真能拦住它&quot;的东西 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-123
+- id: PG-S01-124
+  file: materials/S01/pg-124.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: 钩子长什么样：挂在 Agent 循环的固定时机上，退出码就是判决 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-124
+- id: PG-S01-125
+  file: materials/S01/pg-125.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: 一个仓库 ＋ 一份清单，就是一个市场 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-125
+- id: PG-S01-126
+  file: materials/S01/pg-126.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: 每装一个 plugin，你先付掉一笔上下文 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-126
+- id: PG-S01-127
+  file: materials/S01/pg-127.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: 装一个 plugin，你一次请进来三样东西 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-127
+- id: PG-S01-128
+  file: materials/S01/pg-128.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: 和 MCP 一样，它是给&quot;多个人&quot;准备的 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-128
+- id: PG-S01-129
+  file: materials/S01/pg-129.html
+  kp: KP-LLM-013
+  kps:
+  - KP-LLM-013
+  title: Plugin：不提供新机制，提供分发和治理 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-129
+- id: PG-S01-130
+  file: materials/S01/pg-130.html
+  kp: KP-LLM-014
+  kps:
+  - KP-LLM-014
+  title: 同一次请求里，所有零件各自在哪一步动手 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-130
+- id: PG-S01-131
+  file: materials/S01/pg-131.html
+  kp: KP-LLM-014
+  kps:
+  - KP-LLM-014
+  title: 这 8 个需求，该动用哪一个？ · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-131
+- id: PG-S01-132
+  file: materials/S01/pg-132.html
+  kp: KP-LLM-014
+  kps:
+  - KP-LLM-014
+  title: 第 132 页 · 从大模型到 ChatGPT
+  slots:
+  - NODE-S01-132
+mode: reading

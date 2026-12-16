@@ -1,0 +1,25 @@
+version: 0.1.0
+sources:
+- id: SRC-001
+  title: 从大模型到 ChatGPT 课件
+  kind: course
+  tier: 指定
+  publisher: 课程组
+  url: local
+  fetched: '2026-12-16'
+  applies_to:
+  - KP-LLM-001
+  - KP-LLM-002
+  - KP-LLM-003
+  - KP-LLM-004
+  - KP-LLM-005
+  - KP-LLM-006
+  - KP-LLM-007
+  - KP-LLM-008
+  - KP-LLM-009
+  - KP-LLM-010
+  - KP-LLM-011
+  - KP-LLM-012
+  - KP-LLM-013
+  - KP-LLM-014
+  usage: 演示用的完整 HTML 课件

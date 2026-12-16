@@ -1,0 +1,25 @@
+version: 0.1.0
+course:
+  id: LLM
+  title: 从大模型到 ChatGPT
+  version: 0.1.0
+  mode: reading
+  semester: 2026-autumn
+sessions:
+- id: S01
+  title: 完整课件（132 页）
+  knowledge_points:
+  - KP-LLM-001
+  - KP-LLM-002
+  - KP-LLM-003
+  - KP-LLM-004
+  - KP-LLM-005
+  - KP-LLM-006
+  - KP-LLM-007
+  - KP-LLM-008
+  - KP-LLM-009
+  - KP-LLM-010
+  - KP-LLM-011
+  - KP-LLM-012
+  - KP-LLM-013
+  - KP-LLM-014
