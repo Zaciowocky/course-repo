@@ -168,6 +168,9 @@ def accept(learner, store, course, brief, content):
     if not isinstance(content, dict) or set(content) != set(WRITES):
         store.count(brief["overlay"]["page_id"], "degraded_to_hint")
         return None, [f"content: 学伴只能写 {', '.join(WRITES)} 三个字段"]
+    if getattr(course, "mode", "normal") == "reading":
+        # 纯阅读补充公开承诺不出题：学伴即使多给了选择题，也不展示、不写入。
+        content = {**content, "blocks": [b for b in content.get("blocks", []) if b.get("type") != "choice"]}
     ov = {**brief["overlay"], **content, "generated_at": learner.now(), "status": "active"}
     problems = _gate(learner, store, course, ov)
     if problems:

@@ -16,6 +16,7 @@ import generate  # noqa: E402
 import generate_page  # noqa: E402
 import report  # noqa: E402
 import revise_page  # noqa: E402
+import standin  # noqa: E402
 from learner.knowledge import load_knowledge  # noqa: E402
 from learner.store import Learner  # noqa: E402
 
@@ -94,6 +95,16 @@ def test_reading_mode_generates_hidden_overlay_without_answer_evidence(tmp_path)
     assert overlay["trigger"] == {"reason": "reading", "state": "reading", "event_ids": [],
                                   "profile": learner.get_profile()}
     assert plan["brief"]["profile"] == learner.get_profile()
+
+
+def test_reading_standin_has_no_choice(tmp_path):
+    root = make_course(tmp_path)
+    assert run("build_manifest.py", root).returncode == 0
+    course = co.Course(root)
+    learner = Learner(tmp_path / "learner.db", load_knowledge(root))
+    plan = generate.plan(learner, MemoryStore(tmp_path), course, "PG-S01-001")
+    content = standin.write(plan["brief"])
+    assert content["blocks"] and all(b["type"] != "choice" for b in content["blocks"])
 
 
 def test_reading_revision_skips_act_requirements(tmp_path):
