@@ -16,6 +16,7 @@
 - 课程同步在 sync.py：查新版本、下载，没有学到一半的课节才换（或学生确认），换完再绑定
 - /me“我的记录”在 records.py：看画像和四个记忆库、改初问卷、删记忆、导出，发起更正（“会了”要做验证题）
 - 学伴问答在 ask.py：提问、提示四级，回答用 SSE 推给页面；课件作答带上作答前用到的提示级别
+- 学伴：hermes.py 转发给 Hermes 学伴服务（--hermes / --tutor），standin.py 是替身（--standin）
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/（换版本时只用 git 切到老师发布的 tag），不执行课程包里的代码。
 """
@@ -672,16 +673,32 @@ if __name__ == "__main__":
     parser.add_argument("--demo", action="store_true", help="显示演示按钮")
     parser.add_argument("--hub", help="课程服务地址，如 http://127.0.0.1:8000；不给就不能登录和上报")
     parser.add_argument("--standin", action="store_true", help="用替身学伴（不连模型，只照模板出题、回答），在本机把学伴相关的页面走一遍")
+    parser.add_argument("--hermes", metavar="PYTHON", help="用 Hermes 学伴：给 Hermes 环境的 python，工作台起学伴服务（要先设环境变量 DEEPSEEK_API_KEY）")
+    parser.add_argument("--tutor", metavar="URL", help="连已经起好的学伴服务，如 http://127.0.0.1:18100")
     args = parser.parse_args()
-    print(f"http://127.0.0.1:{args.port}", flush=True)
+    tutor = chat = tutor_proc = None
     if args.standin:
         import standin as si
+        tutor, chat = si.write, si.chat
         print("用的是替身学伴：不连模型，只照模板出题、回答", flush=True)
-    app = create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None,
-                     tutor=si.write if args.standin else None, chat=si.chat if args.standin else None)
+    elif args.hermes or args.tutor:
+        import hermes as hm
+        try:
+            tutor_proc, url = hm.start(args.hermes, args.data) if args.hermes else (None, args.tutor)
+        except hm.TutorError as e:
+            sys.exit(str(e))
+        h = hm.Hermes(url, args.course)
+        tutor, chat = h.write, h.chat
+        print(f"用的是 Hermes 学伴：{url}", flush=True)
+    print(f"http://127.0.0.1:{args.port}", flush=True)
+    app = create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None, tutor=tutor, chat=chat)
     for note in (sync_note(app.state.synced), rebind_note(app.state.rebind)):
         if note:
             print(note, flush=True)
     threading.Thread(target=app.state.sync.check, daemon=True).start()          # 查一次新版本：只下载，不换
     threading.Thread(target=ob.keep_sending, args=(app.state.outbox, threading.Event()), daemon=True).start()   # 补报
-    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+    try:
+        uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+    finally:
+        if tutor_proc:                                 # 关工作台时一起关学伴服务
+            tutor_proc.terminate()

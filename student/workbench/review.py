@@ -131,7 +131,8 @@ class Reviews:
         brief = {"task": "variant",
                  "mistake": {"kp_id": kp["id"], "kp_title": kp["title"], "objectives": dict(enumerate(kp["objectives"], 1)),
                              "stem_snapshot": m["stem_snapshot"], "answer_ref": m["answer_ref"],
-                             "misconception": {"code": code, "name": self._names(course).get(code)} if code else None},
+                             "misconception": {"code": code, "name": self._names(course).get(code)} if code else None,
+                             "misconceptions": {x["code"]: x["name"] for x in kp.get("misconceptions", [])}},   # 别的错误选项只能对着这些
                  "write": {"block": "choice", "item_kind": "review", "misconception_option": code if code != "other" else None,
                            "html_tags": co.RULES["html"]["tags"], "avoid_item_hashes": [h for h in [m["item_hash"], *record["used"]] if h]}}
         try:
