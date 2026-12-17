@@ -43,6 +43,12 @@ def test_chat_background_carries_the_slide():
     assert "max_tokens 到了就砍断" in hermes_tutor.background(body)
 
 
+def test_code_in_answers_must_be_fenced():
+    """页面靠 ``` 认出代码；这条只给提问和提示，不进全局人设（出题、写补充也用它，会混进 JSON）。"""
+    assert "用 ``` 包起来" in asked_by() and "不必为了排版多写代码" in asked_by()
+    assert "```" not in hermes_tutor.SOUL
+
+
 def asked_by(**student):
     return hermes_tutor.background({"message": "没看懂", "student": student, "context": {
         "course_id": "LLM", "version": "v1", "kp_id": "KP-LLM-003", "hint_level": 0, "trigger": "ask"}})
