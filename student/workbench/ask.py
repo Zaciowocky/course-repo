@@ -28,10 +28,10 @@ log = logging.getLogger("workbench.ask")
 
 
 class Tools:
-    """交给学伴的工具：只有 local-mcp-tools.yaml 的 14 个，删除、导出、学生原话都够不着。"""
+    """交给学伴的工具：只有 local-mcp-tools.yaml 的 14 个，删除、导出、学生原话都够不着。另带一份学生自己填的问卷（profile，只读）。"""
 
     def __init__(self, learner):
-        self._learner = learner
+        self._learner, self.profile = learner, {k: v for k, v in learner.get_profile().items() if v and k != "updated_at"}
 
     def __getattr__(self, name):
         if name not in TOOLS:

@@ -23,6 +23,7 @@
 import argparse
 import collections
 import html
+import itertools
 import json
 import logging
 import os
@@ -302,21 +303,33 @@ async def json_body(request):
     return body
 
 
+def deck_chapters(deck, pages):
+    """放映课件的目录：按放映顺序，连着讲同一个知识点的页并成一章。"""
+    by_slide = sorted((p for p in pages if p["id"] in deck.slides), key=lambda p: deck.slides[p["id"]])
+    return [list(g) for _, g in itertools.groupby(by_slide, key=lambda p: p["kp"])]
+
+
 def index_html(store, demo):
     course = store.course()
     syllabus = co._yaml(store.course_dir / "course/syllabus.yaml")
-    esc, rows = html.escape, []
+    esc, rows, deck = html.escape, [], dk.find(course)
     for session in syllabus["sessions"]:
         rows.append(f"<h2>{esc(session['id'])} · {esc(session['title'])}"
                     f"<a class=warm href='/warmup?session={esc(session['id'])}'>课前 warm-up →</a>"
                     f"<a class=warm href='/report?session={esc(session['id'])}'>学完上报 →</a></h2><ul class=pages>")
-        for page in (p for p in course.pages.values() if p["id"].split("-")[1] == session["id"]):
-            kp, n = course.kps[page["kp"]], len(store.load(course, page["id"])[0])
-            rows.append(f"<li><a href='/{esc(page['file'])}'>{esc(kp['title'])}</a>"
-                        f"<span class=meta>{esc(page['id'])} · {'必修' if kp.get('core') else '选修'}</span>"
+        pages = [p for p in course.pages.values() if p["id"].split("-")[1] == session["id"]]
+        for group in deck_chapters(deck, pages) if deck else [[p] for p in pages]:
+            first, kp = group[0], course.kps[group[0]["kp"]]
+            n = sum(len(store.load(course, p["id"])[0]) for p in group)
+            href, where = f"/{first['file']}", first["id"]
+            if deck:                                      # 放映课件：连着讲同一个知识点的页是一章，点开从这一章的第一页放
+                a, b = deck.slides[first["id"]], deck.slides[group[-1]["id"]]
+                href, where = f"/deck#{first['id']}", f"第 {a}—{b} 页" if b > a else f"第 {a} 页"
+            rows.append(f"<li><a href='{esc(href)}'>{esc(kp['title'])}</a>"
+                        f"<span class=meta>{esc(where)} · {'必修' if kp.get('core') else '选修'}</span>"
                         + (f"<span class=badge>{n} 份补充</span>" if n else "") + "</li>")
         rows.append("</ul>")
-    if dk.find(course) is not None:                       # 放映课件：整门课在一个放映页里看
+    if deck:                                              # 放映课件：整门课在一个放映页里看
         rows.insert(0, "<p class=deck-entry><a href='/deck'>▶ 进入放映模式</a>"
                        "<span class=meta>像看 PPT 一样翻页；哪页不懂点一下，学伴备好了题和解析</span></p>")
     text = (HERE / "static/index.html").read_text(encoding="utf8")

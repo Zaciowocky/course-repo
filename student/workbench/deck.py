@@ -89,6 +89,8 @@ def insert_html(ov):
 
 
 FRAME_CSS = """<style>
+/* 幻灯片固定 1280×720 再整体缩放；放映框比 1280 窄时别让它先被挤窄，否则两边的内容会被切掉 */
+#stage{flex:none}
 .wb-ins-body{font-size:20px;line-height:1.75;color:var(--ink-2,#41556F);max-width:46em}
 .wb-ins-body p{margin-bottom:12px}.wb-ins-body ul,.wb-ins-body ol{margin:0 0 12px 1.4em}
 .wb-ins-body li{margin-bottom:6px}.wb-ins-body strong{color:var(--ink,#152438)}
