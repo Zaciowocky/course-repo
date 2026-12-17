@@ -16,6 +16,7 @@
 - 课程同步在 sync.py：查新版本、下载，没有学到一半的课节才换（或学生确认），换完再绑定
 - /me“我的记录”在 records.py：看画像和四个记忆库、改初问卷、删记忆、导出，发起更正（“会了”要做验证题）
 - 学伴问答在 ask.py：提问、提示四级，回答用 SSE 推给页面；课件作答带上作答前用到的提示级别
+- 首页在 home.py：接着上次那一页、今天先做什么、整门课学到哪
 - 学伴：hermes.py 转发给 Hermes 学伴服务（--hermes / --tutor），standin.py 是替身（--standin）
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/（换版本时只用 git 切到老师发布的 tag），不执行课程包里的代码。
@@ -68,7 +69,7 @@ INJECT_READING = ('<script src="/wb/overlay.js" data-wb-page="{page}" data-wb-re
                   '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n'
                   '<script src="/wb/answer.js" defer></script>\n'
                   '<script src="/wb/tutor.js" data-wb-page="{page}" defer></script>\n')
-STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js", "report.js", "me.js", "tutor.js", "answer.js", "deck.js", "deck.css"}
+STATIC = {"overlay.js", "events.js", "index.js", "home.css", "index.css", "review.js", "warmup.js", "report.js", "me.js", "tutor.js", "answer.js", "deck.js", "deck.css"}
 PAGE_OPS = {"page_enter", "page_leave", "answer", "overlay_reveal"}   # 页面能记的操作，其余由学伴记
 PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s", "overlay_id", "item_hash", "option"}
 OVERLAY_FIELDS = {"overlay_id", "item_hash", "option"}                # 补充里的练习：页面只说哪份补充、哪道题、选了第几个
@@ -305,36 +306,6 @@ async def json_body(request):
     return body
 
 
-def index_html(store, demo):
-    course = store.course()
-    syllabus = co._yaml(store.course_dir / "course/syllabus.yaml")
-    esc, rows, deck = html.escape, [], dk.find(course)
-    for session in syllabus["sessions"]:
-        rows.append(f"<h2>{esc(session['id'])} · {esc(session['title'])}"
-                    f"<a class=warm href='/warmup?session={esc(session['id'])}'>课前 warm-up →</a>"
-                    f"<a class=warm href='/report?session={esc(session['id'])}'>学完上报 →</a></h2><ul class=pages>")
-        pages = [p for p in course.pages.values() if p["id"].split("-")[1] == session["id"]]
-        for group in home.deck_chapters(deck, pages) if deck else [[p] for p in pages]:
-            first, kp = group[0], course.kps[group[0]["kp"]]
-            n = sum(len(store.load(course, p["id"])[0]) for p in group)
-            href, where = f"/{first['file']}", first["id"]
-            if deck:                                      # 放映课件：连着讲同一个知识点的页是一章，点开从这一章的第一页放
-                a, b = deck.slides[first["id"]], deck.slides[group[-1]["id"]]
-                href, where = f"/deck#{first['id']}", f"第 {a}—{b} 页" if b > a else f"第 {a} 页"
-            rows.append(f"<li><a href='{esc(href)}'>{esc(kp['title'])}</a>"
-                        f"<span class=meta>{esc(where)} · {'必修' if kp.get('core') else '选修'}</span>"
-                        + (f"<span class=badge>{n} 份补充</span>" if n else "") + "</li>")
-        rows.append("</ul>")
-    if deck:                                              # 放映课件：整门课在一个放映页里看
-        rows.insert(0, "<p class=deck-entry><a href='/deck'>▶ 进入放映模式</a>"
-                       "<span class=meta>像看 PPT 一样翻页；哪页不懂点一下，学伴备好了题和解析</span></p>")
-    text = (HERE / "static/index.html").read_text(encoding="utf8")
-    for key, value in (("title", esc(syllabus["course"]["title"])), ("version", esc(f"{course.id} v{course.version}")),
-                       ("demo_hidden", "" if demo else "hidden"), ("rows", "".join(rows))):
-        text = text.replace("{{%s}}" % key, value)
-    return text
-
-
 def rebind_at_start(store, events):
     """课程可能换了版本：对照迁移清单处理本机的补充和画像（rebind.py）。出什么错都不挡住开工作台，下次启动再试。"""
     try:
@@ -404,7 +375,7 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
 
     @app.get("/", response_class=HTMLResponse)
     def index():
-        return index_html(store, demo)
+        return home.page(store, events, reviews, demo)
 
     @app.get("/deck", response_class=HTMLResponse)
     def deck_page():

@@ -91,7 +91,7 @@ $("tier").addEventListener("change", async (e) => {
 });
 
 $("preview").addEventListener("click", async () => {
-  if (!session) return $("view").replaceChildren(el("p", { textContent: "从课程目录里某一节的“学完上报 →”进来。" }));
+  if (!session) return $("view").replaceChildren(el("p", { textContent: "从课程目录里某一节的“学完上报”进来。" }));
   const r = await call(`report/${encodeURIComponent(session)}/preview`, {});
   if (!r.ok) return $("view").replaceChildren(el("p", { className: "bad", textContent: why(r) }));
   const v = r.body, send = el("button", { type: "button", textContent: "确认，发出去" });

@@ -21,10 +21,52 @@ async function run({ done, run: calls }) {
     lines.push(li);
   }
   document.getElementById("out").replaceChildren(...lines);
-  // 刷新目录上的“几份补充”
-  const fresh = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
-  document.getElementById("pages").replaceWith(document.importNode(fresh.getElementById("pages"), true));
+  await redraw();
 }
+
+// 重取首页：补充份数、课程版本、进度都跟着变
+async function redraw() {
+  const fresh = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
+  for (const id of ["version", "home"]) document.getElementById(id).replaceWith(document.importNode(fresh.getElementById(id), true));
+  liven();
+}
+
+// 缩略图：放映课件翻到上次那一张再显示；网页课件按 1200 宽排版后整体缩小
+function peek() {
+  const frame = document.querySelector(".peek iframe");
+  if (!frame) return;
+  if (frame.classList.contains("still")) {
+    const fit = () => {
+      const { width, height } = frame.parentElement.getBoundingClientRect();
+      frame.style.transform = `scale(${width / 1200})`;
+      frame.style.height = `${height / (width / 1200)}px`;
+    };
+    fit();
+    new ResizeObserver(fit).observe(frame.parentElement);
+    frame.classList.add("ready");
+    return;
+  }
+  const at = Number(frame.dataset.at);
+  addEventListener("message", (e) => {
+    if (e.source === frame.contentWindow && e.data && e.data.type === "wb-slide" && e.data.at === at) frame.classList.add("ready");
+  });
+  const go = () => frame.contentWindow.postMessage({ type: "wb-to", at }, location.origin);
+  frame.addEventListener("load", go);
+  go();
+}
+
+// 进度条和目录互相指：指着哪一章，另一边的同一章也亮起来
+function liven() {
+  peek();
+  const home = document.getElementById("home");
+  const light = (e) => {
+    const no = e.type === "mouseover" && e.target.closest("[data-no]")?.dataset.no;
+    for (const x of home.querySelectorAll("[data-no]")) x.classList.toggle("lit", x.dataset.no === no);
+  };
+  home.addEventListener("mouseover", light);
+  home.addEventListener("mouseleave", light);
+}
+liven();
 
 for (const button of document.querySelectorAll("[data-demo]")) {
   button.addEventListener("click", () => run(DEMO[button.dataset.demo]));
@@ -76,6 +118,7 @@ function render(s, ...notes) {
     parts.push(buttons(["再查一次", check, true]));
   }
   box.replaceChildren(...parts);
+  box.classList.toggle("news", Boolean(s.downloaded || s.newer || notes.length));
   box.hidden = false;
 }
 
@@ -97,8 +140,7 @@ async function change(confirm) {
     notes.push(line(`已换到 v${out.to}` + ("keep" in n ? `：补充挂回 ${n.keep}、待复核 ${n.review}、停用 ${n.disable}，画像里 ${n.kps_changed} 个知识点待复核` : "")
       + (n.failed ? "；补充和画像这次没对照完，下次开工作台再做" : ""), "ok"));
     if (out.warning) notes.push(line(out.warning, "bad"));
-    const fresh = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
-    for (const sel of ["header p", "#pages"]) document.querySelector(sel).replaceWith(document.importNode(fresh.querySelector(sel), true));
+    await redraw();
   } else {
     notes.push(line(`没有换：${out.detail}`, "bad"));
   }
