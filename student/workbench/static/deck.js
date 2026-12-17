@@ -286,7 +286,7 @@
   const say = (text, cls = "") => {
     const node = el("p", { className: cls, textContent: text });
     log.append(node);
-    log.parentElement.scrollTop = log.parentElement.scrollHeight;
+    log.scrollTop = log.scrollHeight;
     return node;
   };
   let asking = false;
@@ -324,7 +324,7 @@
           if (kind === "delta") out.replaceChildren(window.wbAnswer(reply += data.text));
           else if (kind === "error") say(data.message, "bad");
           else if (kind === "done" && data.misconception) say(`学伴猜你可能卡在：${data.misconception.name}`, "note");
-          log.parentElement.scrollTop = log.parentElement.scrollHeight;
+          log.scrollTop = log.scrollHeight;
         }
       }
     } catch (e) {
@@ -335,7 +335,11 @@
     }
   }
   $("send").onclick = ask;
-  $("ask").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) ask(); });
+  $("ask").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;   // 输入法选字时按的 Enter 不算
+    e.preventDefault();
+    ask();
+  });
 
   // ---------- 键盘与按钮 ----------
   $("prev").onclick = () => go(-1);
