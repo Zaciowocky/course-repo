@@ -207,7 +207,7 @@ def plan_deck(learner, store, course, page_id, kind):
         "kp_title": kp["title"],
         "page": {"id": page_id, "title": html.unescape(page.get("title", "")), "text": d.text(page_id)},
         "objectives": {i: text for i, text in enumerate(kp["objectives"], 1)},
-        "must_cover": shell["targets"] if kp.get("core") else [],
+        "must_cover": shell["targets"] if kp.get("core") and kind == "insert_slide" else [],     # 题包只围绕这一页，不要求讲全
         "misconception": {"code": code, "name": names.get(code, "知识库里没登记的误区")} if code else None,
         "misconceptions": names,
         "sources": [s for s in kp.get("sources", []) if s in course.sources],

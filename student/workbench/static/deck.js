@@ -86,10 +86,10 @@
     leave();
     at = d.at;
     cur = d.wb || {};
-    if (cur.page && !cur.overlay) {
-      record({ page_id: cur.page, op: "page_enter" });
+    if (cur.page) {
+      record({ page_id: cur.page, op: "page_enter", ...inserted() });
       enteredAt = Date.now();
-      seen.add(cur.page);
+      if (!cur.overlay) seen.add(cur.page);
     }
     bar(d.total);
     drawRail();
@@ -97,9 +97,11 @@
     pump();
   });
 
+  const inserted = () => (cur.overlay ? { overlay_id: cur.overlay } : {});     // 当前是学伴插页：带上是哪一张
+
   function leave() {
-    if (cur.page && !cur.overlay && enteredAt) {
-      record({ page_id: cur.page, op: "page_leave", duration_s: Math.min(3600, Math.round((Date.now() - enteredAt) / 1000)) });
+    if (cur.page && enteredAt) {
+      record({ page_id: cur.page, op: "page_leave", ...inserted(), duration_s: Math.min(3600, Math.round((Date.now() - enteredAt) / 1000)) });
     }
     enteredAt = 0;
   }

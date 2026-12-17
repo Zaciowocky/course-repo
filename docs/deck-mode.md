@@ -75,7 +75,8 @@ pages:
 - `page_id`：绑定这一页；
 - `blocks`：2–3 个 `choice_block`（`item_kind: followup`，每个选项可带 `misconception`，`explanation` 就是解析），
   可选 1 个 `reveal_block` 放“这页要点”；
-- 题目必须围绕这一页的内容出，不能只围绕知识点泛泛出题。
+- 题目必须围绕这一页的内容出，不能只围绕知识点泛泛出题；所以题包**不要求**覆盖知识点的全部目标（插页仍要）；
+- 题数、`item_kind`、`is_transfer` 按 `state-gate.yaml` 的 `deck_pregen` 写入前逐项核对，题目不能重复。
 
 ### 3.3 触发字段
 
@@ -104,16 +105,16 @@ pages:
 | 行为 | op | 要点 |
 |---|---|---|
 | 翻到原课件页 / 离开 | `page_enter` / `page_leave` | `page_id` = 该页，`duration_s` 照旧 |
-| 翻到学伴插页 / 离开 | `page_enter` / `page_leave` | `page_id` = 锚点页，**新增属性 `overlay_id`** 区分（learner.db 的 events 表要加列，第一版先不记） |
-| 点“这页不懂” | `overlay_reveal` | 纯阅读模式已经在记，但 **events.schema 的 op 枚举里还没有**，这次补进契约 |
-| 做 pack 里的题 | `answer` | 带 `item_hash / item_kind=followup / result / misconception`，**进 BKT** |
+| 翻到学伴插页 / 离开 | `page_enter` / `page_leave` | `page_id` = 锚点页，另带 `overlay_id`；`kp_id` 是插页讲的知识点。不算进过锚点页 |
+| 点“这页不懂” | `overlay_reveal` | 纯阅读模式也记这个；events v0.3 已登记 |
+| 做 pack 里的题 | `answer` | 带 `overlay_id / item_hash / item_kind / result / misconception`，**进 BKT**；同一道题只算第一次 |
 | 改答案 | `answer_change` | 照旧 |
 | 问学伴 | `ask` | 带 `page_id`；从抽屉进入的再带 `overlay_id` |
 | 跳回看过的页 | `revisit` | 照旧 |
 
 ## 5. 画像更新（所有者：陈奕霖）
 
-- pack 里的作答是**正式证据**，按 followup 题更新 BKT；
+- pack 里的作答是**正式证据**，更新 BKT；同一道题答完就看得到解析，所以只算第一次，之后再答只计次数；
 - `overlay_reveal`、`ask`、`revisit`、停留时长只算**纠结信号**，不直接改掌握度，可用于下一次预生成时调档；
 - **没点“这页不懂” ≠ 已掌握**：没有作答证据的知识点保持原档位。
 
@@ -182,6 +183,5 @@ deck 文件本身不改。
 - **替身学伴**（`--standin`）会出插页和题包，真学伴（Hermes）要按 brief 里的 `write.deck` 出这两种内容（陈奕霖）。
 - **契约改动**（本分支里，等所有者确认）：overlay.schema 加两种 kind、`pregen`、`unseen`；state-gate 加 `deck_pregen`；
   check_overlay 加插页 / 题包的形状检查；report.schema 的 `reading.pages[]` 加 4 个可选字段；中枢 `reading_view` 加总。
-- **还没做**：插页浏览事件（events 表加 `overlay_id` 列）、`overlay_reveal` 进 events.schema 的 op 枚举、
-  清单 `deck` / `slide` 字段、教师端按页统计、真学伴出题。
+- **还没做**：插页浏览次数上报（本机已记，报告还没有 `inserted_views`）、清单 `deck` / `slide` 字段、教师端按页统计、真学伴出题。
 - **本机试跑**：`python student/workbench/workbench.py --course courses/llm-chatgpt --standin`，打开 `/deck`。

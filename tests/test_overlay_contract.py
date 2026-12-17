@@ -63,8 +63,20 @@ def test_enums_and_ids_follow_other_contracts():
     {"student_text": "学生原话"}, {"generated_at": "2026-12-02T09:00:00-05:00"},
     {"trigger": {"reason": "misconception", "state": "gap", "event_ids": ["3f2b8c1e-6d4a-4e0b-9a57-1c2d3e4f5a6b"]}},
     {"blocks": [{"type": "script", "html": "x"}]},
+    {"trigger": {"reason": "gap", "state": "gap", "event_ids": []}},                   # 普通补充必须有作答证据
+    {"trigger": {"reason": "pregen", "state": "gap", "event_ids": []}},                # pregen 只给放映模式的两种补充
+    {"trigger": {"reason": "reading", "state": "gap", "event_ids": []}},
 ], ids=lambda c: next(iter(c)))
 def test_schema_rejects(change):
     overlay = {**json.loads(SAMPLES[0].read_text(encoding="utf8")), **change}
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(overlay, SCHEMA)
+
+
+def test_only_pregen_and_reading_may_have_no_evidence():
+    overlay = json.loads(SAMPLES[0].read_text(encoding="utf8"))
+    pack = {**overlay, "kind": "explain_pack", "trigger": {"reason": "pregen", "state": "gap", "event_ids": []}}
+    jsonschema.validate(pack, SCHEMA)
+    jsonschema.validate({**overlay, "kind": "extend_reading", "trigger": {"reason": "reading", "state": "reading", "event_ids": []}}, SCHEMA)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({**pack, "trigger": overlay["trigger"]}, SCHEMA)

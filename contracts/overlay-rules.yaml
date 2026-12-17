@@ -26,11 +26,14 @@ checks:
   schema: 符合 overlay.schema.json
   id: id 中间三位等于 kp_id 的三位序号
   mount: course_id 与课程一致；page_id、node_id 在 manifest.yaml 中，且节点属于该页
-  kp: prerequisite_patch 的 kp_id 是页面知识点的先修（可隔层）；其余种类 kp_id 等于页面知识点；知识点不存在或 retired 不写
+  kp: prerequisite_patch 的 kp_id 是页面知识点的先修（可隔层）；insert_slide 是页面知识点或它的先修；其余种类 kp_id 等于页面知识点；知识点不存在或 retired 不写
   rev: kp_rev、node_rev 与当前课程内容一致
   sources: 每个来源都在 sources.yaml 登记
   misconception: 误区编码是 kp_id 登记的，或 other
-  coverage: targets、covers 都在 objectives 范围内；必修（core）知识点的 targets 被各块 covers 100% 覆盖
+  coverage: targets、covers 都在 objectives 范围内；必修（core）知识点的 targets 被各块 covers 100% 覆盖。
+    explain_pack 不要求全覆盖——它只围绕一页出题，一个知识点通常讲好几页
+  deck: insert_slide 恰好一个 html 块；explain_pack 的题数、item_kind、is_transfer 与 state-gate.yaml 的 deck_pregen 里该档位一致，
+    题目互不重复，最多再带一段折叠要点（放映模式，见 docs/deck-mode.md）
   choice: 恰好一个正确选项，正确选项不带 misconception，item_hash 与内容一致
   html: 符合上面的白名单
   # 机器查不出、由学伴提示词约束：不引用学生提问或答案的原话；内容须有 sources 支撑

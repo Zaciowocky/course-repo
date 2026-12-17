@@ -1,4 +1,4 @@
-version: 0.1.0
+version: 0.2.0
 frozen: null          # 会签合并时填日期
 owner: 陈奕霖
 reviewed_by: 待成员 C 会签
@@ -12,8 +12,11 @@ evidence:
   op: answer
   item_kinds: [check, homework, diagnostic, followup, review]
   results: [correct, incorrect, partial]       # result=none 的作答不算
-  # 下面三种只计纠结信号，不拉低掌握度（任务书：学生提问只计入纠结信号）
-  not_evidence_ops: [ask, revisit, answer_change]
+  # 学伴出的题（带 item_hash）同一道只算第一次作答：答完当场给解析，再答一遍说明不了会不会。
+  # 之后的作答照样入库，只计 kp_state.attempts。课件的即学即测（activity_id）照旧，每次都算
+  first_answer_only_by: item_hash
+  # 下面几种只计纠结信号，不拉低掌握度（任务书：学生提问只计入纠结信号）
+  not_evidence_ops: [ask, revisit, answer_change, overlay_reveal]
 
 # ---------- 掌握概率：BKT（贝叶斯知识追踪） ----------
 mastery:
