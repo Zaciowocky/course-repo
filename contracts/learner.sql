@@ -1,5 +1,5 @@
 -- learner.db 建表语句（契约⑭：本地画像与记忆库）
--- version: 0.1.0
+-- version: 0.1.1
 -- owner: 陈奕霖（成员 B）　会签：成员 C
 -- 对应任务书 4.2 学伴记忆库、4.3 画像字段。判定阈值、证据口径与复习规则见 profile-rules.yaml。
 --
@@ -24,13 +24,14 @@ CREATE TABLE meta (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL
 ) STRICT;
--- 启动时读出与本文件头的 version 比对，不兼容就拒绝写入并提示（contracts/README.md 冻结规则）
-INSERT INTO meta (key, value) VALUES ('schema_version', '0.1.0');
+-- 启动时读出与本文件头的 version 比对，前两段不同就拒绝写入并提示（contracts/README.md 冻结规则）；
+-- 只有第三段不同 = 只加了列：打开时用 ALTER TABLE 补上缺的列，学生的记录原样保留
+INSERT INTO meta (key, value) VALUES ('schema_version', '0.1.1');
 
 
 -- ======================================================================
 -- 学习事件：画像的原始依据（任务书 4.3“SQLite 事件表只追加”）
--- 字段与 events.schema.json v0.2 一一对应；布尔存 0 / 1
+-- 字段与 events.schema.json v0.3 一一对应；布尔存 0 / 1
 -- ======================================================================
 CREATE TABLE events (
   event_id      TEXT PRIMARY KEY,             -- UUID；schema 里可选，写入时由本地 MCP server 补齐
@@ -42,7 +43,7 @@ CREATE TABLE events (
   kp_id         TEXT NOT NULL,
   page_id       TEXT,
   activity_id   TEXT,
-  op            TEXT NOT NULL,                -- page_enter / page_leave / interact / answer / hint / ask / revisit / answer_change
+  op            TEXT NOT NULL,                -- page_enter / page_leave / interact / answer / hint / ask / revisit / answer_change / overlay_reveal
   result        TEXT,                         -- correct / incorrect / partial / none
   hint_level    INTEGER CHECK (hint_level BETWEEN 0 AND 4),
   duration_s    INTEGER CHECK (duration_s BETWEEN 0 AND 3600),
@@ -50,7 +51,8 @@ CREATE TABLE events (
   item_kind     TEXT,                         -- check / homework / diagnostic / followup / review
   is_transfer   INTEGER CHECK (is_transfer IN (0, 1)),
   item_hash     TEXT,                         -- 学伴出题的内容哈希（16 位十六进制）
-  misconception TEXT                          -- MIS 编码或 other，只出现在做错的作答上
+  misconception TEXT,                         -- MIS 编码或 other，只出现在做错的作答上
+  overlay_id    TEXT                          -- 0.1.1 新增。补充 ID：看的是哪张学伴插页、答的是哪份补充里的题
 ) STRICT;
 CREATE INDEX events_kp_ts      ON events (kp_id, ts);
 CREATE INDEX events_session_ts ON events (course_id, session_id, ts);

@@ -20,6 +20,7 @@ def _yaml(path):
 
 SCHEMA = json.loads((ROOT / "contracts/overlay.schema.json").read_text(encoding="utf8"))
 RULES = _yaml(ROOT / "contracts/overlay-rules.yaml")
+DECK_PREGEN = _yaml(ROOT / "contracts/state-gate.yaml")["deck_pregen"]      # 放映模式：各档位的题包要几道、什么题型
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -180,15 +181,19 @@ def check(ov, course):
     types = [b["type"] for b in ov["blocks"]]
     if ov["kind"] == "insert_slide":              # 一页幻灯片：只有一段 HTML
         say("deck", types == ["html"], "插页只能有一个 html 块")
-    elif ov["kind"] == "explain_pack":            # 1—3 道题，可再带一段折叠的要点
-        say("deck", 1 <= len(choices) <= 3 and set(types) <= {"choice", "reveal"} and types.count("reveal") <= 1,
-            "这页不懂的题包要有 1—3 道选择题，最多再带一段折叠要点")
+    elif ov["kind"] == "explain_pack":            # 题数、题型按档位定，可再带一段折叠的要点
+        want = DECK_PREGEN[ov["trigger"]["state"]]["pack"]
+        say("deck", len(choices) == want["questions"] and set(types) <= {"choice", "reveal"} and types.count("reveal") <= 1,
+            f"{ov['trigger']['state']} 档的题包要有 {want['questions']} 道选择题，最多再带一段折叠要点")
+        say("deck", all((b["item_kind"], b["is_transfer"]) == (want["item_kind"], want["is_transfer"]) for b in choices),
+            f"题目的 item_kind 要是 {want['item_kind']}、is_transfer 要是 {str(want['is_transfer']).lower()}")
+        say("deck", len({b["item_hash"] for b in choices}) == len(choices), "题包里有重复的题")
     codes = {ov["trigger"].get("misconception")} | {o.get("misconception") for b in choices for o in b["options"]}
     known = {m["code"] for m in kp.get("misconceptions", [])} | {None, "other"}
     say("misconception", codes <= known, f"误区编码不属于 {ov['kp_id']}")
     targets, covers = set(ov["targets"]), {c for b in ov["blocks"] for c in b.get("covers", [])}
     say("coverage", max(targets | covers) <= len(kp["objectives"]), "目标序号超出 objectives")
-    say("coverage", not kp.get("core") or targets <= covers, "必修知识点的目标没有全部覆盖")
+    say("coverage", not kp.get("core") or ov["kind"] == "explain_pack" or targets <= covers, "必修知识点的目标没有全部覆盖")
     for b in choices:
         right = [o for o in b["options"] if o["correct"]]
         say("choice", len(right) == 1 and "misconception" not in right[0], "正确选项须恰好一个，且不带误区编码")

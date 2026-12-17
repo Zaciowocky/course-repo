@@ -18,13 +18,13 @@
 | `manifest.schema.json` | 页面清单与挂点 | 邢家鑫 | v0.1 冻结 |
 | `overlay.schema.json` | 个性化补充的外壳（受限 HTML + 预置组件） | 陈奕霖 | v0.1 待会签 |
 | `overlay-rules.yaml` | 补充的 HTML 白名单、写入前检查、指纹、再绑定、页面约定 | 陈奕霖 | v0.1 待会签 |
-| `events.schema.json` | 学习事件 | 陈奕霖 | v0.2 冻结 |
+| `events.schema.json` | 学习事件 | 陈奕霖 | v0.3 待会签（v0.2 冻结） |
 | `context.schema.json` | 上下文包（工作台 → 学伴） | 陈奕霖 | v0.1 冻结 |
 | `mcp-tools.yaml` | MCP 工具与鉴权 | 谢文博 | v0.1 冻结（教师侧 2 个待定） |
 | `report.schema.json` | 进度上报 report.v0.2 | 邢家鑫 | v0.2 冻结 |
-| `state-gate.yaml` | 四档状态到教学动作与补充种类的门控（本地 MCP 工具任何状态都可调用） | 陈奕霖 | v0.1 冻结 |
-| `learner.sql` | 学生本机 learner.db 建表语句：画像 5 表 + 误区子表、记忆 4 库、只追加的事件表 | 陈奕霖 | v0.1 待会签（C） |
-| `profile-rules.yaml` | 画像判定规则：有效证据、BKT、四档阈值、待确认、学生更正、误区消退、遗忘、错题五盒 | 陈奕霖 | v0.1 待会签（C） |
+| `state-gate.yaml` | 四档状态到教学动作与补充种类的门控（本地 MCP 工具任何状态都可调用） | 陈奕霖 | v0.2 待会签（v0.1 冻结） |
+| `learner.sql` | 学生本机 learner.db 建表语句：画像 5 表 + 误区子表、记忆 4 库、只追加的事件表 | 陈奕霖 | v0.1.1 待会签（C） |
+| `profile-rules.yaml` | 画像判定规则：有效证据、BKT、四档阈值、待确认、学生更正、误区消退、遗忘、错题五盒 | 陈奕霖 | v0.2 待会签（C） |
 | `local-mcp-tools.yaml` | 本地 MCP server 的 14 个工具：输入（JSON Schema）、输出、读写的表、错误码 | 陈奕霖 | v0.1 待会签（C） |
 | `migrations.schema.json` | 迁移清单：每发一版附一份，写明改了哪些页面、节点、知识点，学生本机已有的补充怎么处理 | 谢文博（陈奕霖起草） | v0.1 草案待会签（A） |
 
@@ -60,6 +60,17 @@
 - 消费者遇到未识别的 op 必须忽略并计数，见上方冻结规则。
 - 给旧字段补了中文 `description`（含 `hint_level` 0—4 各级含义），含义不变。
 
+### events v0.3、state-gate v0.2、profile-rules v0.2、learner.db v0.1.1（放映模式，见 docs/deck-mode.md）
+
+| 改动 | 为什么 |
+|---|---|
+| events：`op` 增加 `overlay_reveal` | 点“这页不懂 / 有疑惑”是纠结信号，原来没登记，只能按未识别的 op 入库 |
+| events：新增 `overlay_id`（必须同时带 `page_id`） | 分清看的是原课件页还是插在它后面的学伴插页；看插页不算看过那一页 |
+| learner.db：`events` 加 `overlay_id` 列 | 同上。旧的 learner.db 打开时自动补列，已有记录不动 |
+| profile-rules：学伴出的同一道题只算第一次作答（`first_answer_only_by`） | 答完当场看得到解析，翻回来再答对不说明会了；**会改变已有学生的判档**，重算时按新口径 |
+| overlay：`event_ids` 只有 `pregen`、`reading` 可以为空 | 其余补充必须说得出是哪几次作答触发的 |
+| overlay：题包的题数、题型按 `deck_pregen` 逐项核对，不要求覆盖全部目标 | 题型标错会直接改变判档；一页的题包没法讲全一个知识点 |
+
 ### context v0.1
 
 学生提问或求提示时工作台附带的学习位置：课程版本、课节、知识点、页面、节点、触发方式、提示层级、当前活动、最近 5 次作答。请求体约定为 `{"message": 学生原话, "context": 上下文包}`，上下文包本身不含自由文本，可原样附在 `report_issue` 的 `context` 里。
@@ -89,7 +100,7 @@
 
 | 表 | 任务书名称 | 要点 |
 |---|---|---|
-| `events` | 事件表 | 列与 events.schema.json v0.2 一一对应；触发器禁止改、删和重复 `event_id` 覆盖 |
+| `events` | 事件表 | 列与 events.schema.json v0.3 一一对应；触发器禁止改、删和重复 `event_id` 覆盖 |
 | `student_profile` | 基础画像 | 只有一行；`report_tier` 为空表示还没授权上报 |
 | `kp_state` | 课程画像 | 每知识点一行；计数字段与 report 的 `kp_stats` 同名，上报直接取 |
 | `kp_misconceptions` | 课程画像的误区列表 | 拆成子表，方便判断“有没有仍在出现的误区” |

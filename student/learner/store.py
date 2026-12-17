@@ -28,6 +28,7 @@ EVENT_FIELDS = list(EVENT_SCHEMA["properties"])
 KNOWN_OPS = set(EVENT_SCHEMA["properties"]["op"]["enum"])
 MAX_STAY = EVENT_SCHEMA["properties"]["duration_s"]["maximum"]
 DB_VERSION = re.search(r"-- version: (\S+)", SQL).group(1)
+ADDED_COLUMNS = [("events", "overlay_id", "TEXT")]               # 0.1.0 之后新增的列（learner.sql 里标了“新增”）
 JSON_COLUMNS = set(re.findall(r"json_valid\((\w+)\)", SQL))     # 存 JSON 文本的列，读出时还原
 TOOLS = {t["name"]: t for t in yaml.safe_load((CONTRACTS / "local-mcp-tools.yaml").read_text(encoding="utf8"))["tools"]}
 KINDS = TOOLS["update_strategy"]["input"]["properties"]["kind"]["enum"]                  # 讲法类型
@@ -71,7 +72,29 @@ def connect(path):
     if found is None or found.split(".")[:2] != DB_VERSION.split(".")[:2]:
         con.close()
         raise LocalError("LOCAL-412-01", f"learner.db 版本 {found}，本程序需要 {DB_VERSION}")
+    try:
+        _add_columns(con)
+    except sqlite3.DatabaseError as e:
+        con.close()
+        raise LocalError("LOCAL-412-01", f"learner.db 升级到 {DB_VERSION} 没成功：{e}") from e
     return con
+
+
+def _add_columns(con):
+    """旧版本建的 learner.db 缺后来新增的列：补上，已有的记录不动。另一个进程可能同时在补，所以拿到写锁后再看一遍。"""
+    missing = lambda: [(t, c, kind) for t, c, kind in ADDED_COLUMNS   # noqa: E731
+                       if c not in {r["name"] for r in con.execute(f"PRAGMA table_info({t})")}]
+    if not missing():
+        return
+    con.execute("BEGIN IMMEDIATE")
+    try:
+        for table, column, kind in missing():
+            con.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
+        con.execute("UPDATE meta SET value = ? WHERE key = 'schema_version'", (DB_VERSION,))
+    except BaseException:
+        con.execute("ROLLBACK")
+        raise
+    con.execute("COMMIT")
 
 
 class Learner:
@@ -125,7 +148,7 @@ class Learner:
             con.execute(f"INSERT INTO events ({', '.join(row)}) VALUES ({', '.join(':' + k for k in row)})", row)
             if ignored:                     # 未识别的 op：入库，不参与计算
                 return self._event_result(event, ignored=True)
-            counted = profile.is_evidence(event, RULES)
+            counted = any(e["event_id"] == event["event_id"] for e in self._evidence(event["kp_id"]))
             changed = self.recompute(event["kp_id"], "event", event=event if counted else None)
             if counted:
                 self._settle_strategies(event)
@@ -164,16 +187,23 @@ class Learner:
         return {"event_id": event["event_id"], "duplicate": duplicate, "ignored": ignored, "counted_as_evidence": counted,
                 "state_changed": changed, "kp_state": {k: state[k] for k in columns}}
 
+    def _kp_events(self, kp_id):
+        return self._rows("SELECT * FROM events WHERE kp_id = ? ORDER BY ts, rowid", kp_id)
+
+    def _evidence(self, kp_id):
+        """这个知识点算数的作答，按发生先后。"""
+        return profile.evidence(self._kp_events(kp_id), RULES)
+
     # ---------- 画像重算：在调用方的事务里执行 ----------
     def recompute(self, kp_id, updated_by, event=None, correction_id=None):
         """重放该知识点的全部事件与更正，写回画像；状态或待确认标记变化时写一行 evidence。返回有没有变化。"""
         con, now = self.con, self.now()
         old = con.execute("SELECT * FROM kp_state WHERE kp_id = ?", (kp_id,)).fetchone()
-        events, kp = [dict(r) for r in con.execute("SELECT * FROM events WHERE kp_id = ? ORDER BY ts, rowid", (kp_id,))], self.kps.get(kp_id)
+        events, kp = self._kp_events(kp_id), self.kps.get(kp_id)
         corrections = [dict(r) for r in con.execute("SELECT * FROM corrections WHERE kp_id = ?", (kp_id,))]
         changed = old is not None and old["pending_reason"] == "kp_changed"     # 改版待复核：新版本上有效作答一次才解除
-        rechecked = changed and any(e["version"].lstrip("v") == old["course_version"].lstrip("v") and profile.is_evidence(e, RULES)
-                                    for e in events)                      # 版本号带不带 v 都算同一个
+        valid = profile.evidence(events, RULES)
+        rechecked = changed and any(e["version"].lstrip("v") == old["course_version"].lstrip("v") for e in valid)   # 版本号带不带 v 都算同一个
         held = old["state"] if changed and not rechecked else None
         new, misconceptions = profile.compute(kp, events, corrections, RULES, held)
         version = old["course_version"] if held is not None or not events else events[-1]["version"]   # 待复核时记着要在哪个版本上复核
@@ -206,7 +236,7 @@ class Learner:
 
     def _write_evidence(self, kp_id, state_before, new, events, event, correction_id, now):
         used = {i for r in self.con.execute("SELECT event_ids FROM evidence WHERE kp_id = ?", (kp_id,)) for i in json.loads(r["event_ids"])}
-        ids = [e["event_id"] for e in events if profile.is_evidence(e, RULES) and e["event_id"] not in used]
+        ids = [e["event_id"] for e in profile.evidence(events, RULES) if e["event_id"] not in used]
         self.con.execute(
             "INSERT INTO evidence (kp_id, event_ids, correction_id, kind, result, state_before, state_after, pending_after, "
             "p_mastery_after, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -506,8 +536,9 @@ class Learner:
     # ---------- 工作台自用，不开放给学伴 ----------
     def is_revisit(self, course_id, page_id):
         """进这一页算不算回跳：以前进过，且上一次进的是别的页（刷新不算）。要在记这次 page_enter 之前问。"""
-        last = self._rows("SELECT course_id, page_id FROM events WHERE op = 'page_enter' ORDER BY ts DESC, rowid DESC LIMIT 1")
-        seen = self._rows("SELECT 1 FROM events WHERE op = 'page_enter' AND course_id = ? AND page_id = ? LIMIT 1", course_id, page_id)
+        entered = "FROM events WHERE op = 'page_enter' AND overlay_id IS NULL"                 # 看学伴插页不算进过那一页
+        last = self._rows(f"SELECT course_id, page_id {entered} ORDER BY ts DESC, rowid DESC LIMIT 1")
+        seen = self._rows(f"SELECT 1 {entered} AND course_id = ? AND page_id = ? LIMIT 1", course_id, page_id)
         return bool(seen) and (last[0]["course_id"], last[0]["page_id"]) != (course_id, page_id)
 
     def set_warmup(self, course_id, session_id, version, result, branch, return_to=None):
@@ -527,10 +558,7 @@ class Learner:
 
     def recent_evidence(self, kp_id, misconception=None, limit=10):
         """这个知识点最近的有效作答事件 ID（新的在前），生成补充时填触发证据。给了误区编码就先取犯这个误区的那几次。"""
-        e = RULES["evidence"]
-        rows = self._rows(f"SELECT event_id, misconception FROM events WHERE kp_id = ? AND op = ? "
-                          f"AND item_kind IN ({', '.join('?' * len(e['item_kinds']))}) AND result IN ({', '.join('?' * len(e['results']))}) "
-                          "ORDER BY ts DESC, rowid DESC", kp_id, e["op"], *e["item_kinds"], *e["results"])
+        rows = self._evidence(kp_id)[::-1]
         rows.sort(key=lambda r: misconception is not None and r["misconception"] != misconception)   # 稳定排序，组内仍是新的在前
         return [r["event_id"] for r in rows[:limit]]
 
@@ -553,7 +581,7 @@ class Learner:
             for r in self._rows(f"SELECT kp_id, count(*) AS n FROM {sql} AND kp_id IN ({marks}) GROUP BY kp_id", *due, *kps):
                 out[r["kp_id"]][column] = r["n"]
         lesson = self._rows(f"SELECT coalesce(sum(CASE WHEN op = 'page_leave' THEN min(coalesce(duration_s, 0), ?) END), 0) AS stay, "
-                            f"json_group_array(DISTINCT CASE WHEN op = 'page_enter' THEN page_id END) AS entered {version_rows} AND session_id = ?",
+                            f"json_group_array(DISTINCT CASE WHEN op = 'page_enter' AND overlay_id IS NULL THEN page_id END) AS entered {version_rows} AND session_id = ?",
                             stay_cap, course_id, version, session_id)[0]
         return {"kps": out, "study_seconds": lesson["stay"], "pages_entered": sorted(p for p in json.loads(lesson["entered"]) if p)}
 
@@ -592,12 +620,13 @@ class Learner:
 
     def reading_stats(self, course_id, version, session_id, deck=False):
         """纯阅读页的浏览与展开次数；overlay_reveal 是学生按“有疑惑”（放映模式里是“这页不懂”）按钮留下的信号。
-        deck=True（放映模式，docs/deck-mode.md）再加：停留秒数、题包作答与答对次数、向学伴提问次数。"""
+        deck=True（放映模式，docs/deck-mode.md）再加：停留秒数、题包作答与答对次数、向学伴提问次数。看学伴插页不算在这一页的浏览和停留里。"""
         rows = self.con.execute(
             "SELECT page_id, op, COUNT(*) AS n, COALESCE(SUM(duration_s), 0) AS secs, "
             "SUM(CASE WHEN op = 'answer' AND result = 'correct' THEN 1 ELSE 0 END) AS n_right FROM events "
             "WHERE course_id = ? AND version = ? AND session_id = ? AND page_id IS NOT NULL "
-            "AND (op IN ('page_enter', 'overlay_reveal', 'page_leave', 'ask') OR (op = 'answer' AND item_hash IS NOT NULL)) "
+            "AND (op IN ('overlay_reveal', 'ask') OR (op IN ('page_enter', 'page_leave') AND overlay_id IS NULL) "
+            "OR (op = 'answer' AND item_hash IS NOT NULL)) "
             "GROUP BY page_id, op",
             (course_id, version, session_id),
         ).fetchall()

@@ -242,3 +242,91 @@ def test_one_learner_shared_by_threads(db):
     threads = [threading.Thread(target=lambda: [db.record_event(event()) for _ in range(20)]) for _ in range(4)]
     [t.start() for t in threads], [t.join() for t in threads]
     assert state(db)["attempts"] == 80
+
+
+# ---------- 同一道题只算第一次（profile-rules.yaml 的 first_answer_only_by） ----------
+def made(n, **over):
+    """学伴出的第 n 道题。"""
+    return event(activity_id=..., item_kind="followup", item_hash=f"{n:016x}", **over)
+
+
+def test_same_made_question_counts_once(db):
+    outs = [db.record_event(made(1)) for _ in range(6)]
+    assert [o["counted_as_evidence"] for o in outs] == [True] + [False] * 5
+    s = state(db)
+    assert (s["state"], s["pending"], s["evidence_count"], s["correct_alone"], s["attempts"]) == ("unseen", 1, 1, 1, 6)
+    db.record_event(made(2)), db.record_event(made(3))
+    assert (state(db)["state"], state(db)["evidence_count"]) == ("partial", 3)          # 三道不同的题才够判档
+    assert len(db.recent_evidence(KP)) == 3
+
+
+def test_answering_again_after_explanation_changes_nothing(db):
+    db.record_event(made(1, result="incorrect", misconception="MIS-RAG-003-02"))
+    before = state(db)["p_mastery"]
+    assert not db.record_event(made(1))["counted_as_evidence"]                           # 看过解析再答对
+    assert state(db)["p_mastery"] == before and state(db)["correct_alone"] == 0
+
+
+def test_first_answer_is_by_time_not_arrival(db):
+    """离线补发：先到的是第二次作答，后到的才是第一次。"""
+    db.record_event(made(1, ts="2026-12-02T10:00:00Z"))
+    assert db.record_event(made(1, ts="2026-12-02T09:00:00Z", result="incorrect"))["counted_as_evidence"]
+    assert (state(db)["wrong"], state(db)["correct_alone"], state(db)["evidence_count"]) == (1, 0, 1)
+
+
+def test_courseware_activity_still_counts_every_time(db):
+    assert [db.record_event(event())["counted_as_evidence"] for _ in range(3)] == [True] * 3
+
+
+# ---------- 0.1.1 新增的列：旧数据库打开时补上 ----------
+def old_db(path):
+    """0.1.0 建的 learner.db（events 没有 overlay_id），里面已有一条作答。"""
+    sql = store.SQL.replace("'schema_version', '0.1.1'", "'schema_version', '0.1.0'")
+    cut = sql.index("  overlay_id    TEXT")
+    sql = sql[:cut] + sql[sql.index(") STRICT;", cut):]
+    sql = sql.replace("  misconception TEXT,                         -- MIS 编码或 other，只出现在做错的作答上\n)",
+                      "  misconception TEXT                          -- MIS 编码或 other，只出现在做错的作答上\n)")
+    con = sqlite3.connect(path)
+    con.executescript(sql)
+    con.execute("INSERT INTO events (event_id, ts, course_id, version, kp_id, op, result, item_kind) "
+                "VALUES ('old', '2026-12-01T10:00:00.000Z', 'RAG', 'v0.2.0', ?, 'answer', 'correct', 'check')", (KP,))
+    con.commit()
+    assert "overlay_id" not in {r[1] for r in con.execute("PRAGMA table_info(events)")}
+    con.close()
+
+
+def test_old_database_gets_new_column_and_keeps_records(tmp_path):
+    path = tmp_path / "learner.db"
+    old_db(path)
+    learner = store.Learner(path, KPS)
+    learner.record_event(event(op="page_enter", result=..., item_kind=..., activity_id=..., overlay_id="OV-003-01"))
+    assert rows(learner, "SELECT event_id, overlay_id FROM events ORDER BY ts")[0] == {"event_id": "old", "overlay_id": None}
+    assert rows(learner, "SELECT count(*) AS n FROM events WHERE overlay_id = 'OV-003-01'") == [{"n": 1}]
+    assert rows(learner, "SELECT value FROM meta WHERE key = 'schema_version'") == [{"value": store.DB_VERSION}]
+    with pytest.raises(sqlite3.DatabaseError, match="只追加"):                           # 触发器还在
+        learner.con.execute("DELETE FROM events")
+    learner.close()
+
+
+def test_old_database_opened_by_several_at_once(tmp_path):
+    for n in range(10):
+        path, barrier, errors = tmp_path / f"{n}.db", threading.Barrier(5), []
+        old_db(path)
+
+        def work():
+            barrier.wait()
+            try:
+                store.Learner(path, KPS).close()
+            except Exception as e:      # noqa: BLE001
+                errors.append(e)
+        threads = [threading.Thread(target=work) for _ in range(5)]
+        [t.start() for t in threads], [t.join() for t in threads]
+        assert errors == []
+
+
+def test_overlay_reveal_is_a_known_signal(db):
+    out = db.record_event(event(op="overlay_reveal", result=..., item_kind=..., activity_id=...))
+    assert not out["ignored"] and not out["counted_as_evidence"]
+    for bad in (event(op="overlay_reveal", page_id=..., result=..., item_kind=...), event(overlay_id="OV-003-01", page_id=...)):
+        with pytest.raises(store.LocalError):                                            # 两样都要说是哪一页
+            db.record_event(bad)

@@ -101,3 +101,56 @@ def test_report_has_deck_page_stats(client):
                     "dwell_s": 40, "pack_answers": 1, "pack_correct": 1, "asks": 0}
     assert [s["kp_id"] for s in report["kp_stats"]] == ["KP-LLM-002"]
     assert any("这页不懂" in line for line in rp.preview(report, course)["lines"])
+
+
+def broken(change):
+    """替身学伴写好后再改一下：看写入前检查拦不拦。"""
+    def tutor(brief):
+        out = si.write(brief)
+        change([b for b in out["blocks"] if b["type"] == "choice"], out)
+        for b in out["blocks"]:
+            if b["type"] == "choice":
+                b["item_hash"] = co.item_hash(b)
+        return out
+    return tutor
+
+
+@pytest.mark.parametrize("change,problem", [
+    (lambda qs, out: [q.update(is_transfer=True) for q in qs], "is_transfer"),           # 会让没学过的直接进“可迁移”
+    (lambda qs, out: qs[1].update(item_kind="followup"), "item_kind"),
+    (lambda qs, out: out["blocks"].remove(qs[0]), "3 道"),
+    (lambda qs, out: qs[1].update(stem=qs[0]["stem"], options=qs[0]["options"]), "重复"),
+], ids=["transfer", "item_kind", "too_few", "same_question"])
+def test_pack_must_match_the_tier(tmp_path, change, problem):
+    c = TestClient(wb.create_app(COURSE, tmp_path, tutor=broken(change)), base_url="http://127.0.0.1")
+    r = prepare(c, "PG-S01-013", "explain_pack")
+    assert r.status_code == 422 and any(p.startswith("deck:") and problem in p for p in r.json()["problems"])
+
+
+def test_pack_need_not_cover_every_objective(tmp_path):
+    """一个知识点讲十几页，一页的题包只围绕这一页。"""
+    strip = broken(lambda qs, out: [b.pop("covers", None) for b in out["blocks"]])
+    c = TestClient(wb.create_app(COURSE, tmp_path, tutor=strip), base_url="http://127.0.0.1")
+    assert prepare(c, "PG-S01-013", "explain_pack").json()["outcome"] == "saved"
+
+
+def test_insert_slide_views_are_recorded_apart_from_the_page(client):
+    ov = prepare(client, "PG-S01-013", "explain_pack").json()["overlay"]
+    for b in (b for b in ov["blocks"] if b["type"] == "choice"):
+        wrong = next(i for i, o in enumerate(b["options"]) if not o["correct"])
+        client.post("/api/events", json={"page_id": "PG-S01-013", "op": "answer", "overlay_id": ov["id"],
+                                         "item_hash": b["item_hash"], "option": wrong}, headers=H)
+    ins = prepare(client, "PG-S01-022", "insert_slide").json()["overlay"]                # KP-LLM-003 第一页后面，补先修 KP-LLM-002
+    see = lambda op, **more: client.post("/api/events", json={"page_id": "PG-S01-022", "op": op, **more}, headers=H)   # noqa: E731
+    assert see("page_enter", overlay_id=ins["id"]).status_code == 200
+    assert see("page_leave", overlay_id=ins["id"], duration_s=20).status_code == 200
+    learner = client.app.state.events.open()
+    rows = learner._rows("SELECT op, kp_id, overlay_id, duration_s FROM events WHERE page_id = 'PG-S01-022' ORDER BY rowid")
+    assert rows == [{"op": "page_enter", "kp_id": "KP-LLM-002", "overlay_id": ins["id"], "duration_s": None},
+                    {"op": "page_leave", "kp_id": "KP-LLM-002", "overlay_id": ins["id"], "duration_s": 20}]
+    version = client.app.state.store.course().version
+    assert "PG-S01-022" not in {p["page_id"] for p in learner.reading_stats("LLM", version, "S01", deck=True)}   # 只看了插页，不算看过第 22 页
+    assert learner.report_numbers("LLM", version, "S01", [], 600)["pages_entered"] == []
+    for bad in ({"op": "page_enter", "overlay_id": "OV-002-99"}, {"op": "overlay_reveal", "overlay_id": ins["id"]},
+                {"op": "page_enter", "overlay_id": ins["id"], "option": 0}):
+        assert client.post("/api/events", json={"page_id": "PG-S01-022", **bad}, headers=H).status_code == 422

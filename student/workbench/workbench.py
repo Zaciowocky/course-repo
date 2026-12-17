@@ -68,6 +68,7 @@ STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warm
 PAGE_OPS = {"page_enter", "page_leave", "answer", "overlay_reveal"}   # 页面能记的操作，其余由学伴记
 PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s", "overlay_id", "item_hash", "option"}
 OVERLAY_FIELDS = {"overlay_id", "item_hash", "option"}                # 补充里的练习：页面只说哪份补充、哪道题、选了第几个
+INSERT_OPS = {"page_enter", "page_leave"}                             # 看学伴插页：进页、离页带上 overlay_id
 LIMIT = co.RULES["insert"]["max_active_per_node"]
 BLOCKS = {d["properties"]["type"]["const"] for name, d in co.SCHEMA["definitions"].items() if name.endswith("_block")}
 log = logging.getLogger("workbench")
@@ -228,6 +229,8 @@ class Events:
         mistake = None
         if event["op"] == "answer" and OVERLAY_FIELDS & set(body):
             mistake = self._overlay_answer(course, page, event)
+        elif event["op"] in INSERT_OPS and OVERLAY_FIELDS & set(body) == {"overlay_id"}:
+            event["kp_id"] = self._insert_kp(course, page, body["overlay_id"])
         elif OVERLAY_FIELDS & set(body):
             raise LocalError("LOCAL-422-01", "补充练习的字段只能用在作答上")
         elif event["op"] == "answer":
@@ -245,7 +248,7 @@ class Events:
                 mistake = {"item": {"activity_id": event["activity_id"]}, "answer_ref": event["activity_id"],
                            "stem_snapshot": self._activity_text(page, event["activity_id"])}
         learner = self.open()
-        revisit = event["op"] == "page_enter" and learner.is_revisit(course.id, page["id"])
+        revisit = event["op"] == "page_enter" and "overlay_id" not in event and learner.is_revisit(course.id, page["id"])
         recorded = [learner.record_event(event)]
         if revisit:                                                       # 跳回看过的页：另记一条纠结信号
             recorded.append(learner.record_event({**event, "op": "revisit"}))
@@ -255,11 +258,18 @@ class Events:
                                                          **mistake, **code)
         return recorded
 
+    def _insert_kp(self, course, page, ov_id):
+        """插在这一页后面的学伴插页讲的是哪个知识点（可能是先修）；不是正在展示的插页就不记。"""
+        ov = next((o for o in self.store.load(course, page["id"])[0] if o["id"] == ov_id and o["kind"] == "insert_slide"), None)
+        if ov is None:
+            raise LocalError("LOCAL-422-01", "这一页后面现在没有这张学伴插页")
+        return ov["kp_id"]
+
     def _overlay_answer(self, course, page, event):
         """补充里的选择题：按当前展示的那份补充判对错，改写成作答事件；判错时返回要记进错题本的内容。"""
         if set(event) & {"activity_id", "result", "misconception"}:
             raise LocalError("LOCAL-422-01", "补充练习的对错由工作台判，页面不能给 activity_id、result、misconception")
-        ov_id, item, picked = event.pop("overlay_id", None), event.pop("item_hash", None), event.pop("option", None)
+        ov_id, item, picked = event.get("overlay_id"), event.pop("item_hash", None), event.pop("option", None)
         ov = next((o for o in self.store.load(course, page["id"])[0] if o["id"] == ov_id), {})
         block = next((b for b in ov.get("blocks", []) if b["type"] == "choice" and b["item_hash"] == item), None)
         if block is None:
