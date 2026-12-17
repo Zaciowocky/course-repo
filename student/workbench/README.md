@@ -17,7 +17,7 @@ python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程�
 | 选项 | 默认 | 说明 |
 |---|---|---|
 | `--course` | 本仓库根目录 | 课程包目录，只用其中的 `course/` 与 `materials/`，不改内容；是课程仓库的 clone 时可换到老师发布的新版本（见“课程同步”） |
-| `--data` | `student/workbench/data` | 学生数据目录，补充存在 `_overlay/<课程>/<页面>/<OV-id>.json`，学习记录在 `learner.db`（第一次记录时才建）；不进 git |
+| `--data` | `student/workbench/data` | 学生数据目录，补充存在 `_overlay/<课程>/<页面>/<OV-id>.json`，学习记录在 `learner.db`（第一次打开首页时建）；不进 git |
 | `--port` | 18090 | 只监听 127.0.0.1 |
 | `--hub` | 无 | 课程服务地址（如 `http://127.0.0.1:8000`）；不给就不能登录和上报，确认的报告先存在本机 |
 | `--standin` | 关 | 替身学伴（`standin.py`）：出 warm-up 诊断题、复习变式题、更正验证题，写补充，回答提问、给提示；题干标着“替身出题”，回答标着“替身学伴” |
@@ -35,7 +35,7 @@ python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程�
 | `rebind.py` | 课程改版后的再绑定：按迁移清单给补充定去留、画像标待复核，先备份、出错还原 |
 | `static/overlay.js` | 插进课件页的脚本：按白名单重建 HTML、Shadow DOM 隔离、四种预置组件 |
 | `static/events.js` | 插进课件页的第二个脚本：进页、离页、作答发给 `POST /api/events` |
-| `static/index.*` | 目录页 |
+| `home.py`、`static/index.html`、`static/index.js`、`static/home.css` | 首页：接着上次那一页（缩略图）、今天先做什么、整门课一页一格的进度和各章档位；`static/index.css` 是复习、记录、上报等内页的样式 |
 | `static/review.*` | 今日复习页（`/review`）：开始一道 → 出变式题 → 交答案后看对错、讲解和下次复习时间 |
 | `report.py` | 进度上报的报告：从 learner.db 算一节课的 report.v0.2，按档位裁剪、按契约校验，生成中文预览 |
 | `outbox.py` | 上报的草稿与发件箱：确认后原样发，断网排队，开工作台时与每天 22:00 补报 |

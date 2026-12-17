@@ -1,5 +1,6 @@
-"""工作台首页的数据（home.py）：接着上次那一页、今天先做什么、各章学到哪。"""
+"""工作台首页（home.py）：接着上次那一页、今天先做什么、各章学到哪。"""
 import pathlib
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -77,3 +78,36 @@ def test_web_course_lists_every_page(tmp_path):
     v = view(app)
     assert [len(s["rows"]) for s in v["sessions"]] == [4, 4] and v["resume"]["href"] == "/materials/S01/pg-003.html"
     assert wb.home.view(app.state.store, None, app.state.reviews)["resume"]["ts"] is None            # 学习记录打不开：只列目录
+
+
+# ---------- 页面 ----------
+def plain(text):
+    return re.sub(r"\s+", " ", wb.html.unescape(re.sub(r"<[^>]+>", " ", text)))
+
+
+def test_page_for_a_new_student(llm):
+    text = plain(llm[1].get("/").text)
+    assert "从这里开始" in text and "开始学习" in text and "看过 0 / 132 页" in text
+    assert "填一下初问卷" in text and "道错题" not in text and "未学 14 章" in text
+
+
+def test_page_shows_where_you_stopped(llm):
+    enter(llm[1], "PG-S01-001", "PG-S01-009")
+    page = llm[1].get("/").text
+    assert "href='/deck#PG-S01-009'>继续学习" in page and "data-at='8'" in page and page.count(" here'") == 1
+    assert "第 9 / 132 页" in plain(page) and "看过 2 / 12 页" in plain(page)
+
+
+def test_page_opens_without_learning_records(tmp_path):
+    """学习记录坏了也能进课件，页面上说清楚。"""
+    (tmp_path / "learner.db").write_bytes(b"not a database" * 100)
+    r = TestClient(wb.create_app(LLM, tmp_path), base_url="http://127.0.0.1").get("/")
+    assert r.status_code == 200 and "学习记录打不开" in r.text and "/deck#PG-S01-013" in r.text
+
+
+def test_web_course_preview_runs_no_scripts(tmp_path):
+    """网页课件的缩略图只当图看：不跑脚本，也就不会把这一页记成看过。"""
+    _, c = open_home(wb.REPO, tmp_path)
+    enter(c, "PG-S01-003")
+    sandbox = re.search(r"<iframe src='/materials/S01/pg-003\.html'[^>]* sandbox='([^']*)'", c.get("/").text)
+    assert sandbox and "allow-scripts" not in sandbox.group(1)

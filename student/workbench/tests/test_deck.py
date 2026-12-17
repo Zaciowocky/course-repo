@@ -161,8 +161,8 @@ def test_index_lists_chapters_not_slides(client):
     """132 页不能列 132 行：连着讲同一个知识点的页是一章，点开从这一章第一页放。"""
     assert prepare(client, "PG-S01-014", "explain_pack").status_code == 200
     text = client.get("/").text
-    assert text.count("<li>") == 14 and "href='/deck#PG-S01-013'" in text and "第 13—21 页" in text
-    assert text.count("从续写到对话") == 1 and text.count("1 份补充") == 1             # 第 14 页的补充算在这一章里
+    assert text.count("<li class='ch ") == 14 and "href='/deck#PG-S01-013'" in text and "第 13—21 页" in text
+    assert text.count("<b>从续写到对话") == 1 and text.count("1 份补充") == 1             # 第 14 页的补充算在这一章里
 
 
 def test_chapters_follow_the_slides():
