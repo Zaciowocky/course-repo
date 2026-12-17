@@ -1,8 +1,8 @@
 # 放映模式（deck mode）契约草案 v0.1
 
-> 状态：**草案，待确认**。起草：邢家鑫（中枢）。
+> 状态：**草案，待确认**；分支 `task/deck-player` 已按本草案做出可运行的第一版（见第 11 节）。起草：邢家鑫（中枢）。
 > 需要确认：谢文博（课件导入 / 清单 / mcp-tools / 教师端）、陈奕霖（overlay / events / 预生成 / 画像）。
-> 本文只提改动建议，**没有直接改各位负责的 schema 文件**；同意后由所有者自己改（见第 9 节的差异清单）。
+> 契约改动在 `task/deck-player` 里单独一个提交，方便所有者逐条审；不同意的地方直接在 PR 里改或打回（见第 9 节的差异清单）。
 
 ## 0. 一句话
 
@@ -66,7 +66,7 @@ pages:
 ### 3.1 `insert_slide`（学伴插页）
 
 - `page_id`：插在**这一页之后**；同一页后有多张插页按 `generated_at` 排序；
-- `blocks`：恰好 1 个 `html_block`，内容是一页幻灯片的 HTML，只用模板已有的样式类，不带脚本；
+- `blocks`：恰好 1 个 `html_block`，按现有规则是受限标签、不带任何属性；工作台把它套进模板的页眉和标题里，显示成一页幻灯片；
 - 什么时候生成：该页知识点是 `gap`，或先修知识点有缺口时补一页先修（等同原来的 `prerequisite_patch`，换成插页形态）；
 - 每个知识点在一个课节里**最多插 1 页**，避免课件被插得面目全非。
 
@@ -79,8 +79,8 @@ pages:
 
 ### 3.3 触发字段
 
-`trigger.reason` 建议新增 `pregen`（按画像预生成），`event_ids` 可为空，`profile` 放画像快照；
-`trigger.state` 用**真实档位**（gap / partial / transfer），以便 `state-gate.yaml` 照常放行。
+`trigger.reason` 建议新增 `pregen`（按画像预生成），`event_ids` 可为空；
+`trigger.state` 用**真实档位**，并新增 `unseen`（还没作答、或证据不足待确认），以便 schema 和 `state-gate.yaml` 照常放行。
 
 ### 3.4 预生成规则
 
@@ -104,7 +104,7 @@ pages:
 | 行为 | op | 要点 |
 |---|---|---|
 | 翻到原课件页 / 离开 | `page_enter` / `page_leave` | `page_id` = 该页，`duration_s` 照旧 |
-| 翻到学伴插页 / 离开 | `page_enter` / `page_leave` | `page_id` = 锚点页，**新增属性 `overlay_id`** 区分 |
+| 翻到学伴插页 / 离开 | `page_enter` / `page_leave` | `page_id` = 锚点页，**新增属性 `overlay_id`** 区分（learner.db 的 events 表要加列，第一版先不记） |
 | 点“这页不懂” | `overlay_reveal` | 纯阅读模式已经在记，但 **events.schema 的 op 枚举里还没有**，这次补进契约 |
 | 做 pack 里的题 | `answer` | 带 `item_hash / item_kind=followup / result / misconception`，**进 BKT** |
 | 改答案 | `answer_change` | 照旧 |
@@ -172,3 +172,16 @@ deck 文件本身不改。
 3. 预生成窗口：当前页 + 后 10 页是否合适（DeepSeek 调用量和等待时间）？
 4. 老师要不要能看到某个学生的插页/题目内容（目前设计是不上报正文）？
 5. 课节划分：LLM 课件 132 页都在 S01，是否拆成几个课节以便按课节预生成？
+
+## 11. 第一版实现（分支 `task/deck-player`）
+
+- **工作台**：`/deck` 放映页（中间放映，右边“这页不懂 / 问学伴”，底部整门课进度条，插页带“学伴补充”角标）；
+  `/deck/frame` 送出插好学伴插页的 deck；`GET /api/deck`、`POST /api/deck/prepare`。代码在
+  `student/workbench/deck.py`、`static/deck.*`，预生成规则在 `generate.py` 的 `plan_deck`。
+- **课件识别**：清单还没有 `deck` / `slide` 字段，先从外壳页的 `<iframe src="...deck.html#pN">` 认；清单加了字段后优先用清单。
+- **替身学伴**（`--standin`）会出插页和题包，真学伴（Hermes）要按 brief 里的 `write.deck` 出这两种内容（陈奕霖）。
+- **契约改动**（本分支里，等所有者确认）：overlay.schema 加两种 kind、`pregen`、`unseen`；state-gate 加 `deck_pregen`；
+  check_overlay 加插页 / 题包的形状检查；report.schema 的 `reading.pages[]` 加 4 个可选字段；中枢 `reading_view` 加总。
+- **还没做**：插页浏览事件（events 表加 `overlay_id` 列）、`overlay_reveal` 进 events.schema 的 op 枚举、
+  清单 `deck` / `slide` 字段、教师端按页统计、真学伴出题。
+- **本机试跑**：`python student/workbench/workbench.py --course courses/llm-chatgpt --standin`，打开 `/deck`。

@@ -590,18 +590,29 @@ class Learner:
         rows = self._rows(f"SELECT {', '.join(BASIC)}, updated_at FROM student_profile WHERE id = 1")
         return rows[0] if rows else {**dict.fromkeys(BASIC), "prior_self": {}, "explain_pref": [], "updated_at": None}
 
-    def reading_stats(self, course_id, version, session_id):
-        """纯阅读页的浏览与展开次数；overlay_reveal 是学生按“有疑惑”按钮留下的信号。"""
+    def reading_stats(self, course_id, version, session_id, deck=False):
+        """纯阅读页的浏览与展开次数；overlay_reveal 是学生按“有疑惑”（放映模式里是“这页不懂”）按钮留下的信号。
+        deck=True（放映模式，docs/deck-mode.md）再加：停留秒数、题包作答与答对次数、向学伴提问次数。"""
         rows = self.con.execute(
-            "SELECT page_id, op, COUNT(*) AS n FROM events "
+            "SELECT page_id, op, COUNT(*) AS n, COALESCE(SUM(duration_s), 0) AS secs, "
+            "SUM(CASE WHEN op = 'answer' AND result = 'correct' THEN 1 ELSE 0 END) AS n_right FROM events "
             "WHERE course_id = ? AND version = ? AND session_id = ? AND page_id IS NOT NULL "
-            "AND op IN ('page_enter', 'overlay_reveal') GROUP BY page_id, op",
+            "AND (op IN ('page_enter', 'overlay_reveal', 'page_leave', 'ask') OR (op = 'answer' AND item_hash IS NOT NULL)) "
+            "GROUP BY page_id, op",
             (course_id, version, session_id),
         ).fetchall()
         pages = {}
         for row in rows:
-            page = pages.setdefault(row["page_id"], {"page_id": row["page_id"], "visits": 0, "reveals": 0})
-            page["visits" if row["op"] == "page_enter" else "reveals"] = row["n"]
+            page = pages.setdefault(row["page_id"], {"page_id": row["page_id"], "visits": 0, "reveals": 0,
+                                                     **({"dwell_s": 0, "pack_answers": 0, "pack_correct": 0, "asks": 0} if deck else {})})
+            if row["op"] in ("page_enter", "overlay_reveal"):
+                page["visits" if row["op"] == "page_enter" else "reveals"] = row["n"]
+            elif deck and row["op"] == "page_leave":
+                page["dwell_s"] = min(row["secs"], 86400)
+            elif deck and row["op"] == "answer":
+                page["pack_answers"], page["pack_correct"] = row["n"], row["n_right"]
+            elif deck and row["op"] == "ask":
+                page["asks"] = row["n"]
         return sorted(pages.values(), key=lambda p: p["page_id"])
 
     def set_profile(self, **fields):
