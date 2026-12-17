@@ -355,7 +355,7 @@
     }
     if (!info.tutor) say("学伴还没接入。启动工作台时加 --standin，可以先用替身学伴把流程走一遍。", "note");
     else if (info.standin) say("现在是替身学伴：不连模型，只照模板出题、回答。", "note");
-    openFrame(null);
+    openFrame(location.hash.slice(1));         // 目录点进来的：/deck#PG-S01-013，从那一页开始放
     await prepInserts();
     pump();
   })();

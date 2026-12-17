@@ -154,3 +154,25 @@ def test_insert_slide_views_are_recorded_apart_from_the_page(client):
     for bad in ({"op": "page_enter", "overlay_id": "OV-002-99"}, {"op": "overlay_reveal", "overlay_id": ins["id"]},
                 {"op": "page_enter", "overlay_id": ins["id"], "option": 0}):
         assert client.post("/api/events", json={"page_id": "PG-S01-022", **bad}, headers=H).status_code == 422
+
+
+# ---------- 目录和显示 ----------
+def test_index_lists_chapters_not_slides(client):
+    """132 页不能列 132 行：连着讲同一个知识点的页是一章，点开从这一章第一页放。"""
+    assert prepare(client, "PG-S01-014", "explain_pack").status_code == 200
+    text = client.get("/").text
+    assert text.count("<li>") == 14 and "href='/deck#PG-S01-013'" in text and "第 13—21 页" in text
+    assert text.count("从续写到对话") == 1 and text.count("1 份补充") == 1             # 第 14 页的补充算在这一章里
+
+
+def test_chapters_follow_the_slides():
+    class D:
+        slides = {"a": 1, "b": 2, "c": 3, "d": 4}
+    pages = [{"id": i, "kp": k} for i, k in (("d", "K1"), ("b", "K1"), ("c", "K2"), ("a", "K1"))]
+    assert [[p["id"] for p in g] for g in wb.deck_chapters(D, pages)] == [["a", "b"], ["c"], ["d"]]
+
+
+def test_slide_is_not_squeezed_before_scaling(client):
+    """放映框比 1280 窄时，幻灯片要整体缩小，不能先被挤窄（两边会被切掉）。"""
+    frame = client.get("/deck/frame").text
+    assert "#stage{flex:none}" in frame and frame.index("#stage{flex:none}") > frame.index("#stage{width:1280px")
