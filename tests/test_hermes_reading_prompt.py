@@ -60,3 +60,10 @@ def test_answer_follows_the_profile():
 def test_no_profile_still_works():
     text = asked_by()
     assert "关于这个学生" not in text and "200 字以内回答，优先举例子" in text
+
+
+def test_guessing_a_misconception_needs_its_meaning():
+    """只给编码，学伴只能瞎猜：每个登记的误区要连意思一起给。"""
+    text = hermes_tutor.meta_prompt({"message": "窗口做大不就行了？", "kp": {"misconceptions": {"MIS-LLM-003-02": "以为把窗口做大就能解决所有记忆问题"}}}, "不行")
+    assert '"MIS-LLM-003-02": "以为把窗口做大就能解决所有记忆问题"' in text
+    assert "null" in hermes_tutor.meta_prompt({"message": "这是什么"}, "图")       # 没登记误区也能拼

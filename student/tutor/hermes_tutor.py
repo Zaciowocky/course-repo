@@ -126,9 +126,9 @@ def meta_prompt(body, answer):
     return ("下面是学生的一次提问和学伴的回答。只输出一个 JSON 对象，不要别的文字：\n"
             '{"question_summary": "一句话概括学生问了什么，不照抄原话，30 字以内", '
             '"answer_summary": "一句话概括怎么回答的，60 字以内", '
-            f'"misconception": "学生的问题暴露的误区编码，只能从 {list(names)} 里选；看不出就填 null；有误区但不在里面填 other", '
+            '"misconception": "学生的问题暴露了哪个误区：填“登记的误区”里意思对得上的那个编码；看不出就填 null；有误区但都对不上填 other", '
             f'"strategy": "回答主要用的讲法，只能是 {list(KINDS)} 之一"}}\n\n'
-            f"学生的问题：{body['message']}\n学伴的回答：{answer}")
+            f"登记的误区（编码：意思）：{json.dumps(names, ensure_ascii=False)}\n学生的问题：{body['message']}\n学伴的回答：{answer}")
 
 
 CHOICE_FORMAT = ('{"type": "choice", "item_kind": "<照要求>", "is_transfer": true/false, "stem": "题干", '
