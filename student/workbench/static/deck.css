@@ -66,9 +66,17 @@ details.points summary { cursor: pointer; color: var(--brand); font-weight: 600;
 .still button { background: var(--warn); border-color: var(--warn); white-space: nowrap; }
 .log { flex: 1; display: flex; flex-direction: column; gap: 8px; }
 .log p { white-space: pre-wrap; overflow-wrap: anywhere; padding: 8px 12px; border-radius: 10px; background: var(--bg); }
+.log .answer { padding: 8px 12px; border-radius: 10px; background: var(--bg); overflow-wrap: anywhere; }
+.log .answer p { padding: 0; background: none; }
+.answer > * { margin: 0 0 8px; }
+.answer > :last-child { margin-bottom: 0; }
+.answer ul, .answer ol { padding-left: 1.4em; }
+.answer code { font-family: Consolas, monospace; font-size: 13px; background: var(--line); border-radius: 4px; padding: 1px 4px; }
+.answer pre { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; overflow-x: auto; overflow-wrap: normal; }
+.answer pre code { background: none; padding: 0; white-space: pre; }
 .log p.me { align-self: flex-end; background: var(--brand); color: #fff; max-width: 85%; }
 .log p.note { background: none; color: var(--ink-3); font-size: 12.5px; padding: 0; }
-.log p.bad { background: var(--bad-soft); color: var(--bad); }
+.log p.bad, .log .answer.bad { background: var(--bad-soft); color: var(--bad); }
 textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
 textarea:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
 .row { display: flex; align-items: center; gap: 10px; }

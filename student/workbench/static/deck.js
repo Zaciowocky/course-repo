@@ -298,12 +298,14 @@
     $("send").disabled = true;
     $("ask").value = "";
     say(text, "me");
-    const out = say("");
+    const out = el("div", { className: "answer" });
+    let reply = "";
+    log.append(out);
     try {
       const res = await post("/api/ask", { page_id: pid, message: text });
       if (!res.ok) {
         const b = await res.json().catch(() => ({}));
-        out.className = "bad";
+        out.classList.add("bad");
         out.textContent = b.detail || b.message || "学伴没回上";
         return;
       }
@@ -319,7 +321,7 @@
           buf = buf.slice(cut + 2);
           const kind = (/^event: (.*)$/m.exec(chunk) || [])[1];
           const data = JSON.parse((/^data: (.*)$/m.exec(chunk) || [])[1] || "{}");
-          if (kind === "delta") out.textContent += data.text;
+          if (kind === "delta") out.replaceChildren(window.wbAnswer(reply += data.text));
           else if (kind === "error") say(data.message, "bad");
           else if (kind === "done" && data.misconception) say(`学伴猜你可能卡在：${data.misconception.name}`, "note");
           log.parentElement.scrollTop = log.parentElement.scrollHeight;
