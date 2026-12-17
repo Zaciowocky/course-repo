@@ -50,3 +50,12 @@ rules:
   - gap 状态下不得把「答案与完整讲解」作为首选动作；学生连续两次无进展才允许升级到最高提示级别。
   - 有效证据少于 3 次时标记「待确认」：主动教学动作只允许诊断类（diagnose、diagnostic_probe）；掌握概率照常随作答更新，但四档状态保持待确认，不据一次作答改档。
   - tools_always_allowed 与 actions_always_allowed 任何状态都可用；states 下未列出的动作与补充种类不得在对应状态下使用，越界时降级为提示，并在日志里记一次越界。
+
+# 放映模式（docs/deck-mode.md，草案）：进课节时按档位预生成，不要求作答证据。
+# pack：“这页不懂”时看的题（explain_pack）出几道、什么题型；insert：要不要在知识点第一页后插一页（insert_slide）。
+# 待确认（pending）的知识点按 unseen 处理：只出诊断题。每个知识点每课节最多插 1 页。
+deck_pregen:
+  unseen:   {pack: {questions: 3, item_kind: diagnostic, is_transfer: false}, insert: prereq_gap}
+  gap:      {pack: {questions: 3, item_kind: followup, is_transfer: false}, insert: always}
+  partial:  {pack: {questions: 2, item_kind: followup, is_transfer: false}, insert: never}
+  transfer: {pack: {questions: 1, item_kind: followup, is_transfer: true}, insert: never}
