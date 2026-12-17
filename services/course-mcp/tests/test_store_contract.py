@@ -115,10 +115,11 @@ def test_reading_view_sums_deck_fields(store):
     for i, sid in enumerate(["2026101", "2026102"], start=1):
         report = report_fixture(i)
         report["reading"] = {"pages": [{"page_id": "PG-S01-001", "kp_id": "KP-RAG-001", "visits": 1, "reveals": 1,
-                                        "dwell_s": 30 * i, "pack_answers": 3, "pack_correct": i, "asks": i - 1}]}
+                                        "dwell_s": 30 * i, "pack_answers": 3, "pack_correct": i, "asks": i - 1,
+                                        "inserted_views": i}]}
         store.add_report(report, sid, f"2026-12-01T0{i}:00:00Z")
     row = store.reading_view("RAG")[0]
-    assert (row["dwell_s"], row["pack_answers"], row["pack_correct"], row["asks"]) == (90, 6, 3, 1)
+    assert (row["dwell_s"], row["pack_answers"], row["pack_correct"], row["asks"], row["inserted_views"]) == (90, 6, 3, 1, 3)
 
 
 @pytest.mark.parametrize("store", backends(), indirect=True)

@@ -626,7 +626,7 @@ class Learner:
 
     def reading_stats(self, course_id, version, session_id, deck=False):
         """纯阅读页的浏览与展开次数；overlay_reveal 是学生按“有疑惑”（放映模式里是“这页不懂”）按钮留下的信号。
-        deck=True（放映模式，docs/deck-mode.md）再加：停留秒数、题包作答与答对次数、向学伴提问次数。看学伴插页不算在这一页的浏览和停留里。"""
+        deck=True（放映模式，docs/deck-mode.md）再加：停留秒数、题包作答与答对次数、向学伴提问次数、学伴插页浏览次数。看学伴插页不算在这一页的浏览和停留里。"""
         rows = self.con.execute(
             "SELECT page_id, op, COUNT(*) AS n, COALESCE(SUM(duration_s), 0) AS secs, "
             "SUM(CASE WHEN op = 'answer' AND result = 'correct' THEN 1 ELSE 0 END) AS n_right FROM events "
@@ -648,6 +648,16 @@ class Learner:
                 page["pack_answers"], page["pack_correct"] = row["n"], row["n_right"]
             elif deck and row["op"] == "ask":
                 page["asks"] = row["n"]
+        if deck:                                   # 学伴插页的浏览单独计数，记在插页的锚点页上
+            for row in self.con.execute(
+                    "SELECT page_id, COUNT(*) AS n FROM events WHERE course_id = ? AND version = ? AND session_id = ? "
+                    "AND op = 'page_enter' AND overlay_id IS NOT NULL AND page_id IS NOT NULL GROUP BY page_id",
+                    (course_id, version, session_id)).fetchall():
+                page = pages.setdefault(row["page_id"], {"page_id": row["page_id"], "visits": 0, "reveals": 0, "dwell_s": 0,
+                                                         "pack_answers": 0, "pack_correct": 0, "asks": 0})
+                page["inserted_views"] = row["n"]
+            for page in pages.values():
+                page.setdefault("inserted_views", 0)
         return sorted(pages.values(), key=lambda p: p["page_id"])
 
     def set_profile(self, **fields):
