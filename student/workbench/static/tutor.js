@@ -42,7 +42,7 @@
   const close = el("button", { className: "x", textContent: "收起", type: "button" });
   const log = el("div", { className: "log" });
   log.setAttribute("aria-live", "polite");
-  const input = el("textarea", { rows: 2, maxLength: 1000, placeholder: "哪里没懂？直接问" });
+  const input = el("textarea", { rows: 2, maxLength: 1000, placeholder: "哪里没懂？直接问（Enter 发送，Shift+Enter 换行）" });
   const send = el("button", { textContent: "发送", type: "button" });
   const hint = el("button", { className: "ghost", textContent: "给点提示", type: "button" });
   const more = el("button", { className: "ghost", textContent: "补一段讲解", type: "button" });
@@ -142,7 +142,9 @@
     ask({ message: text }, text);
   };
   input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) send.onclick();
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;   // 输入法选字时按的 Enter 不算
+    e.preventDefault();
+    send.click();
   });
   hint.onclick = () => ask({ hint: true }, "给点提示");
   more.onclick = async () => {
