@@ -118,6 +118,7 @@ def background(body):
     else:
         prefer = "" if student.get("explain_pref") or student.get("helped") else "优先举例子；"
         lines.append(f"学生打字提问。{LENGTHS.get(student.get('depth'), 200)} 字以内回答，{prefer}如果看得出学生有误区，温和地点出来。")
+    lines.append("讲法照上面的来，不必为了排版多写代码；真写了代码，就用 ``` 包起来（开头写 ```python 这样的语言名），只有一行也一样。")
     return "\n".join(lines)
 
 
