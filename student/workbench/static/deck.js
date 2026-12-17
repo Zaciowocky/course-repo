@@ -211,6 +211,7 @@
       $(`tab-${name}`).setAttribute("aria-selected", String(name === which));
       $(`pane-${name}`).hidden = name !== which;
     }
+    $("aside").scrollIntoView({ block: "nearest" });      // 手机上学伴在幻灯片下面，点了就滚过去
   }
   $("tab-pack").onclick = () => tab("pack");
   $("tab-chat").onclick = () => tab("chat");
