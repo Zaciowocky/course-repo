@@ -46,6 +46,7 @@
         {"$ref": "#/definitions/reveal_block"}, {"$ref": "#/definitions/choice_block"}
       ]}
     },
+    "page_hash": {"$ref": "#/definitions/hash16", "description": "放映模式（docs/deck-mode.md）：生成时这一页幻灯片纯文字的指纹（UTF-8 SHA-256 前 16 位）。老师改了这一页的文字，指纹对不上，这份补充就不再展示、重新生成。"},
     "generated_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "description": "UTC 毫秒，同 learner.db。"},
     "status": {"enum": ["active", "needs_review", "disabled"], "description": "只有 active 会展示；课程改版后由再绑定更新。"}
   },

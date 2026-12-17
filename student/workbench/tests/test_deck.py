@@ -98,7 +98,7 @@ def test_report_has_deck_page_stats(client):
     report = rp.build(state.events.open(), course, COURSE, "S01", "standard", {"generated": 1, "degraded_to_hint": 0})
     page = next(p for p in report["reading"]["pages"] if p["page_id"] == "PG-S01-013")
     assert page == {"page_id": "PG-S01-013", "kp_id": "KP-LLM-002", "visits": 1, "reveals": 1,
-                    "dwell_s": 40, "pack_answers": 1, "pack_correct": 1, "asks": 0}
+                    "dwell_s": 40, "pack_answers": 1, "pack_correct": 1, "asks": 0, "inserted_views": 0}
     assert [s["kp_id"] for s in report["kp_stats"]] == ["KP-LLM-002"]
     assert any("这页不懂" in line for line in rp.preview(report, course)["lines"])
 
@@ -149,7 +149,9 @@ def test_insert_slide_views_are_recorded_apart_from_the_page(client):
     assert rows == [{"op": "page_enter", "kp_id": "KP-LLM-002", "overlay_id": ins["id"], "duration_s": None},
                     {"op": "page_leave", "kp_id": "KP-LLM-002", "overlay_id": ins["id"], "duration_s": 20}]
     version = client.app.state.store.course().version
-    assert "PG-S01-022" not in {p["page_id"] for p in learner.reading_stats("LLM", version, "S01", deck=True)}   # 只看了插页，不算看过第 22 页
+    page = next(p for p in learner.reading_stats("LLM", version, "S01", deck=True) if p["page_id"] == "PG-S01-022")
+    assert (page["visits"], page["dwell_s"], page["inserted_views"]) == (0, 0, 1)        # 只看了插页，不算看过第 22 页
+    assert "PG-S01-022" not in {p["page_id"] for p in learner.reading_stats("LLM", version, "S01")}    # 纯阅读口径不变
     assert learner.report_numbers("LLM", version, "S01", [], 600)["pages_entered"] == []
     for bad in ({"op": "page_enter", "overlay_id": "OV-002-99"}, {"op": "overlay_reveal", "overlay_id": ins["id"]},
                 {"op": "page_enter", "overlay_id": ins["id"], "option": 0}):
@@ -176,3 +178,26 @@ def test_slide_is_not_squeezed_before_scaling(client):
     """放映框比 1280 窄时，幻灯片要整体缩小，不能先被挤窄（两边会被切掉）。"""
     frame = client.get("/deck/frame").text
     assert "#stage{flex:none}" in frame and frame.index("#stage{flex:none}") > frame.index("#stage{width:1280px")
+
+
+# ---------- 老师改了这一页的字：旧补充不再展示，重新生成 ----------
+def test_pack_is_regenerated_after_the_slide_text_changes(tmp_path, monkeypatch):
+    import shutil
+    course = tmp_path / "course"
+    shutil.copytree(COURSE, course, ignore=shutil.ignore_patterns("_overlay", "__pycache__"))
+    monkeypatch.setattr(si, "DELAY", 0)
+    c = TestClient(wb.create_app(course, tmp_path / "data", tutor=si.write, chat=si.chat), base_url="http://127.0.0.1")
+    old = prepare(c, "PG-S01-005", "explain_pack").json()["overlay"]
+    assert old["page_hash"] == dk.find(co.Course(course)).page_hash("PG-S01-005")
+    assert prepare(c, "PG-S01-005", "explain_pack").json()["outcome"] == "reused"
+    deck = course / "materials/chatgpt/deck.html"
+    text = deck.read_text(encoding="utf8")
+    assert text.count("8 个里只有 2 个是模型自带的") == 1
+    deck.write_text(text.replace("8 个里只有 2 个是模型自带的", "8 个里只有 2 个是模型本身就会的"), encoding="utf8")
+    overlays = c.get("/api/pages/PG-S01-005/overlays").json()
+    assert overlays["overlays"] == [] and "这一页的内容改了" in overlays["skipped"][0]["reasons"][0]
+    new = prepare(c, "PG-S01-005", "explain_pack").json()
+    assert new["outcome"] == "saved" and new["overlay"]["page_hash"] != old["page_hash"]
+    assert [o["id"] for o in c.get("/api/pages/PG-S01-005/overlays").json()["overlays"]] == [new["overlay"]["id"]]
+    assert c.get("/api/pages/PG-S01-005/overlays").json()["skipped"] == []           # 旧的那份删掉了
+    assert prepare(c, "PG-S01-006", "explain_pack").json()["overlay"]["page_hash"] == dk.find(co.Course(course)).page_hash("PG-S01-006")

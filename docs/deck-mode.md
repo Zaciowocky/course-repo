@@ -184,5 +184,8 @@ deck 文件本身不改。
   是否恰好一个正确答案，不对就重写一次，还不对才降级；选项顺序由工作台打乱。在放映页提问时，学伴看得到这一页的文字。
 - **契约改动**（本分支里，等所有者确认）：overlay.schema 加两种 kind、`pregen`、`unseen`；state-gate 加 `deck_pregen`；
   check_overlay 加插页 / 题包的形状检查；report.schema 的 `reading.pages[]` 加 4 个可选字段；中枢 `reading_view` 加总。
-- **还没做**：插页浏览次数上报（本机已记，报告还没有 `inserted_views`）、清单 `deck` / `slide` 字段、教师端按页统计。
+- **已补（task/deck-followups）**：插页浏览次数进报告（`inserted_views`，记在锚点页上，不算进这一页的 visits）、中枢加总；
+  补充带 `page_hash`，老师改了这一页的字，旧插页 / 题包不再展示、重新生成；题包没备成时放映页显示原因和“再试一次”，
+  点“这页不懂”的那一页插队先备。
+- **还没做**：清单 `deck` / `slide` 字段、教师端按页统计（谢文博）。
 - **本机试跑**：`python student/workbench/workbench.py --course courses/llm-chatgpt --standin`，打开 `/deck`。

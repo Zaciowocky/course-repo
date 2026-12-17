@@ -13,6 +13,7 @@ GATE = co._yaml(co.ROOT / "contracts/state-gate.yaml")
 WRITES = ("title", "blocks", "sources")              # 学伴写的字段，其余外壳字段这里定
 REASONS = ("ask", "hint", "review")                  # 调用方能给的触发原因；gap / misconception 按画像判
 LIMIT = co.RULES["insert"]["max_active_per_node"]
+CHANGED = "这一页的内容改了"                          # 放映模式：页面指纹对不上时 Store 给的原因（workbench.py）
 DECK_KINDS = ("insert_slide", "explain_pack")       # 放映模式的两种补充，见 docs/deck-mode.md
 log = logging.getLogger("workbench.generate")
 
@@ -187,15 +188,16 @@ def plan_deck(learner, store, course, page_id, kind):
     shell = {"version": "overlay.v0.1", "course_id": course.id, "course_version": course.version,
              "kp_id": kp_id, "kp_rev": co.kp_rev(kp), "page_id": page_id, "node_id": node_id,
              "node_rev": course.node(page_id, node_id)["rev"], "kind": kind, "trigger": trigger,
-             "targets": list(range(1, len(kp["objectives"]) + 1))}
+             "targets": list(range(1, len(kp["objectives"]) + 1)), "page_hash": d.page_hash(page_id)}
     same = next((ov for ov in shown if all(_field(ov, k) == _field(shell, k) for k in co.RULES["reuse"]["key"])
-                 and ov["trigger"].get("state") == tier), None)
+                 and ov["trigger"].get("state") == tier and ov.get("page_hash") == shell["page_hash"]), None)
     if same:
         return {"action": "reuse", "overlay": same}
     if kind == "insert_slide" and any(ov["kind"] == "insert_slide" and ov["kp_id"] == kp_id
                                       for pid in d.slides if pid != page_id for ov in store.load(course, pid)[0]):
         return {"action": "hint", "why": f"{kp_id} 已经在别的页后面插过一页"}
     stale = [ov["id"] for ov in shown if ov["kind"] == kind]       # 档位变了：旧的这一种换掉
+    stale += [s["id"] for s in store.load(course, page_id)[1] if any(r.startswith(CHANGED) for r in s["reasons"])]   # 页面改过字的旧补充
     prefix = f"OV-{kp_id.split('-')[2]}-"
     used = [int(p.stem[-2:]) for p in store.folder(course, page_id).glob("OV-*-[0-9][0-9].json")]
     if max(used, default=0) >= 99:

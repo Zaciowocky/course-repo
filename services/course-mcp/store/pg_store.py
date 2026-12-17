@@ -25,7 +25,7 @@ def _rows(cursor) -> list[dict]:
     return [dict(zip(columns, row)) for row in cursor.fetchall()]
 
 
-DECK_FIELDS = ("dwell_s", "pack_answers", "pack_correct", "asks")   # 放映模式每页另报的次数
+DECK_FIELDS = ("dwell_s", "pack_answers", "pack_correct", "asks", "inserted_views")   # 放映模式每页另报的次数
 
 
 class PgStore:

@@ -313,6 +313,11 @@
                 "type": "integer",
                 "minimum": 0,
                 "description": "放映模式：在这一页向学伴提问的次数（只计次数，不带原文）"
+              },
+              "inserted_views": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "放映模式：插在这一页后面的学伴插页被看了几次（不算进这一页的 visits）"
               }
             },
             "additionalProperties": false

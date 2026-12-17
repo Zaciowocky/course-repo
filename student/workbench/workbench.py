@@ -141,6 +141,10 @@ class Store:
             found = ["文件位置与内容不一致"]
         if not found and ov["status"] != "active":
             found = [f"状态是 {ov['status']}"]
+        if not found and "page_hash" in ov:              # 放映模式：老师改了这一页的字，旧补充不再展示
+            d = dk.find(course)
+            if d is None or d.page_hash(page_id) != ov["page_hash"]:
+                found = [f"{gen.CHANGED}，要重新生成"]
         ov["ignored_blocks"] = len(blocks) - len(ov["blocks"])
         return found
 

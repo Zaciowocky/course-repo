@@ -172,5 +172,6 @@ def preview(report, course):
         lines.append(f"阅读页展开：{len(reads)} 页有记录，共展开补充 {sum(p['reveals'] for p in reads)} 次")
         if any("pack_answers" in p for p in reads):
             lines.append(f"放映：点“这页不懂” {sum(p['reveals'] for p in reads)} 次，做题包 {sum(p['pack_answers'] for p in reads)} 道"
-                         f"（答对 {sum(p['pack_correct'] for p in reads)}），向学伴提问 {sum(p['asks'] for p in reads)} 次")
+                         f"（答对 {sum(p['pack_correct'] for p in reads)}），向学伴提问 {sum(p['asks'] for p in reads)} 次，"
+                         f"看学伴插页 {sum(p.get('inserted_views', 0) for p in reads)} 次")
     return {"report_id": report["report_id"], "lines": lines, "kps": kps, "withheld": f"不会发出去：{WITHHELD}"}
