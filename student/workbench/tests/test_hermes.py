@@ -184,3 +184,76 @@ def test_start_reports_why_it_failed(tmp_path, monkeypatch):
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     with pytest.raises(hm.TutorError, match="DEEPSEEK_API_KEY"):
         hm.start(sys.executable, tmp_path, port=18199, wait=30)
+
+
+# ---------- 放映模式：插页、题包、提问带本页文字 ----------
+LLM = wb.REPO / "courses/llm-chatgpt"
+H = {"X-Workbench": "1"}
+
+
+@pytest.fixture
+def deck(tmp_path, tutor):
+    return TestClient(wb.create_app(LLM, tmp_path, tutor=tutor.write, chat=hm.Hermes(tutor.url, LLM).chat), base_url="http://127.0.0.1")
+
+
+def question(n, **over):
+    return {"type": "choice", "item_kind": "followup", "is_transfer": True, "stem": f"第 {n} 个问题？",
+            "options": [{"text": "对的", "correct": True}, {"text": "错的", "correct": False}, {"text": "也错", "correct": False}],
+            "explanation": "<p>讲清为什么。</p>", **over}
+
+
+def pack(*questions):
+    return {"title": "没看懂就做这几道", "sources": ["SRC-001"], "blocks": [*questions, {"type": "reveal", "summary": "这页要点", "html": "<p>要点</p>"}]}
+
+
+def prepare(client, kind="explain_pack", page="PG-S01-018"):
+    return client.post("/api/deck/prepare", json={"page_id": page, "kind": kind}, headers=H)
+
+
+def test_pack_question_kind_comes_from_the_rules(deck):
+    """没学过的学生要诊断题：模型自己填成巩固题、迁移题不算数。"""
+    Fake.blocks = [pack(question(1), question(2), question(3))]
+    r = prepare(deck)
+    assert r.status_code == 200 and len(Fake.seen) == 1, r.text
+    assert {(b["item_kind"], b["is_transfer"]) for b in r.json()["overlay"]["blocks"] if b["type"] == "choice"} == {("diagnostic", False)}
+
+
+@pytest.mark.parametrize("first,problem", [
+    (pack(question(1), question(2)), "3 道"), (pack(question(1), question(1), question(3)), "重复"),
+    (pack(question(1), question(2), question(3, options=[{"text": "甲", "correct": True}, {"text": "乙", "correct": True}, {"text": "丙", "correct": False}])), "恰好一个"),
+], ids=["too_few", "same", "two_right"])
+def test_wrong_pack_is_sent_back_once(deck, first, problem):
+    Fake.blocks = [first, pack(question(1), question(2), question(3))]
+    assert prepare(deck).json()["outcome"] == "saved"
+    assert len(Fake.seen) == 2 and any(problem in p for p in Fake.seen[1][1]["retry"]["problems"])
+
+
+def test_transfer_must_be_declared_by_the_tutor(tutor):
+    """迁移题做对会升到“可迁移”：模型没说是迁移题，不能替它打勾。"""
+    brief = {"task": "overlay", "write": {"deck": {"kind": "explain_pack", "tier": "transfer"}, "must_cover": [], "item_kind": "followup", "is_transfer": True}}
+    Fake.blocks = [pack(question(1, is_transfer=False)), pack(question(1))]
+    assert tutor.write(brief)["blocks"][0]["is_transfer"] is True and len(Fake.seen) == 2
+
+
+def test_options_are_shuffled_the_same_way_every_time(tutor):
+    brief = {"task": "overlay", "write": {"deck": {"kind": "explain_pack", "tier": "unseen"}, "must_cover": [], "item_kind": "diagnostic", "is_transfer": False}}
+    order = []
+    for _ in range(2):
+        Fake.blocks = [pack(*(question(n) for n in range(30)))]
+        order.append([next(i for i, o in enumerate(b["options"]) if o["correct"]) for b in tutor._write(brief)["blocks"][:-1]])
+    assert order[0] == order[1] and set(order[0]) == {0, 1, 2}
+
+
+def test_insert_slide_must_cover_objectives(tutor):
+    slide = {"title": "补一页", "sources": ["SRC-001"], "blocks": [{"type": "html", "html": "<p>x</p>"}]}
+    brief = {"task": "overlay", "write": {"deck": {"kind": "insert_slide", "tier": "gap"}, "must_cover": [1, 2]}}
+    Fake.blocks = [slide, {**slide, "blocks": [{"type": "html", "html": "<p>x</p>", "covers": [1, 2]}]}]
+    assert tutor.write(brief)["blocks"][0]["covers"] == [1, 2]
+    assert Fake.seen[1][1]["retry"]["problems"] == ["covers 少了目标 1、2"]
+
+
+def test_asking_on_a_slide_sends_its_text(deck, c):
+    deck.post("/api/ask", json={"page_id": "PG-S01-018", "message": "这页没看懂"}, headers=H)
+    assert "max_tokens" in Fake.seen[-1][1]["page"]["text"]
+    c.post("/api/ask", json={"page_id": PAGE, "message": "这页没看懂"}, headers=H)         # 不是放映课件：没有整页文字
+    assert Fake.seen[-1][1]["page"]["text"] == ""

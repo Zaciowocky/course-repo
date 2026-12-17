@@ -180,8 +180,9 @@ deck 文件本身不改。
   `/deck/frame` 送出插好学伴插页的 deck；`GET /api/deck`、`POST /api/deck/prepare`。代码在
   `student/workbench/deck.py`、`static/deck.*`，预生成规则在 `generate.py` 的 `plan_deck`。
 - **课件识别**：清单还没有 `deck` / `slide` 字段，先从外壳页的 `<iframe src="...deck.html#pN">` 认；清单加了字段后优先用清单。
-- **替身学伴**（`--standin`）会出插页和题包，真学伴（Hermes）要按 brief 里的 `write.deck` 出这两种内容（陈奕霖）。
+- **学伴**：替身（`--standin`）和真学伴（`--hermes`）都会出插页和题包。真学伴写完先自查一遍格式、题数、题型、
+  是否恰好一个正确答案，不对就重写一次，还不对才降级；选项顺序由工作台打乱。在放映页提问时，学伴看得到这一页的文字。
 - **契约改动**（本分支里，等所有者确认）：overlay.schema 加两种 kind、`pregen`、`unseen`；state-gate 加 `deck_pregen`；
   check_overlay 加插页 / 题包的形状检查；report.schema 的 `reading.pages[]` 加 4 个可选字段；中枢 `reading_view` 加总。
-- **还没做**：插页浏览次数上报（本机已记，报告还没有 `inserted_views`）、清单 `deck` / `slide` 字段、教师端按页统计、真学伴出题。
+- **还没做**：插页浏览次数上报（本机已记，报告还没有 `inserted_views`）、清单 `deck` / `slide` 字段、教师端按页统计。
 - **本机试跑**：`python student/workbench/workbench.py --course courses/llm-chatgpt --standin`，打开 `/deck`。
