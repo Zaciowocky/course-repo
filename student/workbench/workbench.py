@@ -16,12 +16,14 @@
 - 课程同步在 sync.py：查新版本、下载，没有学到一半的课节才换（或学生确认），换完再绑定
 - /me“我的记录”在 records.py：看画像和四个记忆库、改初问卷、删记忆、导出，发起更正（“会了”要做验证题）
 - 学伴问答在 ask.py：提问、提示四级，回答用 SSE 推给页面；课件作答带上作答前用到的提示级别
+- 学伴：hermes.py 转发给 Hermes 学伴服务（--hermes / --tutor），standin.py 是替身（--standin）
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/（换版本时只用 git 切到老师发布的 tag），不执行课程包里的代码。
 """
 import argparse
 import collections
 import html
+import itertools
 import json
 import logging
 import os
@@ -301,21 +303,33 @@ async def json_body(request):
     return body
 
 
+def deck_chapters(deck, pages):
+    """放映课件的目录：按放映顺序，连着讲同一个知识点的页并成一章。"""
+    by_slide = sorted((p for p in pages if p["id"] in deck.slides), key=lambda p: deck.slides[p["id"]])
+    return [list(g) for _, g in itertools.groupby(by_slide, key=lambda p: p["kp"])]
+
+
 def index_html(store, demo):
     course = store.course()
     syllabus = co._yaml(store.course_dir / "course/syllabus.yaml")
-    esc, rows = html.escape, []
+    esc, rows, deck = html.escape, [], dk.find(course)
     for session in syllabus["sessions"]:
         rows.append(f"<h2>{esc(session['id'])} · {esc(session['title'])}"
                     f"<a class=warm href='/warmup?session={esc(session['id'])}'>课前 warm-up →</a>"
                     f"<a class=warm href='/report?session={esc(session['id'])}'>学完上报 →</a></h2><ul class=pages>")
-        for page in (p for p in course.pages.values() if p["id"].split("-")[1] == session["id"]):
-            kp, n = course.kps[page["kp"]], len(store.load(course, page["id"])[0])
-            rows.append(f"<li><a href='/{esc(page['file'])}'>{esc(kp['title'])}</a>"
-                        f"<span class=meta>{esc(page['id'])} · {'必修' if kp.get('core') else '选修'}</span>"
+        pages = [p for p in course.pages.values() if p["id"].split("-")[1] == session["id"]]
+        for group in deck_chapters(deck, pages) if deck else [[p] for p in pages]:
+            first, kp = group[0], course.kps[group[0]["kp"]]
+            n = sum(len(store.load(course, p["id"])[0]) for p in group)
+            href, where = f"/{first['file']}", first["id"]
+            if deck:                                      # 放映课件：连着讲同一个知识点的页是一章，点开从这一章的第一页放
+                a, b = deck.slides[first["id"]], deck.slides[group[-1]["id"]]
+                href, where = f"/deck#{first['id']}", f"第 {a}—{b} 页" if b > a else f"第 {a} 页"
+            rows.append(f"<li><a href='{esc(href)}'>{esc(kp['title'])}</a>"
+                        f"<span class=meta>{esc(where)} · {'必修' if kp.get('core') else '选修'}</span>"
                         + (f"<span class=badge>{n} 份补充</span>" if n else "") + "</li>")
         rows.append("</ul>")
-    if dk.find(course) is not None:                       # 放映课件：整门课在一个放映页里看
+    if deck:                                              # 放映课件：整门课在一个放映页里看
         rows.insert(0, "<p class=deck-entry><a href='/deck'>▶ 进入放映模式</a>"
                        "<span class=meta>像看 PPT 一样翻页；哪页不懂点一下，学伴备好了题和解析</span></p>")
     text = (HERE / "static/index.html").read_text(encoding="utf8")
@@ -760,16 +774,32 @@ if __name__ == "__main__":
     parser.add_argument("--demo", action="store_true", help="显示演示按钮")
     parser.add_argument("--hub", help="课程服务地址，如 http://127.0.0.1:8000；不给就不能登录和上报")
     parser.add_argument("--standin", action="store_true", help="用替身学伴（不连模型，只照模板出题、回答），在本机把学伴相关的页面走一遍")
+    parser.add_argument("--hermes", metavar="PYTHON", help="用 Hermes 学伴：给 Hermes 环境的 python，工作台起学伴服务（要先设环境变量 DEEPSEEK_API_KEY）")
+    parser.add_argument("--tutor", metavar="URL", help="连已经起好的学伴服务，如 http://127.0.0.1:18100")
     args = parser.parse_args()
-    print(f"http://127.0.0.1:{args.port}", flush=True)
+    tutor = chat = tutor_proc = None
     if args.standin:
         import standin as si
+        tutor, chat = si.write, si.chat
         print("用的是替身学伴：不连模型，只照模板出题、回答", flush=True)
-    app = create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None,
-                     tutor=si.write if args.standin else None, chat=si.chat if args.standin else None)
+    elif args.hermes or args.tutor:
+        import hermes as hm
+        try:
+            tutor_proc, url = hm.start(args.hermes, args.data) if args.hermes else (None, args.tutor)
+        except hm.TutorError as e:
+            sys.exit(str(e))
+        h = hm.Hermes(url, args.course)
+        tutor, chat = h.write, h.chat
+        print(f"用的是 Hermes 学伴：{url}", flush=True)
+    print(f"http://127.0.0.1:{args.port}", flush=True)
+    app = create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None, tutor=tutor, chat=chat)
     for note in (sync_note(app.state.synced), rebind_note(app.state.rebind)):
         if note:
             print(note, flush=True)
     threading.Thread(target=app.state.sync.check, daemon=True).start()          # 查一次新版本：只下载，不换
     threading.Thread(target=ob.keep_sending, args=(app.state.outbox, threading.Event()), daemon=True).start()   # 补报
-    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+    try:
+        uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+    finally:
+        if tutor_proc:                                 # 关工作台时一起关学伴服务
+            tutor_proc.terminate()

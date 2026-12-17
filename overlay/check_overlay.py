@@ -154,6 +154,21 @@ def _block_html(block):
     yield from (s["html"] for s in block.get("steps", []))
 
 
+def deck_errors(kind, state, blocks):
+    """放映模式的两种补充长得对不对。写入前检查用它，学伴写完先自查一遍也用它（hermes.shape_problems）。"""
+    types = [b["type"] for b in blocks]
+    if kind == "insert_slide":                    # 一页幻灯片：只有一段 HTML
+        return [] if types == ["html"] else ["插页只能有一个 html 块"]
+    want, choices, found = DECK_PREGEN[state]["pack"], [b for b in blocks if b["type"] == "choice"], []
+    if len(choices) != want["questions"] or not set(types) <= {"choice", "reveal"} or types.count("reveal") > 1:
+        found.append(f"{state} 档的题包要有 {want['questions']} 道选择题，最多再带一段折叠要点")
+    if any((b["item_kind"], b["is_transfer"]) != (want["item_kind"], want["is_transfer"]) for b in choices):
+        found.append(f"题目的 item_kind 要是 {want['item_kind']}、is_transfer 要是 {str(want['is_transfer']).lower()}")
+    if len({b["item_hash"] for b in choices}) != len(choices):
+        found.append("题包里有重复的题")
+    return found
+
+
 def check(ov, course):
     """返回问题列表，空列表才可写入；非空就降级为提示。"""
     found = [f"schema: {e.message}" for e in jsonschema.Draft7Validator(SCHEMA).iter_errors(ov)]
@@ -178,16 +193,9 @@ def check(ov, course):
     say("rev", (ov["kp_rev"], ov["node_rev"]) == (kp_rev(kp), node["rev"]), "kp_rev 或 node_rev 不是当前内容")
     say("sources", set(ov["sources"]) <= course.sources, "来源未登记")
     choices = [b for b in ov["blocks"] if b["type"] == "choice"]
-    types = [b["type"] for b in ov["blocks"]]
-    if ov["kind"] == "insert_slide":              # 一页幻灯片：只有一段 HTML
-        say("deck", types == ["html"], "插页只能有一个 html 块")
-    elif ov["kind"] == "explain_pack":            # 题数、题型按档位定，可再带一段折叠的要点
-        want = DECK_PREGEN[ov["trigger"]["state"]]["pack"]
-        say("deck", len(choices) == want["questions"] and set(types) <= {"choice", "reveal"} and types.count("reveal") <= 1,
-            f"{ov['trigger']['state']} 档的题包要有 {want['questions']} 道选择题，最多再带一段折叠要点")
-        say("deck", all((b["item_kind"], b["is_transfer"]) == (want["item_kind"], want["is_transfer"]) for b in choices),
-            f"题目的 item_kind 要是 {want['item_kind']}、is_transfer 要是 {str(want['is_transfer']).lower()}")
-        say("deck", len({b["item_hash"] for b in choices}) == len(choices), "题包里有重复的题")
+    if ov["kind"] in ("insert_slide", "explain_pack"):
+        for text in deck_errors(ov["kind"], ov["trigger"]["state"], ov["blocks"]):
+            say("deck", False, text)
     codes = {ov["trigger"].get("misconception")} | {o.get("misconception") for b in choices for o in b["options"]}
     known = {m["code"] for m in kp.get("misconceptions", [])} | {None, "other"}
     say("misconception", codes <= known, f"误区编码不属于 {ov['kp_id']}")
