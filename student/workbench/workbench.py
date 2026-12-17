@@ -394,7 +394,7 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
 
     @app.get("/api/deck")
     async def deck_state():
-        """放映页要的：每一页是第几张、标题、知识点和档位，哪些页已经备好题包，插了哪些页。"""
+        """放映页要的：每一页是第几张、标题、知识点和档位、看没看过，哪些页已经备好题包，插了哪些页。"""
         def build():
             course = store.course()
             d = dk.find(course)
@@ -402,6 +402,7 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
                 return 404, {"detail": "这门课不是放映课件"}
             learner = events.open()
             tiers = {kp: gen.deck_tier(learner, kp)[0] for kp in {course.pages[p]["kp"] for p in d.order}}
+            read = learner.pages_read(course.id)
             pages, inserts = [], []
             for pid in d.order:
                 page, shown = course.pages[pid], store.load(course, pid)[0]
@@ -409,7 +410,7 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
                 inserts += [{"page_id": pid, "id": ov["id"], "kp_id": ov["kp_id"], "title": ov["title"]}
                             for ov in shown if ov["kind"] == "insert_slide"]
                 pages.append({"page_id": pid, "slide": d.slides[pid], "kp_id": page["kp"], "title": html.unescape(page.get("title", "")),
-                              "tier": tiers[page["kp"]], "pack": pack})
+                              "tier": tiers[page["kp"]], "pack": pack, "read": pid in read})
             syllabus = co._yaml(store.course_dir / "course/syllabus.yaml")
             return 200, {"course": {"id": course.id, "version": course.version, "title": syllabus["course"]["title"]},
                          "first_pages": d.first_pages(), "pages": pages, "inserts": inserts,

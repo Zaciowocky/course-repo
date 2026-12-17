@@ -1,5 +1,6 @@
 """放映模式（docs/deck-mode.md）：认出 deck、按画像预生成题包和插页、做题进画像、送出的 deck 带插页。"""
 import pathlib
+import re
 import sys
 
 import pytest
@@ -176,6 +177,21 @@ def test_slide_is_not_squeezed_before_scaling(client):
     """放映框比 1280 窄时，幻灯片要整体缩小，不能先被挤窄（两边会被切掉）。"""
     frame = client.get("/deck/frame").text
     assert "#stage{flex:none}" in frame and frame.index("#stage{flex:none}") > frame.index("#stage{width:1280px")
+
+
+def test_deck_state_marks_pages_already_read(client):
+    """进度条按“看过没有”上色：以前看过的页，下次打开放映页还算看过。"""
+    assert not any(p["read"] for p in client.get("/api/deck").json()["pages"])
+    client.post("/api/events", json={"page_id": "PG-S01-009", "op": "page_enter"}, headers=H)
+    assert [p["page_id"] for p in client.get("/api/deck").json()["pages"] if p["read"]] == ["PG-S01-009"]
+
+
+def test_deck_page_has_every_element_the_script_uses(client):
+    """改版面时容易漏：deck.js 按 id 取的元素，deck.html 里都要有。"""
+    html, js = client.get("/deck").text, client.get("/wb/deck.js").text
+    wanted = set(re.findall(r'\$\("([\w-]+)"\)', js))
+    assert {"rail", "ask", "quick", "side"} <= wanted
+    assert sorted(i for i in wanted if f'id="{i}"' not in html) == []
 
 
 def test_answer_format_is_loaded_before_the_panels(client):

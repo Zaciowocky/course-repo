@@ -5,7 +5,7 @@
 (() => {
   const HEADERS = { "Content-Type": "application/json", "X-Workbench": "1" };
   const WINDOW = 10;                         // 题包预生成窗口：当前页往后几页
-  const TIERS = { unseen: "未学", gap: "有缺口", partial: "初步掌握", transfer: "可迁移" };
+  const TIERS = { unseen: "还没定档", gap: "有缺口", partial: "初步掌握", transfer: "可迁移" };
   const $ = (id) => document.getElementById(id);
   const el = (tag, props = {}, ...kids) => {
     const node = Object.assign(document.createElement(tag), props);
@@ -52,6 +52,7 @@
       info.inserts.filter((x) => x.page_id === p.page_id).sort((a, b) => (a.id < b.id ? 1 : -1))
         .forEach((x) => order.push({ insert: x }));
     }
+    info.pages.filter((p) => p.read).forEach((p) => seen.add(p.page_id));     // 以前看过的页也算
     $("course-title").textContent = info.course.title;
     $("course-version").textContent = `${info.course.id} v${info.course.version}`;
     document.title = `${info.course.title} · 放映`;
@@ -64,14 +65,24 @@
     frame.src = "/deck/frame";
   }
 
-  // ---------- 进度条 ----------
+  // ---------- 进度条：一格一页，连着讲同一个知识点的页是一段，看过的按档位上色 ----------
+  const nameOf = (p) => p.title.replace(` · ${info.course.title}`, "");
+
   function drawRail() {
-    const rail = $("rail");
-    rail.replaceChildren(...order.map((o, i) => {
+    const segs = [];
+    let kp = null;
+    order.forEach((o, i) => {
+      const p = pages[o.page || o.insert.page_id];
+      if (p.kp_id !== kp) {
+        segs.push(el("div", { className: `seg ${p.tier}` }));
+        kp = p.kp_id;
+      }
       const cls = o.insert ? "ins" : [seen.has(o.page) && "seen", lost.has(o.page) && "lost"].filter(Boolean).join(" ");
-      const tip = o.insert ? `学伴插页：${o.insert.title}` : `第 ${pages[o.page].slide} 页 · ${pages[o.page].title}`;
-      return el("i", { className: `${cls}${i === at ? " cur" : ""}`, title: tip, onclick: () => go(i, true) });
-    }));
+      const tip = o.insert ? `学伴插页：${o.insert.title}` : `第 ${p.slide} 页 · ${nameOf(p)}`;
+      segs[segs.length - 1].append(el("i", { className: `${cls}${i === at ? " cur" : ""}`, title: tip, onclick: () => go(i, true) }));
+    });
+    for (const s of segs) s.style.flexGrow = s.childElementCount;
+    $("rail").replaceChildren(...segs);
   }
 
   function go(step, absolute = false) {
@@ -111,24 +122,26 @@
     const p = pages[cur.page];
     $("prev").disabled = at <= 0;
     $("next").disabled = at >= total - 1;
-    const chip = $("kp");
+    const kp = $("kp");
     if (cur.overlay) {
       const x = info.inserts.find((i) => i.id === cur.overlay) || {};
       $("pos").textContent = p ? `第 ${p.slide} 页之后` : "插页";
-      chip.className = "chip ins";
-      chip.textContent = "学伴插页";
+      kp.className = "kp";
+      kp.textContent = "学伴插页";
       $("title").textContent = x.title || "";
       $("lost").disabled = true;
     } else if (p) {
-      $("pos").textContent = `第 ${p.slide} / ${info.pages.length} 页`;
-      chip.className = `chip ${p.tier}`;
-      chip.textContent = `${info.kps[p.kp_id] || p.kp_id} · ${TIERS[p.tier] || p.tier}`;
-      $("title").textContent = p.title;
+      $("pos").replaceChildren(el("b", { textContent: p.slide }), ` / ${info.pages.length}`);
+      kp.className = `kp ${p.tier}`;
+      const chapter = info.kps[p.kp_id] || p.kp_id, tier = TIERS[p.tier] || p.tier;
+      const cover = /^第 \d+ 页$/.test(nameOf(p));        // 封面、分节页没有标题：写章名，不重复页码
+      $("title").textContent = cover ? chapter : nameOf(p);
+      kp.textContent = cover ? tier : `${chapter} · ${tier}`;
       $("lost").disabled = false;
     } else {
       $("pos").textContent = `第 ${at + 1} 张`;
-      chip.className = "chip";
-      chip.textContent = "";
+      kp.className = "kp";
+      kp.textContent = "";
       $("title").textContent = "";
       $("lost").disabled = true;
     }
@@ -198,9 +211,17 @@
       $(`tab-${name}`).setAttribute("aria-selected", String(name === which));
       $(`pane-${name}`).hidden = name !== which;
     }
+    $("aside").scrollIntoView({ block: "nearest" });      // 手机上学伴在幻灯片下面，点了就滚过去
   }
   $("tab-pack").onclick = () => tab("pack");
   $("tab-chat").onclick = () => tab("chat");
+
+  function side(open) {                      // 收起学伴，幻灯片占满整行
+    $("main").classList.toggle("wide", !open);
+    $("side").setAttribute("aria-expanded", String(open));
+    $("side").textContent = open ? "收起学伴" : "打开学伴";
+  }
+  $("side").onclick = () => side($("main").classList.contains("wide"));
 
   $("lost").onclick = () => {
     const pid = cur.page;
@@ -211,6 +232,7 @@
     }
     lost.add(pid);
     drawRail();
+    side(true);
     tab("pack");
     showPack(true);
     if (!pages[pid].pack) pump(pid);
@@ -335,6 +357,15 @@
     }
   }
   $("send").onclick = ask;
+  for (const b of $("quick").children) {     // 常问的几句，点一下就问；输入框里打了一半的字留着
+    b.onclick = () => {
+      const typed = $("ask").value;
+      if (asking) return;
+      $("ask").value = b.textContent;
+      ask();
+      $("ask").value = typed;
+    };
+  }
   $("ask").addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;   // 输入法选字时按的 Enter 不算
     e.preventDefault();
