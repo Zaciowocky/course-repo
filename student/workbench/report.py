@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 import jsonschema
 from learner.store import LocalError
 
+import deck as dk
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SCHEMA = json.loads((REPO / "contracts/report.schema.json").read_text(encoding="utf8"))
 VALIDATOR = jsonschema.Draft7Validator(SCHEMA)
@@ -120,6 +122,15 @@ def build(learner, course, course_dir, session_id, tier, counts):
               "tier": tier, "period": {"from": min(day(learner, first), today), "to": today}, "progress": progress, "kp_stats": stats}
     if tier == "standard":
         report["overlay_stats"] = {k: counts[k] for k in COUNTS}
+    if getattr(course, "mode", "normal") == "reading":
+        deck = dk.find(course) is not None                # 放映模式：题包作答是正式证据，只报做过题的知识点
+        report["kp_stats"] = [s for s in report["kp_stats"] if deck and states[s["kp_id"]].get("attempts")]
+        pages_seen = []
+        for p in learner.reading_stats(course.id, course.version, session_id, deck=deck):
+            page = course.pages.get(p["page_id"])
+            if page:
+                pages_seen.append({**p, "kp_id": page["kp"]})
+        report["reading"] = {"pages": pages_seen}
     error = next(VALIDATOR.iter_errors(report), None)
     if error:
         raise LocalError("LOCAL-422-01", f"报告不合契约（{'/'.join(map(str, error.path)) or '整体'}：{error.message}），没生成")
@@ -156,4 +167,10 @@ def preview(report, course):
     if standard:
         o = report["overlay_stats"]
         lines.append(f"个性化补充：生成 {o['generated']} 份，降级为提示 {o['degraded_to_hint']} 次")
+    if "reading" in report:
+        reads = report["reading"]["pages"]
+        lines.append(f"阅读页展开：{len(reads)} 页有记录，共展开补充 {sum(p['reveals'] for p in reads)} 次")
+        if any("pack_answers" in p for p in reads):
+            lines.append(f"放映：点“这页不懂” {sum(p['reveals'] for p in reads)} 次，做题包 {sum(p['pack_answers'] for p in reads)} 道"
+                         f"（答对 {sum(p['pack_correct'] for p in reads)}），向学伴提问 {sum(p['asks'] for p in reads)} 次")
     return {"report_id": report["report_id"], "lines": lines, "kps": kps, "withheld": f"不会发出去：{WITHHELD}"}

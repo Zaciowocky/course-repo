@@ -42,9 +42,26 @@ def find_page(root: Path, page_id: str) -> dict:
     raise ReviseError(f"manifest 里找不到页面 {page_id}")
 
 
-def build_brief(page: dict, original: str, note: str) -> str:
+def build_brief(page: dict, original: str, note: str, reading: bool = False) -> str:
     slots = ", ".join(page.get("slots", [])) or "无"
     kps = page.get("kps") or [page["kp"]]
+    if reading:
+        return f"""# 课件修订任务（纯阅读页）
+
+请按教师意见修改下面这个纯阅读页面，只输出修订后的完整 HTML 文件本身，不要任何解释。
+
+## 不可变项（学生端挂载依赖，违反即废弃）
+- 页面 ID 保持 {page['id']}；body 的 data-kp 保持 {page['kp']}。
+- 头注释写 `<!-- pg: {page['id']} kp: {page['kp']} kps: {', '.join(kps)} -->`。
+- 现有节点 {slots} 必须全部保留为 data-node-id 不变；可在其后追加新节点（课节号须一致）。
+- 本页是纯阅读页：**不要新增 ACT、即学即测、course:answer、MIS- 或交互练习题**；保留原页面原有内容和交互（如有）。
+
+## 教师修改意见（本次修订的唯一目的）
+{note}
+
+## 原页面全文
+{original}
+"""
     acts = page.get("activities") or []
     act_lines = "\n".join(f"- {a['kp']}：{a['id']}" for a in acts) or "（无活动，保持原样）"
     return f"""# 课件修订任务
@@ -91,12 +108,14 @@ def revise(root: Path, page_id: str, note: str, caller=call_model) -> int:
         return 1
 
     original = out.read_text(encoding="utf-8")
+    manifest = yaml.safe_load((root / "materials" / "manifest.yaml").read_text(encoding="utf-8")) or {}
+    reading = manifest.get("mode") == "reading"
     own_slots = set(page.get("slots", []))
     page_kps = page.get("kps") or [page["kp"]]
     act_by_kp = {a["kp"]: a["id"] for a in page.get("activities") or []}
     print(f"准备修订 {page_id}（{' / '.join(page_kps)}），教师意见：{note[:50]}{'…' if len(note) > 50 else ''}")
 
-    raw, info = caller(build_brief(page, original, note), system=SYSTEM_PROMPT)
+    raw, info = caller(build_brief(page, original, note, reading=reading), system=SYSTEM_PROMPT)
     try:
         html = extract_html(raw)
     except ValueError as exc:
@@ -105,13 +124,14 @@ def revise(root: Path, page_id: str, note: str, caller=call_model) -> int:
 
     # 静态自检：撞号检查排除本页自己的节点；原节点与 ACT 编号一个都不能少
     problems = check_html(html, page_id, page["kp"], page_kps,
-                          load_used_nodes(root) - own_slots, act_by_kp)
+                          load_used_nodes(root) - own_slots, act_by_kp, reading=reading)
     for slot in own_slots:
         if f'data-node-id="{slot}"' not in html:
             problems.append(f"原有节点 {slot} 在修订版中丢失（学生端挂载依赖，不允许）")
-    for act in set(ACT_RE.findall(original)):
-        if act not in set(ACT_RE.findall(html)):
-            problems.append(f"原有即学即测编号 {act} 在修订版中丢失或改变")
+    if not reading:
+        for act in set(ACT_RE.findall(original)):
+            if act not in set(ACT_RE.findall(html)):
+                problems.append(f"原有即学即测编号 {act} 在修订版中丢失或改变")
     if problems:
         print("静态自检未通过，修订版已丢弃，原页面未动：", file=sys.stderr)
         for p in problems:

@@ -93,6 +93,35 @@ def test_content_gap_aggregation(store):
 
 
 @pytest.mark.parametrize("store", backends(), indirect=True)
+def test_reading_view_aggregation(store):
+    for i, sid in enumerate(["2026101", "2026102"], start=1):
+        report = report_fixture(i)
+        report["reading"] = {"pages": [
+            {"page_id": "PG-S01-001", "kp_id": "KP-RAG-001", "visits": 2, "reveals": i},
+            {"page_id": "PG-S01-002", "kp_id": "KP-RAG-002", "visits": 1, "reveals": 0},
+        ]}
+        store.add_report(report, sid, f"2026-12-01T0{i}:00:00Z")
+    rows = {r["page_id"]: r for r in store.reading_view("RAG")}
+    assert rows["PG-S01-001"]["students"] == 2
+    assert rows["PG-S01-001"]["reveals"] == 3
+    assert rows["PG-S01-001"]["visits"] == 4
+    assert rows["PG-S01-002"]["reveals"] == 0
+    assert "pack_answers" not in rows["PG-S01-001"]          # 纯阅读报告没有放映字段
+
+
+@pytest.mark.parametrize("store", backends(), indirect=True)
+def test_reading_view_sums_deck_fields(store):
+    """放映模式（docs/deck-mode.md）每页另报停留、题包作答、提问次数，按页加总。"""
+    for i, sid in enumerate(["2026101", "2026102"], start=1):
+        report = report_fixture(i)
+        report["reading"] = {"pages": [{"page_id": "PG-S01-001", "kp_id": "KP-RAG-001", "visits": 1, "reveals": 1,
+                                        "dwell_s": 30 * i, "pack_answers": 3, "pack_correct": i, "asks": i - 1}]}
+        store.add_report(report, sid, f"2026-12-01T0{i}:00:00Z")
+    row = store.reading_view("RAG")[0]
+    assert (row["dwell_s"], row["pack_answers"], row["pack_correct"], row["asks"]) == (90, 6, 3, 1)
+
+
+@pytest.mark.parametrize("store", backends(), indirect=True)
 def test_audit_roundtrip_and_order(store):
     first = store.add_audit(actor="teacher", actor_role="teacher", action="roster.import",
                             target=None, detail={"created": 2})

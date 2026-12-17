@@ -5,6 +5,7 @@
 - chat(message, context, tools, course)：回答提问、按级给提示，一段段吐字；提问答完写问答记忆和讲法记忆（见 ask.py）
 替身出的题：对的选项是一条教学目标，错的选项是一个登记过的误区和一句无关的话；题干标着“替身出题”。
 """
+import html as _html
 import time
 
 import check_overlay as co
@@ -28,8 +29,36 @@ def _choice(title, goals, names, item_kind, code, n, transfer=False):
     return block
 
 
+def _deck(brief):
+    """放映模式：插页写几条要点；题包按 brief 要的题数和题型出，带解析和一段折叠要点。"""
+    w, ov = brief["write"], brief["overlay"]
+    goals, page = list(w["objectives"].values()), w["page"]
+    covers = list(w["must_cover"] or w["objectives"])
+    gist = _html.escape(page["text"][:80] + ("……" if len(page["text"]) > 80 else ""), quote=False)
+    if w["deck"]["kind"] == "insert_slide":
+        items = "".join(f"<li>{g}</li>" for g in goals[:5])
+        html = (f"<p>（替身写的插页）看下一页之前，先把「{w['kp_title']}」这几件事想清楚：</p><ul>{items}</ul>"
+                f"<p>想不清的地方，翻回来再看一遍，或者直接问学伴。</p>")
+        return {"title": f"先补一页：{w['kp_title']}"[:40], "sources": w["sources"][:1],
+                "blocks": [{"type": "html", "html": html, "covers": covers}]}
+    names, blocks = w["misconceptions"], []
+    code = (w["misconception"] or {}).get("code")
+    for n in range(1, w["questions"] + 1):
+        block = _choice(w["kp_title"], goals[n - 1:] + goals[:n - 1], names, w["item_kind"],
+                        code if n == 1 else list(names)[(n - 1) % len(names)] if names else None, n, transfer=w["is_transfer"])
+        block["stem"] = f"（替身出题 {n}）这一页讲「{page['title'][:30]}」，关于「{w['kp_title']}」哪一项说得对？"
+        block["explanation"] = f"<p>解析：这一页的意思是——{gist}</p><p>要做到的是：{goals[(n - 1) % len(goals)]}。</p>"
+        block["item_hash"] = co.item_hash(block)
+        blocks.append(block)
+    blocks.append({"type": "reveal", "summary": "这页要点", "covers": covers,
+                   "html": "<ul>" + "".join(f"<li>{g}</li>" for g in goals[:5]) + "</ul>"})
+    return {"title": f"这页不懂？先做 {w['questions']} 道题"[:40], "sources": w["sources"][:1], "blocks": blocks}
+
+
 def write(brief):
     w = brief["write"]
+    if brief["task"] == "overlay" and w.get("deck"):
+        return _deck(brief)
     if brief["task"] == "overlay":
         ov, goals = brief["overlay"], list(w["objectives"].values())
         mis = w["misconception"] or {}
@@ -38,8 +67,11 @@ def write(brief):
         html = (f"<p>（替身写的{KIND_NAMES.get(ov['kind'], '补充')}）「{w['kp_title']}」要做到这几条：</p><ul>{items}</ul>"
                 + (f"<p>小心一个常见的错：<strong>{mis['name']}</strong>。</p>" if names else ""))
         practice = _choice(w["kp_title"], goals, names, "followup", mis.get("code"), 1, transfer=ov["kind"] == "variant_practice")
+        blocks = [{"type": "html", "html": html, "covers": list(w["must_cover"] or w["objectives"])}]
+        if not w.get("no_choice"):
+            blocks.append(practice)
         return {"title": f"{KIND_NAMES.get(ov['kind'], '补充')}：{w['kp_title']}"[:40], "sources": w["sources"][:1],
-                "blocks": [{"type": "html", "html": html, "covers": list(w["must_cover"] or w["objectives"])}, practice]}
+                "blocks": blocks}
     n = len(w["avoid_item_hashes"]) + 1
     if brief["task"] == "diagnostic":
         kp = brief["kp"]

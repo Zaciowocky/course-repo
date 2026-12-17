@@ -2,6 +2,7 @@
 // 规则见 contracts/overlay-rules.yaml：Shadow DOM 隔离；受限 HTML 按白名单逐个重建节点，不用 innerHTML；纯文本用 textContent。
 (() => {
   const PAGE = document.currentScript.dataset.wbPage;
+  const READING = document.currentScript.dataset.wbReading === "1";
 
   const KIND = {
     prerequisite_patch: "补一下前面的知识", worked_example: "分步例题", variant_practice: "变式练习",
@@ -9,7 +10,7 @@
   };
   const REASON = {
     gap: "这一块的练习还没过关", misconception: "你做题时选到了一个常见的误区", ask: "你在这里提过问",
-    hint: "你在这里用过提示", review: "到了复习的时候",
+    hint: "你在这里用过提示", review: "到了复习的时候", reading: "根据你的学习画像，给你这一页的补充",
   };
 
   const STYLE = `
@@ -142,7 +143,23 @@
       h("p", { class: "src", text: `依据：${ov.sources.join("、")}` })));
 
   const bar = (hosts, skipped) => {
-    let visible = true;
+    let visible = !READING;
+    let revealed = false;
+    const recordReveal = () => {
+      if (revealed) return;
+      revealed = true;
+      fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json", "X-Workbench": "1" },
+        body: JSON.stringify({ page_id: PAGE, op: "overlay_reveal" }) }).catch(() => {});
+    };
+    const reveal = h("button", { type: "button", text: "有疑惑？展开补充", onclick: () => {
+      visible = !visible;
+      hosts.forEach((x) => { x.style.display = visible ? "" : "none"; });
+      reveal.textContent = visible ? "收起补充" : "有疑惑？展开补充";
+      if (visible) {
+        recordReveal();
+        setTimeout(() => hosts[0] && hosts[0].scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+      }
+    } });
     const toggle = h("button", { type: "button", text: "隐藏", onclick: () => {
       visible = !visible;
       hosts.forEach((x) => { x.style.display = visible ? "" : "none"; });
@@ -150,18 +167,30 @@
     } });
     const text = hosts.length ? `本页有 ${hosts.length} 份补充` : "本页没有补充";
     return shadow(h("wb-bar"), h("div", { class: "bar" }, h("a", { href: "/", text: "← 课程目录" }),
-      h("span", { text: skipped ? `${text}，${skipped} 份没展示` : text }), ...(hosts.length ? [toggle] : [])));
+      h("span", { text: skipped ? `${text}，${skipped} 份没展示` : text }), ...(hosts.length ? [READING ? reveal : toggle] : [])));
   };
 
   const start = async () => {
-    const res = await fetch(`/api/pages/${encodeURIComponent(PAGE)}/overlays`);
-    if (!res.ok) throw new Error(`取补充失败：${res.status}`);
-    const { overlays, skipped, html_tags } = await res.json();
+    const load = async () => {
+      const res = await fetch(`/api/pages/${encodeURIComponent(PAGE)}/overlays`);
+      if (!res.ok) throw new Error(`取补充失败：${res.status}`);
+      return res.json();
+    };
+    let data = await load();
+    if (READING && !(data.overlays || []).length) {
+      try {
+        await fetch("/api/overlays/generate", { method: "POST", headers: { "Content-Type": "application/json", "X-Workbench": "1" },
+          body: JSON.stringify({ page_id: PAGE }) });
+        data = await load();
+      } catch (e) { console.warn("阅读页补充没有生成成功，课件不受影响：", e); }
+    }
+    const { overlays, skipped, html_tags } = data;
     const tags = new Set(html_tags), hosts = [], last = new Map();
     for (const ov of overlays) {
       const node = document.querySelector(`[data-node-id="${window.CSS.escape(ov.node_id)}"]`);
       if (!node) { skipped.push({ id: ov.id, reasons: ["页面里没有这个节点"] }); continue; }
       const host = card(ov, tags);
+      if (READING) host.style.display = "none";
       (last.get(ov.node_id) || node).after(host);
       last.set(ov.node_id, host);
       hosts.push(host);

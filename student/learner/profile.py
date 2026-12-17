@@ -25,6 +25,17 @@ def is_evidence(event, rules):
     return (event["op"] == e["op"] and event.get("item_kind") in e["item_kinds"] and event.get("result") in e["results"])
 
 
+def evidence(events, rules):
+    """events（按 [ts, rowid] 排好序）里算数的作答：学伴出的同一道题（item_hash 相同）只算第一次。"""
+    key, seen, out = rules["evidence"]["first_answer_only_by"], set(), []
+    for e in events:
+        item = e.get(key)
+        if is_evidence(e, rules) and (item is None or item not in seen):
+            out.append(e)
+            seen.add(item)
+    return out
+
+
 def hint_level(event, rules):
     level = event.get("hint_level")
     return rules["mastery"]["hint_level_missing"] if level is None else level
@@ -104,6 +115,7 @@ def compute(kp, events, corrections, rules, held_state=None):
              ask_count=0, revisit_count=0, answer_change_count=0, long_stay_count=0, half_life_days=None, last_success_at=None)
     params, forget = bkt_params(kp, rules), rules["forgetting"]
     misconceptions, streak, recent_hints, open_corrections = {}, {}, [], set()
+    counted = {id(e) for e in evidence(events, rules)}
 
     for ts, _, _, kind, item in _timeline(events, corrections):
         if kind == "open":
@@ -113,7 +125,7 @@ def compute(kp, events, corrections, rules, held_state=None):
         elif kind == "lower":
             if s["p_mastery"] is not None:
                 s["p_mastery"] = min(s["p_mastery"], rules["corrections"]["lower"]["p_mastery_cap"])
-        elif not is_evidence(item, rules):
+        elif id(item) not in counted:
             _count_signal(s, item, rules)
             continue
         else:
@@ -157,7 +169,7 @@ def _count_signal(s, event, rules):
     elif event["op"] == "page_leave" and (event.get("duration_s") or 0) >= rules["struggle_signals"]["long_stay_s"]:
         s["long_stay_count"] += 1
     elif event["op"] == "answer" and event.get("result") in rules["evidence"]["results"]:
-        s["attempts"] += 1          # 没标题型的作答：只算作答次数
+        s["attempts"] += 1          # 没标题型的、同一道题再答的：只算作答次数
 
 
 def _misconception(found, streak, event, right, ts, rules):

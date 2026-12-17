@@ -1,0 +1,302 @@
+version: 0.1.0
+knowledge_points:
+- id: KP-LLM-001
+  title: 无状态的纯函数：模型只是零件
+  session: S01
+  prerequisites: []
+  difficulty: 入门
+  objectives:
+  - 说出 ChatGPT 由『模型 + 一整套系统』组成，并指出模型只是流水线中的一个工位
+  - 写出模型对外唯一的接口形式：输入 token 序列，输出下一个 token 的概率分布
+  - 用滚雪球模型计算第 n 轮对话的输入 token 量，并说明它是平方级增长
+  assessment: 能独立画出「输入护栏→上下文拼装→检索→工具循环→输出护栏→流式→评测」流水线，并准确标出哪一格是模型。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-001-01
+    name: 以为 ChatGPT 就是大模型本身，忽略了外面的一整套系统
+  - code: MIS-LLM-001-02
+    name: 以为模型会记住之前的对话内容
+  - code: MIS-LLM-001-03
+    name: 以为模型对外提供了多个接口或函数
+- id: KP-LLM-002
+  title: 从续写到对话：聊天模板与角色
+  session: S01
+  prerequisites:
+  - KP-LLM-001
+  difficulty: 入门
+  objectives:
+  - 解释『对话』如何通过把历史拼成剧本、停在『该助手说话』处实现
+  - 说出特殊 token（如 <|im_start|>）在角色划分中的作用，以及分词器为何禁止用户伪造它
+  - 区分三种停止方式：模型吐 EOS、撞 max_tokens 上限、命中停止串
+  assessment: 能把一段 messages 数组拍平成聊天模板文本，并指出「角色」概念实际存在于字符串拼接规则中。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-002-01
+    name: 以为模型内部有「对话模式」的开关
+  - code: MIS-LLM-002-02
+    name: 以为 system prompt 是模型不敢违反的硬约束
+  - code: MIS-LLM-002-03
+    name: 以为模型自己知道什么时候该停止说话
+- id: KP-LLM-003
+  title: 记忆与上下文：把记录递给一个陌生人
+  session: S01
+  prerequisites:
+  - KP-LLM-001
+  - KP-LLM-002
+  difficulty: 入门
+  objectives:
+  - 说出上下文窗口是硬边界，超出会直接报错而非『效果差一点』
+  - 列举撞墙后的三种办法（截断/摘要/检索）及其各自代价
+  - 解释跨对话长期记忆的机制：写入→检索→字符串拼接进 system prompt
+  assessment: 能说明「它记得我是素食者」实际上是一次数据库查询加字符串拼接，而不是模型记住了用户。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-003-01
+    name: 以为说「忘掉这件事」就能删除模型的记忆
+  - code: MIS-LLM-003-02
+    name: 以为把上下文窗口做到一百万就能解决所有记忆问题
+  - code: MIS-LLM-003-03
+    name: 以为「记忆」发生在模型内部
+- id: KP-LLM-004
+  title: 工具与智能体：让模型伸手够到世界
+  session: S01
+  prerequisites:
+  - KP-LLM-001
+  difficulty: 进阶
+  objectives:
+  - 说出三类结构性缺口（算不对乘法/不知道今天/不知道内部数据）不是精度问题，放大模型也解决不了
+  - 解释 function calling 的本质仍是续写：模型写出调用请求，程序解析并执行
+  - 描述 Agent 循环（while 循环）并给出至少两种刹车手段（步数上限/预算上限/无进展检测/人工确认）
+  assessment: 能画出「拼接上下文→调用模型→判断是否调工具→执行工具→回填」的循环，并说明每一轮都是一次无状态的请求。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-004-01
+    name: 以为模型真的执行了函数调用
+  - code: MIS-LLM-004-02
+    name: 以为工具返回的内容和用户输入在上下文里待遇不同
+  - code: MIS-LLM-004-03
+    name: 以为 Agent 有记忆所以能自己停下来
+- id: KP-LLM-005
+  title: 一次请求的旅程：按下回车后的那一秒
+  session: S01
+  prerequisites:
+  - KP-LLM-001
+  difficulty: 进阶
+  objectives:
+  - 按顺序说出一次请求的阶段，并区分首 token 延迟与生成速度
+  - 解释 prefill（并行、算力瓶颈）与 decode（串行、显存带宽瓶颈）为何脾气相反
+  - 说明 KV cache 把累计计算量从立方降到平方、代价是显存，以及连续批处理与前缀缓存的原理
+  assessment: 能解释为什么中文用户 token 更多、为什么输出 token 比输入贵 3-5 倍、为什么第一个字最慢。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-005-01
+    name: 以为「第二个字比第一个字快」，其实慢的是 prefill
+  - code: MIS-LLM-005-02
+    name: 以为高峰期变慢是模型变了，其实是调度策略
+  - code: MIS-LLM-005-03
+    name: 以为上下文窗口越大越好，忽略显存按人×长度吃
+- id: KP-LLM-006
+  title: 上线之后：护栏、路由、评测与闭环
+  session: S01
+  prerequisites:
+  - KP-LLM-001
+  difficulty: 挑战
+  objectives:
+  - 区分入口护栏与出口护栏，并说明护栏是独立于模型的一层、为何骗不动它
+  - 列举路由与降级的三种手段（结果缓存/模型路由/过载降级）及各自要小心的地方
+  - 说出评测的三个层次（离线评测集/模型当裁判/线上 A/B）及反馈闭环（评测样例→SFT→RLHF 偏好数据）
+  assessment: 能针对「改了一句提示词怎么证明它变好了」给出至少两种评测手段，并指出用户点的那个「踩」最终去了哪里。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-006-01
+    name: 以为「不该说的话」是模型自己拦下来的
+  - code: MIS-LLM-006-02
+    name: 以为「试了三个例子感觉好多了」能证明提示词变好
+  - code: MIS-LLM-006-03
+    name: 以为用户点赞的答案就等于正确的答案
+- id: KP-LLM-007
+  title: 四者对照：FC/MCP/Skill/RAG 的分层与分工
+  session: S01
+  prerequisites:
+  - KP-LLM-004
+  difficulty: 进阶
+  objectives:
+  - 用一张表区分 Function Calling、MCP、Skill、RAG 各自补什么、何时进上下文、谁执行
+  - 指出 Skill 补「怎么做」、RAG 补「是什么」这组对仗
+  - 纠正四句常见错话（MCP 让模型变强/Skill 相当于微调/RAG 让模型记住资料/有 MCP 就不需要 FC）
+  assessment: 能对任意一个需求判断「该用 FC/MCP/Skill/RAG 中的哪一个」，并说明它改的是「上下文里放什么」还是「框外谁来执行」。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-007-01
+    name: 以为这四个词是同一类东西、可以互换
+  - code: MIS-LLM-007-02
+    name: 以为 MCP 让模型变强了
+  - code: MIS-LLM-007-03
+    name: 以为 RAG 让模型记住了资料
+- id: KP-LLM-008
+  title: Function Calling 全程：一张表格、约束解码与三层校验
+  session: S01
+  prerequisites:
+  - KP-LLM-004
+  difficulty: 进阶
+  objectives:
+  - 写出一份工具定义（JSON Schema），并说明 name/description/parameters 分别写给谁看
+  - 解释约束解码如何用状态机把非法 token 概率压成 0，从而保证 JSON 合法
+  - 区分三层校验（语法/模式/业务），并说明只有业务校验需要自己写
+  assessment: 能完整走一遍「查天气→改日程」例子的 8 条消息、4 次模型调用，指出参数幻觉发生在哪一层、由谁来拦。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-008-01
+    name: 以为模型「调用」了工具，其实它只是写了一段 JSON
+  - code: MIS-LLM-008-02
+    name: 以为格式合法（语法/模式通过）就等于参数是真的
+  - code: MIS-LLM-008-03
+    name: 以为工具报错应该抛异常退出，而不是把错误念给它听
+- id: KP-LLM-009
+  title: MCP：给工具装一个统一插口
+  session: S01
+  prerequisites:
+  - KP-LLM-004
+  - KP-LLM-008
+  difficulty: 进阶
+  objectives:
+  - 用 M×N→M+N 解释 MCP 为什么能把工程对接成本压下来
+  - 画出 Host/Client/Server 三层，并说明模型只看到 tools 数组、完全不知道 MCP 存在
+  - 区分三个原语（Tools/Resources/Prompts）由谁决定使用，以及反向能力（采样/询问/根目录）的设计取向
+  assessment: 能说明 MCP 是 function calling 的「供货商」而非替代品，并列举接入第三方服务器的至少两种攻击面。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-009-01
+    name: 以为 MCP 让模型变强了
+  - code: MIS-LLM-009-02
+    name: 以为有了 MCP 就不需要 function calling
+  - code: MIS-LLM-009-03
+    name: 以为接入 MCP 服务器只是接了一个 API，忽略了它会请进陌生文本
+- id: KP-LLM-010
+  title: Skill：按需打开的一份说明书
+  session: S01
+  prerequisites:
+  - KP-LLM-003
+  difficulty: 进阶
+  objectives:
+  - 解释渐进式披露三层机制（简介常驻→正文按需→附件再按需），并说明它省的是什么
+  - 写出一个能触发 Skill 的 description（作用＋何时用＋何时不用）
+  - 区分同一件事该做成 Skill、工具还是 RAG 的判断标准
+  assessment: 能走一遍「写周报」Skill 的展开过程，并指出三方分工（模型判断/脚本精确重复/工具碰世界）。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-010-01
+    name: 以为 Skill 相当于微调
+  - code: MIS-LLM-010-02
+    name: 以为 skill 正文是硬约束，其实靠自觉、读了也不一定照做
+  - code: MIS-LLM-010-03
+    name: 以为把会变的数据写进 skill 正文没问题
+- id: KP-LLM-011
+  title: RAG 离线链路：解析、切块、嵌入、索引
+  session: S01
+  prerequisites:
+  - KP-LLM-003
+  difficulty: 进阶
+  objectives:
+  - 按顺序说出离线链路：解析→清洗→切块→嵌入→建索引
+  - 解释切块『太大混话题/太小丢上下文』的取舍，并说明加标题路径前缀的作用
+  - 说明嵌入模型是独立模型、换模型需重建索引，以及近似最近邻为何会漏
+  assessment: 能解释为什么嵌入是「把一段话变成一个方向」，以及 100 万块如何在几十毫秒内比完（近似最近邻）。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-011-01
+    name: 以为嵌入模型和聊天用的生成模型是同一个模型
+  - code: MIS-LLM-011-02
+    name: 以为切块是无关紧要的步骤
+  - code: MIS-LLM-011-03
+    name: 以为近似最近邻能 100% 召回
+- id: KP-LLM-012
+  title: RAG 在线链路与评测：混合检索、重排、生成
+  session: S01
+  prerequisites:
+  - KP-LLM-011
+  difficulty: 挑战
+  objectives:
+  - 说明纯向量检索对专有名词/型号/错误码的盲区，并解释混合检索（向量＋关键词＋倒数排名融合）为何是最高性价比优化
+  - 区分召回（宁滥勿缺）与重排（宁缺勿滥），说明最后为何只留 3-5 条
+  - 把评测拆成检索侧（命中率@k/召回率）与生成侧（忠实度/引用准确率），并说出六种典型故障各该改哪一环
+  assessment: 能针对「资料捞对了却答错」判断是检索侧还是生成侧问题，并给出查询改写与引用校验的具体做法。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-012-01
+    name: 以为「只根据资料回答」是硬约束，它仍会用记忆补全
+  - code: MIS-LLM-012-02
+    name: 以为权限过滤可以放在生成后的提示词里，其实必须在检索时过滤
+  - code: MIS-LLM-012-03
+    name: 以为只看最终答案对错就能定位 RAG 故障
+- id: KP-LLM-013
+  title: Plugin：装零件并分发治理的箱子
+  session: S01
+  prerequisites:
+  - KP-LLM-007
+  - KP-LLM-008
+  - KP-LLM-009
+  - KP-LLM-010
+  difficulty: 挑战
+  objectives:
+  - 说明 plugin 不是第五个零件，而是打包 Skill/MCP/命令/子代理/钩子的容器
+  - 区分命令（用户触发）、子代理（另开上下文带回结论）、钩子（固定时机的确定性代码）的触发方式
+  - 解释钩子为什么是全课唯一的硬约束，以及装一个 plugin 请进来的三样东西（指令/工具/代码）
+  assessment: 能拆解一个「团队周报 plugin」的五样组件各自何时进上下文、谁触发，并说明装它的常驻 token 里八成以上来自工具清单。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-013-01
+    name: 以为 plugin 提供了新的机制
+  - code: MIS-LLM-013-02
+    name: 以为写在提示词里的规则和钩子一样可靠
+  - code: MIS-LLM-013-03
+    name: 以为 plugin 的脚本不需要像代码一样人工评审
+- id: KP-LLM-014
+  title: 全部合流：同一次请求里所有零件的分工
+  session: S01
+  prerequisites:
+  - KP-LLM-008
+  - KP-LLM-009
+  - KP-LLM-010
+  - KP-LLM-012
+  - KP-LLM-013
+  difficulty: 挑战
+  objectives:
+  - 画出同一次请求里所有零件各自在哪一步动手（RAG/Skill 管「放什么」、FC 管「谁来做」、MCP 管「怎么接线」、命令/子代理是入口、钩子是硬约束）
+  - 对 8 个典型需求各选出最该先动用的技术（FC/MCP/Skill/RAG/Plugin）
+  - 用「这个能力是哪一层给的」回顾表，判断任意能力来自模型还是外部系统
+  assessment: 能对「下次打开对话框，这个能力是哪一层给的」给出正确归因，并指出绝大多数能力来自外部系统而非模型。
+  core: true
+  sources:
+  - SRC-001
+  misconceptions:
+  - code: MIS-LLM-014-01
+    name: 以为模型决定了产品能力上限，其实能不能用上它由外面那层决定
+  - code: MIS-LLM-014-02
+    name: 以为四个技术彼此独立、不会长在一起

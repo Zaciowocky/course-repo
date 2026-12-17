@@ -20,6 +20,7 @@ def _yaml(path):
 
 SCHEMA = json.loads((ROOT / "contracts/overlay.schema.json").read_text(encoding="utf8"))
 RULES = _yaml(ROOT / "contracts/overlay-rules.yaml")
+DECK_PREGEN = _yaml(ROOT / "contracts/state-gate.yaml")["deck_pregen"]      # 放映模式：各档位的题包要几道、什么题型
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -122,12 +123,15 @@ class Course:
 
     def __init__(self, root=ROOT):
         root = pathlib.Path(root)
+        self.root = root
         course = _yaml(root / "course/syllabus.yaml")["course"]
         self.id, self.version = course["id"], course["version"]
+        manifest = _yaml(root / "materials/manifest.yaml")
+        self.mode = manifest.get("mode", "normal")
         self.kps = {k["id"]: k for k in _yaml(root / "course/knowledge/knowledge_points.yaml")["knowledge_points"]}
         self.sources = {s["id"] for s in _yaml(root / "course/knowledge/sources.yaml")["sources"]}
         self.pages = {}
-        for page in _yaml(root / "materials/manifest.yaml")["pages"]:
+        for page in manifest["pages"]:
             nodes, errors = page_nodes((root / page["file"]).read_text(encoding="utf8"))
             self.pages[page["id"]] = {**page, "nodes": nodes, "errors": errors}
 
@@ -150,6 +154,21 @@ def _block_html(block):
     yield from (s["html"] for s in block.get("steps", []))
 
 
+def deck_errors(kind, state, blocks):
+    """放映模式的两种补充长得对不对。写入前检查用它，学伴写完先自查一遍也用它（hermes.shape_problems）。"""
+    types = [b["type"] for b in blocks]
+    if kind == "insert_slide":                    # 一页幻灯片：只有一段 HTML
+        return [] if types == ["html"] else ["插页只能有一个 html 块"]
+    want, choices, found = DECK_PREGEN[state]["pack"], [b for b in blocks if b["type"] == "choice"], []
+    if len(choices) != want["questions"] or not set(types) <= {"choice", "reveal"} or types.count("reveal") > 1:
+        found.append(f"{state} 档的题包要有 {want['questions']} 道选择题，最多再带一段折叠要点")
+    if any((b["item_kind"], b["is_transfer"]) != (want["item_kind"], want["is_transfer"]) for b in choices):
+        found.append(f"题目的 item_kind 要是 {want['item_kind']}、is_transfer 要是 {str(want['is_transfer']).lower()}")
+    if len({b["item_hash"] for b in choices}) != len(choices):
+        found.append("题包里有重复的题")
+    return found
+
+
 def check(ov, course):
     """返回问题列表，空列表才可写入；非空就降级为提示。"""
     found = [f"schema: {e.message}" for e in jsonschema.Draft7Validator(SCHEMA).iter_errors(ov)]
@@ -166,18 +185,23 @@ def check(ov, course):
     page_kps = set(page.get("kps") or [page["kp"]])
     if ov["kind"] == "prerequisite_patch":
         allowed = set().union(*(course.prerequisites(kp) for kp in page_kps))
+    elif ov["kind"] == "insert_slide":            # 插页可以讲本页知识点，也可以补先修
+        allowed = page_kps.union(*(course.prerequisites(kp) for kp in page_kps))
     else:
         allowed = page_kps
     say("kp", ov["kp_id"] in allowed, "补先修要讲页面知识点的先修，其余种类要讲页面知识点")
     say("rev", (ov["kp_rev"], ov["node_rev"]) == (kp_rev(kp), node["rev"]), "kp_rev 或 node_rev 不是当前内容")
     say("sources", set(ov["sources"]) <= course.sources, "来源未登记")
     choices = [b for b in ov["blocks"] if b["type"] == "choice"]
+    if ov["kind"] in ("insert_slide", "explain_pack"):
+        for text in deck_errors(ov["kind"], ov["trigger"]["state"], ov["blocks"]):
+            say("deck", False, text)
     codes = {ov["trigger"].get("misconception")} | {o.get("misconception") for b in choices for o in b["options"]}
     known = {m["code"] for m in kp.get("misconceptions", [])} | {None, "other"}
     say("misconception", codes <= known, f"误区编码不属于 {ov['kp_id']}")
     targets, covers = set(ov["targets"]), {c for b in ov["blocks"] for c in b.get("covers", [])}
     say("coverage", max(targets | covers) <= len(kp["objectives"]), "目标序号超出 objectives")
-    say("coverage", not kp.get("core") or targets <= covers, "必修知识点的目标没有全部覆盖")
+    say("coverage", not kp.get("core") or ov["kind"] == "explain_pack" or targets <= covers, "必修知识点的目标没有全部覆盖")
     for b in choices:
         right = [o for o in b["options"] if o["correct"]]
         say("choice", len(right) == 1 and "misconception" not in right[0], "正确选项须恰好一个，且不带误区编码")

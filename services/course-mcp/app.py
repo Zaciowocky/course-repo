@@ -46,7 +46,8 @@ ENV = os.environ.get("COURSE_MCP_ENV", "development")
 COURSE_ID = os.environ.get("COURSE_MCP_COURSE_ID", "RAG")
 REPORT_SCHEMA_VERSION = "report.v0.2"
 # 库里还没有任何版本时登记的首版；之后由教师 publish_course_version 发布新版
-INITIAL_VERSION = {"tag": "v0.1.0", "changelog": "首版：检索增强生成基本结构",
+INITIAL_VERSION = {"tag": "v0.1.0",
+                   "changelog": os.environ.get("COURSE_MCP_INITIAL_CHANGELOG", "首版：检索增强生成基本结构"),
                    "migration_required": False}
 TAG_PATTERN = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 
@@ -589,6 +590,7 @@ def tool_get_class_view(course_id: str, user: dict) -> dict:
         "min_sample": MIN_SAMPLE,
         "kp_stats": kp_stats,
         "content_gaps": gaps,
+        "reading_pages": store.reading_view(course_id),
     }
 
 

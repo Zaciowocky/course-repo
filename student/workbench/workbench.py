@@ -16,12 +16,14 @@
 - 课程同步在 sync.py：查新版本、下载，没有学到一半的课节才换（或学生确认），换完再绑定
 - /me“我的记录”在 records.py：看画像和四个记忆库、改初问卷、删记忆、导出，发起更正（“会了”要做验证题）
 - 学伴问答在 ask.py：提问、提示四级，回答用 SSE 推给页面；课件作答带上作答前用到的提示级别
+- 学伴：hermes.py 转发给 Hermes 学伴服务（--hermes / --tutor），standin.py 是替身（--standin）
 
 检查器和契约用工作台自带的，课程包只读 course/ 与 materials/（换版本时只用 git 切到老师发布的 tag），不执行课程包里的代码。
 """
 import argparse
 import collections
 import html
+import itertools
 import json
 import logging
 import os
@@ -55,15 +57,20 @@ import outbox as ob  # noqa: E402
 import records as rc  # noqa: E402
 import ask as ak  # noqa: E402
 import sync as sy  # noqa: E402
+import deck as dk  # noqa: E402
 
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
           '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n'
           '<script src="/wb/tutor.js" data-wb-page="{page}" defer></script>\n')
-STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js", "report.js", "me.js", "tutor.js"}
-PAGE_OPS = {"page_enter", "page_leave", "answer"}                    # 页面能记的操作，其余由学伴记
+INJECT_READING = ('<script src="/wb/overlay.js" data-wb-page="{page}" data-wb-reading="1" defer></script>\n'
+                  '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n'
+                  '<script src="/wb/tutor.js" data-wb-page="{page}" defer></script>\n')
+STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js", "report.js", "me.js", "tutor.js", "deck.js", "deck.css"}
+PAGE_OPS = {"page_enter", "page_leave", "answer", "overlay_reveal"}   # 页面能记的操作，其余由学伴记
 PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s", "overlay_id", "item_hash", "option"}
 OVERLAY_FIELDS = {"overlay_id", "item_hash", "option"}                # 补充里的练习：页面只说哪份补充、哪道题、选了第几个
+INSERT_OPS = {"page_enter", "page_leave"}                             # 看学伴插页：进页、离页带上 overlay_id
 LIMIT = co.RULES["insert"]["max_active_per_node"]
 BLOCKS = {d["properties"]["type"]["const"] for name, d in co.SCHEMA["definitions"].items() if name.endswith("_block")}
 log = logging.getLogger("workbench")
@@ -75,6 +82,7 @@ class Store:
     def __init__(self, course_dir, data_dir):
         self.course_dir = pathlib.Path(course_dir).resolve()
         self.root = pathlib.Path(data_dir) / "_overlay"
+        self._cached = None
         self.tally = rp.Tally(data_dir)         # 按课节记补充生成了几份、降级为提示几次，上报 overlay_stats 用
 
     @property
@@ -86,7 +94,20 @@ class Store:
         self.tally.add(self.course(), str(page_id), key)
 
     def course(self):
-        return co.Course(self.course_dir)
+        """当前课程。解析一次要读全部页面，所以按 course/ 与 materials/ 下文件的修改时间缓存，任何文件变了就重读。"""
+        stamp = self._stamp()
+        if self._cached is None or self._cached[0] != stamp:
+            self._cached = (stamp, co.Course(self.course_dir))
+        return self._cached[1]
+
+    def _stamp(self):
+        out = []
+        for top in ("course", "materials"):
+            for dirpath, _, names in os.walk(self.course_dir / top):
+                for name in names:
+                    st = os.stat(os.path.join(dirpath, name))
+                    out.append((dirpath, name, st.st_mtime_ns, st.st_size))
+        return tuple(sorted(out))
 
     def folder(self, course, page_id):
         return self.root / course.id / page_id
@@ -210,6 +231,8 @@ class Events:
         mistake = None
         if event["op"] == "answer" and OVERLAY_FIELDS & set(body):
             mistake = self._overlay_answer(course, page, event)
+        elif event["op"] in INSERT_OPS and OVERLAY_FIELDS & set(body) == {"overlay_id"}:
+            event["kp_id"] = self._insert_kp(course, page, body["overlay_id"])
         elif OVERLAY_FIELDS & set(body):
             raise LocalError("LOCAL-422-01", "补充练习的字段只能用在作答上")
         elif event["op"] == "answer":
@@ -227,7 +250,7 @@ class Events:
                 mistake = {"item": {"activity_id": event["activity_id"]}, "answer_ref": event["activity_id"],
                            "stem_snapshot": self._activity_text(page, event["activity_id"])}
         learner = self.open()
-        revisit = event["op"] == "page_enter" and learner.is_revisit(course.id, page["id"])
+        revisit = event["op"] == "page_enter" and "overlay_id" not in event and learner.is_revisit(course.id, page["id"])
         recorded = [learner.record_event(event)]
         if revisit:                                                       # 跳回看过的页：另记一条纠结信号
             recorded.append(learner.record_event({**event, "op": "revisit"}))
@@ -237,11 +260,18 @@ class Events:
                                                          **mistake, **code)
         return recorded
 
+    def _insert_kp(self, course, page, ov_id):
+        """插在这一页后面的学伴插页讲的是哪个知识点（可能是先修）；不是正在展示的插页就不记。"""
+        ov = next((o for o in self.store.load(course, page["id"])[0] if o["id"] == ov_id and o["kind"] == "insert_slide"), None)
+        if ov is None:
+            raise LocalError("LOCAL-422-01", "这一页后面现在没有这张学伴插页")
+        return ov["kp_id"]
+
     def _overlay_answer(self, course, page, event):
         """补充里的选择题：按当前展示的那份补充判对错，改写成作答事件；判错时返回要记进错题本的内容。"""
         if set(event) & {"activity_id", "result", "misconception"}:
             raise LocalError("LOCAL-422-01", "补充练习的对错由工作台判，页面不能给 activity_id、result、misconception")
-        ov_id, item, picked = event.pop("overlay_id", None), event.pop("item_hash", None), event.pop("option", None)
+        ov_id, item, picked = event.get("overlay_id"), event.pop("item_hash", None), event.pop("option", None)
         ov = next((o for o in self.store.load(course, page["id"])[0] if o["id"] == ov_id), {})
         block = next((b for b in ov.get("blocks", []) if b["type"] == "choice" and b["item_hash"] == item), None)
         if block is None:
@@ -273,20 +303,35 @@ async def json_body(request):
     return body
 
 
+def deck_chapters(deck, pages):
+    """放映课件的目录：按放映顺序，连着讲同一个知识点的页并成一章。"""
+    by_slide = sorted((p for p in pages if p["id"] in deck.slides), key=lambda p: deck.slides[p["id"]])
+    return [list(g) for _, g in itertools.groupby(by_slide, key=lambda p: p["kp"])]
+
+
 def index_html(store, demo):
     course = store.course()
     syllabus = co._yaml(store.course_dir / "course/syllabus.yaml")
-    esc, rows = html.escape, []
+    esc, rows, deck = html.escape, [], dk.find(course)
     for session in syllabus["sessions"]:
         rows.append(f"<h2>{esc(session['id'])} · {esc(session['title'])}"
                     f"<a class=warm href='/warmup?session={esc(session['id'])}'>课前 warm-up →</a>"
                     f"<a class=warm href='/report?session={esc(session['id'])}'>学完上报 →</a></h2><ul class=pages>")
-        for page in (p for p in course.pages.values() if p["id"].split("-")[1] == session["id"]):
-            kp, n = course.kps[page["kp"]], len(store.load(course, page["id"])[0])
-            rows.append(f"<li><a href='/{esc(page['file'])}'>{esc(kp['title'])}</a>"
-                        f"<span class=meta>{esc(page['id'])} · {'必修' if kp.get('core') else '选修'}</span>"
+        pages = [p for p in course.pages.values() if p["id"].split("-")[1] == session["id"]]
+        for group in deck_chapters(deck, pages) if deck else [[p] for p in pages]:
+            first, kp = group[0], course.kps[group[0]["kp"]]
+            n = sum(len(store.load(course, p["id"])[0]) for p in group)
+            href, where = f"/{first['file']}", first["id"]
+            if deck:                                      # 放映课件：连着讲同一个知识点的页是一章，点开从这一章的第一页放
+                a, b = deck.slides[first["id"]], deck.slides[group[-1]["id"]]
+                href, where = f"/deck#{first['id']}", f"第 {a}—{b} 页" if b > a else f"第 {a} 页"
+            rows.append(f"<li><a href='{esc(href)}'>{esc(kp['title'])}</a>"
+                        f"<span class=meta>{esc(where)} · {'必修' if kp.get('core') else '选修'}</span>"
                         + (f"<span class=badge>{n} 份补充</span>" if n else "") + "</li>")
         rows.append("</ul>")
+    if deck:                                              # 放映课件：整门课在一个放映页里看
+        rows.insert(0, "<p class=deck-entry><a href='/deck'>▶ 进入放映模式</a>"
+                       "<span class=meta>像看 PPT 一样翻页；哪页不懂点一下，学伴备好了题和解析</span></p>")
     text = (HERE / "static/index.html").read_text(encoding="utf8")
     for key, value in (("title", esc(syllabus["course"]["title"])), ("version", esc(f"{course.id} v{course.version}")),
                        ("demo_hidden", "" if demo else "hidden"), ("rows", "".join(rows))):
@@ -365,6 +410,62 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
     def index():
         return index_html(store, demo)
 
+    @app.get("/deck", response_class=HTMLResponse)
+    def deck_page():
+        if dk.find(store.course()) is None:
+            raise HTTPException(404, "这门课不是放映课件")
+        return FileResponse(HERE / "static/deck.html")
+
+    @app.get("/deck/frame", response_class=HTMLResponse)
+    def deck_frame():
+        course = store.course()
+        d = dk.find(course)
+        if d is None:
+            raise HTTPException(404)
+        inserts = [(pid, ov) for pid in d.order for ov in store.load(course, pid)[0] if ov["kind"] == "insert_slide"]
+        return HTMLResponse(dk.frame(d, inserts))
+
+    @app.get("/api/deck")
+    async def deck_state():
+        """放映页要的：每一页是第几张、标题、知识点和档位，哪些页已经备好题包，插了哪些页。"""
+        def build():
+            course = store.course()
+            d = dk.find(course)
+            if d is None:
+                return 404, {"detail": "这门课不是放映课件"}
+            learner = events.open()
+            tiers = {kp: gen.deck_tier(learner, kp)[0] for kp in {course.pages[p]["kp"] for p in d.order}}
+            pages, inserts = [], []
+            for pid in d.order:
+                page, shown = course.pages[pid], store.load(course, pid)[0]
+                pack = next((ov for ov in shown if ov["kind"] == "explain_pack"), None)
+                inserts += [{"page_id": pid, "id": ov["id"], "kp_id": ov["kp_id"], "title": ov["title"]}
+                            for ov in shown if ov["kind"] == "insert_slide"]
+                pages.append({"page_id": pid, "slide": d.slides[pid], "kp_id": page["kp"], "title": html.unescape(page.get("title", "")),
+                              "tier": tiers[page["kp"]], "pack": pack})
+            syllabus = co._yaml(store.course_dir / "course/syllabus.yaml")
+            return 200, {"course": {"id": course.id, "version": course.version, "title": syllabus["course"]["title"]},
+                         "first_pages": d.first_pages(), "pages": pages, "inserts": inserts,
+                         "kps": {k: course.kps[k]["title"] for k in tiers}, "html_tags": co.RULES["html"]["tags"],
+                         "tutor": tutor is not None, "standin": bool(getattr(tutor, "standin", False))}
+        try:
+            status, out = await run_in_threadpool(build)
+        except LocalError as e:
+            return JSONResponse({"code": e.code, "message": e.message}, status_code=503)
+        return JSONResponse(out, status_code=status)
+
+    @app.post("/api/deck/prepare")
+    async def deck_prepare(request: Request):
+        """预生成一页的插页或题包（按画像，规则见 state-gate.yaml deck_pregen）。"""
+        body = await json_body(request)
+        if set(body) != {"page_id", "kind"} or body["kind"] not in gen.DECK_KINDS:
+            raise HTTPException(422, "给 page_id 和 kind（insert_slide / explain_pack）")
+        try:
+            status, out = await run_in_threadpool(gen.run, events.open(), store, tutor, body["page_id"], None, "pregen", body["kind"])
+        except LocalError as e:
+            return JSONResponse({"code": e.code, "message": e.message}, status_code=503 if e.code == "LOCAL-412-01" else 422)
+        return JSONResponse(out, status_code=status)
+
     @app.get("/review", response_class=HTMLResponse)
     def review_page():
         return FileResponse(HERE / "static/review.html")
@@ -396,7 +497,8 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
         body = path.read_bytes()
         at = body.lower().rfind(b"</body>")
         at = len(body) if at < 0 else at
-        return Response(body[:at] + INJECT.format(page=page_id).encode() + body[at:], media_type="text/html; charset=utf-8")
+        inject = INJECT_READING if getattr(store.course(), "mode", "normal") == "reading" else INJECT
+        return Response(body[:at] + inject.format(page=page_id).encode() + body[at:], media_type="text/html; charset=utf-8")
 
     @app.get("/wb/{name}")
     def static(name: str):
@@ -672,16 +774,32 @@ if __name__ == "__main__":
     parser.add_argument("--demo", action="store_true", help="显示演示按钮")
     parser.add_argument("--hub", help="课程服务地址，如 http://127.0.0.1:8000；不给就不能登录和上报")
     parser.add_argument("--standin", action="store_true", help="用替身学伴（不连模型，只照模板出题、回答），在本机把学伴相关的页面走一遍")
+    parser.add_argument("--hermes", metavar="PYTHON", help="用 Hermes 学伴：给 Hermes 环境的 python，工作台起学伴服务（要先设环境变量 DEEPSEEK_API_KEY）")
+    parser.add_argument("--tutor", metavar="URL", help="连已经起好的学伴服务，如 http://127.0.0.1:18100")
     args = parser.parse_args()
-    print(f"http://127.0.0.1:{args.port}", flush=True)
+    tutor = chat = tutor_proc = None
     if args.standin:
         import standin as si
+        tutor, chat = si.write, si.chat
         print("用的是替身学伴：不连模型，只照模板出题、回答", flush=True)
-    app = create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None,
-                     tutor=si.write if args.standin else None, chat=si.chat if args.standin else None)
+    elif args.hermes or args.tutor:
+        import hermes as hm
+        try:
+            tutor_proc, url = hm.start(args.hermes, args.data) if args.hermes else (None, args.tutor)
+        except hm.TutorError as e:
+            sys.exit(str(e))
+        h = hm.Hermes(url, args.course)
+        tutor, chat = h.write, h.chat
+        print(f"用的是 Hermes 学伴：{url}", flush=True)
+    print(f"http://127.0.0.1:{args.port}", flush=True)
+    app = create_app(args.course, args.data, args.demo, hub=hb.Hub(args.hub) if args.hub else None, tutor=tutor, chat=chat)
     for note in (sync_note(app.state.synced), rebind_note(app.state.rebind)):
         if note:
             print(note, flush=True)
     threading.Thread(target=app.state.sync.check, daemon=True).start()          # 查一次新版本：只下载，不换
     threading.Thread(target=ob.keep_sending, args=(app.state.outbox, threading.Event()), daemon=True).start()   # 补报
-    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+    try:
+        uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+    finally:
+        if tutor_proc:                                 # 关工作台时一起关学伴服务
+            tutor_proc.terminate()

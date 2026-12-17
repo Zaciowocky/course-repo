@@ -259,6 +259,67 @@
         }
       },
       "additionalProperties": false
+    },
+    "reading": {
+      "type": "object",
+      "description": "纯阅读课程的学习信号：按页记录浏览和展开补充次数；不把“没点按钮”当作掌握。放映模式（docs/deck-mode.md）另报停留、题包作答与提问次数，kp_stats 只按题包作答算。",
+      "required": [
+        "pages"
+      ],
+      "properties": {
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "page_id",
+              "kp_id",
+              "visits",
+              "reveals"
+            ],
+            "properties": {
+              "page_id": {
+                "type": "string",
+                "pattern": "^PG-S[0-9]{2}-[0-9]{3}$"
+              },
+              "kp_id": {
+                "type": "string",
+                "pattern": "^KP-[A-Z]{3,4}-[0-9]{3}$"
+              },
+              "visits": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reveals": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dwell_s": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "放映模式：这一页的停留秒数（离页时记的，一天封顶）"
+              },
+              "pack_answers": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "放映模式：“这页不懂”题包里作答的次数"
+              },
+              "pack_correct": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "放映模式：其中答对的次数"
+              },
+              "asks": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "放映模式：在这一页向学伴提问的次数（只计次数，不带原文）"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false,
