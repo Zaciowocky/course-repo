@@ -133,8 +133,10 @@
     } else if (p) {
       $("pos").replaceChildren(el("b", { textContent: p.slide }), ` / ${info.pages.length}`);
       kp.className = `kp ${p.tier}`;
-      kp.textContent = `${info.kps[p.kp_id] || p.kp_id} · ${TIERS[p.tier] || p.tier}`;
-      $("title").textContent = nameOf(p);
+      const chapter = info.kps[p.kp_id] || p.kp_id, tier = TIERS[p.tier] || p.tier;
+      const cover = /^第 \d+ 页$/.test(nameOf(p));        // 封面、分节页没有标题：写章名，不重复页码
+      $("title").textContent = cover ? chapter : nameOf(p);
+      kp.textContent = cover ? tier : `${chapter} · ${tier}`;
       $("lost").disabled = false;
     } else {
       $("pos").textContent = `第 ${at + 1} 张`;
