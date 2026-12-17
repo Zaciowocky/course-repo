@@ -292,7 +292,8 @@ def run(learner, store, tutor, page_id, node_id=None, reason=None, kind=None):
     if p["action"] == "reuse":
         return 200, {"outcome": "reused", "overlay": p["overlay"]}
     if p["action"] == "hint":
-        store.count(page_id, "degraded_to_hint")
+        if kind != "insert_slide":               # 插页是放映页一打开就逐章问一遍，规则说不用插不算没写成
+            store.count(page_id, "degraded_to_hint")
         return 422, {"outcome": "degraded", "degrade_to_hint": True, "problems": [p["why"]]}
     if tutor is None:
         return 503, {"detail": "学伴还没接入"}

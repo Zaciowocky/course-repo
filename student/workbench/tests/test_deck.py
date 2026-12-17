@@ -184,3 +184,19 @@ def test_answer_format_is_loaded_before_the_panels(client):
     for url, panel in (("/deck", "/wb/deck.js"), ("/materials/S01/pg-017.html", "/wb/tutor.js")):
         text = client.get(url).text
         assert 0 < text.index("/wb/answer.js") < text.index(panel)
+
+
+def test_chapters_that_need_no_insert_are_not_counted_as_degraded(client):
+    """打开放映页会逐章问要不要插页：不用插的不算“降级为提示”；学伴真写坏了才算，这个数要上报。"""
+    state = client.app.state
+    tally = lambda: state.store.tally.get(state.store.course(), "S01")   # noqa: E731
+    firsts = client.get("/api/deck").json()["first_pages"].values()
+    assert {prepare(client, p, "insert_slide").status_code for p in firsts} == {422}
+    assert tally() == {"generated": 0, "degraded_to_hint": 0}
+
+
+def test_broken_pack_is_still_counted_as_degraded(tmp_path):
+    app = wb.create_app(COURSE, tmp_path, tutor=broken(lambda qs, out: qs[1].update(item_kind="followup")), chat=si.chat)
+    c = TestClient(app, base_url="http://127.0.0.1")
+    assert prepare(c, "PG-S01-013", "explain_pack").status_code == 422
+    assert app.state.store.tally.get(app.state.store.course(), "S01") == {"generated": 0, "degraded_to_hint": 1}
