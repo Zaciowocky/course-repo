@@ -176,7 +176,7 @@ deck 文件本身不改。
 
 ## 11. 第一版实现（分支 `task/deck-player`）
 
-- **工作台**：`/deck` 放映页（中间放映，右边“这页不懂 / 问学伴”，底部整门课进度条，插页带“学伴补充”角标）；
+- **工作台**：`/deck` 放映页（左边放映，下面整门课进度条——一格一页，看过的按这一章的档位上色，点一格跳到那页；右边“这页不懂 / 问学伴”可以收起，插页带“学伴补充”角标）；
   `/deck/frame` 送出插好学伴插页的 deck；`GET /api/deck`、`POST /api/deck/prepare`。代码在
   `student/workbench/deck.py`、`static/deck.*`，预生成规则在 `generate.py` 的 `plan_deck`。
 - **课件识别**：清单还没有 `deck` / `slide` 字段，先从外壳页的 `<iframe src="...deck.html#pN">` 认；清单加了字段后优先用清单。

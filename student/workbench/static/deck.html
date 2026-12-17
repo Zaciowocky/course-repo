@@ -4,31 +4,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>放映 · 学生工作台</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="/wb/deck.css">
 </head>
 <body>
 <header>
-  <a class="brand" href="/"><span class="mark">学</span><span>学生工作台</span></a>
-  <div class="course"><b id="course-title">课件</b><span id="course-version" class="meta"></span></div>
+  <a class="brand" href="/" title="回首页"><span class="mark" aria-hidden="true">学</span>学生工作台</a>
+  <b id="course-title">课件</b><span id="course-version" class="meta"></span>
   <div id="prep" class="prep" aria-live="polite">学伴准备中……</div>
+  <button id="side" type="button" class="ghost" aria-expanded="true" aria-controls="aside">收起学伴</button>
 </header>
-<main>
+<main id="main">
   <section class="stage">
     <div class="screen"><iframe id="frame" title="课件放映" allow="fullscreen"></iframe></div>
+    <div id="rail" class="rail" role="group" aria-label="整门课的进度，一格一页"></div>
     <div class="bar">
-      <button id="prev" type="button" class="ghost" title="上一张（←）">‹ 上一张</button>
-      <div class="where">
-        <span id="pos" class="pos">—</span>
-        <span id="kp" class="chip"></span>
-        <span id="title" class="title"></span>
+      <span id="pos" class="pos">—</span>
+      <div class="where"><b id="title" class="title"></b><span id="kp" class="kp"></span></div>
+      <div class="turn">
+        <button id="prev" type="button" class="ghost" title="上一张（←）" aria-label="上一张">‹</button>
+        <button id="next" type="button" class="ghost" title="下一张（→ / 空格）" aria-label="下一张">›</button>
       </div>
-      <button id="next" type="button" class="ghost" title="下一张（→ / 空格）">下一张 ›</button>
       <button id="lost" type="button" class="lost">这页不懂</button>
       <button id="full" type="button" class="ghost" title="全屏（F）">全屏</button>
     </div>
-    <div id="rail" class="rail" aria-label="整门课的进度"></div>
   </section>
-  <aside class="side">
+  <aside id="aside" class="side">
     <nav class="tabs" role="tablist">
       <button id="tab-pack" type="button" role="tab" aria-selected="true">这页不懂</button>
       <button id="tab-chat" type="button" role="tab" aria-selected="false">问学伴</button>
@@ -38,8 +39,13 @@
     </div>
     <div id="pane-chat" class="pane" hidden>
       <div id="log" class="log" aria-live="polite"></div>
-      <textarea id="ask" rows="3" maxlength="1000" placeholder="哪里没懂？直接问（Enter 发送，Shift+Enter 换行）"></textarea>
-      <div class="row"><button id="send" type="button">发送</button><span id="chat-note" class="meta"></span></div>
+      <div id="quick" class="quick">
+        <button type="button">这页在讲什么？</button><button type="button">举个例子</button><button type="button">讲细一点</button>
+      </div>
+      <div class="write">
+        <textarea id="ask" rows="3" maxlength="1000" aria-label="问学伴" placeholder="哪里没懂？直接问（Enter 发送，Shift+Enter 换行）"></textarea>
+        <div class="row"><span id="chat-note" class="meta"></span><button id="send" type="button">发送</button></div>
+      </div>
     </div>
   </aside>
 </main>
