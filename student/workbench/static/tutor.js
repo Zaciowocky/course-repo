@@ -1,5 +1,5 @@
 // 工作台注入到课件页末尾的第三个脚本：右下角“问学伴”。打字提问、点“给点提示”（四级：定位、概念、步骤、答案讲解）、
-// 请学伴补一段讲解。回答由学伴一段段推过来（POST /api/ask，SSE）；面板在 Shadow DOM 里，不受课件样式影响，回答按纯文字显示。
+// 请学伴补一段讲解。回答由学伴一段段推过来（POST /api/ask，SSE）；面板在 Shadow DOM 里，不受课件样式影响，回答的排版见 answer.js。
 // 这一页的题做对了，提示层级由后端归零。
 (() => {
   const PAGE = document.currentScript.dataset.wbPage;
@@ -17,6 +17,12 @@
     .head { display: flex; justify-content: space-between; align-items: baseline; color: #0f2740; }
     .log { max-height: 50vh; overflow-y: auto; margin: 6px 0; }
     .log p { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .answer > * { margin: 6px 0; overflow-wrap: anywhere; }
+    .answer ul, .answer ol { padding-left: 1.5em; }
+    .answer strong { font-weight: 600; }
+    .answer code { font-family: Consolas, monospace; font-size: 13px; background: #eef2f7; border-radius: 4px; padding: 1px 4px; }
+    .answer pre { background: #eef2f7; border-radius: 6px; padding: 8px 10px; overflow-x: auto; overflow-wrap: normal; }
+    .answer pre code { background: none; padding: 0; white-space: pre; }
     .me { text-align: right; color: #1d4ed8; }
     .meta { font-size: 13px; color: #64748b; }
     .bad { color: #b91c1c; }
@@ -71,7 +77,8 @@
     busy = true;
     send.disabled = hint.disabled = more.disabled = true;
     if (said) log.append(el("p", { className: "me", textContent: said }));
-    const out = el("p");
+    const out = el("div", { className: "answer" });
+    let text = "";
     log.append(out);
     try {
       const res = await fetch("/api/ask", { method: "POST", headers: HEADERS, body: JSON.stringify({ page_id: PAGE, ...body }) });
@@ -92,7 +99,7 @@
           buf = buf.slice(cut + 2);
           const kind = (/^event: (.*)$/m.exec(chunk) || [])[1];
           const data = JSON.parse((/^data: (.*)$/m.exec(chunk) || [])[1] || "{}");
-          if (kind === "delta") out.textContent += data.text;
+          if (kind === "delta") out.replaceChildren(window.wbAnswer(text += data.text));
           else if (kind === "error") note(data.message, "bad");
           else if (kind === "done") finish(data);
           log.scrollTop = log.scrollHeight;

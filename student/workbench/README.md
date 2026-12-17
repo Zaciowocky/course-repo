@@ -42,7 +42,7 @@ python sync.py clone <课程仓库地址> <目录>   # 第一次：下载课程�
 | `account.py`、`hub.py` | 课程服务账号（学号 + 初始密码登录、首次改密、退出吊销）与收发 |
 | `static/report.*` | 上报与我的数据页（`/report?session=S01`）：登录改密、选档位、预览确认、发件箱、导出 / 清空课程服务上的数据 |
 | `static/warmup.*` | 课前 warm-up 页（`/warmup?session=S02`，目录页每个课节旁有入口）：做诊断题 → 看分流结果，补习时列出先看哪几页 |
-| `ask.py`、`static/tutor.js` | 学伴问答：课件页右下角“问学伴”，提问、提示四级、请学伴补一段讲解，回答用 SSE 推过来 |
+| `ask.py`、`static/tutor.js`、`static/answer.js` | 学伴问答：课件页右下角“问学伴”，提问、提示四级、请学伴补一段讲解，回答用 SSE 推过来；`answer.js` 管回答的排版，放映页也用它 |
 | `standin.py` | 替身学伴（`--standin`）：不连模型，照模板写，接口同真正的学伴 |
 | `hermes.py` | Hermes 学伴（`--hermes`、`--tutor`）：把提问、提示、出题、写补充转发给学伴服务，回答一段段转给页面，学伴给的摘要写进问答记忆 |
 | `records.py`、`static/me.*` | 我的记录（`/me`）：初问卷、学伴对各知识点的判断与更正、四类记忆的查看删除、导出 |

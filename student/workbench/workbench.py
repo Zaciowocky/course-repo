@@ -62,11 +62,13 @@ import deck as dk  # noqa: E402
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
           '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n'
+          '<script src="/wb/answer.js" defer></script>\n'
           '<script src="/wb/tutor.js" data-wb-page="{page}" defer></script>\n')
 INJECT_READING = ('<script src="/wb/overlay.js" data-wb-page="{page}" data-wb-reading="1" defer></script>\n'
                   '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n'
+                  '<script src="/wb/answer.js" defer></script>\n'
                   '<script src="/wb/tutor.js" data-wb-page="{page}" defer></script>\n')
-STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js", "report.js", "me.js", "tutor.js", "deck.js", "deck.css"}
+STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js", "report.js", "me.js", "tutor.js", "answer.js", "deck.js", "deck.css"}
 PAGE_OPS = {"page_enter", "page_leave", "answer", "overlay_reveal"}   # 页面能记的操作，其余由学伴记
 PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s", "overlay_id", "item_hash", "option"}
 OVERLAY_FIELDS = {"overlay_id", "item_hash", "option"}                # 补充里的练习：页面只说哪份补充、哪道题、选了第几个

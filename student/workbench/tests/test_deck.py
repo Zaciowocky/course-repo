@@ -176,3 +176,11 @@ def test_slide_is_not_squeezed_before_scaling(client):
     """放映框比 1280 窄时，幻灯片要整体缩小，不能先被挤窄（两边会被切掉）。"""
     frame = client.get("/deck/frame").text
     assert "#stage{flex:none}" in frame and frame.index("#stage{flex:none}") > frame.index("#stage{width:1280px")
+
+
+def test_answer_format_is_loaded_before_the_panels(client):
+    """放映页和网页版的问学伴都用 answer.js 排版，要先于面板脚本载入。"""
+    assert client.get("/wb/answer.js").status_code == 200
+    for url, panel in (("/deck", "/wb/deck.js"), ("/materials/S01/pg-017.html", "/wb/tutor.js")):
+        text = client.get(url).text
+        assert 0 < text.index("/wb/answer.js") < text.index(panel)
