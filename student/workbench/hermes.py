@@ -3,6 +3,8 @@
 - chat：带上上下文包，再带上这个知识点和这一页的课程内容（标题、教学目标、误区、本页题目；Hermes 环境不读课程包），
   学伴的回答一段段转给 ask.py；回答完学伴给的摘要、误区假设、讲法，由这里用学伴的工具（本地 MCP 的 14 个）写进问答记忆和讲法记忆
 - 答案要点（课件折叠在 <details> 里的“答案要点与解析”）到第 4 级“答案讲解”才带给学伴：学伴拿不到，就说不出答案，不只靠提示词管
+- 学生画像也带给学伴（问卷、这个知识点的档位、还在犯的误区、有缺口的先修、问过什么、哪种讲法有用）：画像不进上下文包（context.schema.json），
+  由这里用学伴的工具查出来；不带学生原话、学号
 - 放映课件（deck.py）再带上这一页幻灯片的文字：外壳页里没有内容，不带的话学伴不知道学生在看什么
 - write：学伴写回来的题补上 item_hash（check_overlay 的算法）；选项上不是这个知识点登记过的误区编码去掉（学生选它记 other）；
   放映模式的题包，题型按档位规则填，不听模型的；迁移题例外：模型没认定是迁移题就退回重写，不替它打勾
@@ -23,6 +25,7 @@ import jsonschema
 import check_overlay as co
 import deck as dk
 from learner.store import KINDS
+from records import DOMAINS
 
 TUTOR = pathlib.Path(__file__).resolve().parents[1] / "tutor/hermes_tutor.py"
 TIMEOUT = 120                 # 一次回答或出题最多等这么久（秒）
@@ -39,6 +42,21 @@ class _NoAnswer(co._Nodes):
     def handle_data(self, data):
         if "details" not in self.stack:
             super().handle_data(data)
+
+
+def about_student(tools, course, kp):
+    """回答时要用的画像：只取和这个知识点有关的，编码换成名字，学伴照着决定怎么讲。"""
+    state = tools.get_kp_state(kp_ids=[kp["id"]])["items"][0]
+    names = {m["code"]: m["name"] for m in kp.get("misconceptions", [])}
+    memory = tools.search_memory(kp_id=kp["id"], kinds=["qa", "strategies"], limit=5)
+    score = {s["kind"]: s["rating_up"] - s["rating_down"] for s in memory["strategies"]}
+    return {**tools.profile, "prior_self": {DOMAINS.get(k, k): v for k, v in tools.profile.get("prior_self", {}).items()},
+            "state": "unseen" if state["pending"] else state["state"],
+            "misconceptions": [names[m["code"]] for m in state["misconceptions_active"] if m["code"] in names],
+            "weak_prerequisites": [course.kps[g["kp_id"]]["title"] for g in tools.get_prereq_gaps(kp_id=kp["id"])["gaps"]
+                                   if g["state"] == "gap" and g["kp_id"] in course.kps],
+            "asked": [{"question": q["question_summary"], "answer": q["answer_summary"]} for q in memory["qa"][:3]],
+            "helped": [k for k, n in score.items() if n > 0], "not_helped": [k for k, n in score.items() if n < 0]}
 
 
 def _registered(brief):
@@ -80,7 +98,7 @@ class Hermes:
         page = course.pages.get(context.get("page_id"))
         act = (context.get("activity") or {}).get("activity_id")
         answer = context["hint_level"] >= 4                 # 给到“答案讲解”这一级才带答案要点
-        body = {"message": message, "context": context,
+        body = {"message": message, "context": context, "student": about_student(tools, course, kp),
                 "kp": {"title": kp["title"], "objectives": kp["objectives"],
                        "misconceptions": {m["code"]: m["name"] for m in kp.get("misconceptions", [])}},
                 "page": {"title": page["title"], "activity": self._activity(page, act, answer) if act else None,

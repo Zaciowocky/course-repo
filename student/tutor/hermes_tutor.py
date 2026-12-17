@@ -10,7 +10,7 @@
 - 学生原话只在本机和模型服务之间走；Hermes 日志只记 WARNING 以上（INFO 会把原话写进日志）
 - 课程内容（知识点、教学目标、误区、本页题目）由工作台随请求带来：Hermes 环境没有 PyYAML，不读课程包
 
-接口：GET /health；POST /chat {message, context, kp, page} → SSE（delta / done / error）；POST /write {brief, retry?} → {block}（retry：上次写的和没过检查的地方）
+接口：GET /health；POST /chat {message, context, kp, page, student?} → SSE（delta / done / error）；POST /write {brief, retry?} → {block}（retry：上次写的和没过检查的地方）
 """
 import argparse
 import asyncio
@@ -29,6 +29,15 @@ HINT_RULES = {
     4: "答案讲解：给出答案并讲清为什么，点出常见的错",
 }
 KINDS = {"example": "例子", "analogy": "类比", "diagram": "图示", "code": "代码", "counterexample": "反例"}
+STATES = {
+    "unseen": "还没有足够的作答记录，不要假设学生已经会",
+    "gap": "有缺口：从弄错的地方讲起，先把前提补上，步子小一点",
+    "partial": "初步掌握：不用从头讲，讲清关键区别和容易混的地方",
+    "transfer": "已经掌握：直接说要点，可以讲深一点或换一个新情境",
+}
+GOALS = {"pass": "通过考核，先讲考核要会的", "understand": "理解原理，讲清为什么", "build": "能动手实现，联系到怎么做、怎么写"}
+PACES = {"slow": "一次只讲一小步，说得慢一点", "fast": "直接说重点，不铺垫"}
+LENGTHS = {"overview": 120, "deep": 300}          # 期望深度 → 回答最多多少字，没填按 200
 SOUL = """你是本课程的学伴，帮学生学懂课件里的知识点。
 - 只依据课件和课程资料回答；资料里没有的就直说不知道，建议学生问老师。
 - 回答简短，一次只讲一个要点，用中文，不用 Markdown 标题和表格。
@@ -56,6 +65,31 @@ def hide_machine_info():
     probe.get_environment_probe_line = lambda *a, **k: ""
 
 
+def about_student(s):
+    """画像写成给模型的几句话：只用来决定怎么讲，不说给学生听。"""
+    kinds = lambda keys: "、".join(KINDS[k] for k in keys if k in KINDS)       # noqa: E731
+    lines = [f"这个知识点的掌握情况：{STATES.get(s.get('state'), STATES['unseen'])}。"]
+    if s.get("goal") in GOALS:
+        lines.append(f"学习目标：{GOALS[s['goal']]}。")
+    if s.get("pace") in PACES:
+        lines.append(f"节奏：{PACES[s['pace']]}。")
+    if s.get("prior_self"):
+        lines.append("自己估的基础（0 没学过，3 很熟）：" + "、".join(f"{k} {v}" for k, v in s["prior_self"].items()) + "。")
+    useless = s.get("not_helped") or []                  # 学生用过以后的评价比问卷里填的准
+    useful = kinds(k for k in s.get("helped") or s.get("explain_pref") or [] if k not in useless)
+    if useful:
+        lines.append(f"对这个学生管用的讲法，优先用：{useful}。")
+    if kinds(useless):
+        lines.append(f"学生说没用的讲法，这次别用：{kinds(useless)}。")
+    if s.get("misconceptions"):
+        lines.append("最近做题还在犯的误区：" + "；".join(s["misconceptions"]) + "。问题和它有关时，要讲到为什么不对。")
+    if s.get("weak_prerequisites"):
+        lines.append("前面还没掌握的知识点：" + "、".join(f"「{t}」" for t in s["weak_prerequisites"]) + "。用到它时先用一句话补上。")
+    if s.get("asked"):
+        lines.append("学生在这个知识点上问过：" + "；".join(f"{q['question']}（当时答：{q.get('answer') or '没记'}）" for q in s["asked"]) + "。再问类似的，说明上次没讲通，换一个讲法和例子。")
+    return "关于这个学生（用来决定怎么讲，回答里不要提“画像”“记录”，也不要说学生哪里差）：\n" + "\n".join(f"- {t}" for t in lines)
+
+
 def background(body):
     """把上下文包和课程内容写成给模型的背景。"""
     ctx, kp, page = body["context"], body.get("kp") or {}, body.get("page") or {}
@@ -75,11 +109,15 @@ def background(body):
         wrong = [r for r in recent if r["result"] in ("incorrect", "partial")]
         codes = sorted({r["misconception"] for r in wrong if r.get("misconception")})
         lines.append(f"学生最近 {len(recent)} 次作答做错 {len(wrong)} 次" + (f"，犯过的误区：{'、'.join(codes)}" if codes else "") + "。")
+    student = body.get("student") or {}
+    if student:
+        lines.append(about_student(student))
     if ctx["trigger"] == "hint":
         level = ctx["hint_level"]
         lines.append(f"学生点了“给点提示”，这次给第 {level} 级提示（{HINT_RULES[level]}）。只给这一级，150 字以内。")
     else:
-        lines.append("学生打字提问。200 字以内回答，优先举例子；如果看得出学生有误区，温和地点出来。")
+        prefer = "" if student.get("explain_pref") or student.get("helped") else "优先举例子；"
+        lines.append(f"学生打字提问。{LENGTHS.get(student.get('depth'), 200)} 字以内回答，{prefer}如果看得出学生有误区，温和地点出来。")
     return "\n".join(lines)
 
 

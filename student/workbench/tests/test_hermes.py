@@ -257,3 +257,26 @@ def test_asking_on_a_slide_sends_its_text(deck, c):
     assert "max_tokens" in Fake.seen[-1][1]["page"]["text"]
     c.post("/api/ask", json={"page_id": PAGE, "message": "这页没看懂"}, headers=H)         # 不是放映课件：没有整页文字
     assert Fake.seen[-1][1]["page"]["text"] == ""
+
+
+# ---------- 回答时带上画像 ----------
+def test_profile_goes_with_the_question(c):
+    c.post("/api/me/profile", json={"goal": "build", "explain_pref": ["code"], "prior_self": {"python": 3}}, headers=WRITE)
+    for _ in range(3):
+        c.post("/api/events", json={"page_id": PAGE, "op": "answer", "activity_id": "ACT-S02-001", "result": "incorrect", "misconception": "MIS-RAG-005-01"}, headers=WRITE)
+    c.post("/api/ask", json={"page_id": PAGE, "message": "我叫小明，这题为什么不对？"}, headers=WRITE)
+    c.learner.update_strategy(kp_id=KP, kind="example", event="rating", rating="down")
+    c.post("/api/ask", json={"page_id": PAGE, "message": "再讲讲"}, headers=WRITE)
+    body = Fake.seen[-1][1]
+    s = body["student"]
+    assert (s["state"], s["goal"], s["explain_pref"], s["prior_self"]) == ("gap", "build", ["code"], {"Python 编程": 3})
+    assert s["misconceptions"] == ["认为上下文塞得越长越好"] and s["not_helped"] == ["example"] and s["helped"] == []
+    assert s["asked"] == [{"question": "问上下文怎么组装", "answer": "讲了首尾放关键片段"}]
+    assert "小明" not in json.dumps(body, ensure_ascii=False)                     # 以前的原话只在本机，不再发出去
+    assert "student" not in body["context"] and "goal" not in body["context"]      # 画像不进上下文包（context.schema.json）
+
+
+def test_new_student_is_not_assumed_to_have_gaps(c):
+    c.post("/api/ask", json={"page_id": PAGE, "message": "为什么？"}, headers=WRITE)
+    s = Fake.seen[-1][1]["student"]
+    assert s["state"] == "unseen" and s["misconceptions"] == s["weak_prerequisites"] == s["asked"] == []
