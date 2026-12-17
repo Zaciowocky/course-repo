@@ -169,7 +169,7 @@ def test_chapters_follow_the_slides():
     class D:
         slides = {"a": 1, "b": 2, "c": 3, "d": 4}
     pages = [{"id": i, "kp": k} for i, k in (("d", "K1"), ("b", "K1"), ("c", "K2"), ("a", "K1"))]
-    assert [[p["id"] for p in g] for g in wb.deck_chapters(D, pages)] == [["a", "b"], ["c"], ["d"]]
+    assert [[p["id"] for p in g] for g in wb.home.deck_chapters(D, pages)] == [["a", "b"], ["c"], ["d"]]
 
 
 def test_slide_is_not_squeezed_before_scaling(client):

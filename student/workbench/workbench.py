@@ -23,7 +23,6 @@
 import argparse
 import collections
 import html
-import itertools
 import json
 import logging
 import os
@@ -58,6 +57,7 @@ import records as rc  # noqa: E402
 import ask as ak  # noqa: E402
 import sync as sy  # noqa: E402
 import deck as dk  # noqa: E402
+import home  # noqa: E402
 
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
@@ -305,12 +305,6 @@ async def json_body(request):
     return body
 
 
-def deck_chapters(deck, pages):
-    """放映课件的目录：按放映顺序，连着讲同一个知识点的页并成一章。"""
-    by_slide = sorted((p for p in pages if p["id"] in deck.slides), key=lambda p: deck.slides[p["id"]])
-    return [list(g) for _, g in itertools.groupby(by_slide, key=lambda p: p["kp"])]
-
-
 def index_html(store, demo):
     course = store.course()
     syllabus = co._yaml(store.course_dir / "course/syllabus.yaml")
@@ -320,7 +314,7 @@ def index_html(store, demo):
                     f"<a class=warm href='/warmup?session={esc(session['id'])}'>课前 warm-up →</a>"
                     f"<a class=warm href='/report?session={esc(session['id'])}'>学完上报 →</a></h2><ul class=pages>")
         pages = [p for p in course.pages.values() if p["id"].split("-")[1] == session["id"]]
-        for group in deck_chapters(deck, pages) if deck else [[p] for p in pages]:
+        for group in home.deck_chapters(deck, pages) if deck else [[p] for p in pages]:
             first, kp = group[0], course.kps[group[0]["kp"]]
             n = sum(len(store.load(course, p["id"])[0]) for p in group)
             href, where = f"/{first['file']}", first["id"]

@@ -541,6 +541,12 @@ class Learner:
         seen = self._rows(f"SELECT 1 {entered} AND course_id = ? AND page_id = ? LIMIT 1", course_id, page_id)
         return bool(seen) and (last[0]["course_id"], last[0]["page_id"]) != (course_id, page_id)
 
+    def pages_read(self, course_id):
+        """这门课看过的页和最近一次打开的时间：{页面 ID: ts}。工作台首页用；看学伴插页不算。"""
+        return {r["page_id"]: r["ts"] for r in self._rows(
+            "SELECT page_id, max(ts) AS ts FROM events WHERE op = 'page_enter' AND overlay_id IS NULL AND page_id IS NOT NULL "
+            "AND course_id = ? GROUP BY page_id", course_id)}
+
     def set_warmup(self, course_id, session_id, version, result, branch, return_to=None):
         """写课节画像的 warm-up 结果与分流去向；插短补习时把补习完要回的页压进返回栈（进到那一页时出栈）。"""
         now = self.now()
