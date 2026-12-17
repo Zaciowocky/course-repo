@@ -23,6 +23,9 @@ def utcnow() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
+DECK_FIELDS = ("dwell_s", "pack_answers", "pack_correct", "asks")   # 放映模式每页另报的次数
+
+
 class Store(Protocol):
     # 账号
     def get_account(self, username: str) -> dict | None: ...
@@ -250,6 +253,9 @@ class SqliteStore:
                 key = (item["page_id"], item["kp_id"])
                 row = pages.setdefault(key, {"page_id": item["page_id"], "kp_id": item["kp_id"],
                                              "students": set(), "visits": 0, "reveals": 0})
+                for k in DECK_FIELDS:                     # 放映模式（docs/deck-mode.md）才有
+                    if k in item:
+                        row[k] = row.get(k, 0) + item[k]
                 row["students"].add(student_id)
                 row["visits"] += item.get("visits", 0)
                 row["reveals"] += item.get("reveals", 0)

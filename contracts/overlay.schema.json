@@ -16,15 +16,15 @@
     "page_id": {"type": "string", "pattern": "^PG-S[0-9]{2}-[0-9]{3}$"},
     "node_id": {"type": "string", "pattern": "^NODE-S[0-9]{2}-[0-9]{3}$", "description": "挂点，插在这个节点后面。"},
     "node_rev": {"$ref": "#/definitions/hash16", "description": "生成时该节点文字的指纹，用来发现课件改过。"},
-    "kind": {"enum": ["prerequisite_patch", "worked_example", "variant_practice", "transfer_task", "extend_reading"], "description": "补充种类，同 state-gate.yaml 的 overlay_kinds。"},
+    "kind": {"enum": ["prerequisite_patch", "worked_example", "variant_practice", "transfer_task", "extend_reading", "insert_slide", "explain_pack"], "description": "补充种类，同 state-gate.yaml 的 overlay_kinds。insert_slide、explain_pack 只用于放映模式（docs/deck-mode.md）：前者是插在 page_id 之后的一页幻灯片，后者是这一页“这页不懂”时看的题和解析。"},
     "trigger": {
       "type": "object",
       "description": "触发证据：为什么给这个学生生成。",
       "additionalProperties": false,
       "required": ["reason", "state", "event_ids"],
       "properties": {
-        "reason": {"enum": ["gap", "misconception", "ask", "hint", "review", "reading"]},
-        "state": {"enum": ["gap", "partial", "transfer", "reading"], "description": "生成时该学生在页面知识点上的档位（state-gate.yaml 按它放行）；unseen 不生成补充。reading 表示纯阅读页按学生画像预生成的补充。"},
+        "reason": {"enum": ["gap", "misconception", "ask", "hint", "review", "reading", "pregen"], "description": "pregen：放映模式进课节时按画像预生成。"},
+        "state": {"enum": ["unseen", "gap", "partial", "transfer", "reading"], "description": "生成时该学生在页面知识点上的档位（state-gate.yaml 按它放行）；unseen 只在放映模式下预生成 explain_pack / insert_slide。reading 表示纯阅读页按学生画像预生成的补充。"},
         "event_ids": {"type": "array", "minItems": 0, "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}},
         "misconception": {"$ref": "#/definitions/misconception"},
         "profile": {"type": "object", "description": "reading 模式生成时的学生画像快照（goal/depth/pace/explain_pref）"}
@@ -46,9 +46,10 @@
     "status": {"enum": ["active", "needs_review", "disabled"], "description": "只有 active 会展示；课程改版后由再绑定更新。"}
   },
   "allOf": [
-    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "gap"}}}}}, "then": {"properties": {"kind": {"enum": ["prerequisite_patch", "worked_example"]}}}},
-    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "partial"}}}}}, "then": {"properties": {"kind": {"enum": ["variant_practice"]}}}},
-    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "transfer"}}}}}, "then": {"properties": {"kind": {"enum": ["transfer_task", "extend_reading"]}}}},
+    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "gap"}}}}}, "then": {"properties": {"kind": {"enum": ["prerequisite_patch", "worked_example", "insert_slide", "explain_pack"]}}}},
+    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "partial"}}}}}, "then": {"properties": {"kind": {"enum": ["variant_practice", "explain_pack"]}}}},
+    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "transfer"}}}}}, "then": {"properties": {"kind": {"enum": ["transfer_task", "extend_reading", "explain_pack"]}}}},
+    {"if": {"properties": {"trigger": {"properties": {"state": {"const": "unseen"}}}}}, "then": {"properties": {"kind": {"enum": ["insert_slide", "explain_pack"]}}}},
     {"if": {"properties": {"trigger": {"properties": {"state": {"const": "reading"}}}}}, "then": {"properties": {"kind": {"enum": ["extend_reading"]}}}}
   ],
   "definitions": {

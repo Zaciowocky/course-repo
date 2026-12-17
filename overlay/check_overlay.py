@@ -169,12 +169,20 @@ def check(ov, course):
     page_kps = set(page.get("kps") or [page["kp"]])
     if ov["kind"] == "prerequisite_patch":
         allowed = set().union(*(course.prerequisites(kp) for kp in page_kps))
+    elif ov["kind"] == "insert_slide":            # 插页可以讲本页知识点，也可以补先修
+        allowed = page_kps.union(*(course.prerequisites(kp) for kp in page_kps))
     else:
         allowed = page_kps
     say("kp", ov["kp_id"] in allowed, "补先修要讲页面知识点的先修，其余种类要讲页面知识点")
     say("rev", (ov["kp_rev"], ov["node_rev"]) == (kp_rev(kp), node["rev"]), "kp_rev 或 node_rev 不是当前内容")
     say("sources", set(ov["sources"]) <= course.sources, "来源未登记")
     choices = [b for b in ov["blocks"] if b["type"] == "choice"]
+    types = [b["type"] for b in ov["blocks"]]
+    if ov["kind"] == "insert_slide":              # 一页幻灯片：只有一段 HTML
+        say("deck", types == ["html"], "插页只能有一个 html 块")
+    elif ov["kind"] == "explain_pack":            # 1—3 道题，可再带一段折叠的要点
+        say("deck", 1 <= len(choices) <= 3 and set(types) <= {"choice", "reveal"} and types.count("reveal") <= 1,
+            "这页不懂的题包要有 1—3 道选择题，最多再带一段折叠要点")
     codes = {ov["trigger"].get("misconception")} | {o.get("misconception") for b in choices for o in b["options"]}
     known = {m["code"] for m in kp.get("misconceptions", [])} | {None, "other"}
     say("misconception", codes <= known, f"误区编码不属于 {ov['kp_id']}")

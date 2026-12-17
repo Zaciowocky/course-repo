@@ -55,6 +55,7 @@ import outbox as ob  # noqa: E402
 import records as rc  # noqa: E402
 import ask as ak  # noqa: E402
 import sync as sy  # noqa: E402
+import deck as dk  # noqa: E402
 
 PORT = 18090
 INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
@@ -63,7 +64,7 @@ INJECT = ('<script src="/wb/overlay.js" data-wb-page="{page}" defer></script>\n'
 INJECT_READING = ('<script src="/wb/overlay.js" data-wb-page="{page}" data-wb-reading="1" defer></script>\n'
                   '<script src="/wb/events.js" data-wb-page="{page}" defer></script>\n'
                   '<script src="/wb/tutor.js" data-wb-page="{page}" defer></script>\n')
-STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js", "report.js", "me.js", "tutor.js"}
+STATIC = {"overlay.js", "events.js", "index.js", "index.css", "review.js", "warmup.js", "report.js", "me.js", "tutor.js", "deck.js", "deck.css"}
 PAGE_OPS = {"page_enter", "page_leave", "answer", "overlay_reveal"}   # 页面能记的操作，其余由学伴记
 PAGE_FIELDS = {"page_id", "op", "activity_id", "result", "misconception", "duration_s", "overlay_id", "item_hash", "option"}
 OVERLAY_FIELDS = {"overlay_id", "item_hash", "option"}                # 补充里的练习：页面只说哪份补充、哪道题、选了第几个
@@ -78,6 +79,7 @@ class Store:
     def __init__(self, course_dir, data_dir):
         self.course_dir = pathlib.Path(course_dir).resolve()
         self.root = pathlib.Path(data_dir) / "_overlay"
+        self._cached = None
         self.tally = rp.Tally(data_dir)         # 按课节记补充生成了几份、降级为提示几次，上报 overlay_stats 用
 
     @property
@@ -89,7 +91,20 @@ class Store:
         self.tally.add(self.course(), str(page_id), key)
 
     def course(self):
-        return co.Course(self.course_dir)
+        """当前课程。解析一次要读全部页面，所以按 course/ 与 materials/ 下文件的修改时间缓存，任何文件变了就重读。"""
+        stamp = self._stamp()
+        if self._cached is None or self._cached[0] != stamp:
+            self._cached = (stamp, co.Course(self.course_dir))
+        return self._cached[1]
+
+    def _stamp(self):
+        out = []
+        for top in ("course", "materials"):
+            for dirpath, _, names in os.walk(self.course_dir / top):
+                for name in names:
+                    st = os.stat(os.path.join(dirpath, name))
+                    out.append((dirpath, name, st.st_mtime_ns, st.st_size))
+        return tuple(sorted(out))
 
     def folder(self, course, page_id):
         return self.root / course.id / page_id
@@ -290,6 +305,9 @@ def index_html(store, demo):
                         f"<span class=meta>{esc(page['id'])} · {'必修' if kp.get('core') else '选修'}</span>"
                         + (f"<span class=badge>{n} 份补充</span>" if n else "") + "</li>")
         rows.append("</ul>")
+    if dk.find(course) is not None:                       # 放映课件：整门课在一个放映页里看
+        rows.insert(0, "<p class=deck-entry><a href='/deck'>▶ 进入放映模式</a>"
+                       "<span class=meta>像看 PPT 一样翻页；哪页不懂点一下，学伴备好了题和解析</span></p>")
     text = (HERE / "static/index.html").read_text(encoding="utf8")
     for key, value in (("title", esc(syllabus["course"]["title"])), ("version", esc(f"{course.id} v{course.version}")),
                        ("demo_hidden", "" if demo else "hidden"), ("rows", "".join(rows))):
@@ -367,6 +385,62 @@ def create_app(course_dir=REPO, data_dir=HERE / "data", demo=False, tutor=None, 
     @app.get("/", response_class=HTMLResponse)
     def index():
         return index_html(store, demo)
+
+    @app.get("/deck", response_class=HTMLResponse)
+    def deck_page():
+        if dk.find(store.course()) is None:
+            raise HTTPException(404, "这门课不是放映课件")
+        return FileResponse(HERE / "static/deck.html")
+
+    @app.get("/deck/frame", response_class=HTMLResponse)
+    def deck_frame():
+        course = store.course()
+        d = dk.find(course)
+        if d is None:
+            raise HTTPException(404)
+        inserts = [(pid, ov) for pid in d.order for ov in store.load(course, pid)[0] if ov["kind"] == "insert_slide"]
+        return HTMLResponse(dk.frame(d, inserts))
+
+    @app.get("/api/deck")
+    async def deck_state():
+        """放映页要的：每一页是第几张、标题、知识点和档位，哪些页已经备好题包，插了哪些页。"""
+        def build():
+            course = store.course()
+            d = dk.find(course)
+            if d is None:
+                return 404, {"detail": "这门课不是放映课件"}
+            learner = events.open()
+            tiers = {kp: gen.deck_tier(learner, kp)[0] for kp in {course.pages[p]["kp"] for p in d.order}}
+            pages, inserts = [], []
+            for pid in d.order:
+                page, shown = course.pages[pid], store.load(course, pid)[0]
+                pack = next((ov for ov in shown if ov["kind"] == "explain_pack"), None)
+                inserts += [{"page_id": pid, "id": ov["id"], "kp_id": ov["kp_id"], "title": ov["title"]}
+                            for ov in shown if ov["kind"] == "insert_slide"]
+                pages.append({"page_id": pid, "slide": d.slides[pid], "kp_id": page["kp"], "title": html.unescape(page.get("title", "")),
+                              "tier": tiers[page["kp"]], "pack": pack})
+            syllabus = co._yaml(store.course_dir / "course/syllabus.yaml")
+            return 200, {"course": {"id": course.id, "version": course.version, "title": syllabus["course"]["title"]},
+                         "first_pages": d.first_pages(), "pages": pages, "inserts": inserts,
+                         "kps": {k: course.kps[k]["title"] for k in tiers}, "html_tags": co.RULES["html"]["tags"],
+                         "tutor": tutor is not None, "standin": bool(getattr(tutor, "standin", False))}
+        try:
+            status, out = await run_in_threadpool(build)
+        except LocalError as e:
+            return JSONResponse({"code": e.code, "message": e.message}, status_code=503)
+        return JSONResponse(out, status_code=status)
+
+    @app.post("/api/deck/prepare")
+    async def deck_prepare(request: Request):
+        """预生成一页的插页或题包（按画像，规则见 state-gate.yaml deck_pregen）。"""
+        body = await json_body(request)
+        if set(body) != {"page_id", "kind"} or body["kind"] not in gen.DECK_KINDS:
+            raise HTTPException(422, "给 page_id 和 kind（insert_slide / explain_pack）")
+        try:
+            status, out = await run_in_threadpool(gen.run, events.open(), store, tutor, body["page_id"], None, "pregen", body["kind"])
+        except LocalError as e:
+            return JSONResponse({"code": e.code, "message": e.message}, status_code=503 if e.code == "LOCAL-412-01" else 422)
+        return JSONResponse(out, status_code=status)
 
     @app.get("/review", response_class=HTMLResponse)
     def review_page():

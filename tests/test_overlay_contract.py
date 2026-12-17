@@ -37,8 +37,13 @@ def test_kinds_follow_state_gate():
     for rule in SCHEMA["allOf"]:
         state = rule["if"]["properties"]["trigger"]["properties"]["state"]["const"]
         bound[state] = rule["then"]["properties"]["kind"]["enum"]
-    assert bound == {**{s: v["overlay_kinds"] for s, v in states.items()}, "reading": ["extend_reading"]}
-    assert set(PROPS["trigger"]["properties"]["state"]["enum"]) == set(states) | {"reading"}
+    deck = read("contracts/state-gate.yaml")["deck_pregen"]          # 放映模式预生成（docs/deck-mode.md）
+    want = {s: list(v["overlay_kinds"]) for s, v in states.items()}
+    for s, rule in deck.items():
+        want.setdefault(s, [])
+        want[s] += (["insert_slide"] if rule["insert"] != "never" else []) + ["explain_pack"]
+    assert bound == {**want, "reading": ["extend_reading"]}
+    assert set(PROPS["trigger"]["properties"]["state"]["enum"]) == set(states) | set(deck) | {"reading"}
     assert set(PROPS["kind"]["enum"]) == {k for v in bound.values() for k in v}
 
 

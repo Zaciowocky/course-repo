@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 import jsonschema
 from learner.store import LocalError
 
+import deck as dk
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SCHEMA = json.loads((REPO / "contracts/report.schema.json").read_text(encoding="utf8"))
 VALIDATOR = jsonschema.Draft7Validator(SCHEMA)
@@ -121,9 +123,10 @@ def build(learner, course, course_dir, session_id, tier, counts):
     if tier == "standard":
         report["overlay_stats"] = {k: counts[k] for k in COUNTS}
     if getattr(course, "mode", "normal") == "reading":
-        report["kp_stats"] = []
+        deck = dk.find(course) is not None                # 放映模式：题包作答是正式证据，只报做过题的知识点
+        report["kp_stats"] = [s for s in report["kp_stats"] if deck and states[s["kp_id"]].get("attempts")]
         pages_seen = []
-        for p in learner.reading_stats(course.id, course.version, session_id):
+        for p in learner.reading_stats(course.id, course.version, session_id, deck=deck):
             page = course.pages.get(p["page_id"])
             if page:
                 pages_seen.append({**p, "kp_id": page["kp"]})
@@ -167,4 +170,7 @@ def preview(report, course):
     if "reading" in report:
         reads = report["reading"]["pages"]
         lines.append(f"阅读页展开：{len(reads)} 页有记录，共展开补充 {sum(p['reveals'] for p in reads)} 次")
+        if any("pack_answers" in p for p in reads):
+            lines.append(f"放映：点“这页不懂” {sum(p['reveals'] for p in reads)} 次，做题包 {sum(p['pack_answers'] for p in reads)} 道"
+                         f"（答对 {sum(p['pack_correct'] for p in reads)}），向学伴提问 {sum(p['asks'] for p in reads)} 次")
     return {"report_id": report["report_id"], "lines": lines, "kps": kps, "withheld": f"不会发出去：{WITHHELD}"}
