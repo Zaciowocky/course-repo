@@ -4,6 +4,10 @@
 原始 HTML 不重写；每页是一个阅读包装页，iframe 指向完整课件里的第 N 页
 （课件已支持 #pN）。知识点/页面映射来自教学智能体产出的 YAML。
 
+.. deprecated::
+   这是为《从大模型到 ChatGPT》一次写成的一次性脚本，仅留作历史复现。
+   通用入口已移到 ``tools/deck_import.py``（prepare/extract/review/build/publish）。
+
 用法：
   python demo/build_chatgpt_course.py \
     --mapping ../teacher-output/chatgpt-llm-mapping.yaml \
