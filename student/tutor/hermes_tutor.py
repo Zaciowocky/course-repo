@@ -6,7 +6,7 @@
     一般不用手动起：工作台加 --hermes <Hermes 环境的 python> 会自动起它
 
 - 密钥只从环境变量 DEEPSEEK_API_KEY 读（--key-env 可换名字），不写进任何文件；模型、地址用 --model、--base-url 改
-- 只监听 127.0.0.1；Hermes 不给任何工具（enabled_toolsets=[]），也不用它自带的长期记忆，学伴记忆在 learner.db、由工作台按学伴的输出写
+- 只监听 127.0.0.1（在 Docker 里跑时 --host 0.0.0.0，端口只发布到本机 127.0.0.1，见 deploy/hermes-tutor/）；Hermes 不给任何工具（enabled_toolsets=[]），也不用它自带的长期记忆，学伴记忆在 learner.db、由工作台按学伴的输出写
 - 学生原话只在本机和模型服务之间走；Hermes 日志只记 WARNING 以上（INFO 会把原话写进日志）
 - 课程内容（知识点、教学目标、误区、本页题目）由工作台随请求带来：Hermes 环境没有 PyYAML，不读课程包
 
@@ -292,6 +292,8 @@ def build_app(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="学伴服务（Hermes）")
     parser.add_argument("--port", type=int, default=18100)
+    parser.add_argument("--host", default="127.0.0.1",
+                        help="监听地址。只在 Docker 容器里跑时给 0.0.0.0，并且发布端口时只绑本机：-p 127.0.0.1:18100:18100")
     parser.add_argument("--home", default=str(pathlib.Path(__file__).resolve().parents[1] / "workbench/data/_hermes"),
                         help="Hermes 的数据目录（人设、日志），放在工作台数据目录里，不进 git")
     parser.add_argument("--model", default="deepseek-chat")
@@ -303,8 +305,8 @@ def main(argv=None):
     setup_home(pathlib.Path(args.home))
     hide_machine_info()
     import uvicorn
-    print(f"学伴服务 http://127.0.0.1:{args.port}（模型 {args.model}）", flush=True)
-    uvicorn.run(build_app(args), host="127.0.0.1", port=args.port, log_level="warning")
+    print(f"学伴服务 http://{args.host}:{args.port}（模型 {args.model}）", flush=True)
+    uvicorn.run(build_app(args), host=args.host, port=args.port, log_level="warning")
 
 
 if __name__ == "__main__":
