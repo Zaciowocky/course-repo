@@ -347,7 +347,7 @@
   </div>
 
   <div class="card">
-    <div class="row space"><b>班级视图</b><span class="muted">上报人数少于 5 的知识点被抑制；标记来自中枢聚合</span></div>
+    <div class="row space"><b>班级视图</b><span class="muted" id="classViewNote">上报人数少于 5 的知识点被抑制；标记来自中枢聚合</span></div>
     <div id="classView"></div>
   </div>
 
@@ -1257,6 +1257,10 @@ async function loadClassView() {
   box.innerHTML = '<div class="muted">加载班级视图……</div>';
   try {
     const r = await api('/api/hub/class-view');
+    const note = document.getElementById('classViewNote');
+    if (note && r.min_sample != null) {
+      note.textContent = `上报人数少于 ${r.min_sample} 的知识点被抑制；标记来自中枢聚合`;
+    }
     const readingMode = (r.reading_pages || []).length > 0;
     const cards = (r.kp_stats || []).map(k => {
       if (k.suppressed) {

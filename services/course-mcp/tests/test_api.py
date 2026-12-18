@@ -1,6 +1,7 @@
 """上报、越权与班级视图的测试。"""
 import pytest
 
+import app as svc
 from conftest import STUDENT_PASSWORD, auth, import_students, student_token
 
 
@@ -111,6 +112,37 @@ def test_class_view_suppresses_small_sample(client, teacher_token, one_student):
     client.post("/tools/report_progress", json=report_payload(), headers=auth(one_student["token"]))
     row = client.get("/tools/get_class_view", headers=auth(teacher_token)).json()["kp_stats"][0]
     assert row["suppressed"] is True and "distribution" not in row
+
+
+def test_min_sample_env_override():
+    import os
+    old = os.environ.get("COURSE_MCP_MIN_SAMPLE")
+    try:
+        os.environ["COURSE_MCP_MIN_SAMPLE"] = "2"
+        assert svc._min_sample_from_env() == 2
+        os.environ["COURSE_MCP_MIN_SAMPLE"] = "0"
+        with pytest.raises(ValueError):
+            svc._min_sample_from_env()
+    finally:
+        if old is None:
+            os.environ.pop("COURSE_MCP_MIN_SAMPLE", None)
+        else:
+            os.environ["COURSE_MCP_MIN_SAMPLE"] = old
+
+
+def test_class_view_honours_configured_min_sample(client, teacher_token, monkeypatch):
+    monkeypatch.setattr(svc, "MIN_SAMPLE", 2)
+    created = import_students(client, teacher_token, 2)
+    tokens = [student_token(client, item["username"], item["initial_password"])
+              for item in created]
+    client.post("/tools/report_progress", json=report_payload(n=1), headers=auth(tokens[0]))
+    first = client.get("/tools/get_class_view", headers=auth(teacher_token)).json()
+    assert first["min_sample"] == 2
+    assert first["kp_stats"][0]["suppressed"] is True
+    client.post("/tools/report_progress", json=report_payload(n=2), headers=auth(tokens[1]))
+    body = client.get("/tools/get_class_view", headers=auth(teacher_token)).json()
+    assert body["kp_stats"][0]["students"] == 2
+    assert body["kp_stats"][0]["suppressed"] is False
 
 
 def test_class_view_marks_low_mastery(client, teacher_token):
