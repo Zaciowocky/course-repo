@@ -256,6 +256,18 @@ def test_approve_records_request_and_invokes_pipeline(client: TestClient, repo: 
 
 def test_path_traversal_is_rejected(client: TestClient):
     assert client.get("/api/file", params={"path": "../secret.txt"}).status_code == 400
+
+
+def test_preview_serves_nested_html_with_relative_paths(client: TestClient, repo: Path):
+    (repo / "materials" / "S01").mkdir(parents=True, exist_ok=True)
+    (repo / "materials" / "chatgpt").mkdir(parents=True, exist_ok=True)
+    wrapper = (repo / "materials" / "S01" / "pg-001.html")
+    wrapper.write_text('<iframe src="../chatgpt/deck.html#p1"></iframe>', encoding="utf-8")
+    (repo / "materials" / "chatgpt" / "deck.html").write_text("<html></html>", encoding="utf-8")
+    r = client.get("/api/preview/materials/S01/pg-001.html")
+    assert r.status_code == 200
+    assert 'src="../chatgpt/deck.html#p1"' in r.text
+    assert client.get("/api/preview/materials/chatgpt/deck.html").status_code == 200
     assert client.get("/api/candidates/..%2F..%2Fetc/coverage").status_code in (400, 404)
 
 
