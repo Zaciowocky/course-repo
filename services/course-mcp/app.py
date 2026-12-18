@@ -51,8 +51,22 @@ INITIAL_VERSION = {"tag": "v0.1.0",
                    "migration_required": False}
 TAG_PATTERN = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 
-# 班级视图阈值（任务书 4.4，老师可改）
-MIN_SAMPLE = 5
+# 班级视图的小样本阈值（任务书 4.4；默认 5，演示可用 COURSE_MCP_MIN_SAMPLE 覆盖）
+DEFAULT_MIN_SAMPLE = 5
+
+
+def _min_sample_from_env(default: int = DEFAULT_MIN_SAMPLE) -> int:
+    raw = (os.environ.get("COURSE_MCP_MIN_SAMPLE") or str(default)).strip()
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise ValueError(f"COURSE_MCP_MIN_SAMPLE 必须是正整数，当前是 {raw!r}") from exc
+    if value < 1:
+        raise ValueError(f"COURSE_MCP_MIN_SAMPLE 必须 >= 1，当前是 {value}")
+    return value
+
+
+MIN_SAMPLE = _min_sample_from_env()
 UNMASTERED_RATIO = 0.6
 HINT_GAP = 0.25
 MISCONCEPTION_SHARE = 0.30
@@ -730,7 +744,7 @@ TOOL_SPECS: dict[str, dict] = {
         "handler": lambda args, user: tool_report_issue(args, user),
     },
     "get_class_view": {
-        "description": "班级视图：分档分布、未掌握比例、共性误区与内容缺口（少于 5 人抑制）",
+        "description": "班级视图：分档分布、未掌握比例、共性误区与内容缺口（少于 min_sample 人抑制）",
         "roles": ("teacher",),
         "inputSchema": {
             "type": "object",

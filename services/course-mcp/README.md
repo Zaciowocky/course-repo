@@ -214,11 +214,12 @@ curl -X POST http://127.0.0.1:8000/mcp \
 | `COURSE_MCP_ADMIN_USER` | `teacher` | 种子教师账号 |
 | `COURSE_MCP_ADMIN_PASSWORD` | `Teacher@12345` | 种子教师密码，部署时必改 |
 | `COURSE_MCP_ENV` | `development` | 设为 `production` 时启动前自检：必须用 PostgreSQL、种子教师密码不能是默认值且 ≥12 位 |
+| `COURSE_MCP_MIN_SAMPLE` | `5` | 班级视图知识点统计的小样本阈值；默认 5，演示时可设 2（要重启中枢） |
 
 ## 班级视图的口径
 
 - 每名学生、每个知识点只取 **`period.to` 最大、同日期后到的一条**（SQL 窗口函数，不靠插入顺序）
-- 上报人数 < 5 的知识点返回 `suppressed: true`，不给任何数字
+- 上报人数 < `min_sample` 的知识点返回 `suppressed: true`，不给任何数字；`min_sample` 默认 5，可由 `COURSE_MCP_MIN_SAMPLE` 设置
 - 四类标记：
 
 | 标记 | 条件 |
@@ -228,7 +229,7 @@ curl -X POST http://127.0.0.1:8000/mcp \
 | `misconception_common` | 同一误区编码出现在 ≥ 30% 的学生身上 |
 | —— | 同一页面被 ≥ 3 名学生报内容缺口时列在 `content_gaps` |
 
-阈值在 `app.py` 顶部常量里改。
+阈值在 `app.py` 顶部通过 `COURSE_MCP_MIN_SAMPLE` 配置（默认 5）；教师端班级页的提示读取接口返回的 `min_sample`。
 
 ## 换成 PostgreSQL
 
