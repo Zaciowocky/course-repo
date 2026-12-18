@@ -254,6 +254,56 @@ def test_approve_records_request_and_invokes_pipeline(client: TestClient, repo: 
     assert "--task-dir" in captured["argv"]
 
 
+def test_deck_plan_runs_generate_deck_without_model(client: TestClient, repo: Path, monkeypatch):
+    calls = []
+
+    def fake_sync(argv):
+        calls.append(argv)
+        return 0, "== 生成放映课件（成功定律 / SUC）==\n（未加 --yes，只展示计划，未调用模型）"
+
+    monkeypatch.setattr(server, "run_sync", fake_sync)
+    r = client.get("/api/deck/plan", params={"root": "main", "slides_per_kp": 3, "replace": "true"})
+    assert r.status_code == 200
+    assert r.json()["ok"] is True
+    argv = calls[0]
+    assert "generate-deck" in argv
+    assert str(repo) in argv
+    assert "--yes" not in argv
+    assert "--replace" in argv
+    assert "--slides-per-kp" in argv and "3" in argv
+
+
+def test_deck_generate_starts_background_task(client: TestClient, repo: Path, monkeypatch):
+    captured = {}
+
+    def fake_bg(label, argv):
+        captured["label"] = label
+        captured["argv"] = argv
+        return "deck-job"
+
+    monkeypatch.setattr(server, "run_bg", fake_bg)
+    body = {"root": "main", "slides_per_kp": 3, "replace": True}
+    r = client.post("/api/deck/generate", json=body)
+    assert r.status_code == 200
+    assert r.json() == {"task": "deck-job"}
+    assert "generate-deck" in captured["argv"]
+    assert "--yes" in captured["argv"]
+    assert "--replace" in captured["argv"]
+    assert "--slides-per-kp" in captured["argv"] and "3" in captured["argv"]
+
+
+def test_deck_generate_validates_slide_count(client: TestClient):
+    r = client.post("/api/deck/generate", json={"root": "main", "slides_per_kp": 0})
+    assert r.status_code == 400
+
+
+def test_index_exposes_deck_generation_card():
+    text = (UI_SERVER.parent / "static" / "index.html").read_text(encoding="utf-8")
+    assert 'id="deckSlides"' in text
+    assert 'onclick="planDeck()"' in text
+    assert "function generateDeck" in text
+
+
 def test_path_traversal_is_rejected(client: TestClient):
     assert client.get("/api/file", params={"path": "../secret.txt"}).status_code == 400
 

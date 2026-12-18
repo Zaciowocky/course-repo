@@ -1,7 +1,7 @@
 ---
 name: course-material-generator
 description: 依据已冻结的课程规范与可信来源，生成一节课的 HTML 课件、交互实验与练习，并输出可回查的来源与知识点标识。用于教师端课程生产，不判断课程标准。
-version: 0.2.0
+version: 0.3.0
 license: Apache-2.0
 metadata:
   owner: 邢家鑫
@@ -39,7 +39,11 @@ metadata:
 
 ## 视觉风格（必须遵守）
 
-页面视觉统一走 `skills/courseware-style/`：暖纸底、紫色强调、卡片式教学页。`tools/generate_page.py` 会自动把该 Skill 的 `style-spec.md` 注入系统提示词，所以走工具生成时不需要额外提醒；手工/其他 Agent 生成时按 `courseware-style/SKILL.md` 的令牌与组件写。
+页面视觉统一走 `skills/courseware-style/`：浅蓝方格纸底、蓝红强调、扁平内容盒的放映讲义风格。`tools/generate_page.py` 会自动把该 Skill 的 `style-spec.md` 注入系统提示词，所以走工具生成时不需要额外提醒；手工/其他 Agent 生成时按 `courseware-style/SKILL.md` 的令牌与组件写。
+
+本 Skill 仍产出“概念 / 交互实验 / 即学即测”三段式单页 HTML；风格增加 `.box`、`.prob`、`.fix`、`.case`、`.deb`、`.flow`、`table`、`.kpi` 等静态组件。不要为单页课件引入 canvas、动画或外部资源。
+
+需要**整门课的 `S.push` 放映课件**时，不是本 Skill 的产物；使用 `tools/new_course.py generate-deck`（教师端在“生成材料”页的“放映课件（整门课）”卡片，先计划后确认）。它按已审核大纲逐知识点生成 1280×720 deck，并自动包装学生端页面。
 
 风格只管“长什么样”，页面骨架、知识点、来源与检查仍以本 Skill 为准。
 

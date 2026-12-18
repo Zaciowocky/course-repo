@@ -32,6 +32,7 @@
 - 对照：`<div class="deb"><div class="a"><h3>…</h3>…</div><div class="b"><h3>…</h3>…</div></div>`。
 - 案例：`<div class="case"><div class="hd">标题</div><div class="bd">…</div></div>`。
 - 步骤：`<div class="step"><div class="n">1</div><div>…</div></div>`。
+- 流程图/架构图：`<div class="flow"><div class="flow-node"><div class="l">输入</div>…</div><div class="flow-arrow">→</div>…</div>`；节点可加 `blue` / `red`。只做静态图示，不用 canvas 或脚本。
 - 代码：`<pre class="code">…</pre>` 或行内 `<code>`；代码里不要使用反引号。
 - 表格：普通 `<table>`；强调行可用 `table.dense`。
 - 列表：`<ul class="pl">`，可用 `li.x`（错误）和 `li.g`（正确）。

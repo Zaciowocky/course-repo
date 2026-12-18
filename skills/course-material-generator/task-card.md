@@ -27,7 +27,7 @@ reviewer: <教师账号>               # 合并与打 tag 仅教师本人
 # —— 追溯字段：记录本次生产用的 Skill、模型与资料版本，Skill 迭代后据此判断哪些页面要重做 ——
 trace:
   skills:                        # 用到的 Skill 及其版本
-    course-material-generator: 0.1.0
+    course-material-generator: 0.3.0
   model: <模型与版本>            # 如 deepseek-chat / codex gpt-x
   materials_version: v<x.y.z>    # 依据的课程版本（tag）
   knowledge_version: <knowledge_points.yaml 的 version>

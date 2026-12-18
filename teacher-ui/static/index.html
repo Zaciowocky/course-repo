@@ -291,7 +291,7 @@
       <div><label>课程</label><select id="genCourse" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></select></div>
       <div><label>课节</label><select id="genSession" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></select></div>
       <div><label>类型</label><select id="genKind" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px">
-        <option value="page">📖 课件页（逐页）</option>
+        <option value="page">📖 单页课件（逐页）</option>
         <option value="homework">✏️ 课后作业（4—6 题）</option>
         <option value="exam">📝 测验考卷（8—12 题）</option>
       </select></div>
@@ -301,6 +301,20 @@
   <div id="sessionInfo"></div>
   <div id="planBox"></div>
   <div id="genLog"></div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="row space"><b>🎬 放映课件（整门课）</b>
+      <span class="muted">按已审核大纲生成 1280×720、S.push 格式的完整 deck，并自动包装成学生端页面</span></div>
+    <div class="row" style="margin-top:10px;align-items:flex-end">
+      <div><label>每个知识点张数（1–10）</label>
+        <input id="deckSlides" class="mini" type="number" min="1" max="10" value="2" style="width:90px"></div>
+      <label style="margin:0;font-size:13px"><input type="checkbox" id="deckReplace" style="width:auto"> 替换已有课件页/deck（旧文件会备份）</label>
+      <button class="btn ghost" onclick="planDeck()">📋 查看计划与估算</button>
+    </div>
+    <div class="muted" style="margin-top:8px">使用上方“课程”下拉框；整门课所有课节一起生成，输出 materials/deck/deck.html 和学生端包装页。</div>
+    <div id="deckPlanBox"></div>
+    <div id="deckLog"></div>
+  </div>
 </section>
 
 <!-- ============ 班级 ============ -->
@@ -1141,6 +1155,59 @@ async function doGenerate() {
   pollTask(task, 'genLog', st => {
     if (st === 'done') { alert('生成完毕！去"课程总览"看新页面。'); loadCourses(); }
   });
+}
+
+/* ---------- 整门课放映课件 ---------- */
+function deckOptions() {
+  const root = document.getElementById('genCourse').value;
+  let slides = Number(document.getElementById('deckSlides').value);
+  if (!Number.isInteger(slides) || slides < 1) slides = 2;
+  slides = Math.min(10, slides);
+  return { root, slides, replace: document.getElementById('deckReplace').checked };
+}
+
+async function planDeck() {
+  const o = deckOptions();
+  if (!o.root) { alert('先选课程'); return; }
+  const q = new URLSearchParams({ root: o.root, slides_per_kp: String(o.slides),
+                                  replace: o.replace ? '1' : '0' });
+  const box = document.getElementById('deckPlanBox');
+  box.innerHTML = '<div class="muted">正在读取计划（不调模型）……</div>';
+  try {
+    const r = await api('/api/deck/plan?' + q.toString());
+    box.innerHTML = `<div class="card">
+      <pre style="white-space:pre-wrap;font-size:13px">${esc(r.text)}</pre>
+      ${r.ok ? '<button class="btn" onclick="generateDeck()">🚀 确认生成放映课件（开始消耗 token）</button>' : ''}
+    </div>`;
+  } catch (e) {
+    box.innerHTML = `<div class="pill err">读取计划失败：${esc(e.message)}</div>`;
+  }
+}
+
+async function generateDeck() {
+  const o = deckOptions();
+  if (!o.root) return;
+  logBox('deckLog', '正在生成整门课放映课件（可切别的页签，进度在右下角任务中心）');
+  try {
+    const { task } = await api('/api/deck/generate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ root: o.root, slides_per_kp: o.slides, replace: o.replace }) });
+    watchTask(task);
+    pollTask(task, 'deckLog', st => {
+      if (st === 'done') {
+        document.getElementById('deckPlanBox').innerHTML = `<div class="card">
+          <b>放映课件已生成</b>
+          <div style="margin-top:8px"><a class="btn" href="/api/preview/materials/deck/deck.html" target="_blank" rel="noopener">打开放映课件</a></div>
+        </div>`;
+        alert('放映课件生成完毕！');
+        loadCourses();
+      } else if (st === 'failed') {
+        alert('放映课件生成失败，请查看日志。');
+      }
+    });
+  } catch (e) {
+    alert('启动放映课件生成失败：' + e.message);
+  }
 }
 
 /* ---------- 班级与中枢 ---------- */

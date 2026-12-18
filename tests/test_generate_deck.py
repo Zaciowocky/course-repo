@@ -144,3 +144,12 @@ def test_parse_slides_rejects_script_in_slide():
                       {"title": "y", "html": SLIDE_TEXT}], ensure_ascii=False)
     with pytest.raises(generate_deck.DeckGenError):
         generate_deck.parse_slides(raw, 2)
+
+
+def test_static_flow_component_is_in_deck_prompt_and_template():
+    skeleton = (Path(__file__).resolve().parent.parent / "tools" / "deck_slide_skeleton.md").read_text(
+        encoding="utf-8")
+    template = (Path(__file__).resolve().parent.parent / "tools" / "templates" / "deck.html").read_text(
+        encoding="utf-8")
+    assert "flow-node" in skeleton
+    assert ".flow{" in template

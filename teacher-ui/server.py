@@ -791,6 +791,42 @@ def generate(body: GenerateBody):
     return {"task": tid}
 
 
+def _check_deck_slides(value: int) -> int:
+    if value < 1 or value > 10:
+        raise HTTPException(400, "每个知识点张数必须在 1 到 10 之间")
+    return value
+
+
+@app.get("/api/deck/plan")
+def deck_plan(root: str, slides_per_kp: int = 2, replace: bool = False):
+    """整门课放映课件：不加 --yes 只打印计划，不调模型。"""
+    _check_deck_slides(slides_per_kp)
+    argv = [tool("new_course.py"), "generate-deck",
+            "--root", str(course_root_of(root)), "--slides-per-kp", str(slides_per_kp)]
+    if replace:
+        argv.append("--replace")
+    code, log = run_sync(argv)
+    return {"ok": code == 0, "text": log}
+
+
+class DeckBody(BaseModel):
+    root: str
+    slides_per_kp: int = 2
+    replace: bool = False
+
+
+@app.post("/api/deck/generate")
+def deck_generate(body: DeckBody):
+    _check_deck_slides(body.slides_per_kp)
+    argv = [tool("new_course.py"), "generate-deck",
+            "--root", str(course_root_of(body.root)), "--slides-per-kp", str(body.slides_per_kp)]
+    if body.replace:
+        argv.append("--replace")
+    argv.append("--yes")
+    tid = run_bg(f"生成放映课件（{body.root}）", argv)
+    return {"task": tid}
+
+
 @app.get("/api/assignment/plan")
 def assignment_plan(root: str, session: str, kind: str = "homework"):
     """作业/考卷报价：只读大纲与知识库，不调模型。"""

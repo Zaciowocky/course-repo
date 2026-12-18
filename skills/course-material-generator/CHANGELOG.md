@@ -1,5 +1,11 @@
 # CHANGELOG · course-material-generator
 
+## 0.3.0（2026-12-18）
+
+- 改用 `courseware-style` v0.2.0：浅蓝网格、蓝红强调、放映讲义式单页课件。
+- 增加静态内容组件（内容盒、误区/修正、案例、对照、流程图、表格、KPI 等）；保持三段式页面与 `course:answer` 契约不变。
+- 单页课件不使用 canvas、动画或外部资源。
+
 ## 0.2.0（2026-12-11）
 
 - 引入 `skills/courseware-style/`：页面视觉统一为暖纸底、紫色强调的卡片式教学页。

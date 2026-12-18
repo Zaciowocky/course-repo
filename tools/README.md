@@ -8,7 +8,7 @@
 | `approve_knowledge.py` | 教师第一次签发后入库完整知识点，不机械排课 |
 | `generate_outline.py` | 根据授课对象、课时和约 30 个知识点的规划目标生成大纲候选 |
 | `approve_outline.py` | 教师第二次签发后分配 session/core；校验失败恢复原文件 |
-| `new_course.py` | 五阶段开新课总控：prepare → approve → outline → approve-outline → generate |
+| `new_course.py` | 五阶段开新课总控：prepare → approve → outline → approve-outline → generate / generate-deck |
 | `make_prompt.py` | 由任务单 + 知识库 + 骨架规范组装课件生成简报 |
 | `generate_page.py` | 调模型 API 按简报生成课件页面，静态自检 + 仓库质检通过才落盘 |
 | `page_skeleton.md` | 课件页面骨架规范（生成器的格式硬约束，提炼自现有 8 页） |
@@ -20,7 +20,7 @@
 | `deck_course.py` | 放映 deck 的识别与单张 slide 读取/替换（教师端修订共用） |
 | `deck_outline.py` | 从 s-push-v1 deck 抽每页标题/文字；有 Playwright 时含画布 fillText 文字 |
 | `deck_import.py` | 已有 HTML deck 导入的命令行总控：prepare → extract → review → build → publish，不新增 UI |
-| `generate_deck.py` | 已审核大纲 → 按知识点调用模型生成 deck 幻灯片、包装页与自动映射，写回课程；不新增 UI |
+| `generate_deck.py` | 已审核大纲 → 按知识点调用模型生成 deck 幻灯片、包装页与自动映射，写回课程；教师端“生成材料”页提供整门课卡片 |
 | `templates/deck.html` | 生成 deck 的 s-push-v1 模板（播放器、进度条、#pN、学生端消息） |
 | `deck_slide_skeleton.md` | 生成幻灯片的模型骨架规范（JSON 输出、可用 class、内容约束） |
 

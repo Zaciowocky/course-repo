@@ -1,7 +1,7 @@
 ---
 name: course-creator
-description: 开新课五阶段总控：教材完整细粒度提取、教师审核知识点、按对象生成大纲、教师签发大纲、按课节子集生成材料。两道人工红线与付费确认均不可跳过。
-version: 0.2.0
+description: 开新课五阶段总控：教材完整细粒度提取、教师审核知识点、按对象生成大纲、教师签发大纲、按课节生成单页材料或整门课放映课件。两道人工红线与付费确认均不可跳过。
+version: 0.3.0
 license: Apache-2.0
 metadata:
   owner: spongeok
@@ -13,7 +13,7 @@ metadata:
 
 ## 什么时候用
 
-教师拿来 PDF 教材或带页码思维导图，要从完整知识总库开一门面向特定学生的课程。单页课件使用 `course-material-generator`；本技能负责整门课的编排和审核边界。
+教师拿来 PDF 教材或带页码思维导图，要从完整知识总库开一门面向特定学生的课程。单页课件使用 `course-material-generator`；整门课的 `S.push` 放映课件使用本技能的 `generate-deck` 分支；本技能负责整门课的编排和审核边界。
 
 ## 五阶段流水线
 
@@ -31,10 +31,13 @@ PDF/思维导图
    │ approve-outline（分配 session/core，失败回滚）
    ▼
 正式课节知识子集
-   │ generate（先报价，--yes 才调模型）
+   ├─ generate（单页阅读材料；先报价，--yes 才调模型）
+   └─ generate-deck（整门课 S.push 放映课件；先报价，--yes 才调模型）
    ▼
-逐课课件；作业/考卷生成器同样读取该课节子集
+单页课件 / 整门课 deck；作业/考卷生成器同样读取该课节子集
 ```
+
+教师端界面在“生成材料”页提供“放映课件（整门课）”卡片：先查看计划，再确认生成；对应后端是 `generate-deck`。
 
 ### 1. prepare
 
@@ -82,9 +85,26 @@ python tools/new_course.py generate --root courses/<课程目录> --session S01 
 
 只生成本课节知识点子集。已有页面自动跳过，一页失败立即停，修复后可续跑。作业和考卷沿用正式 syllabus 的同一子集，不回读被丢弃的候选草稿。
 
+### 5b. generate-deck（整门课放映课件）
+
+```bash
+python tools/new_course.py generate-deck --root courses/<课程目录>                    # 只看计划
+python tools/new_course.py generate-deck --root courses/<课程目录> --yes              # 真跑
+python tools/new_course.py generate-deck --root courses/<课程目录> --yes --replace    # 替换旧课件
+```
+
+按已审核大纲的所有课节和知识点生成 `s-push-v1` deck：
+
+- `materials/deck/deck.html`：1280×720 放映课件；
+- `materials/S<课节>/pg-*.html`：每张幻灯片对应的学生端阅读包装页；
+- `materials/deck/_gen/mapping.yaml`：slide → 包装页 → 知识点映射；
+- 课程模式会转为 `reading`；成品与单页课件不混用。
+
+成品和静态组件视觉使用放映课件模板（`tools/templates/deck.html` + `tools/deck_slide_skeleton.md`），与 `courseware-style` 的蓝红网格体系一致。已有单页课件或旧 deck 时需显式 `--replace`，旧文件备份到 `materials/_history/deck-gen-*`。
+
 ## 铁律
 
 1. **两道人工审核不可合并或跳过**：先审知识正确与覆盖，再审课程选择与顺序。
-2. **先报价再花钱**：prepare、outline 和 generate 都有 dry-run/计划模式；实际用量以 API usage 为准。
+2. **先报价再花钱**：prepare、outline、generate 和 generate-deck 都有 dry-run/计划模式；实际用量以 API usage 为准。
 3. **总库不等于课程范围**：未选知识点保留，不伪装成已删除。
 4. **留痕与密钥安全**：任务目录保留候选和审阅卡；模型配置只走 `COURSE_GEN_*` 环境变量，密钥不进仓库或聊天。
