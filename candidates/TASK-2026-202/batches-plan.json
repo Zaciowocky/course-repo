@@ -1,0 +1,16 @@
+{
+  "source": "403238-L17-3.5 随机变量的独立性.pdf",
+  "sha256": "f8678d8488e2481896a0ae4dd88e2dcaf1168b2a4669bc84fabcde01dd285164",
+  "max_chars": 18000,
+  "batch_count": 1,
+  "estimated_tokens": 8328,
+  "batches": [
+    {
+      "id": "B001",
+      "section": "全书（无书签，按连续页段）",
+      "pages": "P001-P038",
+      "chars": 4938,
+      "prompt": "prompts/B001.md"
+    }
+  ]
+}

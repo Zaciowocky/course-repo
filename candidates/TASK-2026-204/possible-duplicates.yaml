@@ -1,0 +1,15 @@
+- left: KP-MATH-032
+  left_title: 与空集、全集作并运算
+  right: KP-MATH-033
+  right_title: 与空集、全集作交运算
+  similarity: 0.9
+- left: KP-MATH-042
+  left_title: 两事件和的对立事件：反演律
+  right: KP-MATH-043
+  right_title: 两事件积的对立事件：反演律
+  similarity: 0.92
+- left: KP-MATH-046
+  left_title: “三个事件都不发生”的事件表达
+  right: KP-MATH-047
+  right_title: “三个事件不都发生”的事件表达
+  similarity: 0.93

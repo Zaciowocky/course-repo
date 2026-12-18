@@ -1,0 +1,109 @@
+version: 0.1.0
+course:
+  id: MATH
+  title: 概率
+  version: 0.1.0
+  audience: 大一
+  objectives:
+  - 完成本课程核心知识的理解、应用与迁移
+  planning_notes:
+  - 本草案供教师审核；不预设学生已掌握概率知识。
+  - 考虑单课45分钟的限制，选择22个紧密关联的知识点，以骰子和硬币示例串联，不为达到约30个而压缩练习时间。
+  - 本课聚焦样本空间与事件这一核心基础，其余知识点保留供其他课程或拓展使用。
+  mode: reading
+sessions:
+- id: S01
+  title: 从随机试验到样本空间与事件运算
+  duration_minutes: 45
+  objectives:
+  - 依据随机试验的三个条件判断投骰子试验，并说明随机现象的单次不确定性与统计规律性。
+  - 完整列出三次抛硬币观察次序的样本空间，并说明改变观察指标为何会改变样本空间。
+  - 将“第一次为正面”和“三次出现同一面”表示为集合，根据实际结果判断事件是否发生。
+  - 在给定有限样本空间中求两个事件的并、交、差，判断包含、互斥与对立关系。
+  - 迁移到骰子情境，举出互斥但不对立的事件，并说明理由。
+  knowledge_points:
+  - KP-MATH-001
+  - KP-MATH-002
+  - KP-MATH-003
+  - KP-MATH-004
+  - KP-MATH-005
+  - KP-MATH-006
+  - KP-MATH-007
+  - KP-MATH-008
+  - KP-MATH-012
+  - KP-MATH-013
+  - KP-MATH-014
+  - KP-MATH-017
+  - KP-MATH-018
+  - KP-MATH-019
+  - KP-MATH-020
+  - KP-MATH-021
+  - KP-MATH-022
+  - KP-MATH-024
+  - KP-MATH-025
+  - KP-MATH-027
+  - KP-MATH-029
+  - KP-MATH-030
+  teaching_plan:
+  - duration_minutes: 5
+    focus: 随机现象与随机试验
+    activities:
+    - 对比石子下落与抛硬币结果，区分确定性现象和随机现象。
+    - 教师展示多次抛硬币的频数记录，引导学生说明单次不确定性与统计规律性。
+    - 学生逐项核对投骰子是否满足随机试验的三个条件。
+  - duration_minutes: 10
+    focus: 样本空间与观察指标
+    activities:
+    - 用投骰子示范样本空间、样本点及列举法。
+    - 学生按次序列举三次抛硬币的八个结果，同伴检查遗漏和重复。
+    - 改为观察正面次数，对比两种样本空间。
+  - duration_minutes: 10
+    focus: 事件表示与发生判据
+    activities:
+    - 从硬币样本空间中圈出“第一次为正面”和“三次出现同一面”的结果。
+    - 区分样本点与单点集，依据给定结果判断事件发生与否。
+    - 结合骰子说明必然事件、不可能事件，用Venn图表示事件包含关系。
+  - duration_minutes: 12
+    focus: 事件运算与关系
+    activities:
+    - 在骰子样本空间中，以“偶数点”和“大于3点”为例，学生求并、差、交。
+    - 对照集合与Venn图解释“至少一个发生”“发生而另一事件不发生”和“同时发生”。
+    - 比较“出现1点与出现2点”“偶数点与奇数点”，判断互斥与对立。
+  - duration_minutes: 8
+    focus: 独立检测与迁移
+    activities:
+    - 学生独立完成样本空间列举、事件表示与发生判断、并交差运算三项短题。
+    - 学生在骰子情境中举出互斥但不对立的事件，说明其并集为何不等于样本空间。
+    - 教师依据学生答案即时反馈，重点纠正样本点与事件混淆、互斥与对立混淆。
+    assessment:
+    - 样本空间列举无遗漏、无重复。
+    - 事件集合与发生判断一致。
+    - 并、交、差的结果符合对应的发生含义。
+    - 能用交集为空、并集是否为全集说明互斥与对立的区别。
+unassigned_knowledge_points:
+- KP-MATH-009
+- KP-MATH-010
+- KP-MATH-011
+- KP-MATH-015
+- KP-MATH-016
+- KP-MATH-023
+- KP-MATH-026
+- KP-MATH-028
+- KP-MATH-031
+- KP-MATH-032
+- KP-MATH-033
+- KP-MATH-034
+- KP-MATH-035
+- KP-MATH-036
+- KP-MATH-037
+- KP-MATH-038
+- KP-MATH-039
+- KP-MATH-040
+- KP-MATH-041
+- KP-MATH-042
+- KP-MATH-043
+- KP-MATH-044
+- KP-MATH-045
+- KP-MATH-046
+- KP-MATH-047
+- KP-MATH-048

@@ -1,0 +1,16 @@
+{
+  "source": "f81dc5-L01-1.1&1.2 随机试验与随机事件.pdf",
+  "sha256": "ccbf3a51afd95f5dc70a6fd88bca0bafd9ed61f9ff2f0072899aef929fdac9ec",
+  "max_chars": 18000,
+  "batch_count": 1,
+  "estimated_tokens": 7321,
+  "batches": [
+    {
+      "id": "B001",
+      "section": "全书（无书签，按连续页段）",
+      "pages": "P001-P033",
+      "chars": 3931,
+      "prompt": "prompts/B001.md"
+    }
+  ]
+}

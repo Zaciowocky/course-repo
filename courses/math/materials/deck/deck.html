@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>概率</title>
+<style>
+:root{
+  --paper:#E7ECF3;--paper-2:#F4F7FA;--grid:#D2DBE7;--grid-bold:#C2CEDE;
+  --ink:#152438;--ink-2:#41556F;--ink-3:#7488A1;
+  --blue:#1D5FC4;--blue-soft:#D6E3F8;--red:#C4342A;--red-soft:#F7DDDA;
+  --mark:#FFE486;--green:#1F7A5C;--amber:#B5761A;--line:#BFCAD9;
+  --sans:"PingFang SC","Hiragino Sans GB","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+  --math:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#AFBAC9}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;
+  background:var(--paper);box-shadow:0 18px 60px rgba(10,25,45,.35);overflow:hidden}
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+    linear-gradient(var(--grid-bold) 1px,transparent 1px),linear-gradient(90deg,var(--grid-bold) 1px,transparent 1px);
+  background-size:24px 24px,24px 24px,120px 120px,120px 120px;opacity:.55}
+.slide{position:absolute;inset:0;z-index:1;padding:56px 76px 78px;display:none;flex-direction:column}
+.slide.on{display:flex}
+.tag{display:flex;align-items:baseline;gap:12px;margin-bottom:26px;flex:0 0 auto}
+.tag .num{font-family:var(--math);font-size:15px;color:var(--blue);letter-spacing:.04em}
+.tag .txt{font-size:14px;color:var(--ink-3);letter-spacing:.06em}
+.tag .rule{flex:1;height:1px;background:var(--line)}
+h1{font-size:42px;line-height:1.28;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+h1.tight{font-size:34px}
+h2{font-size:27px;line-height:1.4;font-weight:600;color:var(--ink-2);margin-bottom:22px}
+.sub{font-size:19px;line-height:1.65;color:var(--ink-2);max-width:56em}
+p.body{font-size:20px;line-height:1.75;color:var(--ink-2);max-width:44em;margin-bottom:16px}
+.small{font-size:16px;line-height:1.6;color:var(--ink-3)}
+b{font-weight:700;color:var(--ink)}
+/* 深色背景上的加粗字：改成白色，否则与底色同色看不见 */
+.divider b,.box.dark b,.dark b{color:#fff}
+.mk{background:linear-gradient(transparent 58%,var(--mark) 58%,var(--mark) 94%,transparent 94%);padding:0 2px;font-weight:600;color:var(--ink)}
+.rd{color:var(--red);font-weight:600}.bl{color:var(--blue);font-weight:600}.gr{color:var(--green);font-weight:600}
+.body-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.center{align-items:center;text-align:center}
+.foot{position:absolute;left:76px;right:76px;bottom:26px;display:flex;align-items:center;gap:16px;z-index:2}
+.rail{flex:1;display:flex;gap:5px}
+.rail div{height:3px;flex:1;background:var(--line);border-radius:2px;transition:background .25s}
+.rail div.act{background:var(--blue)}.rail div.done{background:var(--ink-3)}
+.pg{font-family:var(--math);font-size:13px;color:var(--ink-3);min-width:56px;text-align:right}
+.divider{background:var(--ink);padding:0}
+.divider::after{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:24px 24px}
+.divider .inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 90px}
+.divider .pn{font-family:var(--math);font-size:76px;color:var(--blue);line-height:1;margin-bottom:18px;opacity:.9}
+.divider h1{color:#fff;font-size:46px;margin-bottom:16px}
+.divider .sub{color:#9FB2C9;font-size:20px;max-width:40em}
+.divider .qq{margin-top:30px;padding-left:20px;border-left:3px solid var(--red);color:#E8B4AE;font-size:17px;line-height:1.6;max-width:40em}
+.box{background:var(--paper-2);border:1px solid var(--line);padding:20px 24px}
+.box.blue{border-color:#A9C4EC;background:#EAF1FC}
+.box.red{border-color:#E4B2AC;background:#FCEFED}
+.box.amber{border-color:#DEC08A;background:#FDF4E3}
+.box.green{border-color:#9CC7B4;background:#E6F3EC}
+.box.dark{background:var(--ink);border:none;color:#DCE5F0}
+.box h3{font-size:17px;margin-bottom:10px;font-weight:700}
+.hdg{font-size:15px;color:var(--ink-3);margin-bottom:10px;font-weight:600}
+.cols{display:flex;gap:20px;align-items:stretch}
+.cols>*{flex:1;min-width:0}
+.prob{border-left:4px solid var(--red);padding:14px 0 14px 20px;background:linear-gradient(90deg,var(--red-soft),transparent 70%)}
+.prob .l{font-size:14px;color:var(--red);font-weight:700;margin-bottom:6px}
+.prob .t{font-size:20px;line-height:1.5;color:var(--ink)}
+.fix{border-left:4px solid var(--blue);padding:14px 0 14px 20px;background:linear-gradient(90deg,var(--blue-soft),transparent 70%)}
+.fix .l{font-size:14px;color:var(--blue);font-weight:700;margin-bottom:6px}
+.fix .t{font-size:20px;line-height:1.5;color:var(--ink)}
+.case{border:1px solid var(--line);background:#fff;padding:0;overflow:hidden}
+.case .hd{background:var(--ink);color:#fff;padding:8px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+.case .hd span{color:#9FB2C9;font-weight:400}
+.case .bd{padding:14px 18px;font-size:15px;line-height:1.7;color:var(--ink-2)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font-weight:600;color:var(--ink-3);font-size:14px;padding:8px 13px;border-bottom:2px solid var(--line)}
+td{padding:10px 13px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top;line-height:1.55}
+td b{color:var(--ink)}
+table.dense td{padding:6px 11px;line-height:1.45}
+table.dense th{padding:5px 11px}
+tr:last-child td{border-bottom:none}
+.demo{background:#fff;border:1px solid var(--line);padding:16px 20px}
+.ctrl label{display:flex;justify-content:space-between;font-size:14px;color:var(--ink-2);margin-bottom:5px}
+.ctrl label span{font-family:var(--math);color:var(--blue);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--blue);height:20px;cursor:pointer}
+button{font-family:var(--sans);font-size:14px;padding:8px 16px;border:1px solid var(--blue);
+  background:var(--blue);color:#fff;cursor:pointer;font-weight:600;transition:opacity .15s}
+button:hover{opacity:.85}
+button.ghost{background:transparent;color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+canvas{display:block}
+.readout{font-family:var(--math);font-size:15px;color:var(--ink-2)}
+ul.pl{list-style:none;font-size:18px;line-height:1.85;color:var(--ink-2)}
+ul.pl li{padding-left:24px;position:relative;margin-bottom:5px}
+ul.pl li::before{content:"";position:absolute;left:4px;top:13px;width:7px;height:7px;background:var(--blue)}
+ul.pl li.x::before{background:var(--red)}
+ul.pl li.g::before{background:var(--green)}
+.deb{display:flex;gap:0;align-items:stretch}
+.deb>div{flex:1;padding:14px 18px}
+.deb .a{background:#EAF1FC;border-left:4px solid var(--blue)}
+.deb .b{background:#FCEFED;border-left:4px solid var(--red)}
+.deb h3{font-size:15px;margin-bottom:8px}
+#hlp{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;
+  color:#3A4A5E;background:rgba(255,255,255,.8);padding:5px 14px;border-radius:12px;z-index:99}
+
+/* ---- 生成 deck 的通用组件（模型只需使用这些 class） ---- */
+.code{background:#0F1B2D;color:#DCE6F3;border-left:4px solid var(--blue);padding:14px 18px;
+  font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow:auto}
+.note{font-size:14px;line-height:1.6;color:var(--ink-3);margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card-grid .box{min-width:0}
+.step{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.step .n{width:28px;height:28px;flex:none;background:var(--blue);color:#fff;font-family:var(--math);
+  display:flex;align-items:center;justify-content:center;font-size:14px}
+.step:last-child{border-bottom:none}
+.pill{border:1px solid var(--line);background:#fff;padding:8px 12px;font-size:14px;color:var(--ink-2)}
+.quote{border-left:3px solid var(--blue);padding:10px 0 10px 18px;font-family:var(--math);
+  font-size:22px;line-height:1.5;color:var(--ink)}
+.kpi{display:flex;gap:16px;flex-wrap:wrap}
+.kpi .item{flex:1;min-width:180px;background:#fff;border:1px solid var(--line);padding:14px 16px}
+.kpi .item .n{font-family:var(--math);font-size:28px;color:var(--blue)}
+.kpi .item .l{font-size:13px;color:var(--ink-3);margin-bottom:4px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.flow-node{flex:1;min-width:130px;background:#fff;border:1px solid var(--line);padding:12px 14px;font-size:14px;line-height:1.5}
+.flow-node.blue{background:var(--blue-soft);border-color:#A9C4EC}
+.flow-node.red{background:var(--red-soft);border-color:#E4B2AC}
+.flow-node .l{font-size:12px;color:var(--ink-3);margin-bottom:4px}
+.flow-arrow{align-self:center;color:var(--ink-3);font-family:var(--math);font-size:20px}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage"></div></div>
+<div id="hlp">← → 或空格 / 滚轮翻页 · F 全屏</div>
+<script>
+/* 由 tools/generate_deck.py 注入：每张幻灯片 S.push({p:课节下标,h:`HTML`}) */
+const S=[];
+const P=["从随机试验到样本空间与事件运算"];
+</script>
+<script>
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">确定性现象的识别</span><div class="rule"></div></div><h1 style="font-size:40px;">确定性现象：条件明确，结果必然</h1><div class="box blue"><p class="body">在<span class="mk">一定条件下</span>，某种结果<span class="mk">必然发生</span>的现象，就是这里所说的确定性现象。</p></div><div class="case" style="margin-top:18px;"><div class="hd">例子：向上抛出的石子必然下落</div><div class="bd"><p class="body"><strong>给定条件：</strong>在地面附近，像日常那样向上抛出石子，且没有被接住或受到其他阻挡。</p><p class="body"><strong>必然结果：</strong>石子受重力作用，上升到一定高度后会下落。</p><p class="body"><strong>判断：</strong>在这些条件下，下落不是“可能”，而是“必然”，因此属于确定性现象。</p></div></div><div class="prob" style="margin-top:18px;"><div class="l">常见误区</div><div class="t">忽略条件，认为“无论在什么情况下，抛出的石子都必然下落”。</div></div><div class="fix"><div class="l">正确判断</div><div class="t">先明确条件，再判断结果是否必然；条件改变，原结论不一定适用。</div></div><p class="note" style="margin-top:14px;">识别顺序：看条件 → 看结果是否必然发生。　来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">随机现象</span><div class="rule"></div></div><h1>单次不确定，多次有规律</h1><div class="deb"><div class="a"><h3>确定性现象</h3><p class="body">在相同条件下，结果可以事先确定。</p><p class="sub">例：标准大气压下，纯水加热到 100℃ 沸腾。</p></div><div class="b"><h3>随机现象</h3><p class="body">在相同条件下，单次结果不能事先确定。</p><p class="sub">例：抛一次硬币，可能正面，也可能反面。</p></div></div><div class="case"><div class="hd">抛硬币：两种特点同时存在</div><div class="bd">单次抛掷无法预知正反面；大量重复抛掷时，正面出现的频率通常会逐渐稳定在某个数值附近。对于均匀硬币，这个数值是 1/2。</div></div><div class="prob"><div class="l">常见误区</div><div class="t">有统计规律，就能预测每一次结果。</div></div><div class="fix"><div class="l">纠正</div><div class="t">统计规律描述大量试验的整体表现，不能确定下一次的正反面。</div></div><div class="note">来源：SRC-001</div></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">随机试验</span><div class="rule"></div></div><h1>随机试验：三个条件同时满足</h1><div class="case"><div class="hd">例：投一枚骰子，观察朝上的点数</div><div class="bd"><div class="step"><div class="n">1</div><div><strong>可重复性：</strong>可以在相同条件下重复投掷。</div></div><div class="step"><div class="n">2</div><div><strong>可能结果可明确：</strong>投掷前就知道可能出现 1、2、3、4、5、6 点。</div></div><div class="step"><div class="n">3</div><div><strong>单次结果不确定：</strong>投掷前不能确定这一次会出现哪一点。</div></div></div></div><div class="fix"><div class="l">判断与纠正</div><div class="t">三个条件都符合，所以这是随机试验。<span class="mk">不知道本次结果，不等于不知道所有可能结果。</span>判断时也不能只看不确定性，还要检查能否在相同条件下重复。</div></div><div class="note">来源：SRC-001</div></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">样本空间的定义</span><div class="rule"></div></div><h1>样本空间 S：所有可能结果的集合</h1><p class="body">把随机试验中<span class="mk">所有可能出现的结果</span>组成一个集合，称为样本空间，记作 <strong>S</strong>。</p><div class="cols"><div class="box blue"><h3>例：抛一枚硬币，观察正反面</h3><p class="body">H 表示正面，T 表示反面。</p><p style="font-size:36px;margin:14px 0;"><strong>S = {H, T}</strong></p><p class="sub">正面、反面都可能出现，所以必须同时包含 H 和 T。</p></div><div class="box"><h3>检查候选样本空间</h3><ul class="pl"><li class="g">{H, T}：包含全部可能结果。</li><li class="x">{H}：遗漏了可能出现的 T。</li><li class="x">{H, T, 6}：6 不是本试验的可能结果。</li></ul><p class="note">检查两件事：有无遗漏？有无不可能的结果？</p></div></div><div class="prob"><div class="l">常见误区</div><div class="t">“这次抛出了 H，所以样本空间是 {H}。”</div></div><div class="fix"><div class="l">纠正</div><div class="t">H 只是本次实际出现的结果；T 仍然是可能结果，因此 S 仍是 {H, T}。</div></div><p class="note">来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">样本点的含义</span><div class="rule"></div></div><h1>样本点：一次试验的一个可能结果</h1><p class="body">样本空间 <strong>S</strong> 包含试验的所有可能结果；其中的<span class="mk">每一个结果</span>叫作一个<strong>样本点</strong>。</p><div class="case"><div class="hd">例：投掷一枚骰子一次，记录朝上面的点数</div><div class="bd"><p class="body" style="font-size:28px;margin:8px 0 16px;">S = {1, 2, 3, 4, 5, 6}</p><div class="cols"><div class="box blue"><h3>样本点：一个结果</h3><p class="body">例如 <strong>3</strong>，表示“朝上面的点数为 3”。</p><p class="body"><strong class="bl">3 ∈ S</strong>：3 是 S 的一个元素。</p></div><div class="box"><h3>样本空间：全部结果的集合</h3><p class="body"><strong>S</strong> 汇集了这次试验的全部 6 个可能结果。</p><p class="body">1、2、3、4、5、6 各是一个样本点。</p></div></div></div></div><div class="prob" style="margin-top:18px;"><div class="l">常见误区</div><div class="t">把 {2, 4, 6} 当作一个样本点。</div></div><div class="fix"><div class="l">正确理解</div><div class="t">{2, 4, 6} 包含三个样本点，是 S 的子集，表示“点数为偶数”这一事件。</div></div><p class="note">来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">有限样本空间</span><div class="rule"></div></div><h1>把每种可能结果逐一列出</h1><div class="cols"><div class="box blue"><h3>例：投一颗骰子，观察点数</h3><p class="body">每次结果只能是 1、2、3、4、5、6 之一。</p><p class="body">样本空间写作：<code>Ω = {1, 2, 3, 4, 5, 6}</code></p><p class="sub">花括号表示集合；每个可能点数列一次。</p></div><div class="box amber"><h3>检查：无遗漏、无重复</h3><ul class="pl"><li class="g">从 1 到 6，每个整数点数都出现了。</li><li class="g">每个点数只写一次。</li><li class="x">不要写成连续区间 <code>[1, 6]</code>：其中包含非整数，骰子不会掷出 2.5。</li></ul></div></div><p class="quote">列举法：把有限个可能结果完整、互不重复地写成集合。</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">有序结果样本空间</span><div class="rule"></div></div><h1 style="font-size:38px;">抛硬币三次：每一位都记录次序</h1><p class="body">用 <strong>H 表示正面，T 表示反面</strong>；从左到右依次记录第 1、2、3 次结果。</p><div class="box blue" style="margin:16px 0;"><h3>完整样本空间：2 × 2 × 2 = 8 个样本点</h3><p class="body" style="font-size:26px;line-height:1.6;margin:8px 0;">Ω = {HHH, HHT, HTH, HTT,<br>　　 THH, THT, TTH, TTT}</p></div><div class="cols"><div class="box"><h3>例：HHT 与 HTH 是同一个结果吗？</h3><p class="body"><strong>HHT：</strong>正 → 正 → 反<br><strong>HTH：</strong>正 → 反 → 正</p><p class="body">都出现 2 次正面，但第 2、3 次结果不同，<span class="bl">是两个不同的样本点</span>。</p></div><div><div class="prob"><div class="l">常见误区</div><div class="t">把 HHT、HTH、THH 合并为“2 次正面”。</div></div><div class="fix"><div class="l">正确记录</div><div class="t">本题观察正反面<strong>次序</strong>，三者必须分别列出；混合结果也不能遗漏。</div></div></div></div><p class="note" style="margin-top:14px;">判断依据：逐位比较，任意一位不同，就是不同样本点。　来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">观察指标与样本空间</span><div class="rule"></div></div><h1 style="font-size:38px;">同样抛三次硬币，记录什么决定结果怎么写</h1><p class="body">样本空间是<span class="mk">按选定观察指标记录的所有可能结果</span>的集合。约定：正＝正面，反＝反面。</p><div class="deb"><div class="a"><h3>观察正反面出现的次序</h3><p class="body">每个结果是一个三次抛掷的序列。</p><div class="box blue"><p class="body" style="margin:0;">Ω₁＝{正正正，正正反，正反正，正反反，<br>反正正，反正反，反反正，反反反}</p></div><p class="sub">共 8 个结果；正正反与正反正是不同结果。</p></div><div class="b"><h3>只观察正面出现的次数</h3><p class="body">每个结果是一个次数。</p><div class="box green"><p class="body" style="font-size:30px;margin:0;">Ω₂＝{0，1，2，3}</p></div><p class="sub">共 4 个结果；正正反与正反正都记为 2。</p></div></div><div class="case" style="margin-top:16px;"><div class="hd">具体看：三个序列，被记录为同一个次数</div><div class="bd">正正反、正反正、反正正 → 都有 2 次正面 → 只记作结果“2”。<br>只观察次数时，不再区分排列次序，所以样本空间中列的是四个次数。</div></div><div class="prob" style="margin-top:14px;"><div class="l">易错点与修正</div><div class="t">操作相同，不代表样本空间必须相同；要看观察指标。次数集合也不能漏掉 <strong>0</strong>：反反反对应零次正面。</div></div><p class="note">来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">从试验结果到事件</span><div class="rule"></div></div><h1 style="font-size:40px;">随机事件 A，是样本空间 Ω 的子集</h1><p class="body">一个样本点表示一个完整的试验结果；事件把符合指定条件的样本点收集在一起，记作 <span class="mk">A ⊆ Ω</span>。</p><div class="cols" style="margin-top:18px;"><div class="box"><h3>试验：连续抛硬币三次</h3><p class="sub">用“正、反”按顺序记录三次结果。</p><p class="body" style="font-size:21px;line-height:1.7;">Ω = {正正正，正正反，<br>正反正，正反反，<br>反正正，反正反，<br>反反正，反反反}</p></div><div class="box blue"><h3>事件 A：“第一次为正面”</h3><p class="body" style="font-size:22px;line-height:1.7;">A = {<span class="bl">正</span>正正，<span class="bl">正</span>正反，<br><span class="bl">正</span>反正，<span class="bl">正</span>反反}</p><p class="body">只限制第一次，后两次各可为正或反，<strong>因此包含 4 个样本点</strong>。</p><p class="note">“正反正”是一个样本点；A 是由符合条件的样本点组成的集合。</p></div></div><div class="prob" style="margin-top:16px;"><div class="l">常见误区</div><div class="t">“一个事件只能包含一个样本点。”</div></div><div class="fix"><div class="l">正确理解</div><div class="t">事件可以包含多个样本点，但每个样本点都必须属于 Ω。例如“四次都为正”不属于本次试验的结果，不能放入 A。</div></div><p class="note" style="margin-top:10px;">来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">从文字条件到事件集合</span><div class="rule"></div></div><h1 style="font-size:40px;">把满足条件的结果，全部放进集合</h1><p class="body">三次抛硬币：H 表示正面，T 表示反面；每个样本点按<span class="mk">第 1、2、3 次</span>的顺序记录。</p><div class="cols"><div class="box blue"><h3>条件 A：第一次为 H</h3><p class="body">只限定第 1 位，后两位各可为 H 或 T。</p><p class="body" style="font-size:25px;"><strong>A = {HHH, HHT, HTH, HTT}</strong></p><p class="note">例如 HTT：第一次是 H，因此属于 A。</p></div><div class="box green"><h3>条件 B：三次出现同一面</h3><p class="body">三位必须相同：全为 H 或全为 T。</p><p class="body" style="font-size:25px;"><strong>B = {HHH, TTT}</strong></p><p class="note">TTT 也符合“同一面”，不能遗漏。</p></div></div><div class="prob" style="margin-top:18px;"><div class="l">常见误区</div><div class="t">把“第一次为 H”看成“三次中至少一次为 H”。</div></div><div class="fix"><div class="l">这样区分</div><div class="t">THH 虽然出现了 H，但第一位是 T，所以 THH ∉ A。</div></div><p class="note" style="margin-top:14px;">方法：明确每一位的含义 → 按条件筛选 → 检查有无遗漏。　来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">基本事件与单点集</span><div class="rule"></div></div><h1 style="font-size:38px">基本事件：只含一个样本点</h1><p class="body">事件是样本空间的子集。<span class="mk">恰好含一个样本点的事件，叫作基本事件。</span></p><div class="case"><div class="hd">例：连续抛一枚硬币三次，记录正反面顺序</div><div class="bd">H 表示正面，T 表示反面。<strong>HHH</strong> 是一个样本点，表示“三次都是正面”；<strong>{HHH}</strong> 是由这个样本点组成的单点集，是一个事件。</div></div><div class="card-grid" style="margin-top:16px"><div class="box green"><h3>{HHH}：是基本事件</h3><p class="body">只含 HHH 这 <strong>1 个</strong>样本点。</p></div><div class="box amber"><h3>{HHH, TTT}：不是基本事件</h3><p class="body">含 HHH、TTT 共 <strong>2 个</strong>样本点。</p></div></div><div class="prob" style="margin-top:16px"><div class="l">常见误区</div><div class="t">“三次结果都相同”很容易描述，所以是基本事件。</div></div><div class="fix"><div class="l">正确判断</div><div class="t">它对应 {HHH, TTT}。判断依据是<strong>包含几个样本点</strong>，与描述是否简单无关；HHH 是点，{HHH} 才是事件。</div></div><p class="note">来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">事件发生的样本点判据</span><div class="rule"></div></div><h1 class="tight">实际结果落在 A 中，事件 A 就发生</h1><div class="quote">一次试验实际出现样本点 ω：<span class="bl">ω ∈ A，A 发生</span>；ω ∉ A，A 不发生。</div><p class="body">连续抛硬币三次，按先后顺序记录结果。H 表示正面，T 表示反面。<br>本次实际结果：<span class="mk">ω = HTT</span>。</p><div class="cols"><div class="box blue"><h3>A：第一次为 H</h3><p class="body">A = {HHH, HHT, HTH, HTT}</p><p class="body"><strong>HTT ∈ A → <span class="gr">A 发生</span></strong></p></div><div class="box amber"><h3>B：三次出现同一面</h3><p class="body">B = {HHH, TTT}</p><p class="body"><strong>HTT ∉ B → <span class="rd">B 不发生</span></strong></p></div></div><div class="prob"><div class="l">常见误区</div><div class="t">事件中的所有样本点都出现后，事件才算发生。</div></div><div class="fix"><div class="l">正确理解</div><div class="t">事件中的样本点是不同的可能结果。实际出现其中任意一个，事件就发生；本次出现 HTT，已足以使 A 发生。</div></div><p class="note">来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">必然事件</span><div class="rule"></div></div><h1>必然事件：就是整个样本空间 S</h1><p class="body">必然事件包含试验的<span class="mk">所有可能结果</span>，因此每次试验都会发生。</p><div class="cols"><div class="box blue"><h3>例子：掷一枚六面骰子</h3><p class="body">观察朝上面的点数，样本空间为</p><p class="body"><strong>S = {1, 2, 3, 4, 5, 6}</strong></p><p class="body">事件 A：“点数在 1 到 6 之间（含两端）”。</p><p class="body"><strong>A = {1, 2, 3, 4, 5, 6} = S</strong></p></div><div class="box green"><h3>为什么每次都会发生？</h3><p class="body">每次掷骰子的结果都是一个样本点 ω。</p><p class="body">无论出现哪个点数，都有：</p><p class="body" style="font-size:28px;"><strong>ω ∈ S，且 A = S<br>所以 ω ∈ A</strong></p><p class="body">结果属于 A，就表示事件 A 发生。</p></div></div><div class="prob" style="margin-top:18px;"><div class="l">常见误区</div><div class="t">“点数小于 6”有很多种可能，所以是必然事件。</div></div><div class="fix"><div class="l">纠正</div><div class="t">它只包含 {1, 2, 3, 4, 5}，漏掉了 6，因此不等于 S。<strong>只要有可能不发生，就不是必然事件。</strong></div></div><p class="note">来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">不可能事件</span><div class="rule"></div></div><h1>没有符合条件的样本点，事件就是 ∅</h1><div class="box blue"><p class="body">在当前样本空间 Ω 中，若事件 A <span class="mk">不包含任何样本点</span>，则 A 是<strong>不可能事件</strong>，记作 <strong>A＝∅</strong>。</p></div><div class="cols" style="margin-top:18px;"><div class="case"><div class="hd">例：掷一次点数为 1 至 6 的骰子</div><div class="bd"><p class="body">样本空间：Ω＝{1, 2, 3, 4, 5, 6}</p><p class="body">设 A 为“出现 7 点”，则</p><p class="body"><strong>A＝{ω∈Ω：ω＝7}＝∅</strong></p><p class="sub">Ω 中没有 7，因此 A 是不可能事件。</p></div></div><div class="box amber"><h3>判断时，只看当前样本空间</h3><div class="step"><div class="n">1</div><div><p class="body">明确所有可能结果，写出 Ω。</p></div></div><div class="step"><div class="n">2</div><div><p class="body">找出满足事件条件的样本点。</p></div></div><div class="step"><div class="n">3</div><div><p class="body">一个也没有 → 事件为 ∅。</p></div></div></div></div><div class="prob" style="margin-top:16px;"><div class="l">常见误区</div><div class="t">“很少发生”就是“不可能发生”。</div></div><div class="fix"><div class="l">纠正</div><div class="t">只要包含样本点，就不是不可能事件；发生得少也不等于 ∅。另：∅ 没有元素，{0} 含有一个元素 0。</div></div><p class="note">来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">样本空间与事件</span><div class="rule"></div></div><h1>事件 A 是样本空间 S 的子集</h1><div class="cols"><div><div class="box blue"><h3>图中怎么看</h3><p class="body">大区域表示样本空间 <span class="bl">S</span>，其中每个点代表一个可能结果。画在 S 内的小区域表示事件 <span class="mk">A</span>。</p><p class="body">集合关系：<strong>A ⊆ S</strong>。A 发生，表示结果落在 A 的区域内。</p></div><div class="case"><div class="hd">具体例子：掷一次六面骰</div><div class="bd"><p class="body">S = {1, 2, 3, 4, 5, 6}</p><p class="body">A =“掷出偶数” = {2, 4, 6}</p><p class="body">图中 A 圈住 S 内对应的 2、4、6；其余样本点 1、3、5 仍在 S 内、A 外。</p></div></div></div><div><div class="box"><h3>Venn 图示意</h3><svg viewBox="0 0 480 300" role="img" aria-label="矩形样本空间S内包含事件A，事件A圈住样本点2、4、6"><rect x="20" y="20" width="440" height="260" rx="12" fill="#f3f7fb" stroke="#42627d" stroke-width="3"/><text x="38" y="52" font-size="24" fill="#243b53">S</text><ellipse cx="250" cy="155" rx="145" ry="92" fill="#dceeff" stroke="#2878b8" stroke-width="3"/><text x="365" y="105" font-size="23" fill="#17639a">A</text><g font-size="21" fill="#243b53" text-anchor="middle"><text x="170" y="145">2</text><text x="250" y="145">4</text><text x="330" y="145">6</text><text x="90" y="225">1</text><text x="190" y="245">3</text><text x="390" y="225">5</text></g></svg><p class="sub">A 的区域完全位于 S 内；圈内样本点就是事件 A 的结果。</p></div><div class="prob"><div class="l">常见误区</div><div class="t">把 A 画到 S 外，或直接用图形面积表示概率。</div></div><div class="fix"><div class="l">修正</div><div class="t">事件必须是 S 的子集。区域大小只是示意；只有明确采用等可能结果等条件时，才可按样本点比例计算概率。</div></div></div></div></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">事件包含关系与发生蕴含</span><div class="rule"></div></div><h1> A ⊆ B：A发生，B必发生</h1><div class="box blue"><p class="body">若A中的<span class="mk">每一个样本点都属于B</span>，就记为 <strong>A ⊆ B</strong>。</p><p class="sub">读作“A包含于B”，也就是“B包含A”。判断时，逐个检查A中的样本点是否都在B中。</p></div><div class="case" style="margin-top:18px;"><div class="hd">例：连续抛硬币三次，按先后顺序记录结果</div><div class="bd"><p class="body">H表示正面，T表示反面。</p><div class="cols"><div><h3>A：三次均为H</h3><p class="body">A = {HHH}</p></div><div><h3>B：第一次为H</h3><p class="body">B = {HHH, HHT, HTH, HTT}</p></div></div><p class="body"><strong class="bl">HHH属于B，所以A ⊆ B。</strong><br>三次均为H，第一次必为H；即A发生必导致B发生。</p></div></div><div class="prob" style="margin-top:18px;"><div class="l">易错方向</div><div class="t">把A ⊆ B误读为“B发生，A必发生”。</div></div><div class="fix"><div class="l">反例纠正</div><div class="t">结果为HHT时，B发生而A不发生。因此B发生未必导致A发生。</div></div><p class="note">来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">事件运算</span><div class="rule"></div></div><h1>和事件：至少一个发生</h1><div class="cols"><div class="box blue"><h3>含义与范围</h3><p class="body">两个事件 A、B 的和事件记作 <code>A∪B</code>，也可记作 <code>A+B</code>。</p><p class="body">只要 A、B 中至少一个发生，该结果就在和事件里；两者同时发生也包括在内。</p></div><div class="box"><h3>掷一次骰子</h3><p class="body">设 A={2,4,6}（掷出偶数），B={4,5,6}（掷出大于 3 的数）。</p><p class="body"><code>A∪B={2,4,5,6}</code></p><p class="body">4 同时属于 A 和 B，所以也属于 A∪B。</p></div></div><div class="prob"><div class="l">常见误区</div><div class="t">“至少一个”不等于“恰好一个”：同时发生仍算在和事件中。<div class="fix">A+B 表示事件的并集，不是把样本点数值相加。</div></div></div></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">两事件的差事件</span><div class="rule"></div></div><h1>A − B：A发生，而B不发生</h1><div class="box blue"><p class="body" style="margin:0"><strong>A − B = {ω ∈ Ω：ω ∈ A 且 ω ∉ B}</strong></p><p class="sub" style="margin:10px 0 0">从 A 中去掉同时属于 B 的样本点，留下的就是 A − B。</p></div><div class="case" style="margin-top:18px"><div class="hd">例：掷一次骰子，观察朝上的点数</div><div class="bd"><p class="body" style="margin:0 0 12px">Ω = {1, 2, 3, 4, 5, 6}；A = {2, 4, 6}，B = {4, 5, 6}。<br>共同部分 A ∩ B = {4, 6}。</p><div class="cols"><div class="box green"><h3>A − B = {2}</h3><p class="sub" style="margin:0">从 A 中去掉 4、6。<br>点数为 2：A发生，B不发生。</p></div><div class="box amber"><h3>B − A = {5}</h3><p class="sub" style="margin:0">从 B 中去掉 4、6。<br>点数为 5：B发生，A不发生。</p></div></div></div></div><div class="prob" style="margin-top:16px"><div class="l">常见误区</div><div class="t">差事件满足交换律，或表示“A、B都不发生”。</div></div><div class="fix"><div class="l">正确理解</div><div class="t">本例 {2} ≠ {5}，差事件一般不满足交换律；A − B 中<strong>A必须发生</strong>。</div></div><p class="note" style="margin-top:12px">来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">两事件的积事件</span><div class="rule"></div></div><h1>积事件：A 与 B 同时发生</h1><div class="box blue"><p class="body" style="margin:0"><strong>A∩B = AB</strong>，由 A 与 B 的<span class="mk">公共样本点</span>组成。<br>一个结果只有既属于 A、又属于 B，才属于 AB。</p></div><div class="case" style="margin-top:18px"><div class="hd">例：掷一次骰子，观察朝上的点数</div><div class="bd"><div class="cols"><div><p class="body">A：出现偶数<br>A = {2, <strong class="bl">4, 6</strong>}</p></div><div><p class="body">B：点数大于 3<br>B = {<strong class="bl">4, 6</strong>, 5}</p></div></div><p class="body" style="margin:8px 0 0"><strong class="bl">AB = A∩B = {4, 6}</strong><br>所得事件：点数既是偶数，又大于 3，即出现 4 点或 6 点。</p></div></div><div class="prob" style="margin-top:16px"><div class="l">常见误区</div><div class="t">“AB 表示 A、B 至少一个发生。”</div></div><div class="fix"><div class="l">正确理解</div><div class="t">AB 要求两者同时发生；“至少一个发生”是并事件 A∪B。AB 也不是将样本点数值相乘。</div></div><p class="note" style="margin-top:12px">找积事件：保留两个集合共有的样本点；在 Venn 图中，就是 A、B 的重叠区域。｜SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">两事件互斥的判定</span><div class="rule"></div></div><h1>互斥：两个事件不可能同时发生</h1><div class="box blue"><p class="body" style="margin:0">判定标准：<span class="mk">A ∩ B = ∅</span>，即两个事件没有共同的试验结果。<br>满足这一条件，就称 A 与 B <strong>互斥</strong>，也叫<strong>互不相容</strong>。</p></div><p class="sub" style="margin:16px 0 10px">同一次投掷一枚骰子，样本空间 Ω = {1, 2, 3, 4, 5, 6}。</p><div class="cols"><div class="box green"><h3>出现1点 与 出现2点</h3><p class="body">A = {1}，B = {2}<br>A ∩ B = ∅ → <strong class="gr">互斥</strong></p><p class="sub">一次投掷不能既出现1点，又出现2点。</p></div><div class="box amber"><h3>出现偶数点 与 出现大于3的点数</h3><p class="body">C = {2, 4, 6}，D = {4, 5, 6}<br>C ∩ D = {4, 6} → <strong class="rd">不互斥</strong></p><p class="sub">出现4点或6点时，两个事件同时发生。</p></div></div><div class="fix" style="margin-top:16px"><div class="l">易错纠正</div><div class="t">事件不同，不代表互斥，要检查交集是否为空。<br>互斥是“不能同时发生”，并非“各自都不可能发生”。</div></div><p class="note" style="margin-top:12px">来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class="body-wrap"><div class="tag"><span class="num">01</span><span class="txt">对立事件与补集</span><div class="rule"></div></div><h1 style="font-size:40px;">对立事件：每次试验恰有一个发生</h1><div class="box blue"><p class="body">在样本空间 S 中，A、B 相互对立，当且仅当：</p><p class="body"><strong>A∩B＝∅</strong>（不能同时发生）且 <strong>A∪B＝S</strong>（不能同时不发生）。</p><p class="body">B 是 A 的<strong>对立事件（逆事件）</strong>，即 A 的补集：<strong>B＝A<sup>c</sup>＝S∖A</strong>。</p></div><div class="cols" style="margin-top:18px;"><div class="case"><div class="hd">例：投掷一次六面骰子</div><div class="bd"><p class="body">S＝{1, 2, 3, 4, 5, 6}</p><p class="body">A：出现偶数点，A＝{2, 4, 6}</p><p class="body">A<sup>c</sup>：<strong>出现奇数点</strong>，A<sup>c</sup>＝{1, 3, 5}</p><p class="body"><span class="gr">✓</span> A∩A<sup>c</sup>＝∅<br><span class="gr">✓</span> A∪A<sup>c</sup>＝{1, 2, 3, 4, 5, 6}＝S</p></div></div><div><div class="prob"><div class="l">误区：互斥就一定对立</div><div class="t">“出现1点”与“出现2点”交集为空，但出现3点时，两者都不发生。</div></div><div class="fix"><div class="l">修正：两个条件缺一不可</div><div class="t">交集为空只说明互斥；还要并集等于 S，才能判定对立。对立事件既不能同时发生，也不能同时不发生。</div></div></div></div><p class="note">来源：SRC-001</p></div>`});
+S.push({p:0,h:`<div class='body-wrap'><div class='tag'><span class='num'>01</span><span class='txt'>互斥与对立</span><div class='rule'></div></div><h1 style='font-size:38px'>对立比互斥多一个条件：并集等于 S</h1><div class='deb'><div class='a'><h3>互斥：不能同时发生</h3><p class='body'>A ∩ B = ∅</p><p class='sub'>允许两个事件都不发生。</p></div><div class='b'><h3>对立：必有且只有一个发生</h3><p class='body'>A ∩ B = ∅，且 <span class='mk'>A ∪ B = S</span></p><p class='sub'>既不重叠，也不遗漏任何可能结果。</p></div></div><div class='case' style='margin-top:16px'><div class='hd'>掷一次六面骰子：A＝“出现1点”，B＝“出现2点”</div><div class='bd'><p class='body'>S = {1, 2, 3, 4, 5, 6}，A = {1}，B = {2}。</p><p class='body'><span class='gr'>互斥：</span>A ∩ B = ∅，一次不可能既出1点又出2点。<br><span class='rd'>不对立：</span>A ∪ B = {1, 2} ≠ S；出3、4、5、6点时，两者都不发生。</p><p class='sub'>A 的对立事件是“出现2、3、4、5或6点”，即 S ∖ A。</p></div></div><div class='prob' style='margin-top:14px'><div class='l'>常见误区</div><div class='t'>“不能同时发生”就等于“必有且只有一个发生”。</div></div><div class='fix'><div class='l'>纠正</div><div class='t'>先看交集是否为空，再看并集是否为 S。对立一定互斥，互斥未必对立。</div></div><p class='note'>来源：SRC-001</p></div>`});
+</script>
+<script>
+/* ============ 引擎 ============ */
+const stage=document.getElementById('stage');
+let cur=0,timers=[];
+function fit(){stage.style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)*0.955+')'}
+addEventListener('resize',fit);fit();
+function railHTML(p){let r='';for(let i=0;i<P.length;i++)r+='<div class="'+(i===p?'act':(p>i?'done':''))+'"></div>';
+  return '<div class="foot"><div class="rail">'+r+'</div><div class="pg">'+(cur+1)+' / '+S.length+'</div></div>'}
+function show(i){
+  timers.forEach(t=>clearInterval(t));timers=[];
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  stage.innerHTML='<div class="slide on'+(s.d?' divider':'')+'">'+s.h+'</div>'+(s.d?'':railHTML(s.p));
+  init();
+}
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();show(cur+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(cur-1)}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+const CL={ink:'#152438',ink2:'#41556F',ink3:'#7488A1',blue:'#1D5FC4',red:'#C4342A',line:'#BFCAD9',
+  bs:'#D6E3F8',rs:'#F7DDDA',mark:'#FFE486',grn:'#1F7A5C',amb:'#B5761A'};
+function G(id){const c=document.getElementById(id);if(!c)return null;
+  const w=c.width,h=c.height,d=2;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';
+  const g=c.getContext('2d');g.scale(d,d);g.W=w;g.H=h;g.canvas_=c;g.clearRect(0,0,w,h);
+  g.textBaseline='middle';g.lineJoin='round';g.lineCap='round';return g}
+function box(g,x,y,w,h,fill,stroke,lw){g.beginPath();g.rect(x,y,w,h);
+  if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1.5;g.stroke()}}
+function txt(g,t,x,y,sz,col,al,bold){g.font=(bold?'600 ':'')+sz+'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillStyle=col;g.textAlign=al||'center';g.fillText(t,x,y)}
+function arrow(g,x1,y1,x2,y2,col,lw,dash){g.save();if(dash)g.setLineDash(dash);
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=col;g.lineWidth=lw||2;g.stroke();g.restore();
+  const a=Math.atan2(y2-y1,x2-x1),s=7;g.beginPath();g.moveTo(x2,y2);
+  g.lineTo(x2-s*Math.cos(a-.4),y2-s*Math.sin(a-.4));g.lineTo(x2-s*Math.cos(a+.4),y2-s*Math.sin(a+.4));
+  g.closePath();g.fillStyle=col;g.fill()}
+function axes(g,L,R,T,B){g.beginPath();g.moveTo(L,T);g.lineTo(L,B);g.lineTo(R,B);
+  g.strokeStyle=CL.ink3;g.lineWidth=1.5;g.stroke()}
+
+
+/* ============ 各页交互 ============
+   每页的 canvas 与交互逻辑都写在 init() 里，用 has('id') 判断当前页是否包含该元素。
+   追加新页的交互时，用下面的包装方式，不要改动本函数：
+     const oldInit=init; init=function(){ oldInit(); ...新逻辑... };
+   ============================================================ */
+function init(){
+  const has=id=>document.getElementById(id);
+  /* 示例：
+  if(has('cv-demo')){const g=G('cv-demo');
+    box(g,20,20,120,60,'#fff',CL.blue,2);
+    txt(g,'示例',80,50,14,CL.ink,'center',1);
+  }
+  */
+}
+show(0);
+</script>
+<script>/* 页码地址：打开「课件.html#p30」直达第 30 页；翻页时地址栏跟着变，并通知外层网页（课程网页用）。这段必须留在文件最末尾。 */
+(function(){if(typeof show!=='function')return;var first=location.hash,ready=false,_show=show;
+show=function(i){_show(i);if(!ready)return;try{var h='#p'+(cur+1);if(location.hash!==h)history.replaceState(null,'',h);
+if(window.parent!==window)window.parent.postMessage({type:'deck-page',page:cur+1,total:S.length},'*');}catch(e){}};
+function go(h){var m=(h||location.hash).match(/^#p(\d+)$/);if(m){var n=+m[1]-1;if(n!==cur)show(n);}}
+addEventListener('hashchange',function(){go();});
+function start(){if(ready)return;ready=true;if(first)go(first);else show(cur);}
+if(document.readyState==='complete')start();else addEventListener('load',start);})();
+</script>
+</body></html>

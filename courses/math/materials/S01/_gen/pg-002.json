@@ -1,0 +1,23 @@
+{
+  "time_utc": "2026-12-18T08:16:26+00:00",
+  "model": "gpt-6-astra",
+  "base_url": "https://drc.totokens.cc",
+  "usage": {
+    "prompt_tokens": 7389,
+    "completion_tokens": 7149,
+    "total_tokens": 14538,
+    "completion_tokens_details": {
+      "reasoning_tokens": 84
+    }
+  },
+  "brief_sha256": "c3b8cbbd106bcedb",
+  "page": "PG-S01-002",
+  "kp": "KP-MATH-002",
+  "kps": [
+    "KP-MATH-002"
+  ],
+  "acts": [
+    "ACT-S01-002"
+  ],
+  "dry_run": false
+}

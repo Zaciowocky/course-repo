@@ -1,0 +1,180 @@
+# 由 tools/build_manifest.py 扫描生成，请勿手写；改动请改页面后重新生成
+version: 0.1.0
+pages:
+- id: PG-S01-001
+  file: materials/S01/pg-001.html
+  kp: KP-MATH-001
+  kps:
+  - KP-MATH-001
+  title: 确定性现象：一定条件下，结果必然发生 · 概率
+  slots:
+  - NODE-S01-001
+- id: PG-S01-002
+  file: materials/S01/pg-002.html
+  kp: KP-MATH-002
+  kps:
+  - KP-MATH-002
+  title: 随机现象：单次不确定，多次有规律 · 概率
+  slots:
+  - NODE-S01-002
+- id: PG-S01-003
+  file: materials/S01/pg-003.html
+  kp: KP-MATH-003
+  kps:
+  - KP-MATH-003
+  title: 随机试验的三个判定条件 · 概率
+  slots:
+  - NODE-S01-003
+- id: PG-S01-004
+  file: materials/S01/pg-004.html
+  kp: KP-MATH-004
+  kps:
+  - KP-MATH-004
+  title: 样本空间：收齐所有可能结果 · 概率
+  slots:
+  - NODE-S01-004
+- id: PG-S01-005
+  file: materials/S01/pg-005.html
+  kp: KP-MATH-005
+  kps:
+  - KP-MATH-005
+  title: 样本点：样本空间中的一个可能结果 · 概率
+  slots:
+  - NODE-S01-005
+- id: PG-S01-006
+  file: materials/S01/pg-006.html
+  kp: KP-MATH-006
+  kps:
+  - KP-MATH-006
+  title: 用列举法构造有限样本空间 · 概率
+  slots:
+  - NODE-S01-006
+- id: PG-S01-007
+  file: materials/S01/pg-007.html
+  kp: KP-MATH-007
+  kps:
+  - KP-MATH-007
+  title: 抛硬币三次：次序不同，就是不同样本点 · 概率
+  slots:
+  - NODE-S01-007
+- id: PG-S01-008
+  file: materials/S01/pg-008.html
+  kp: KP-MATH-008
+  kps:
+  - KP-MATH-008
+  title: 观察指标不同，样本空间也不同 · 概率
+  slots:
+  - NODE-S01-008
+- id: PG-S01-009
+  file: materials/S01/pg-009.html
+  kp: KP-MATH-012
+  kps:
+  - KP-MATH-012
+  title: 随机事件：样本空间的子集 · 概率
+  slots:
+  - NODE-S01-009
+- id: PG-S01-010
+  file: materials/S01/pg-010.html
+  kp: KP-MATH-013
+  kps:
+  - KP-MATH-013
+  title: 把文字条件转成样本点集合 · 概率
+  slots:
+  - NODE-S01-010
+- id: PG-S01-011
+  file: materials/S01/pg-011.html
+  kp: KP-MATH-014
+  kps:
+  - KP-MATH-014
+  title: 基本事件：只含一个样本点的事件 · 概率
+  slots:
+  - NODE-S01-011
+- id: PG-S01-012
+  file: materials/S01/pg-012.html
+  kp: KP-MATH-017
+  kps:
+  - KP-MATH-017
+  title: 事件是否发生，看实际样本点是否属于它 · 概率
+  slots:
+  - NODE-S01-012
+- id: PG-S01-013
+  file: materials/S01/pg-013.html
+  kp: KP-MATH-018
+  kps:
+  - KP-MATH-018
+  title: 必然事件：就是整个样本空间 S · 概率
+  slots:
+  - NODE-S01-013
+- id: PG-S01-014
+  file: materials/S01/pg-014.html
+  kp: KP-MATH-019
+  kps:
+  - KP-MATH-019
+  title: 不可能事件：不含任何样本点 · 概率
+  slots:
+  - NODE-S01-014
+- id: PG-S01-015
+  file: materials/S01/pg-015.html
+  kp: KP-MATH-020
+  kps:
+  - KP-MATH-020
+  title: 用 Venn 图表示样本空间与事件 · 概率
+  slots:
+  - NODE-S01-015
+- id: PG-S01-016
+  file: materials/S01/pg-016.html
+  kp: KP-MATH-021
+  kps:
+  - KP-MATH-021
+  title: 事件包含：A发生，B必发生 · 概率
+  slots:
+  - NODE-S01-016
+- id: PG-S01-017
+  file: materials/S01/pg-017.html
+  kp: KP-MATH-022
+  kps:
+  - KP-MATH-022
+  title: 两事件的和事件 · 概率
+  slots:
+  - NODE-S01-017
+- id: PG-S01-018
+  file: materials/S01/pg-018.html
+  kp: KP-MATH-024
+  kps:
+  - KP-MATH-024
+  title: 两事件的差：A发生，而B不发生 · 概率
+  slots:
+  - NODE-S01-018
+- id: PG-S01-019
+  file: materials/S01/pg-019.html
+  kp: KP-MATH-025
+  kps:
+  - KP-MATH-025
+  title: 两事件的积：找出同时发生的结果 · 概率
+  slots:
+  - NODE-S01-019
+- id: PG-S01-020
+  file: materials/S01/pg-020.html
+  kp: KP-MATH-027
+  kps:
+  - KP-MATH-027
+  title: 两事件互斥：能否同时发生？ · 概率
+  slots:
+  - NODE-S01-020
+- id: PG-S01-021
+  file: materials/S01/pg-021.html
+  kp: KP-MATH-029
+  kps:
+  - KP-MATH-029
+  title: 对立事件：每次试验恰有一个发生 · 概率
+  slots:
+  - NODE-S01-021
+- id: PG-S01-022
+  file: materials/S01/pg-022.html
+  kp: KP-MATH-030
+  kps:
+  - KP-MATH-030
+  title: 互斥与对立：还要看是否覆盖全部结果 · 概率
+  slots:
+  - NODE-S01-022
+mode: reading
