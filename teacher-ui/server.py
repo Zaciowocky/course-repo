@@ -895,6 +895,15 @@ def task_status(tid: str):
 
 # ---------------------------------------------------------------- 页面预览与入口
 
+@app.get("/api/preview/{path:path}")
+def preview_file(path: str):
+    """按真实路径提供预览文件；这样 HTML 里的相对 iframe/资源路径才能解析。"""
+    f = safe_path(path)
+    if not f.exists() or not f.is_file():
+        raise HTTPException(404, "文件不存在")
+    return FileResponse(f)
+
+
 @app.get("/api/file")
 def read_file(path: str):
     f = safe_path(path)

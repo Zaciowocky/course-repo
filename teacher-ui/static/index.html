@@ -619,13 +619,18 @@ async function doPublish() {
   });
 }
 let CURRENT = null;
+function previewUrl(file) {
+  return '/api/preview/' + file.split('/').map(encodeURIComponent).join('/');
+}
 function preview(file, title) {
   CURRENT = { file, id: title,
               root: file.startsWith('courses/') ? file.split('/')[1] : 'main' };
   document.getElementById('previewBox').style.display = 'block';
   document.getElementById('previewTitle').textContent = title;
-  document.getElementById('previewFrame').src = '/api/file?path=' + encodeURIComponent(file);
+  document.getElementById('previewFrame').src = previewUrl(file);
   document.getElementById('reviseBox').style.display = 'none';
+  document.getElementById('reviseLog').innerHTML = '';
+  document.getElementById('reviseNote').value = '';
   document.getElementById('reviseBtn').style.display = title.startsWith('PG-') ? '' : 'none';
 }
 function showRevise() {
@@ -643,7 +648,7 @@ async function doRevise() {
     if (st === 'done') {
       alert('修订完成！预览已刷新。');
       document.getElementById('previewFrame').src =
-        '/api/file?path=' + encodeURIComponent(CURRENT.file) + '&t=' + Date.now();
+        previewUrl(CURRENT.file) + '?t=' + Date.now();
     }
   });
 }
