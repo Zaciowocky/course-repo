@@ -20,6 +20,8 @@
   let order = [];                            // 放映顺序：{page} 或 {insert}
   let at = -1, cur = {}, enteredAt = 0;      // 当前是第几张（含插页）、它的 wb 标注、进页时刻
   let tried = new Set(), busy = false, stopped = false;
+  let working = null, urgent = null;         // 正在备哪一页；学生点了“这页不懂”、要先备的那一页
+  const failed = new Map();                  // 没备成的页 → 原因（可以重试）
   const seen = new Set(), lost = new Set(), revealed = new Set();
   const frame = $("frame");
 
@@ -149,10 +151,17 @@
 
   // ---------- 预生成：先插页，再按窗口备题包 ----------
   async function prepare(page_id, kind) {
-    const res = await post("/api/deck/prepare", { page_id, kind });
-    const out = await res.json().catch(() => ({}));
-    if (res.status === 503) { stopped = true; return null; }
-    return res.ok && ["saved", "reused"].includes(out.outcome) ? out : null;
+    let res, out;
+    try {
+      res = await post("/api/deck/prepare", { page_id, kind });
+      out = await res.json().catch(() => ({}));
+    } catch (e) {
+      return { why: "连不上工作台" };
+    }
+    if (res.status === 503 && !out.code) { stopped = true; return { why: "学伴没接入" }; }
+    if (res.ok && ["saved", "reused"].includes(out.outcome)) return out;
+    const why = (out.problems || [])[0] || out.message || out.detail || (out.outcome === "diagnose" ? out.why : "") || `出错了（${res.status}）`;
+    return { why: String(why).replace(/^[a-z_]+: /, "") };
   }
 
   function status(text, done = false) {
@@ -168,7 +177,7 @@
       status(`学伴在看你的画像，准备插页 ${i + 1}/${firsts.length}`);
       const out = await prepare(pid, "insert_slide");
       if (stopped) return;
-      if (out && out.outcome === "saved") added += 1;
+      if (out.outcome === "saved") added += 1;
     }
     if (added) {                               // 有新插页：重新载入放映，停在原来那页
       const keep = cur.page || null;
@@ -188,16 +197,23 @@
     try {
       for (;;) {
         const start = Math.max(0, info.pages.findIndex((p) => p.page_id === cur.page));
-        const want = first && !pages[first].pack && !tried.has(first) ? first
-          : info.pages.slice(start, start + WINDOW + 1).map((p) => p.page_id).find((id) => !pages[id].pack && !tried.has(id));
+        if (first) urgent = first;
         first = null;
+        const todo = (id) => id && !pages[id].pack && !tried.has(id);
+        const want = todo(urgent) ? urgent
+          : info.pages.slice(start, start + WINDOW + 1).map((p) => p.page_id).find(todo);
         if (!want) break;
+        if (want === urgent) urgent = null;
         tried.add(want);
+        working = want;
+        if (want === cur.page) showPack();
         status(`学伴在备第 ${pages[want].slide} 页的题和解析……`);
         const out = await prepare(want, "explain_pack");
-        if (stopped) break;
-        if (out) pages[want].pack = out.overlay;
+        working = null;
+        if (out.overlay) { pages[want].pack = out.overlay; failed.delete(want); }
+        else failed.set(want, out.why);
         if (want === cur.page) showPack();
+        if (stopped) break;
       }
     } finally {
       busy = false;
@@ -235,8 +251,17 @@
     side(true);
     tab("pack");
     showPack(true);
-    if (!pages[pid].pack) pump(pid);
+    if (!pages[pid].pack) retry(pid);
   };
+
+  function retry(pid) {                      // 没备成的再试一次；正在排队的提到最前
+    if (working === pid) return;
+    failed.delete(pid);
+    tried.delete(pid);
+    urgent = pid;
+    showPack(true);
+    pump();
+  }
 
   function showPack(opened = false) {
     const pane = $("pane-pack");
@@ -251,8 +276,17 @@
       return;
     }
     if (!p.pack) {
-      pane.replaceChildren(el("p", { className: "empty", textContent: stopped ? "学伴没接入，这一页没有备好的题。可以直接问学伴。"
-        : "学伴正在给这一页备题，稍等几秒……等不及可以先问学伴。" }), askBox(p));
+      const why = failed.get(p.page_id);
+      let note;
+      if (stopped) note = el("p", { className: "empty", textContent: "学伴没接入，这一页没有备好的题。可以直接问学伴。" });
+      else if (why && working !== p.page_id) {
+        note = el("div", { className: "still" }, el("span", { textContent: `这一页的题没备成：${why}` }),
+          el("button", { type: "button", textContent: "再试一次", onclick: () => retry(p.page_id) }));
+      } else {
+        note = el("p", { className: "empty", textContent: working === p.page_id ? "学伴正在给这一页备题，稍等几秒……等不及可以先问学伴。"
+          : "排在下一个备，马上开始……" });
+      }
+      pane.replaceChildren(note, askBox(p));
       return;
     }
     const ov = p.pack;

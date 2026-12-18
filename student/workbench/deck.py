@@ -46,6 +46,11 @@ class Deck:
         n = self.slides.get(page_id)
         return self.texts[n - 1][:6000] if n and n <= len(self.texts) else ""
 
+    def page_hash(self, page_id):
+        """这一页幻灯片纯文字的指纹：老师改了字，指纹就变，旧的插页和题包不再展示。"""
+        n = self.slides.get(page_id)
+        return co._hash(self.texts[n - 1] if n and n <= len(self.texts) else "")
+
     def first_pages(self):
         """每个知识点在课件里最早出现的那一页：插页挂在它后面。"""
         seen = {}
