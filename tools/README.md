@@ -20,6 +20,9 @@
 | `deck_course.py` | 放映 deck 的识别与单张 slide 读取/替换（教师端修订共用） |
 | `deck_outline.py` | 从 s-push-v1 deck 抽每页标题/文字；有 Playwright 时含画布 fillText 文字 |
 | `deck_import.py` | 已有 HTML deck 导入的命令行总控：prepare → extract → review → build → publish，不新增 UI |
+| `generate_deck.py` | 已审核大纲 → 按知识点调用模型生成 deck 幻灯片、包装页与自动映射，写回课程；不新增 UI |
+| `templates/deck.html` | 生成 deck 的 s-push-v1 模板（播放器、进度条、#pN、学生端消息） |
+| `deck_slide_skeleton.md` | 生成幻灯片的模型骨架规范（JSON 输出、可用 class、内容约束） |
 
 ## 课程审核发布
 
