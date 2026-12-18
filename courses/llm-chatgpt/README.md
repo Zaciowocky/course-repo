@@ -18,8 +18,9 @@
 
 1. 从原 HTML 机械提取 132 页逐页文本（含 canvas 上 JS 绘制的文字）；
 2. 交给课程智能体提取知识点并给出逐页映射；
-3. 用 `demo/build_chatgpt_course.py` 生成包装页、课程知识库和清单，并跑
-   `build_manifest.py`、`check_course.py`、`check_pages.py`，均通过。
+3. 用当前通用入口 `tools/deck_import.py` 生成包装页、课程知识库和清单，并跑
+   `build_manifest.py`、`check_course.py`、`check_pages.py`；通用流程说明见 `docs/deck-import.md`。
+   本课最初由 `demo/build_chatgpt_course.py` 一次性生成，该脚本仅留作历史复现。
 
 本课程的行数检查全部为“纯阅读模式”：页面不需要 ACT，学习信号是学生点“有疑惑？展开补充”。
 

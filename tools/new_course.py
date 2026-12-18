@@ -6,6 +6,7 @@
   outline         按授课对象与课时生成大纲候选（停：教师审核大纲）
   approve-outline 大纲签发，正式分配 session/core
   generate        按正式课节知识点子集生成课件（--yes 才调模型）
+  generate-deck   已审核大纲 → 按知识点生成放映 deck 幻灯片并自动包装（--yes 才调模型）
 
 模型配置只走环境变量 COURSE_GEN_*；密钥不得写入命令、文件或聊天记录。
 """
@@ -232,6 +233,12 @@ def cmd_generate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_generate_deck(args: argparse.Namespace) -> int:
+    from generate_deck import generate as generate_deck
+    return generate_deck(args.root, slides_per_kp=args.slides_per_kp, yes=args.yes,
+                         replace=args.replace, attempts=args.attempts)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="开新课：完整提取 → 双审核大纲 → 课节材料")
     sub = parser.add_subparsers(dest="stage", required=True)
@@ -282,6 +289,15 @@ def main(argv: list[str] | None = None) -> int:
     p5.add_argument("--note", default="")
     p5.add_argument("--yes", action="store_true")
     p5.set_defaults(func=cmd_generate)
+
+    p6 = sub.add_parser("generate-deck", help="阶段 5（放映）：按已审核大纲逐知识点生成 deck 幻灯片")
+    p6.add_argument("--root", type=Path, required=True, help="已通过审核大纲的课程目录")
+    p6.add_argument("--slides-per-kp", type=int, default=2,
+                    help="每个知识点生成几张幻灯片（默认 2）")
+    p6.add_argument("--attempts", type=int, default=2, help="输出自检失败时最多请求几次")
+    p6.add_argument("--replace", action="store_true", help="替换旧课件页/deck（旧文件备份）")
+    p6.add_argument("--yes", action="store_true", help="确认调用模型；不加只打印计划")
+    p6.set_defaults(func=cmd_generate_deck)
 
     args = parser.parse_args(argv)
     try:

@@ -5,6 +5,8 @@
 - 页面 ID / 知识点 / ACT 编号 / 现有 data-node-id 全部保持不变——
   学生端 overlay 按节点挂载，节点不能因修订而消失（可追加新节点）；
 - 原页面在覆盖前备份到 materials/_history/，仓库级质检不过立即回滚。
+- deck 课程（s-push-v1）：只改 deck.html 里对应的一张 slide，不改外壳页；
+  备份、模板字面量自检、其它 slide 不变、失败回滚同样生效。
 
 用法：
   python tools/revise_page.py --root courses/success-law --page PG-S01-001 --note "概念部分再加一个商业例子"
@@ -16,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import time
@@ -25,9 +28,12 @@ import yaml
 
 from generate_page import (ACT_RE, SYSTEM_PROMPT, call_model, check_html, extract_html,
                            load_used_nodes, run_verify)
+from deck_course import DeckError, detect as detect_deck, replace_slide
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SKELETON = REPO_ROOT / "tools" / "page_skeleton.md"
+SLIDE_SYSTEM_PROMPT = ("你是课程课件修订器。只输出一张幻灯片的新 HTML 片段，"
+                       "不要解释、不要代码围栏、不要 S.push 包装。")
 
 
 class ReviseError(Exception):
@@ -93,6 +99,106 @@ def build_brief(page: dict, original: str, note: str, reading: bool = False) -> 
 """
 
 
+def build_slide_brief(page: dict, slide_no: int, slide_html: str, note: str) -> str:
+    return f"""# 放映课件单页修订任务
+
+请按教师意见修改下面这一张幻灯片。只输出这张幻灯片的**新 HTML 片段**（即 deck.html 中
+`S.push({{p: ..., h: ...}})` 的 `h` 内容），不要输出解释、代码围栏、`S.push(...)` 或整份 deck。
+
+## 不可变项（违反即废弃）
+- 这是第 {slide_no} 张幻灯片，对应页面 {page['id']}；只改这一张的 HTML 片段。
+- 不改变其他幻灯片，不改变幻灯片数量、顺序、`p`/`d` 字段。
+- 不要使用反引号（`）或 `${{...}}`，它们会破坏 deck 的 JS 模板字符串。
+- 不要添加 `<script>`/`</script>` 标签；不要输出 `<!DOCTYPE>`、`<html>` 或 `</html>`。
+- 保留页面原有结构与教学语气，只按教师意见修改内容。
+
+## 教师修改意见（本次修订的唯一目的）
+{note}
+
+## 当前幻灯片 HTML
+{slide_html}
+"""
+
+
+def _extract_slide_html(raw: str) -> str:
+    """从模型输出里取出幻灯片 HTML；兼容误包了 S.push 或代码围栏的情况。"""
+    text = raw.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:html|HTML)?\s*", "", text)
+        text = re.sub(r"\s*```$", "", text).strip()
+    m = re.search(r"S\.push\(\{p:-?\d+(?:,d:1)?,h:`(.*?)`\}\);", text, re.S)
+    if m:
+        text = m.group(1).strip()
+    return text
+
+
+def _slide_html_problems(fragment: str, old_html: str) -> list[str]:
+    problems = []
+    if not fragment.strip():
+        return ["幻灯片 HTML 为空"]
+    if "`" in fragment:
+        problems.append("幻灯片 HTML 里出现了反引号，会破坏 deck 的模板字符串")
+    if "${" in fragment:
+        problems.append("幻灯片 HTML 里出现了 ${...}，会破坏 deck 的模板字符串")
+    if re.search(r"</?script\b", fragment, re.I):
+        problems.append("幻灯片 HTML 里不允许出现 script 标签")
+    if re.search(r"<!doctype\b|<html\b|</html>", fragment, re.I):
+        problems.append("只允许输出单张幻灯片的 HTML 片段，不能输出整份 HTML")
+    if fragment.strip() == old_html.strip():
+        problems.append("修订后内容没有变化")
+    return problems
+
+
+def _revise_deck(root: Path, page: dict, out: Path, note: str, caller,
+                 deck) -> int:
+    slide_no = deck.slide_no(page["id"])
+    if slide_no is None:
+        print(f"{page['id']} 没有对应 deck slide，不能按放映课件修订", file=sys.stderr)
+        return 1
+    source = deck.source()
+    old_html = deck.slide_html(page["id"])
+    print(f"准备修订 deck 第 {slide_no} 张（{page['id']}，{deck.file}），教师意见："
+          f"{note[:50]}{'…' if len(note) > 50 else ''}", file=sys.stderr)
+    try:
+        raw, info = caller(build_slide_brief(page, slide_no, old_html, note), system=SLIDE_SYSTEM_PROMPT)
+    except Exception as exc:
+        print(f"修订失败：{type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    fragment = _extract_slide_html(raw)
+    problems = _slide_html_problems(fragment, old_html)
+    if problems:
+        print("幻灯片自检未通过，修订版已丢弃，原页面未动：", file=sys.stderr)
+        for p in problems:
+            print(f"  - {p}", file=sys.stderr)
+        return 1
+    try:
+        new_source, _ = replace_slide(source, slide_no, fragment)
+    except DeckError as exc:
+        print(f"幻灯片自检未通过：{exc}", file=sys.stderr)
+        return 1
+
+    history = root / "materials" / "_history"
+    history.mkdir(parents=True, exist_ok=True)
+    backup = history / f"deck-{page['id']}-{time.strftime('%Y%m%d-%H%M%S')}.html"
+    shutil.copy2(deck.path, backup)
+    deck.path.write_text(new_source, encoding="utf-8")
+    verify_problems = run_verify(out, root)
+    if verify_problems:
+        shutil.copy2(backup, deck.path)
+        print("仓库级质检未通过，已回滚到原版（修订版丢弃）：", file=sys.stderr)
+        for p in verify_problems:
+            print(p, file=sys.stderr)
+        return 1
+
+    print(f"✅ 已修订 {deck.file} 第 {slide_no} 张（原版备份于 {backup}）")
+    print("修订记录（贴进 PR 描述即完成留痕）：")
+    print(json.dumps({"page": page["id"], "kp": page["kp"], "slide": slide_no,
+                      "deck": deck.file, "note": note, "model": info["model"],
+                      "usage": info["usage"], "backup": str(backup)},
+                     ensure_ascii=False, indent=2))
+    return 0
+
+
 def revise(root: Path, page_id: str, note: str, caller=call_model) -> int:
     try:
         page = find_page(root, page_id)
@@ -110,6 +216,13 @@ def revise(root: Path, page_id: str, note: str, caller=call_model) -> int:
     original = out.read_text(encoding="utf-8")
     manifest = yaml.safe_load((root / "materials" / "manifest.yaml").read_text(encoding="utf-8")) or {}
     reading = manifest.get("mode") == "reading"
+    try:
+        deck = detect_deck(root)
+    except Exception as exc:
+        deck = None
+        print(f"探测放映课件失败，按普通页面处理：{exc}", file=sys.stderr)
+    if deck is not None and page_id in deck.slides:
+        return _revise_deck(root, page, out, note, caller, deck)
     own_slots = set(page.get("slots", []))
     page_kps = page.get("kps") or [page["kp"]]
     act_by_kp = {a["kp"]: a["id"] for a in page.get("activities") or []}
